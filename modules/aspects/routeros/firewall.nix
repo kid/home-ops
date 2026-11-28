@@ -311,33 +311,6 @@ in
           action = "masquerade";
           out_interface_list = inputs.wan_interface_list;
         };
-
-        # From the catalog's ros-firewall module, which the stack called
-        # until these were ported. Drop once applied.
-        moved =
-          {
-            "routeros_ip_firewall_filter.default_drop_forward" =
-              "routeros_ip_firewall_filter.firewall_drop_forward";
-            "routeros_ip_firewall_filter.default_drop_input" =
-              "routeros_ip_firewall_filter.firewall_drop_input";
-            "routeros_move_items.firewall_rules" = "routeros_move_items.firewall";
-            "routeros_ip_firewall_nat.wan" = "routeros_ip_firewall_nat.firewall_wan";
-          }
-          // lib.mapAttrs' (
-            key: _: lib.nameValuePair ''routeros_ip_firewall_filter.rules["${key}"]'' (ruleRef key)
-          ) keyed
-          // lib.listToAttrs (
-            map (
-              e:
-              lib.nameValuePair ''routeros_ip_firewall_addr_list.no_forward_ipv4["${e.address}"]'' "routeros_ip_firewall_addr_list.${addrListName e.address}"
-            ) noForwardIpv4
-          )
-          |> lib.mapAttrsToList (
-            from: to: {
-              from = "module.firewall.${from}";
-              inherit to;
-            }
-          );
       };
   };
 }
