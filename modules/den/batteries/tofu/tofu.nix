@@ -388,14 +388,25 @@ in
                 export TF_CLI_ARGS_plan="-compact-warnings" TF_CLI_ARGS_apply="-compact-warnings"
                 # tofunix runs tofu in a temporary copy, keeping .terraform here.
                 cd "$root/${module.dir}"
-                exec ${
+                tofu=${
                   lib.getExe (
                     tfx.mkCli {
                       inherit tf-pkg module;
                       plugins = cliPlugins;
                     }
                   )
-                } "$@"
+                }
+                # Init (under a second: the providers come from the Nix store)
+                # before every other command, so a fresh checkout or a provider
+                # bump never needs a manual one; -upgrade moves the untracked
+                # lock file to bumped pins. Its output only shows if it fails.
+                if [ "''${1:-}" != init ]; then
+                  if ! log=$("$tofu" init -input=false -upgrade 2>&1); then
+                    echo "$log" >&2
+                    exit 1
+                  fi
+                fi
+                exec "$tofu" "$@"
               '';
             }
           ) stacks;
