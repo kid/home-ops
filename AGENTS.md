@@ -16,9 +16,9 @@ Merging to `main` is a production deploy. Direct pushes to `main` are rejected, 
 ```mermaid
 flowchart LR
   M[modules/**/*.nix<br/>den aspects] --> N[nixosConfigurations] --> C[colmena apply] --> H[hosts]
-  M --> X[nixidy env prd] --> W[nix run .#write-flake] --> MP[manifests/prd/] --> F[Flux on main] --> K[k3s]
+  M --> X[nixidy env prd] --> W[nix run .#write-flake] --> MP[generated/manifests/prd/] --> F[Flux on main] --> K[k3s]
   M --> W
-  W --> TJ[tf-stacks/**/main.tf.json] --> JT[just tofu stack plan/apply] --> CR[RouterOS / Cloudflare / 1Password / GitHub]
+  W --> TJ[generated/stacks/**/main.tf.json] --> JT[just tofu stack plan/apply] --> CR[RouterOS / Cloudflare / 1Password / GitHub]
   W --> SY[.sops.yaml]
   W --> FN[flake.nix]
 ```
@@ -32,7 +32,7 @@ flowchart LR
     - `modules/inventory/devices.nix`: MAC/IP registry, which feeds DHCP leases, firewall rules and colmena targets.
     - `modules/inventory/accessGroups.nix`: groups used for OAuth, POSIX and RouterOS.
 - **Kubernetes defaults.** `modules/den/batteries/kubernetes/nixidy-defaults.nix` creates every Namespace (with Pod Security labels) and one Flux `Kustomization-<app>` per app. Apps can set `flux.dependsOn`, `flux.substituteFrom` and `podSecurity.namespaces`. The file also strips Helm labels and throws on non-install Helm hooks.
-- **Flux.** Flux syncs the git path `manifests/prd/apps` (see `manifests/prd/flux-operator/FluxInstance-flux.yaml`). Each `Kustomization-<app>` there points at `manifests/prd/<app>/`.
+- **Flux.** Flux syncs the git path `generated/manifests/prd/apps` (see `generated/manifests/prd/flux-operator/FluxInstance-flux.yaml`). Each `Kustomization-<app>` there points at `generated/manifests/prd/<app>/`.
 - **App secrets.** Apps get secrets from external-secrets through `ClusterSecretStore` `onepassword` (1Password vault `home-ops-prd`). They are not stored in the repo.
 
 ## Key Directories
@@ -55,10 +55,10 @@ flowchart LR
 | `modules/aspects/kubernetes/<app>/` | Cluster apps as `den.aspects.kubernetes.<app>.k8s-manifests`, plus `.tofu` for the cloud resources they need |
 | `modules/aspects/routeros/*.nix` | Shared RouterOS stack aspects |
 | `charts/<org>/<chart>/default.nix` | Helm chart pins `{ repo; chart; version; chartHash; }`. The charts themselves are not vendored |
-| `manifests/prd/` | **Generated** nixidy output, written as `<app>/<Kind>-<name>.yaml` |
-| `tf-stacks/clusters/<cluster>/main.tf.json` | **Generated** tofu root module of a cluster, from its aspects' `tofu` content |
-| `tf-stacks/routeros/<device>/main.tf.json` | **Generated** tofu root module of a RouterOS device, from `modules/aspects/routeros/*.nix` and the device's `routerosInputs` |
-| `tf-stacks/<name>/main.tf.json` | **Generated** tofu root module of a named stack (`den.tofuStacks.<name>`, e.g. `cloudflare`) |
+| `generated/manifests/<cluster>/` | **Generated** nixidy output, written as `<app>/<Kind>-<name>.yaml` |
+| `generated/stacks/clusters/<cluster>/main.tf.json` | **Generated** tofu root module of a cluster, from its aspects' `tofu` content |
+| `generated/stacks/routeros/<device>/main.tf.json` | **Generated** tofu root module of a RouterOS device, from `modules/aspects/routeros/*.nix` and the device's `routerosInputs` |
+| `generated/stacks/<name>/main.tf.json` | **Generated** tofu root module of a named stack (`den.tofuStacks.<name>`, e.g. `cloudflare`) |
 | `secrets/` | SOPS files: `hosts/<host>/ssh_host_ed25519_key.*`, `clusters/prd/*.sops`, `cloudflare.sops.yaml` |
 | `tests/integration/` | NixOS VM tests (`k3s.nix`, `impermanence.nix`) |
 | `esphome/` | ESPHome configs, built and flashed by hand. Get secrets with `op inject -i secrets.tpl.yaml -o secrets.yaml` |
@@ -73,7 +73,7 @@ nix build -L .#checks.x86_64-linux.<name>    # manifests | sops-config | tofu | 
 nix fmt                                      # treefmt; also runs as a pre-commit hook
 
 # Regenerate committed outputs (always after changing their Nix sources)
-nix run .#write-flake && nix flake lock      # flake.nix, manifests/, tf-stacks/**/main.tf.json, .sops.yaml (flake-file write hooks)
+nix run .#write-flake && nix flake lock      # flake.nix, generated/{manifests,stacks}/, .sops.yaml (flake-file write hooks)
 
 # Charts
 helmupdater update "<org>/<chart>"           # or: init | update-all | rehash
@@ -82,7 +82,7 @@ nix run .#rehash-changed-pins                # refresh hashes next to Renovate-b
 
 # Deploy
 colmena apply --on <host> [switch|boot]      # tags: k3s, k3s-<cluster>, k3s-server|k3s-agent
-just tofu clusters-prd plan                  # a tofu stack, keyed by its dir under tf-stacks/, dashed (also routeros-rb5009, routeros-crs320, cloudflare); wraps `secretspec run nix run .#tofu-<key>`
+just tofu clusters-prd plan                  # a tofu stack, keyed by its dir under generated/stacks/, dashed (also routeros-rb5009, routeros-crs320, cloudflare); wraps `secretspec run nix run .#tofu-<key>`
 
 # Local VM
 nix build .#nixosConfigurations.test-vm.config.system.build.vmWithDisko
@@ -92,7 +92,7 @@ To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhe
 
 ## Code Conventions & Common Patterns
 
-- **Never hand-edit generated files.** These are `flake.nix`, `manifests/**`, `tf-stacks/**/main.tf.json`, `.sops.yaml` and `.pre-commit-config.yaml`. Edit the Nix source, run `nix run .#write-flake` (flake-file write hooks regenerate every one of them), and commit the source change together with its regenerated output. A check fails if they drift.
+- **Never hand-edit generated files.** These are `flake.nix`, `generated/**`, `.sops.yaml` and `.pre-commit-config.yaml`. Edit the Nix source, run `nix run .#write-flake` (flake-file write hooks regenerate every one of them), and commit the source change together with its regenerated output. A check fails if they drift.
 - **Flake inputs** are declared next to the module that uses them, as `flake-file.inputs.<name>` (e.g. `modules/aspects/system/disk/zfs.nix`). Core inputs are in `modules/flake/inputs.nix`.
 - **Module shape.** A module that takes no arguments is written `_: { ... }`. Start each file with a comment explaining why the module exists. Use `lib.`-qualified calls, and `let` bindings for local constants such as pinned tags.
 - **Pipe operator.** Write every data pipeline of two or more stages with `|>`: `x |> f |> g a`, never `g a (f x)`. Single applications, `lib.types.*`, and `mkIf`/`optionals`-style wrappers stay plain calls.
@@ -116,16 +116,16 @@ To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhe
 - **Renovate pins.**
     - Put `# renovate: datasource=<ds> depName=<name>` directly above the `key = "value";` line it pins. Images may be pinned as `"tag@sha256:..."`.
     - A flake input used for manifests is pinned as `github:owner/repo/<40-hex>` inside a module.
-    - Renovate ignores `manifests/**`.
-- **Formatting.** treefmt runs nixfmt, deadnix, statix, yamlfmt (2-space indent, leading `---`) and `just`. It skips `*.sops.*` and `manifests/**`. `.editorconfig` sets 2-space indent, except Markdown and justfiles (4).
+    - Renovate ignores `generated/manifests/**`.
+- **Formatting.** treefmt runs nixfmt, deadnix, statix, yamlfmt (2-space indent, leading `---`) and `just`. It skips `*.sops.*` and `generated/manifests/**`. `.editorconfig` sets 2-space indent, except Markdown and justfiles (4).
 - **Commits** use conventional commits with a scope, e.g. `fix(k3s-prd-0): ...`, `feat(container): update image ...`, `chore(nix): lock file maintenance`, `chore(terraform): ...`.
 
 ## Important Files
 
 - `flake.nix` (generated) and `modules/flake/core.nix`, which imports den and flake-file and sets the systems: `x86_64-linux` for every NixOS host, `aarch64-darwin` for the work Mac.
-- `modules/flake/files.nix`: the `write-flake` hook syncing `manifests/`, and `checks.manifests`.
+- `modules/flake/files.nix`: the `write-flake` hook syncing `generated/manifests/`, and `checks.manifests`.
 - `modules/flake/formatter.nix`, `git-hooks.nix`, `devshell.nix`, `charts.nix`, `colmena.nix`, `images.nix`, `integration-tests.nix`, `nixos-checks.nix`, `sops-config.nix`.
-- `modules/den/batteries/tofu/`: the `tofu` class, tofunix and its provider pins (`_providers.nix`, rehashed by `rehash-changed-pins`); defines the `tofu-<key>` apps, `checks.tofu` and the flake-file write hook that makes `write-flake` write each `main.tf.json` (x86_64-linux only: tofunix builds provider schemas at eval time). Inspect an evaluated stack at `tofuStacks.<key>.config.final` (the root module) or `.config.resource.<type>.<name>`, `<key>` being its dir under `tf-stacks/`, dashed (`clusters-prd`, `routeros-rb5009`, `cloudflare`).
+- `modules/den/batteries/tofu/`: the `tofu` class, tofunix and its provider pins (`_providers.nix`, rehashed by `rehash-changed-pins`); defines the `tofu-<key>` apps, `checks.tofu` and the flake-file write hook that makes `write-flake` write each `main.tf.json` (x86_64-linux only: tofunix builds provider schemas at eval time). Inspect an evaluated stack at `tofuStacks.<key>.config.final` (the root module) or `.config.resource.<type>.<name>`, `<key>` being its dir under `generated/stacks/`, dashed (`clusters-prd`, `routeros-rb5009`, `cloudflare`).
 - `modules/den/schema/tofuStacks.nix` and `modules/fleet/stacks/*.nix`: named stacks (`den.tofuStacks.<name>`), for resources no cluster or device owns. A stack's `tofu` content comes from `den.aspects.<name>` and its includes.
 - `.renovaterc.json5` and `.renovate/org-inherited-config.json5`: automerge rules, groups, and `postUpgradeTasks`. Renovate runs in-cluster from `modules/aspects/kubernetes/renovate`.
 - `secretspec.toml`: credentials pulled from 1Password (`CLOUDFLARE_API_TOKEN`, `OP_SERVICE_ACCOUNT_TOKEN`, MCP tokens).

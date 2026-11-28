@@ -18,7 +18,7 @@ helmupdater rehash "<org>/<chart-name>"               # recompute hash only
 ```
 
 After bumping, run `nix run .#write-flake` and commit both the
-`charts/` change and the regenerated `manifests/prd/` output together —
+`charts/` change and the regenerated `generated/manifests/prd/` output together —
 `checks.manifests` fails otherwise. Renovate does this on its own: the
 in-cluster renovate-operator (`modules/aspects/kubernetes/renovate`) bumps each pin's `version`, then
 `postUpgradeTasks` (`.renovaterc.json5`) runs `rehash-changed-pins` (which

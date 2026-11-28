@@ -2,7 +2,7 @@
 # RouterOS device owns (account-wide Cloudflare records, later e.g. the GitHub
 # repositories). Resolved under the fleet (modules/den/policies/fleet.nix);
 # den.tofuStacks.<name>'s aspect (den.aspects.<name>) and its includes
-# contribute `tofu` content, collected into tf-stacks/<name> by
+# contribute `tofu` content, collected into generated/stacks/<name> by
 # modules/den/batteries/tofu/tofu.nix.
 { lib, den, ... }:
 {
@@ -17,7 +17,7 @@
             name = lib.mkOption {
               type = lib.types.str;
               default = name;
-              description = "Stack name: its directory under tf-stacks/ and its `just tofu` key";
+              description = "Stack name: its directory under generated/stacks/ and its `just tofu` key";
             };
 
             aspect = lib.mkOption {

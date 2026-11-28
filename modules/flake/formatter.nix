@@ -16,7 +16,7 @@
         "*.sops.*"
         # nixidy-generated (modules/flake/files.nix); nixidy has its own
         # idempotent YAML output, no document-start marker — don't fight it.
-        "manifests/**"
+        "generated/manifests/**"
       ];
       programs = {
         nixfmt.enable = true;
