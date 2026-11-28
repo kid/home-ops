@@ -201,41 +201,5 @@ in
           // lib.optionalAttrs (p ? slaves) { slave_configurations = map configurationName p.slaves; }
         )
       ) provisionings;
-
-      # From the catalog's ros-capsman module, which the stack called until
-      # these were ported. Drop once applied.
-      moved =
-        let
-          # The module's address of each of a type's resources -> its own.
-          renamed =
-            type: names: rename:
-            names
-            |> map (name: lib.nameValuePair "${type}.${name}" "${type}.${rename name}")
-            |> lib.listToAttrs;
-          prefixed = name: "capsman_${name}";
-        in
-        {
-          "routeros_wifi_capsman.settings" = "routeros_wifi_capsman.capsman";
-          "routeros_wifi_security.wpa2" = "routeros_wifi_security.capsman_wpa2";
-          "routeros_wifi_steering.default" = "routeros_wifi_steering.capsman";
-          "routeros_wifi_datapath.default" = "routeros_wifi_datapath.capsman_default";
-          "routeros_wifi_datapath.lan" = "routeros_wifi_datapath.capsman_lan";
-        }
-        // renamed "routeros_wifi_channel" (lib.attrNames channels) prefixed
-        // renamed "routeros_wifi_configuration" (lib.attrNames configurations) prefixed
-        // renamed "routeros_wifi_provisioning" (lib.attrNames provisionings) prefixed
-        // (
-          inputs.passphrase_groups
-          |> lib.mapAttrs' (
-            group: _:
-            lib.nameValuePair ''routeros_wifi_security_multi_passphrase.groups["${group}"]'' "routeros_wifi_security_multi_passphrase.capsman_${group}"
-          )
-        )
-        |> lib.mapAttrsToList (
-          from: to: {
-            from = "module.capsman.${from}";
-            inherit to;
-          }
-        );
     };
 }
