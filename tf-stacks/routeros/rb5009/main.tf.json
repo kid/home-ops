@@ -2,6 +2,12 @@
   "data": {
     "onepassword_item": [
       {
+        "base_user_kid": {
+          "title": "RB5009 - user - kid",
+          "vault": "home-ops"
+        }
+      },
+      {
         "capsman_wifi": {
           "title": "RB5009 - wifi",
           "vault": "home-ops"
@@ -13,417 +19,504 @@
           "vault": "home-ops"
         }
       }
+    ],
+    "routeros_interfaces": [
+      {
+        "base": {}
+      }
+    ],
+    "routeros_ip_services": [
+      {
+        "base": {
+          "filter": {
+            "dynamic": "false"
+          }
+        }
+      }
     ]
   },
   "import": [
     {
       "id": "name=admin",
-      "to": "module.base.routeros_system_user.users[\"admin\"]"
+      "to": "routeros_system_user.base_admin"
     }
   ],
   "locals": {
+    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\",\"ether2\",\"ether3\",\"ether4\",\"ether5\",\"ether6\",\"sfp-sfpplus1\"], ifce.default_name)]}",
+    "base_ethernet_max_l2mtu": "${{ for _, ifce in data.routeros_interfaces.base.interfaces : ifce.default_name => ifce.max_l2mtu if ifce.type == \"ether\" }}",
     "capsman_wifi_fields": "${{ for field in flatten([for section in data.onepassword_item.capsman_wifi.section : section.field]) : field.label => field.value }}",
     "capsman_wifi_ssid": "${local.capsman_wifi_fields[\"ssid\"]}"
   },
-  "module": {
-    "base": {
-      "bootstrap": "${var.bootstrap}",
-      "bridge_name": "bridge1",
-      "certificate_alt_names": [
-        "DNS:rb5009",
-        "DNS:rb5009.kidibox.net",
-        "IP:10.99.0.1",
-        "IP:192.168.88.1"
-      ],
-      "dhcp_clients": [
-        {
-          "interface": "ether8",
-          "use_peer_dns": false
-        }
-      ],
-      "dhcp_servers": {
-        "Guest": {
-          "cidr": "10.0.101.0/24",
-          "dns_servers": [
-            "9.9.9.9",
-            "149.112.112.112"
-          ],
-          "domain": "iot.home.kidibox.net",
-          "gateway": "10.0.101.1",
-          "ntp_servers": [
-            "162.159.200.1",
-            "162.159.200.123"
-          ]
-        },
-        "IotInternet": {
-          "cidr": "10.0.51.0/24",
-          "dns_servers": [
-            "10.0.51.1"
-          ],
-          "domain": "iot-internet.home.kidibox.net",
-          "gateway": "10.0.51.1",
-          "ntp_servers": [
-            "162.159.200.1",
-            "162.159.200.123"
-          ]
-        },
-        "IotLocal": {
-          "cidr": "10.0.50.0/24",
-          "dns_servers": [
-            "10.0.50.1"
-          ],
-          "domain": "iot-local.home.kidibox.net",
-          "gateway": "10.0.50.1",
-          "ntp_servers": [
-            "10.0.50.1"
-          ]
-        },
-        "K3s": {
-          "cidr": "10.0.40.0/24",
-          "dns_servers": [
-            "10.0.40.1"
-          ],
-          "domain": "k3s.home.kidibox.net",
-          "gateway": "10.0.40.1",
-          "ntp_servers": [
-            "10.0.40.1"
-          ]
-        },
-        "Management": {
-          "cidr": "10.99.0.0/16",
-          "dns_servers": [
-            "10.99.0.1"
-          ],
-          "domain": "mgmt.home.kidibox.net",
-          "gateway": "10.99.0.1",
-          "ntp_servers": [
-            "10.99.0.1"
-          ]
-        },
-        "Servers": {
-          "cidr": "10.0.10.0/24",
-          "dns_servers": [
-            "10.0.10.1"
-          ],
-          "domain": "srv.home.kidibox.net",
-          "gateway": "10.0.10.1",
-          "ntp_servers": [
-            "10.0.10.1"
-          ]
-        },
-        "Storage": {
-          "cidr": "10.0.20.0/24",
-          "dns_servers": [
-            "10.0.20.1"
-          ],
-          "domain": "storage.home.kidibox.net",
-          "gateway": "10.0.20.1",
-          "ntp_servers": [
-            "10.0.20.1"
-          ]
-        },
-        "Trusted": {
-          "cidr": "10.0.100.0/24",
-          "dns_servers": [
-            "10.0.100.1"
-          ],
-          "domain": "lan.home.kidibox.net",
-          "gateway": "10.0.100.1",
-          "ntp_servers": [
-            "10.0.100.1"
-          ]
-        },
-        "ether7": {
-          "cidr": "192.168.88.0/24",
-          "dns_servers": [],
-          "gateway": null
-        }
-      },
-      "dhcp_static_leases": {
-        "Guest": [
-          {
-            "address": "10.0.101.50",
-            "mac": "ae:60:59:b8:1a:a9",
-            "name": "mbp"
-          }
-        ],
-        "IotInternet": [
-          {
-            "address": "10.0.51.20",
-            "mac": "40:fd:f3:6c:c0:ba",
-            "name": "coreelec"
-          },
-          {
-            "address": "10.0.51.31",
-            "mac": "70:c9:32:4e:21:7d",
-            "name": "dreame_vacuum_r2465a"
-          },
-          {
-            "address": "10.0.51.30",
-            "mac": "b0:4a:39:98:1c:cb",
-            "name": "roborock-vacuum-a38"
-          }
-        ],
-        "IotLocal": [
-          {
-            "address": "10.0.50.20",
-            "mac": "f0:86:20:10:84:18",
-            "name": "LGwebOSTV"
-          },
-          {
-            "address": "10.0.50.30",
-            "mac": "88:12:ac:04:36:44",
-            "name": "Somfy Box"
-          },
-          {
-            "address": "10.0.50.21",
-            "mac": "8c:a9:6f:33:3e:2c",
-            "name": "denon"
-          },
-          {
-            "address": "10.0.50.10",
-            "mac": "ec:71:db:26:a9:37",
-            "name": "doorbell"
-          },
-          {
-            "address": "10.0.50.11",
-            "mac": "e0:01:c7:e4:e0:f3",
-            "name": "litters camera"
-          },
-          {
-            "address": "10.0.50.41",
-            "mac": "68:fe:71:a7:bb:e7",
-            "name": "sma-inverter"
-          },
-          {
-            "address": "10.0.50.40",
-            "mac": "78:21:84:6d:37:63",
-            "name": "uzg-01"
-          }
-        ],
-        "K3s": [
-          {
-            "address": "10.0.40.40",
-            "mac": "74:56:3c:69:1e:30",
-            "name": "k3s-prd-0"
-          }
-        ],
-        "Management": [
-          {
-            "address": "10.99.0.10",
-            "mac": "48:a9:8a:cc:6d:62",
-            "name": "capxr0"
-          },
-          {
-            "address": "10.99.0.11",
-            "mac": "48:a9:8a:ba:2a:6e",
-            "name": "capxr1"
-          },
-          {
-            "address": "10.99.0.2",
-            "mac": "f4:1e:57:d1:75:94",
-            "name": "crs320"
-          },
-          {
-            "address": "10.99.10.11",
-            "mac": "d0:50:99:f7:ee:15",
-            "name": "node1-ipmi"
-          },
-          {
-            "address": "10.99.10.10",
-            "mac": "dc:a6:32:06:69:9a",
-            "name": "pikvm"
-          },
-          {
-            "address": "10.99.0.20",
-            "mac": "10:ff:e0:8a:b8:cc",
-            "name": "vulkan"
-          }
-        ],
-        "Servers": [
-          {
-            "address": "10.0.10.11",
-            "mac": "d0:50:99:fe:51:b5",
-            "name": "node1"
-          }
-        ],
-        "Storage": [
-          {
-            "address": "10.0.20.40",
-            "mac": "74:56:3c:69:1e:30",
-            "name": "k3s-prd-0"
-          }
-        ],
-        "Trusted": [
-          {
-            "address": "10.0.100.108",
-            "mac": "08:d1:f9:20:b1:c4",
-            "name": "everything-presence-lite-20b1c4"
-          },
-          {
-            "address": "10.0.100.137",
-            "mac": "bc:24:11:42:5b:fc",
-            "name": "prtsrv"
-          },
-          {
-            "address": "10.0.100.212",
-            "mac": "48:b0:2d:18:ec:cd",
-            "name": "shield"
-          },
-          {
-            "address": "10.0.100.20",
-            "mac": "10:ff:e0:8a:b8:cc",
-            "name": "vulkan"
-          }
-        ]
-      },
-      "ethernet_interfaces": {
-        "ether1": {
-          "comment": "k3s-prd-0",
-          "tagged": [
-            20
-          ],
-          "untagged": 40
-        },
-        "ether2": {
-          "comment": "switch",
-          "untagged": 99
-        },
-        "ether3": {
-          "comment": "capxr1",
-          "tagged": [
-            10,
-            20,
-            40,
-            50,
-            51,
-            99,
-            100,
-            101
-          ]
-        },
-        "ether4": {
-          "comment": "capxr0",
-          "tagged": [
-            10,
-            20,
-            40,
-            50,
-            51,
-            99,
-            100,
-            101
-          ]
-        },
-        "ether5": {
-          "comment": "uzg-01",
-          "untagged": 50
-        },
-        "ether6": {
-          "comment": "sma-inverter",
-          "untagged": 50
-        },
-        "ether7": {
-          "bridge_port": false,
-          "comment": "oob",
-          "interface_lists": [
-            "MANAGEMENT"
-          ]
-        },
-        "ether8": {
-          "bridge_port": false,
-          "comment": "wan",
-          "interface_lists": [
-            "WAN"
-          ]
-        },
-        "sfp-sfpplus1": {
-          "comment": "uplink to crs320",
-          "tagged": [
-            10,
-            20,
-            40,
-            50,
-            51,
-            99,
-            100,
-            101
-          ]
-        }
-      },
-      "hostname": "rb5009",
-      "ip_addresses": {
-        "Guest": "10.0.101.1/24",
-        "IotInternet": "10.0.51.1/24",
-        "IotLocal": "10.0.50.1/24",
-        "K3s": "10.0.40.1/24",
-        "Management": "10.99.0.1/16",
-        "Servers": "10.0.10.1/24",
-        "Storage": "10.0.20.1/24",
-        "Trusted": "10.0.100.1/24",
-        "ether7": "192.168.88.1/24",
-        "ether8": "192.168.100.2/24"
-      },
-      "mgmt_interface_list": "MANAGEMENT",
-      "ntp_server_enabled": true,
-      "op_item_routeros": "RB5009 - user - kid",
-      "op_vault": "home-ops",
-      "routeros_endpoint": "10.99.0.1",
-      "routeros_groups": {},
-      "routeros_users": {
-        "admin": {
-          "disabled": true
-        },
-        "kid": {
-          "group": "full",
-          "password_item": "RB5009 - user - kid",
-          "ssh_keys": [
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcnmLrPeTJeKsasfU0qn4sP4lBNeOUgRG4iZDS8nyEo kid@vulkan",
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHIM3nsk3HxvEcplSqwynh9V2NzlYdI10mrR746SiJZb kid@fw13"
-          ]
-        }
-      },
-      "source": "git::git@github.com:kid/terragrunt-infra-catalog.git//modules/ros-base?ref=ros-base/v3.0.0",
-      "vlans": {
-        "Guest": {
-          "name": "Guest",
-          "vlan_id": 101
-        },
-        "IotInternet": {
-          "name": "IotInternet",
-          "vlan_id": 51
-        },
-        "IotLocal": {
-          "name": "IotLocal",
-          "vlan_id": 50
-        },
-        "K3s": {
-          "name": "K3s",
-          "vlan_id": 40
-        },
-        "Management": {
-          "interface_lists": [
-            "MANAGEMENT"
-          ],
-          "name": "Management",
-          "vlan_id": 99
-        },
-        "Servers": {
-          "name": "Servers",
-          "vlan_id": 10
-        },
-        "Storage": {
-          "mtu": 9000,
-          "name": "Storage",
-          "vlan_id": 20
-        },
-        "Trusted": {
-          "name": "Trusted",
-          "vlan_id": 100
-        }
-      }
+  "moved": [
+    {
+      "from": "module.base.module.dhcp_server[\"Guest\"].routeros_ip_dhcp_server.self",
+      "to": "routeros_ip_dhcp_server.base_dhcp_Guest"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Guest\"].routeros_ip_dhcp_server_lease.self[\"ae:60:59:b8:1a:a9\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Guest_ae_60_59_b8_1a_a9"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Guest\"].routeros_ip_dhcp_server_network.self",
+      "to": "routeros_ip_dhcp_server_network.base_dhcp_Guest"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Guest\"].routeros_ip_pool.self",
+      "to": "routeros_ip_pool.base_dhcp_Guest"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotInternet\"].routeros_ip_dhcp_server.self",
+      "to": "routeros_ip_dhcp_server.base_dhcp_IotInternet"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotInternet\"].routeros_ip_dhcp_server_lease.self[\"40:fd:f3:6c:c0:ba\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_IotInternet_40_fd_f3_6c_c0_ba"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotInternet\"].routeros_ip_dhcp_server_lease.self[\"70:c9:32:4e:21:7d\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_IotInternet_70_c9_32_4e_21_7d"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotInternet\"].routeros_ip_dhcp_server_lease.self[\"b0:4a:39:98:1c:cb\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_IotInternet_b0_4a_39_98_1c_cb"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotInternet\"].routeros_ip_dhcp_server_network.self",
+      "to": "routeros_ip_dhcp_server_network.base_dhcp_IotInternet"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotInternet\"].routeros_ip_pool.self",
+      "to": "routeros_ip_pool.base_dhcp_IotInternet"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotLocal\"].routeros_ip_dhcp_server.self",
+      "to": "routeros_ip_dhcp_server.base_dhcp_IotLocal"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotLocal\"].routeros_ip_dhcp_server_lease.self[\"68:fe:71:a7:bb:e7\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_IotLocal_68_fe_71_a7_bb_e7"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotLocal\"].routeros_ip_dhcp_server_lease.self[\"78:21:84:6d:37:63\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_IotLocal_78_21_84_6d_37_63"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotLocal\"].routeros_ip_dhcp_server_lease.self[\"88:12:ac:04:36:44\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_IotLocal_88_12_ac_04_36_44"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotLocal\"].routeros_ip_dhcp_server_lease.self[\"8c:a9:6f:33:3e:2c\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_IotLocal_8c_a9_6f_33_3e_2c"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotLocal\"].routeros_ip_dhcp_server_lease.self[\"e0:01:c7:e4:e0:f3\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_IotLocal_e0_01_c7_e4_e0_f3"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotLocal\"].routeros_ip_dhcp_server_lease.self[\"ec:71:db:26:a9:37\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_IotLocal_ec_71_db_26_a9_37"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotLocal\"].routeros_ip_dhcp_server_lease.self[\"f0:86:20:10:84:18\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_IotLocal_f0_86_20_10_84_18"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotLocal\"].routeros_ip_dhcp_server_network.self",
+      "to": "routeros_ip_dhcp_server_network.base_dhcp_IotLocal"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"IotLocal\"].routeros_ip_pool.self",
+      "to": "routeros_ip_pool.base_dhcp_IotLocal"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"K3s\"].routeros_ip_dhcp_server.self",
+      "to": "routeros_ip_dhcp_server.base_dhcp_K3s"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"K3s\"].routeros_ip_dhcp_server_lease.self[\"74:56:3c:69:1e:30\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_K3s_74_56_3c_69_1e_30"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"K3s\"].routeros_ip_dhcp_server_network.self",
+      "to": "routeros_ip_dhcp_server_network.base_dhcp_K3s"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"K3s\"].routeros_ip_pool.self",
+      "to": "routeros_ip_pool.base_dhcp_K3s"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Management\"].routeros_ip_dhcp_server.self",
+      "to": "routeros_ip_dhcp_server.base_dhcp_Management"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Management\"].routeros_ip_dhcp_server_lease.self[\"10:ff:e0:8a:b8:cc\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Management_10_ff_e0_8a_b8_cc"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Management\"].routeros_ip_dhcp_server_lease.self[\"48:a9:8a:ba:2a:6e\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Management_48_a9_8a_ba_2a_6e"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Management\"].routeros_ip_dhcp_server_lease.self[\"48:a9:8a:cc:6d:62\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Management_48_a9_8a_cc_6d_62"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Management\"].routeros_ip_dhcp_server_lease.self[\"d0:50:99:f7:ee:15\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Management_d0_50_99_f7_ee_15"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Management\"].routeros_ip_dhcp_server_lease.self[\"dc:a6:32:06:69:9a\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Management_dc_a6_32_06_69_9a"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Management\"].routeros_ip_dhcp_server_lease.self[\"f4:1e:57:d1:75:94\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Management_f4_1e_57_d1_75_94"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Management\"].routeros_ip_dhcp_server_network.self",
+      "to": "routeros_ip_dhcp_server_network.base_dhcp_Management"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Management\"].routeros_ip_pool.self",
+      "to": "routeros_ip_pool.base_dhcp_Management"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Servers\"].routeros_ip_dhcp_server.self",
+      "to": "routeros_ip_dhcp_server.base_dhcp_Servers"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Servers\"].routeros_ip_dhcp_server_lease.self[\"d0:50:99:fe:51:b5\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Servers_d0_50_99_fe_51_b5"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Servers\"].routeros_ip_dhcp_server_network.self",
+      "to": "routeros_ip_dhcp_server_network.base_dhcp_Servers"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Servers\"].routeros_ip_pool.self",
+      "to": "routeros_ip_pool.base_dhcp_Servers"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Storage\"].routeros_ip_dhcp_server.self",
+      "to": "routeros_ip_dhcp_server.base_dhcp_Storage"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Storage\"].routeros_ip_dhcp_server_lease.self[\"74:56:3c:69:1e:30\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Storage_74_56_3c_69_1e_30"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Storage\"].routeros_ip_dhcp_server_network.self",
+      "to": "routeros_ip_dhcp_server_network.base_dhcp_Storage"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Storage\"].routeros_ip_pool.self",
+      "to": "routeros_ip_pool.base_dhcp_Storage"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Trusted\"].routeros_ip_dhcp_server.self",
+      "to": "routeros_ip_dhcp_server.base_dhcp_Trusted"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Trusted\"].routeros_ip_dhcp_server_lease.self[\"08:d1:f9:20:b1:c4\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Trusted_08_d1_f9_20_b1_c4"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Trusted\"].routeros_ip_dhcp_server_lease.self[\"10:ff:e0:8a:b8:cc\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Trusted_10_ff_e0_8a_b8_cc"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Trusted\"].routeros_ip_dhcp_server_lease.self[\"48:b0:2d:18:ec:cd\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Trusted_48_b0_2d_18_ec_cd"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Trusted\"].routeros_ip_dhcp_server_lease.self[\"bc:24:11:42:5b:fc\"]",
+      "to": "routeros_ip_dhcp_server_lease.base_dhcp_Trusted_bc_24_11_42_5b_fc"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Trusted\"].routeros_ip_dhcp_server_network.self",
+      "to": "routeros_ip_dhcp_server_network.base_dhcp_Trusted"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"Trusted\"].routeros_ip_pool.self",
+      "to": "routeros_ip_pool.base_dhcp_Trusted"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"ether7\"].routeros_ip_dhcp_server.self",
+      "to": "routeros_ip_dhcp_server.base_dhcp_ether7"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"ether7\"].routeros_ip_dhcp_server_network.self",
+      "to": "routeros_ip_dhcp_server_network.base_dhcp_ether7"
+    },
+    {
+      "from": "module.base.module.dhcp_server[\"ether7\"].routeros_ip_pool.self",
+      "to": "routeros_ip_pool.base_dhcp_ether7"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge.bridge",
+      "to": "routeros_interface_bridge.base"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_port.ethernet_ports[\"ether1\"]",
+      "to": "routeros_interface_bridge_port.base_ether1"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_port.ethernet_ports[\"ether2\"]",
+      "to": "routeros_interface_bridge_port.base_ether2"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_port.ethernet_ports[\"ether3\"]",
+      "to": "routeros_interface_bridge_port.base_ether3"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_port.ethernet_ports[\"ether4\"]",
+      "to": "routeros_interface_bridge_port.base_ether4"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_port.ethernet_ports[\"ether5\"]",
+      "to": "routeros_interface_bridge_port.base_ether5"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_port.ethernet_ports[\"ether6\"]",
+      "to": "routeros_interface_bridge_port.base_ether6"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_port.ethernet_ports[\"sfp-sfpplus1\"]",
+      "to": "routeros_interface_bridge_port.base_sfp-sfpplus1"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_vlan.bridge_vlans[\"10\"]",
+      "to": "routeros_interface_bridge_vlan.base_10"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_vlan.bridge_vlans[\"100\"]",
+      "to": "routeros_interface_bridge_vlan.base_100"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_vlan.bridge_vlans[\"101\"]",
+      "to": "routeros_interface_bridge_vlan.base_101"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_vlan.bridge_vlans[\"20\"]",
+      "to": "routeros_interface_bridge_vlan.base_20"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_vlan.bridge_vlans[\"40\"]",
+      "to": "routeros_interface_bridge_vlan.base_40"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_vlan.bridge_vlans[\"50\"]",
+      "to": "routeros_interface_bridge_vlan.base_50"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_vlan.bridge_vlans[\"51\"]",
+      "to": "routeros_interface_bridge_vlan.base_51"
+    },
+    {
+      "from": "module.base.routeros_interface_bridge_vlan.bridge_vlans[\"99\"]",
+      "to": "routeros_interface_bridge_vlan.base_99"
+    },
+    {
+      "from": "module.base.routeros_interface_ethernet.ethernet[\"ether1\"]",
+      "to": "routeros_interface_ethernet.base_ether1"
+    },
+    {
+      "from": "module.base.routeros_interface_ethernet.ethernet[\"ether2\"]",
+      "to": "routeros_interface_ethernet.base_ether2"
+    },
+    {
+      "from": "module.base.routeros_interface_ethernet.ethernet[\"ether3\"]",
+      "to": "routeros_interface_ethernet.base_ether3"
+    },
+    {
+      "from": "module.base.routeros_interface_ethernet.ethernet[\"ether4\"]",
+      "to": "routeros_interface_ethernet.base_ether4"
+    },
+    {
+      "from": "module.base.routeros_interface_ethernet.ethernet[\"ether5\"]",
+      "to": "routeros_interface_ethernet.base_ether5"
+    },
+    {
+      "from": "module.base.routeros_interface_ethernet.ethernet[\"ether6\"]",
+      "to": "routeros_interface_ethernet.base_ether6"
+    },
+    {
+      "from": "module.base.routeros_interface_ethernet.ethernet[\"ether7\"]",
+      "to": "routeros_interface_ethernet.base_ether7"
+    },
+    {
+      "from": "module.base.routeros_interface_ethernet.ethernet[\"ether8\"]",
+      "to": "routeros_interface_ethernet.base_ether8"
+    },
+    {
+      "from": "module.base.routeros_interface_ethernet.ethernet[\"sfp-sfpplus1\"]",
+      "to": "routeros_interface_ethernet.base_sfp-sfpplus1"
+    },
+    {
+      "from": "module.base.routeros_interface_list.lists[\"MANAGEMENT\"]",
+      "to": "routeros_interface_list.base_MANAGEMENT"
+    },
+    {
+      "from": "module.base.routeros_interface_list.lists[\"WAN\"]",
+      "to": "routeros_interface_list.base_WAN"
+    },
+    {
+      "from": "module.base.routeros_interface_list_member.lists_members[\"MANAGEMENT-Management\"]",
+      "to": "routeros_interface_list_member.base_MANAGEMENT-Management"
+    },
+    {
+      "from": "module.base.routeros_interface_list_member.lists_members[\"MANAGEMENT-ether7\"]",
+      "to": "routeros_interface_list_member.base_MANAGEMENT-ether7"
+    },
+    {
+      "from": "module.base.routeros_interface_list_member.lists_members[\"WAN-ether8\"]",
+      "to": "routeros_interface_list_member.base_WAN-ether8"
+    },
+    {
+      "from": "module.base.routeros_interface_vlan.vlans[\"Guest\"]",
+      "to": "routeros_interface_vlan.base_Guest"
+    },
+    {
+      "from": "module.base.routeros_interface_vlan.vlans[\"IotInternet\"]",
+      "to": "routeros_interface_vlan.base_IotInternet"
+    },
+    {
+      "from": "module.base.routeros_interface_vlan.vlans[\"IotLocal\"]",
+      "to": "routeros_interface_vlan.base_IotLocal"
+    },
+    {
+      "from": "module.base.routeros_interface_vlan.vlans[\"K3s\"]",
+      "to": "routeros_interface_vlan.base_K3s"
+    },
+    {
+      "from": "module.base.routeros_interface_vlan.vlans[\"Management\"]",
+      "to": "routeros_interface_vlan.base_Management"
+    },
+    {
+      "from": "module.base.routeros_interface_vlan.vlans[\"Servers\"]",
+      "to": "routeros_interface_vlan.base_Servers"
+    },
+    {
+      "from": "module.base.routeros_interface_vlan.vlans[\"Storage\"]",
+      "to": "routeros_interface_vlan.base_Storage"
+    },
+    {
+      "from": "module.base.routeros_interface_vlan.vlans[\"Trusted\"]",
+      "to": "routeros_interface_vlan.base_Trusted"
+    },
+    {
+      "from": "module.base.routeros_ip_address.addresses[\"Guest\"]",
+      "to": "routeros_ip_address.base_Guest"
+    },
+    {
+      "from": "module.base.routeros_ip_address.addresses[\"IotInternet\"]",
+      "to": "routeros_ip_address.base_IotInternet"
+    },
+    {
+      "from": "module.base.routeros_ip_address.addresses[\"IotLocal\"]",
+      "to": "routeros_ip_address.base_IotLocal"
+    },
+    {
+      "from": "module.base.routeros_ip_address.addresses[\"K3s\"]",
+      "to": "routeros_ip_address.base_K3s"
+    },
+    {
+      "from": "module.base.routeros_ip_address.addresses[\"Management\"]",
+      "to": "routeros_ip_address.base_Management"
+    },
+    {
+      "from": "module.base.routeros_ip_address.addresses[\"Servers\"]",
+      "to": "routeros_ip_address.base_Servers"
+    },
+    {
+      "from": "module.base.routeros_ip_address.addresses[\"Storage\"]",
+      "to": "routeros_ip_address.base_Storage"
+    },
+    {
+      "from": "module.base.routeros_ip_address.addresses[\"Trusted\"]",
+      "to": "routeros_ip_address.base_Trusted"
+    },
+    {
+      "from": "module.base.routeros_ip_address.addresses[\"ether7\"]",
+      "to": "routeros_ip_address.base_ether7"
+    },
+    {
+      "from": "module.base.routeros_ip_address.addresses[\"ether8\"]",
+      "to": "routeros_ip_address.base_ether8"
+    },
+    {
+      "from": "module.base.routeros_ip_dhcp_client.self[\"ether8\"]",
+      "to": "routeros_ip_dhcp_client.base_ether8"
+    },
+    {
+      "from": "module.base.routeros_ip_neighbor_discovery_settings.self",
+      "to": "routeros_ip_neighbor_discovery_settings.base"
+    },
+    {
+      "from": "module.base.routeros_ip_service.all",
+      "to": "routeros_ip_service.base_services"
+    },
+    {
+      "from": "module.base.routeros_ip_ssh_server.self",
+      "to": "routeros_ip_ssh_server.base"
+    },
+    {
+      "from": "module.base.routeros_ipv6_settings.disable",
+      "to": "routeros_ipv6_settings.base"
+    },
+    {
+      "from": "module.base.routeros_system_certificate.local-root-cert",
+      "to": "routeros_system_certificate.base_local_root_cert"
+    },
+    {
+      "from": "module.base.routeros_system_certificate.webfig",
+      "to": "routeros_system_certificate.base_webfig"
+    },
+    {
+      "from": "module.base.routeros_system_clock.timezone",
+      "to": "routeros_system_clock.base"
+    },
+    {
+      "from": "module.base.routeros_system_identity.identity",
+      "to": "routeros_system_identity.base"
+    },
+    {
+      "from": "module.base.routeros_system_ntp_client.client",
+      "to": "routeros_system_ntp_client.base"
+    },
+    {
+      "from": "module.base.routeros_system_ntp_server.server",
+      "to": "routeros_system_ntp_server.base"
+    },
+    {
+      "from": "module.base.routeros_system_user.users[\"admin\"]",
+      "to": "routeros_system_user.base_admin"
+    },
+    {
+      "from": "module.base.routeros_system_user.users[\"kid\"]",
+      "to": "routeros_system_user.base_kid"
+    },
+    {
+      "from": "module.base.routeros_system_user_sshkeys.users_keys[\"kid_0\"]",
+      "to": "routeros_system_user_sshkeys.base_kid_0"
+    },
+    {
+      "from": "module.base.routeros_system_user_sshkeys.users_keys[\"kid_1\"]",
+      "to": "routeros_system_user_sshkeys.base_kid_1"
+    },
+    {
+      "from": "module.base.routeros_tool_bandwidth_server.self",
+      "to": "routeros_tool_bandwidth_server.base"
+    },
+    {
+      "from": "module.base.routeros_tool_mac_server.self",
+      "to": "routeros_tool_mac_server.base"
+    },
+    {
+      "from": "module.base.routeros_tool_mac_server_winbox.self",
+      "to": "routeros_tool_mac_server_winbox.base"
     }
-  },
+  ],
   "output": {
     "ip_cloud_dns_name": {
       "precondition": [
@@ -450,11 +543,446 @@
     ]
   },
   "resource": {
+    "routeros_interface_bridge": [
+      {
+        "base": {
+          "admin_mac": "${try(local.base_bridge_macs[0], null)}",
+          "auto_mac": "${length(local.base_bridge_macs) == 0}",
+          "comment": "",
+          "ingress_filtering": true,
+          "name": "bridge1",
+          "vlan_filtering": true
+        }
+      }
+    ],
+    "routeros_interface_bridge_port": [
+      {
+        "base_ether1": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "comment": "k3s-prd-0",
+          "frame_types": "admit-all",
+          "interface": "ether1",
+          "pvid": 40
+        }
+      },
+      {
+        "base_ether2": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "comment": "switch",
+          "frame_types": "admit-only-untagged-and-priority-tagged",
+          "interface": "ether2",
+          "pvid": 99
+        }
+      },
+      {
+        "base_ether3": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "comment": "capxr1",
+          "frame_types": "admit-only-vlan-tagged",
+          "interface": "ether3"
+        }
+      },
+      {
+        "base_ether4": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "comment": "capxr0",
+          "frame_types": "admit-only-vlan-tagged",
+          "interface": "ether4"
+        }
+      },
+      {
+        "base_ether5": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "comment": "uzg-01",
+          "frame_types": "admit-only-untagged-and-priority-tagged",
+          "interface": "ether5",
+          "pvid": 50
+        }
+      },
+      {
+        "base_ether6": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "comment": "sma-inverter",
+          "frame_types": "admit-only-untagged-and-priority-tagged",
+          "interface": "ether6",
+          "pvid": 50
+        }
+      },
+      {
+        "base_sfp-sfpplus1": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "comment": "uplink to crs320",
+          "frame_types": "admit-only-vlan-tagged",
+          "interface": "sfp-sfpplus1"
+        }
+      }
+    ],
+    "routeros_interface_bridge_vlan": [
+      {
+        "base_10": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether3",
+            "ether4",
+            "sfp-sfpplus1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "10"
+          ]
+        }
+      },
+      {
+        "base_100": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether3",
+            "ether4",
+            "sfp-sfpplus1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "100"
+          ]
+        }
+      },
+      {
+        "base_101": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether3",
+            "ether4",
+            "sfp-sfpplus1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "101"
+          ]
+        }
+      },
+      {
+        "base_20": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether1",
+            "ether3",
+            "ether4",
+            "sfp-sfpplus1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "20"
+          ]
+        }
+      },
+      {
+        "base_40": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether3",
+            "ether4",
+            "sfp-sfpplus1"
+          ],
+          "untagged": [
+            "ether1"
+          ],
+          "vlan_ids": [
+            "40"
+          ]
+        }
+      },
+      {
+        "base_50": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether3",
+            "ether4",
+            "sfp-sfpplus1"
+          ],
+          "untagged": [
+            "ether5",
+            "ether6"
+          ],
+          "vlan_ids": [
+            "50"
+          ]
+        }
+      },
+      {
+        "base_51": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether3",
+            "ether4",
+            "sfp-sfpplus1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "51"
+          ]
+        }
+      },
+      {
+        "base_99": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether3",
+            "ether4",
+            "sfp-sfpplus1"
+          ],
+          "untagged": [
+            "ether2"
+          ],
+          "vlan_ids": [
+            "99"
+          ]
+        }
+      }
+    ],
+    "routeros_interface_ethernet": [
+      {
+        "base_ether1": {
+          "comment": "k3s-prd-0",
+          "factory_name": "ether1",
+          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether1\"]}",
+          "name": "ether1"
+        }
+      },
+      {
+        "base_ether2": {
+          "comment": "switch",
+          "factory_name": "ether2",
+          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether2\"]}",
+          "name": "ether2"
+        }
+      },
+      {
+        "base_ether3": {
+          "comment": "capxr1",
+          "factory_name": "ether3",
+          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether3\"]}",
+          "name": "ether3"
+        }
+      },
+      {
+        "base_ether4": {
+          "comment": "capxr0",
+          "factory_name": "ether4",
+          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether4\"]}",
+          "name": "ether4"
+        }
+      },
+      {
+        "base_ether5": {
+          "comment": "uzg-01",
+          "factory_name": "ether5",
+          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether5\"]}",
+          "name": "ether5"
+        }
+      },
+      {
+        "base_ether6": {
+          "comment": "sma-inverter",
+          "factory_name": "ether6",
+          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether6\"]}",
+          "name": "ether6"
+        }
+      },
+      {
+        "base_ether7": {
+          "comment": "oob",
+          "factory_name": "ether7",
+          "name": "ether7"
+        }
+      },
+      {
+        "base_ether8": {
+          "comment": "wan",
+          "factory_name": "ether8",
+          "name": "ether8"
+        }
+      },
+      {
+        "base_sfp-sfpplus1": {
+          "comment": "uplink to crs320",
+          "factory_name": "sfp-sfpplus1",
+          "l2mtu": "${local.base_ethernet_max_l2mtu[\"sfp-sfpplus1\"]}",
+          "name": "sfp-sfpplus1"
+        }
+      }
+    ],
+    "routeros_interface_list": [
+      {
+        "base_MANAGEMENT": {
+          "name": "MANAGEMENT"
+        }
+      },
+      {
+        "base_WAN": {
+          "name": "WAN"
+        }
+      }
+    ],
     "routeros_interface_list_member": [
+      {
+        "base_MANAGEMENT-Management": {
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT",
+            "routeros_interface_list.base_WAN",
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "Management",
+          "list": "MANAGEMENT"
+        }
+      },
+      {
+        "base_MANAGEMENT-ether7": {
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT",
+            "routeros_interface_list.base_WAN",
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "ether7",
+          "list": "MANAGEMENT"
+        }
+      },
+      {
+        "base_WAN-ether8": {
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT",
+            "routeros_interface_list.base_WAN",
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "ether8",
+          "list": "WAN"
+        }
+      },
       {
         "wireguard": {
           "interface": "${routeros_interface_wireguard.wireguard.name}",
           "list": "MANAGEMENT"
+        }
+      }
+    ],
+    "routeros_interface_vlan": [
+      {
+        "base_Guest": {
+          "interface": "${routeros_interface_bridge.base.name}",
+          "mtu": "1500",
+          "name": "Guest",
+          "vlan_id": 101
+        }
+      },
+      {
+        "base_IotInternet": {
+          "interface": "${routeros_interface_bridge.base.name}",
+          "mtu": "1500",
+          "name": "IotInternet",
+          "vlan_id": 51
+        }
+      },
+      {
+        "base_IotLocal": {
+          "interface": "${routeros_interface_bridge.base.name}",
+          "mtu": "1500",
+          "name": "IotLocal",
+          "vlan_id": 50
+        }
+      },
+      {
+        "base_K3s": {
+          "interface": "${routeros_interface_bridge.base.name}",
+          "mtu": "1500",
+          "name": "K3s",
+          "vlan_id": 40
+        }
+      },
+      {
+        "base_Management": {
+          "interface": "${routeros_interface_bridge.base.name}",
+          "mtu": "1500",
+          "name": "Management",
+          "vlan_id": 99
+        }
+      },
+      {
+        "base_Servers": {
+          "interface": "${routeros_interface_bridge.base.name}",
+          "mtu": "1500",
+          "name": "Servers",
+          "vlan_id": 10
+        }
+      },
+      {
+        "base_Storage": {
+          "interface": "${routeros_interface_bridge.base.name}",
+          "mtu": "9000",
+          "name": "Storage",
+          "vlan_id": 20
+        }
+      },
+      {
+        "base_Trusted": {
+          "interface": "${routeros_interface_bridge.base.name}",
+          "mtu": "1500",
+          "name": "Trusted",
+          "vlan_id": 100
         }
       }
     ],
@@ -482,6 +1010,256 @@
     ],
     "routeros_ip_address": [
       {
+        "base_Guest": {
+          "address": "10.0.101.1/24",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "Guest"
+        }
+      },
+      {
+        "base_IotInternet": {
+          "address": "10.0.51.1/24",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "IotInternet"
+        }
+      },
+      {
+        "base_IotLocal": {
+          "address": "10.0.50.1/24",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "IotLocal"
+        }
+      },
+      {
+        "base_K3s": {
+          "address": "10.0.40.1/24",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "K3s"
+        }
+      },
+      {
+        "base_Management": {
+          "address": "10.99.0.1/16",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "Management"
+        }
+      },
+      {
+        "base_Servers": {
+          "address": "10.0.10.1/24",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "Servers"
+        }
+      },
+      {
+        "base_Storage": {
+          "address": "10.0.20.1/24",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "Storage"
+        }
+      },
+      {
+        "base_Trusted": {
+          "address": "10.0.100.1/24",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "Trusted"
+        }
+      },
+      {
+        "base_ether7": {
+          "address": "192.168.88.1/24",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "ether7"
+        }
+      },
+      {
+        "base_ether8": {
+          "address": "192.168.100.2/24",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Storage",
+            "routeros_interface_vlan.base_Trusted"
+          ],
+          "interface": "ether8"
+        }
+      },
+      {
         "wireguard": {
           "address": "10.0.90.1/24",
           "interface": "${routeros_interface_wireguard.wireguard.name}"
@@ -493,6 +1271,680 @@
         "wireguard": {
           "ddns_enabled": "yes",
           "update_time": "false"
+        }
+      }
+    ],
+    "routeros_ip_dhcp_client": [
+      {
+        "base_ether8": {
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_ethernet.base_ether3",
+            "routeros_interface_ethernet.base_ether4",
+            "routeros_interface_ethernet.base_ether5",
+            "routeros_interface_ethernet.base_ether6",
+            "routeros_interface_ethernet.base_ether7",
+            "routeros_interface_ethernet.base_ether8",
+            "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_bridge.base"
+          ],
+          "interface": "ether8",
+          "use_peer_dns": false,
+          "use_peer_ntp": true
+        }
+      }
+    ],
+    "routeros_ip_dhcp_server": [
+      {
+        "base_dhcp_Guest": {
+          "address_pool": "${routeros_ip_pool.base_dhcp_Guest.name}",
+          "client_mac_limit": 1,
+          "comment": "Guest DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "interface": "Guest",
+          "lease_time": "1d",
+          "name": "Guest"
+        }
+      },
+      {
+        "base_dhcp_IotInternet": {
+          "address_pool": "${routeros_ip_pool.base_dhcp_IotInternet.name}",
+          "client_mac_limit": 1,
+          "comment": "IotInternet DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "interface": "IotInternet",
+          "lease_time": "1d",
+          "name": "IotInternet"
+        }
+      },
+      {
+        "base_dhcp_IotLocal": {
+          "address_pool": "${routeros_ip_pool.base_dhcp_IotLocal.name}",
+          "client_mac_limit": 1,
+          "comment": "IotLocal DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "interface": "IotLocal",
+          "lease_time": "1d",
+          "name": "IotLocal"
+        }
+      },
+      {
+        "base_dhcp_K3s": {
+          "address_pool": "${routeros_ip_pool.base_dhcp_K3s.name}",
+          "client_mac_limit": 1,
+          "comment": "K3s DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "interface": "K3s",
+          "lease_time": "1d",
+          "name": "K3s"
+        }
+      },
+      {
+        "base_dhcp_Management": {
+          "address_pool": "${routeros_ip_pool.base_dhcp_Management.name}",
+          "client_mac_limit": 1,
+          "comment": "Management DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "interface": "Management",
+          "lease_time": "1d",
+          "name": "Management"
+        }
+      },
+      {
+        "base_dhcp_Servers": {
+          "address_pool": "${routeros_ip_pool.base_dhcp_Servers.name}",
+          "client_mac_limit": 1,
+          "comment": "Servers DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "interface": "Servers",
+          "lease_time": "1d",
+          "name": "Servers"
+        }
+      },
+      {
+        "base_dhcp_Storage": {
+          "address_pool": "${routeros_ip_pool.base_dhcp_Storage.name}",
+          "client_mac_limit": 1,
+          "comment": "Storage DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "interface": "Storage",
+          "lease_time": "1d",
+          "name": "Storage"
+        }
+      },
+      {
+        "base_dhcp_Trusted": {
+          "address_pool": "${routeros_ip_pool.base_dhcp_Trusted.name}",
+          "client_mac_limit": 1,
+          "comment": "Trusted DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "interface": "Trusted",
+          "lease_time": "1d",
+          "name": "Trusted"
+        }
+      },
+      {
+        "base_dhcp_ether7": {
+          "address_pool": "${routeros_ip_pool.base_dhcp_ether7.name}",
+          "client_mac_limit": 1,
+          "comment": "ether7 DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "interface": "ether7",
+          "lease_time": "1d",
+          "name": "ether7"
+        }
+      }
+    ],
+    "routeros_ip_dhcp_server_lease": [
+      {
+        "base_dhcp_Guest_ae_60_59_b8_1a_a9": {
+          "address": "10.0.101.50",
+          "comment": "mbp",
+          "mac_address": "ae:60:59:b8:1a:a9",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Guest.name}"
+        }
+      },
+      {
+        "base_dhcp_IotInternet_40_fd_f3_6c_c0_ba": {
+          "address": "10.0.51.20",
+          "comment": "coreelec",
+          "mac_address": "40:fd:f3:6c:c0:ba",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotInternet.name}"
+        }
+      },
+      {
+        "base_dhcp_IotInternet_70_c9_32_4e_21_7d": {
+          "address": "10.0.51.31",
+          "comment": "dreame_vacuum_r2465a",
+          "mac_address": "70:c9:32:4e:21:7d",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotInternet.name}"
+        }
+      },
+      {
+        "base_dhcp_IotInternet_b0_4a_39_98_1c_cb": {
+          "address": "10.0.51.30",
+          "comment": "roborock-vacuum-a38",
+          "mac_address": "b0:4a:39:98:1c:cb",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotInternet.name}"
+        }
+      },
+      {
+        "base_dhcp_IotLocal_68_fe_71_a7_bb_e7": {
+          "address": "10.0.50.41",
+          "comment": "sma-inverter",
+          "mac_address": "68:fe:71:a7:bb:e7",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotLocal.name}"
+        }
+      },
+      {
+        "base_dhcp_IotLocal_78_21_84_6d_37_63": {
+          "address": "10.0.50.40",
+          "comment": "uzg-01",
+          "mac_address": "78:21:84:6d:37:63",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotLocal.name}"
+        }
+      },
+      {
+        "base_dhcp_IotLocal_88_12_ac_04_36_44": {
+          "address": "10.0.50.30",
+          "comment": "Somfy Box",
+          "mac_address": "88:12:ac:04:36:44",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotLocal.name}"
+        }
+      },
+      {
+        "base_dhcp_IotLocal_8c_a9_6f_33_3e_2c": {
+          "address": "10.0.50.21",
+          "comment": "denon",
+          "mac_address": "8c:a9:6f:33:3e:2c",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotLocal.name}"
+        }
+      },
+      {
+        "base_dhcp_IotLocal_e0_01_c7_e4_e0_f3": {
+          "address": "10.0.50.11",
+          "comment": "litters camera",
+          "mac_address": "e0:01:c7:e4:e0:f3",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotLocal.name}"
+        }
+      },
+      {
+        "base_dhcp_IotLocal_ec_71_db_26_a9_37": {
+          "address": "10.0.50.10",
+          "comment": "doorbell",
+          "mac_address": "ec:71:db:26:a9:37",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotLocal.name}"
+        }
+      },
+      {
+        "base_dhcp_IotLocal_f0_86_20_10_84_18": {
+          "address": "10.0.50.20",
+          "comment": "LGwebOSTV",
+          "mac_address": "f0:86:20:10:84:18",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotLocal.name}"
+        }
+      },
+      {
+        "base_dhcp_K3s_74_56_3c_69_1e_30": {
+          "address": "10.0.40.40",
+          "comment": "k3s-prd-0",
+          "mac_address": "74:56:3c:69:1e:30",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_K3s.name}"
+        }
+      },
+      {
+        "base_dhcp_Management_10_ff_e0_8a_b8_cc": {
+          "address": "10.99.0.20",
+          "comment": "vulkan",
+          "mac_address": "10:ff:e0:8a:b8:cc",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Management.name}"
+        }
+      },
+      {
+        "base_dhcp_Management_48_a9_8a_ba_2a_6e": {
+          "address": "10.99.0.11",
+          "comment": "capxr1",
+          "mac_address": "48:a9:8a:ba:2a:6e",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Management.name}"
+        }
+      },
+      {
+        "base_dhcp_Management_48_a9_8a_cc_6d_62": {
+          "address": "10.99.0.10",
+          "comment": "capxr0",
+          "mac_address": "48:a9:8a:cc:6d:62",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Management.name}"
+        }
+      },
+      {
+        "base_dhcp_Management_d0_50_99_f7_ee_15": {
+          "address": "10.99.10.11",
+          "comment": "node1-ipmi",
+          "mac_address": "d0:50:99:f7:ee:15",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Management.name}"
+        }
+      },
+      {
+        "base_dhcp_Management_dc_a6_32_06_69_9a": {
+          "address": "10.99.10.10",
+          "comment": "pikvm",
+          "mac_address": "dc:a6:32:06:69:9a",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Management.name}"
+        }
+      },
+      {
+        "base_dhcp_Management_f4_1e_57_d1_75_94": {
+          "address": "10.99.0.2",
+          "comment": "crs320",
+          "mac_address": "f4:1e:57:d1:75:94",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Management.name}"
+        }
+      },
+      {
+        "base_dhcp_Servers_d0_50_99_fe_51_b5": {
+          "address": "10.0.10.11",
+          "comment": "node1",
+          "mac_address": "d0:50:99:fe:51:b5",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Servers.name}"
+        }
+      },
+      {
+        "base_dhcp_Storage_74_56_3c_69_1e_30": {
+          "address": "10.0.20.40",
+          "comment": "k3s-prd-0",
+          "mac_address": "74:56:3c:69:1e:30",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Storage.name}"
+        }
+      },
+      {
+        "base_dhcp_Trusted_08_d1_f9_20_b1_c4": {
+          "address": "10.0.100.108",
+          "comment": "everything-presence-lite-20b1c4",
+          "mac_address": "08:d1:f9:20:b1:c4",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Trusted.name}"
+        }
+      },
+      {
+        "base_dhcp_Trusted_10_ff_e0_8a_b8_cc": {
+          "address": "10.0.100.20",
+          "comment": "vulkan",
+          "mac_address": "10:ff:e0:8a:b8:cc",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Trusted.name}"
+        }
+      },
+      {
+        "base_dhcp_Trusted_48_b0_2d_18_ec_cd": {
+          "address": "10.0.100.212",
+          "comment": "shield",
+          "mac_address": "48:b0:2d:18:ec:cd",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Trusted.name}"
+        }
+      },
+      {
+        "base_dhcp_Trusted_bc_24_11_42_5b_fc": {
+          "address": "10.0.100.137",
+          "comment": "prtsrv",
+          "mac_address": "bc:24:11:42:5b:fc",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Trusted.name}"
+        }
+      }
+    ],
+    "routeros_ip_dhcp_server_network": [
+      {
+        "base_dhcp_Guest": {
+          "address": "10.0.101.0/24",
+          "comment": "Guest DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dns_none": false,
+          "dns_server": [
+            "9.9.9.9",
+            "149.112.112.112"
+          ],
+          "domain": "iot.home.kidibox.net",
+          "gateway": "10.0.101.1",
+          "ntp_server": [
+            "162.159.200.1",
+            "162.159.200.123"
+          ]
+        }
+      },
+      {
+        "base_dhcp_IotInternet": {
+          "address": "10.0.51.0/24",
+          "comment": "IotInternet DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dns_none": false,
+          "dns_server": [
+            "10.0.51.1"
+          ],
+          "domain": "iot-internet.home.kidibox.net",
+          "gateway": "10.0.51.1",
+          "ntp_server": [
+            "162.159.200.1",
+            "162.159.200.123"
+          ]
+        }
+      },
+      {
+        "base_dhcp_IotLocal": {
+          "address": "10.0.50.0/24",
+          "comment": "IotLocal DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dns_none": false,
+          "dns_server": [
+            "10.0.50.1"
+          ],
+          "domain": "iot-local.home.kidibox.net",
+          "gateway": "10.0.50.1",
+          "ntp_server": [
+            "10.0.50.1"
+          ]
+        }
+      },
+      {
+        "base_dhcp_K3s": {
+          "address": "10.0.40.0/24",
+          "comment": "K3s DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dns_none": false,
+          "dns_server": [
+            "10.0.40.1"
+          ],
+          "domain": "k3s.home.kidibox.net",
+          "gateway": "10.0.40.1",
+          "ntp_server": [
+            "10.0.40.1"
+          ]
+        }
+      },
+      {
+        "base_dhcp_Management": {
+          "address": "10.99.0.0/16",
+          "comment": "Management DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dns_none": false,
+          "dns_server": [
+            "10.99.0.1"
+          ],
+          "domain": "mgmt.home.kidibox.net",
+          "gateway": "10.99.0.1",
+          "ntp_server": [
+            "10.99.0.1"
+          ]
+        }
+      },
+      {
+        "base_dhcp_Servers": {
+          "address": "10.0.10.0/24",
+          "comment": "Servers DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dns_none": false,
+          "dns_server": [
+            "10.0.10.1"
+          ],
+          "domain": "srv.home.kidibox.net",
+          "gateway": "10.0.10.1",
+          "ntp_server": [
+            "10.0.10.1"
+          ]
+        }
+      },
+      {
+        "base_dhcp_Storage": {
+          "address": "10.0.20.0/24",
+          "comment": "Storage DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dns_none": false,
+          "dns_server": [
+            "10.0.20.1"
+          ],
+          "domain": "storage.home.kidibox.net",
+          "gateway": "10.0.20.1",
+          "ntp_server": [
+            "10.0.20.1"
+          ]
+        }
+      },
+      {
+        "base_dhcp_Trusted": {
+          "address": "10.0.100.0/24",
+          "comment": "Trusted DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dns_none": false,
+          "dns_server": [
+            "10.0.100.1"
+          ],
+          "domain": "lan.home.kidibox.net",
+          "gateway": "10.0.100.1",
+          "ntp_server": [
+            "10.0.100.1"
+          ]
+        }
+      },
+      {
+        "base_dhcp_ether7": {
+          "address": "192.168.88.0/24",
+          "comment": "ether7 DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "dns_none": true,
+          "dns_server": []
         }
       }
     ],
@@ -2569,6 +4021,236 @@
         }
       }
     ],
+    "routeros_ip_neighbor_discovery_settings": [
+      {
+        "base": {
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT",
+            "routeros_interface_list.base_WAN"
+          ],
+          "discover_interface_list": "MANAGEMENT"
+        }
+      }
+    ],
+    "routeros_ip_pool": [
+      {
+        "base_dhcp_Guest": {
+          "comment": "Guest DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "name": "Guest-dhcp-pool",
+          "ranges": [
+            "${cidrhost(\"10.0.101.0/24\", 200)}-${cidrhost(\"10.0.101.0/24\", 254)}"
+          ]
+        }
+      },
+      {
+        "base_dhcp_IotInternet": {
+          "comment": "IotInternet DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "name": "IotInternet-dhcp-pool",
+          "ranges": [
+            "${cidrhost(\"10.0.51.0/24\", 200)}-${cidrhost(\"10.0.51.0/24\", 254)}"
+          ]
+        }
+      },
+      {
+        "base_dhcp_IotLocal": {
+          "comment": "IotLocal DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "name": "IotLocal-dhcp-pool",
+          "ranges": [
+            "${cidrhost(\"10.0.50.0/24\", 200)}-${cidrhost(\"10.0.50.0/24\", 254)}"
+          ]
+        }
+      },
+      {
+        "base_dhcp_K3s": {
+          "comment": "K3s DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "name": "K3s-dhcp-pool",
+          "ranges": [
+            "${cidrhost(\"10.0.40.0/24\", 200)}-${cidrhost(\"10.0.40.0/24\", 254)}"
+          ]
+        }
+      },
+      {
+        "base_dhcp_Management": {
+          "comment": "Management DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "name": "Management-dhcp-pool",
+          "ranges": [
+            "${cidrhost(\"10.99.0.0/16\", 200)}-${cidrhost(\"10.99.0.0/16\", 254)}"
+          ]
+        }
+      },
+      {
+        "base_dhcp_Servers": {
+          "comment": "Servers DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "name": "Servers-dhcp-pool",
+          "ranges": [
+            "${cidrhost(\"10.0.10.0/24\", 200)}-${cidrhost(\"10.0.10.0/24\", 254)}"
+          ]
+        }
+      },
+      {
+        "base_dhcp_Storage": {
+          "comment": "Storage DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "name": "Storage-dhcp-pool",
+          "ranges": [
+            "${cidrhost(\"10.0.20.0/24\", 200)}-${cidrhost(\"10.0.20.0/24\", 254)}"
+          ]
+        }
+      },
+      {
+        "base_dhcp_Trusted": {
+          "comment": "Trusted DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "name": "Trusted-dhcp-pool",
+          "ranges": [
+            "${cidrhost(\"10.0.100.0/24\", 200)}-${cidrhost(\"10.0.100.0/24\", 254)}"
+          ]
+        }
+      },
+      {
+        "base_dhcp_ether7": {
+          "comment": "ether7 DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base_Guest",
+            "routeros_ip_address.base_IotInternet",
+            "routeros_ip_address.base_IotLocal",
+            "routeros_ip_address.base_K3s",
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_Servers",
+            "routeros_ip_address.base_Storage",
+            "routeros_ip_address.base_Trusted",
+            "routeros_ip_address.base_ether7",
+            "routeros_ip_address.base_ether8"
+          ],
+          "name": "ether7-dhcp-pool",
+          "ranges": [
+            "${cidrhost(\"192.168.88.0/24\", 200)}-${cidrhost(\"192.168.88.0/24\", 254)}"
+          ]
+        }
+      }
+    ],
+    "routeros_ip_service": [
+      {
+        "base_services": {
+          "address": "0.0.0.0/0",
+          "certificate": "${contains([\"api-ssl\",\"www-ssl\"], each.key) ? routeros_system_certificate.base_webfig.name : null}",
+          "disabled": "${!contains([\"api-ssl\",\"www-ssl\",\"ssh\",\"winbox\"], each.key)}",
+          "for_each": "${{ for svc in data.routeros_ip_services.base.services : svc.name => svc if svc.name != \"reverse-proxy\" }}",
+          "numbers": "${each.key}",
+          "port": "${each.value.port}",
+          "tls_version": "${contains([\"api-ssl\",\"www-ssl\"], each.key) ? \"only-1.2\" : null}"
+        }
+      }
+    ],
+    "routeros_ip_ssh_server": [
+      {
+        "base": {
+          "host_key_type": "ed25519",
+          "strong_crypto": true
+        }
+      }
+    ],
+    "routeros_ipv6_settings": [
+      {
+        "base": {
+          "disable_ipv6": true
+        }
+      }
+    ],
     "routeros_move_items": [
       {
         "firewall": {
@@ -2717,6 +4399,155 @@
           "cake_rtt_scheme": "regional",
           "kind": "cake",
           "name": "cake-tx"
+        }
+      }
+    ],
+    "routeros_system_certificate": [
+      {
+        "base_local_root_cert": {
+          "common_name": "local-root-cert",
+          "key_size": "prime256v1",
+          "key_usage": [
+            "key-cert-sign",
+            "crl-sign"
+          ],
+          "name": "local-root-cert",
+          "sign": [
+            {}
+          ],
+          "trusted": true
+        }
+      },
+      {
+        "base_webfig": {
+          "common_name": "webfig",
+          "country": "BE",
+          "days_valid": 3650,
+          "key_size": "prime256v1",
+          "key_usage": [
+            "key-cert-sign",
+            "crl-sign",
+            "digital-signature",
+            "key-agreement",
+            "tls-server"
+          ],
+          "lifecycle": {
+            "ignore_changes": [
+              "name"
+            ]
+          },
+          "locality": "BRU",
+          "name": "webfig-${timestamp()}",
+          "organization": "kidibox.net",
+          "sign": [
+            {
+              "ca": "${routeros_system_certificate.base_local_root_cert.name}"
+            }
+          ],
+          "subject_alt_name": "DNS:rb5009,DNS:rb5009.kidibox.net,IP:10.99.0.1,IP:192.168.88.1",
+          "trusted": true,
+          "unit": "home"
+        }
+      }
+    ],
+    "routeros_system_clock": [
+      {
+        "base": {
+          "time_zone_autodetect": false,
+          "time_zone_name": "Europe/Brussels"
+        }
+      }
+    ],
+    "routeros_system_identity": [
+      {
+        "base": {
+          "name": "rb5009"
+        }
+      }
+    ],
+    "routeros_system_ntp_client": [
+      {
+        "base": {
+          "enabled": true,
+          "mode": "unicast",
+          "servers": [
+            "time.cloudflare.com"
+          ]
+        }
+      }
+    ],
+    "routeros_system_ntp_server": [
+      {
+        "base": {
+          "enabled": true
+        }
+      }
+    ],
+    "routeros_system_user": [
+      {
+        "base_admin": {
+          "depends_on": [],
+          "disabled": true,
+          "group": "full",
+          "lifecycle": {
+            "prevent_destroy": true
+          },
+          "name": "admin"
+        }
+      },
+      {
+        "base_kid": {
+          "depends_on": [],
+          "disabled": false,
+          "group": "full",
+          "lifecycle": {
+            "prevent_destroy": true
+          },
+          "name": "kid",
+          "password": "${data.onepassword_item.base_user_kid.password}"
+        }
+      }
+    ],
+    "routeros_system_user_sshkeys": [
+      {
+        "base_kid_0": {
+          "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcnmLrPeTJeKsasfU0qn4sP4lBNeOUgRG4iZDS8nyEo kid@vulkan",
+          "user": "${routeros_system_user.base_kid.name}"
+        }
+      },
+      {
+        "base_kid_1": {
+          "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHIM3nsk3HxvEcplSqwynh9V2NzlYdI10mrR746SiJZb kid@fw13",
+          "user": "${routeros_system_user.base_kid.name}"
+        }
+      }
+    ],
+    "routeros_tool_bandwidth_server": [
+      {
+        "base": {
+          "enabled": false
+        }
+      }
+    ],
+    "routeros_tool_mac_server": [
+      {
+        "base": {
+          "allowed_interface_list": "MANAGEMENT",
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT",
+            "routeros_interface_list.base_WAN"
+          ]
+        }
+      }
+    ],
+    "routeros_tool_mac_server_winbox": [
+      {
+        "base": {
+          "allowed_interface_list": "MANAGEMENT",
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT",
+            "routeros_interface_list.base_WAN"
+          ]
         }
       }
     ],

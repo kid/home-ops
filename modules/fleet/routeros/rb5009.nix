@@ -22,9 +22,8 @@ let
   allVlanIds = rosLib.allVlanIds networks;
   routedNetworks = lib.filterAttrs (_: net: net.routed) networks;
 
-  # Every ros-* stack needs its own onepassword provider auth — the routeros
-  # provider connects as whichever fleet user op_item_routeros names
-  # (currently kid, not admin; vault "home-ops", mirrors the K8s
+  # Every RouterOS stack logs in as whichever fleet user op_item_routeros
+  # names (currently kid, not admin; vault "home-ops", mirrors the K8s
   # ClusterSecretStore convention).
   commonInputs = {
     hostname = "rb5009";
