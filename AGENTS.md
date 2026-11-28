@@ -57,7 +57,7 @@ flowchart LR
 | `charts/<org>/<chart>/default.nix` | Helm chart pins `{ repo; chart; version; chartHash; }`. The charts themselves are not vendored |
 | `manifests/prd/` | **Generated** nixidy output, written as `<app>/<Kind>-<name>.yaml` |
 | `tf-stacks/<env>/k3s/main.tf.json` | **Generated** tofu root module of a cluster, from its aspects' `tofu` content |
-| `tf-stacks/routeros/<device>/main.tf.json` | **Generated** tofu root module of a RouterOS device. Phase 1 of its port: most aspects still call `kid/terragrunt-infra-catalog`'s `ros-*` modules |
+| `tf-stacks/routeros/<device>/main.tf.json` | **Generated** tofu root module of a RouterOS device, from `modules/aspects/routeros/*.nix` and the device's `routerosInputs` |
 | `tf-stacks/<name>/main.tf.json` | **Generated** tofu root module of a named stack (`den.tofuStacks.<name>`, e.g. `cloudflare`) |
 | `secrets/` | SOPS files: `hosts/<host>/ssh_host_ed25519_key.*`, `clusters/prd/*.sops`, `cloudflare.sops.yaml` |
 | `tests/integration/` | NixOS VM tests (`k3s.nix`, `impermanence.nix`) |
@@ -127,7 +127,6 @@ To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhe
 - `modules/flake/formatter.nix`, `git-hooks.nix`, `devshell.nix`, `charts.nix`, `colmena.nix`, `images.nix`, `integration-tests.nix`, `nixos-checks.nix`, `sops-config.nix`.
 - `modules/den/batteries/tofu/`: the `tofu` class, tofunix and its provider pins (`_providers.nix`, rehashed by `rehash-changed-pins`); defines the `tofu-<key>` apps, `checks.tofu` and the flake-file write hook that makes `write-flake` write each `main.tf.json` (x86_64-linux only: tofunix builds provider schemas at eval time). Inspect an evaluated stack at `tofuStacks.<key>.config.final` (the root module) or `.config.resource.<type>.<name>`, `<key>` being its dir under `tf-stacks/`, dashed (`prd-k3s`, `routeros-rb5009`, `cloudflare`).
 - `modules/den/schema/tofuStacks.nix` and `modules/fleet/stacks/*.nix`: named stacks (`den.tofuStacks.<name>`), for resources no cluster or device owns. A stack's `tofu` content comes from `den.aspects.<name>` and its includes.
-- `modules/aspects/routeros/_lib.nix`: `catalogModule`, the `module` block calling a release (`<name>/v<version>` tag) of a private `kid/terragrunt-infra-catalog` module, passing only the inputs it declares.
 - `.renovaterc.json5` and `.renovate/org-inherited-config.json5`: automerge rules, groups, and `postUpgradeTasks`. Renovate runs in-cluster from `modules/aspects/kubernetes/renovate`.
 - `secretspec.toml`: credentials pulled from 1Password (`CLOUDFLARE_API_TOKEN`, `OP_SERVICE_ACCOUNT_TOKEN`, MCP tokens).
 - `charts/README.md`: workflow for chart pins.

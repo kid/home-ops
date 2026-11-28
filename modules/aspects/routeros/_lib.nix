@@ -7,8 +7,8 @@
   allVlanIds =
     networks: networks |> lib.mapAttrsToList (_: net: net.vlanId) |> lib.sort (a: b: a < b);
 
-  # Matches terragrunt-infra-catalog's ros-base module `vlans` variable
-  # object shape (name, vlan_id, mtu?, interface_lists?).
+  # routerosInputs.base's `vlans` entries (name, vlan_id, mtu?,
+  # interface_lists?), read by modules/aspects/routeros/base.nix.
   toVlanInput =
     net:
     {
@@ -18,7 +18,7 @@
     // lib.optionalAttrs (net.mtu != null) { inherit (net) mtu; }
     // lib.optionalAttrs (net.interfaceLists != [ ]) { interface_lists = net.interfaceLists; };
 
-  # terragrunt-infra-catalog's ros-firewall module `vlans` variable — address
+  # routerosInputs.firewall's `vlans` entries — address
   # is the router's own IP on this VLAN (host 1, same as rb5009.nix's own
   # ip_addresses), used to scope firewall's per-VLAN self-access rules
   # instead of querying the live device for it.
@@ -29,14 +29,12 @@
   };
 
   # Groups every den.devices interface by network and reshapes each into the
-  # dhcp_static_leases Terraform shape ({name, mac, address}) — den.devices
-  # already resolves `address` itself (modules/den/schema/devices.nix), no
-  # cidrLib needed here. Keyed the same way dhcp_servers already is
-  # (network's own .name) — Terraform's ros-dhcp-server module does
-  # `lookup(var.dhcp_static_leases, each.key, [])`, so the keys must match.
-  # Safe regardless of den.devices' attrset-iteration order: RouterOS lease
-  # resources are keyed by MAC address, not list position
-  # (terragrunt-infra-catalog's ros-dhcp-server/main.tofu).
+  # dhcp_static_leases shape ({name, mac, address}) — den.devices already
+  # resolves `address` itself (modules/den/schema/devices.nix), no cidrLib
+  # needed here. Keyed the same way dhcp_servers already is (network's own
+  # .name), which base.nix matches them on. Safe regardless of den.devices'
+  # attrset-iteration order: RouterOS lease resources are keyed by MAC
+  # address, not list position.
   staticLeasesByNetwork =
     devices:
     devices
@@ -51,8 +49,7 @@
     |> lib.groupBy (i: i.network)
     |> lib.mapAttrs (_: map (i: removeAttrs i [ "network" ]));
 
-  # Inputs every RouterOS stack shares; catalogModule passes each module only
-  # the ones it declares.
+  # Inputs every RouterOS stack shares; each aspect reads the ones it uses.
   sharedInputs = {
     bridge_name = "bridge1";
     dns_upstream_servers = [
@@ -63,20 +60,4 @@
     wan_interface_list = "WAN";
     op_vault = "home-ops";
   };
-
-  # A `module` block calling release `version` of the private
-  # kid/terragrunt-infra-catalog module `name`, with the `inputs` among its
-  # declared `variables`: a module argument the module doesn't declare fails
-  # tofu, unlike a Terragrunt input.
-  catalogModule =
-    {
-      name,
-      version,
-      variables,
-      inputs,
-    }:
-    {
-      source = "git::git@github.com:kid/terragrunt-infra-catalog.git//modules/${name}?ref=${name}/v${version}";
-    }
-    // lib.getAttrs (lib.intersectLists variables (builtins.attrNames inputs)) inputs;
 }

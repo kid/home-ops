@@ -91,9 +91,9 @@ in
               tagged = allVlanIds;
             };
             ether1 = {
-              # NB: "command" is not a field terragrunt-infra-catalog's ros-base
-              # module ethernet_interfaces variable declares (it wants "comment")
-              # — the module silently ignores it. Intentional, not a bug to fix.
+              # NB: "command" is not a field modules/aspects/routeros/base.nix
+              # reads (it wants "comment"), so it's ignored. Intentional, not a
+              # bug to fix.
               command = "vulkan";
               untagged = networks.Trusted.vlanId;
               tagged = [ networks.Management.vlanId ];
