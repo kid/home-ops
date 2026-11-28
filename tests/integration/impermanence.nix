@@ -79,14 +79,12 @@ let
         imp = {
           # Only a test node, not a nixosConfigurations output.
           intoAttr = [ ];
-          environment = "prd";
           # installTest swaps in the test VM's own disks.
           settings.disk.zfs.device = "/dev/disk/by-id/fixture";
         };
 
         impb = {
           intoAttr = [ ];
-          environment = "prd";
           settings.disk.btrfs = {
             device = "/dev/disk/by-id/fixture";
             subvolumePrefix = "@/";

@@ -4,7 +4,6 @@
 { den, ... }:
 {
   den.hosts.x86_64-linux.test-vm = {
-    environment = "prd";
     settings = {
       k3s.clusterName = "prd";
       # Irrelevant under disko's testMode: vmWithDisko substitutes its own

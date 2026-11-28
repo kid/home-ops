@@ -44,7 +44,7 @@ in
         PLEX_PREFERENCE_1 = "LanNetworksBandwidth=${
           lib.concatStringsSep "," [
             cluster.networks.pods.cidr
-            config.den.environments.${cluster.environment}.cidrBase
+            config.den.fleet.cidrBase
           ]
         }";
         # The image defaults to /transcode, which isn't mounted.

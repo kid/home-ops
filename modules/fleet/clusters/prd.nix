@@ -22,7 +22,7 @@ let
   # mikrotik-exporter scrape target talks to the router itself, not crs320.
   # The forward-chain rule below is the only one that actually targets
   # crs320's address.
-  rb5009MgmtAddr = config.den.environments.prd.networks.Management.methods.host 1;
+  rb5009MgmtAddr = config.den.fleet.networks.Management.methods.host 1;
   crs320MgmtAddr = config.den.devices.crs320.address;
 
   # Cilium's LoadBalancer IP pool, BGP-advertised to rb5009 — shared
@@ -33,14 +33,12 @@ let
 in
 {
   den.networks.K3s = {
-    environment = "prd";
     vlanId = 40;
     domain = "k3s.home.kidibox.net";
     internetAccess = true;
   };
 
   den.clusters.prd = {
-    environment = "prd";
     system-access-groups = [
       "admins"
       "home"

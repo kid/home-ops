@@ -1,4 +1,4 @@
-# prd environment's network client devices — DHCP static lease data, ported
+# The fleet's network client devices — DHCP static lease data, ported
 # verbatim from the previously hand-written per-network lists in
 # modules/fleet/routeros/rb5009.nix. crs320's own entry lives in
 # modules/fleet/routeros/crs320.nix instead (single producer for a router's

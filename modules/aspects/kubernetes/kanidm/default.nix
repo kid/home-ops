@@ -65,7 +65,7 @@
         "app.kubernetes.io/name" = "kaniop";
         "app.kubernetes.io/component" = component;
       };
-      # Registry users the cluster's gates (its environment's plus its own)
+      # Registry users the cluster's gates (the fleet's plus its own)
       # admit, each with the closure of its groups.
       persons =
         config.den.users.registry

@@ -6,7 +6,6 @@
 }:
 {
   den.hosts.x86_64-linux.node1 = {
-    environment = "prd";
     system-access-groups = [ "admins" ];
     settings.disk.zfs.device = "/dev/disk/by-id/nvme-Force_MP510_21368248000129171009";
   };

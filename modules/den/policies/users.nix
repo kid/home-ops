@@ -1,11 +1,11 @@
 # Access-control resolution (den's "Access Control & Environments" guide,
 # https://den.denful.dev/guides/acl-environments/). Three facts, each stated
 # once: the den.accessGroups graph, the groups each den.users.registry entry
-# is directly in, and the login gates (`system-access-groups`) of each
-# environment, host and cluster. A user resolves onto a host iff the closure
-# of its groups meets the host's gates plus its environment's; the cluster
-# Kanidm (modules/aspects/kubernetes/kanidm/default.nix) admits persons
-# the same way against the cluster's gates. Replaces den's built-in
+# is directly in, and the login gates (`system-access-groups`) of the fleet
+# and of each host, cluster and RouterOS device. A user resolves onto a host
+# iff the closure of its groups meets the host's gates plus the fleet's; the
+# cluster Kanidm (modules/aspects/kubernetes/kanidm/default.nix) admits
+# persons the same way against the cluster's gates. Replaces den's built-in
 # host-to-users policy.
 {
   lib,
@@ -15,7 +15,7 @@
 }:
 let
   inherit (den.lib.policy) resolve;
-  inherit (config.den) accessGroups environments;
+  inherit (config.den) accessGroups fleet;
 
   # Every group a user is in: its direct groups, plus every group listing one
   # of those in `members`, transitively.
@@ -35,23 +35,22 @@ let
     inherit closure;
     labelled = label: groups: lib.filter (g: lib.elem label accessGroups.${g}.labels) groups;
     admits = gates: user: user.groups |> closure |> lib.any (g: lib.elem g gates);
-    # An environment's gates plus a host's or cluster's own.
-    gatesFor =
-      target: environments.${target.environment}.system-access-groups ++ target.system-access-groups;
+    # The fleet's gates plus a host's, cluster's or device's own.
+    gatesFor = target: fleet.system-access-groups ++ target.system-access-groups;
   };
 in
 {
   config._module.args.acl = acl;
 
   config.den.policies.acl-users =
-    { host, environment, ... }:
+    { host, fleet, ... }:
     let
       # den's host merge doesn't apply the option's enum check to list
       # elements, so an undefined group is rejected here instead.
       unknown = lib.subtractLists (builtins.attrNames accessGroups) host.system-access-groups;
       gates =
         if unknown == [ ] then
-          environment.system-access-groups ++ host.system-access-groups
+          fleet.system-access-groups ++ host.system-access-groups
         else
           throw "den.hosts.${host.system}.${host.name}.system-access-groups: undefined den.accessGroups ${lib.concatStringsSep ", " unknown}";
     in

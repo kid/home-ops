@@ -7,12 +7,11 @@
   ...
 }:
 let
-  storageCidr = config.den.environments.prd.networks.Storage.cidr;
-  trustedCidr = config.den.environments.prd.networks.Trusted.cidr;
+  storageCidr = config.den.fleet.networks.Storage.cidr;
+  trustedCidr = config.den.fleet.networks.Trusted.cidr;
 in
 {
   den.hosts.x86_64-linux.k3s-prd-0 = {
-    environment = "prd";
     system-access-groups = [ "admins" ];
     settings.disk.zfs.device = "/dev/disk/by-id/nvme-WD_BLACK_SN850X_1000GB_22518J459213";
     # Runs the whole prd cluster on 4 cores: `power` pinned it at 1.2 GHz.

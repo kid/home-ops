@@ -10,8 +10,7 @@ let
   rosLib = import ../../aspects/routeros/_lib.nix { inherit lib; };
   inherit (rosLib) toVlanInput sharedInputs;
 
-  environment = config.den.environments.prd;
-  inherit (environment) networks;
+  inherit (config.den.fleet) networks;
 
   allVlanIds = rosLib.allVlanIds networks;
 
@@ -20,7 +19,6 @@ let
 in
 {
   den.routerosDevices.crs320 = {
-    environment = "prd";
     system-access-groups = [ "admins" ];
     hostname = "crs320";
     routerosEndpoint = "10.99.0.2";

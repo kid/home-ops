@@ -1,14 +1,12 @@
 # Cluster entity schema and instance registry. A cluster is a k3s
 # Kubernetes cluster (NixOS hosts, not RouterOS devices) — a sibling entity
-# to `network`/`routerosDevice` under `environment`, sharing the same
-# `den.environments.<name>` (see modules/den/policies/fleet.nix's
-# `env-to-clusters`).
+# to `network`/`routerosDevice` under the fleet (see
+# modules/den/policies/fleet.nix's `fleet-to-clusters`).
 #
 # `network` (a string referencing an existing `den.networks.<name>` entry)
 # resolves this cluster's real VLAN/CIDR via
-# `config.den.networks.${cluster.network}` /
-# `environment.networks.${cluster.network}`, rather than duplicating that
-# data as a standalone field.
+# `config.den.fleet.networks.${cluster.network}`, rather than duplicating
+# that data as a standalone field.
 { lib, den, ... }:
 {
   config.den.schema.cluster.isEntity = true;
@@ -25,11 +23,6 @@
               description = "Cluster name";
             };
 
-            environment = lib.mkOption {
-              type = lib.types.str;
-              description = "Name of the den.environments entry this cluster belongs to";
-            };
-
             network = lib.mkOption {
               type = lib.types.str;
               description = "Name of the den.networks entry this cluster's nodes attach to";
@@ -38,7 +31,7 @@
             system-access-groups = lib.mkOption {
               type = lib.types.listOf (lib.types.enum (builtins.attrNames den.accessGroups));
               default = [ ];
-              description = "Kanidm login gates for this cluster, added to its environment's";
+              description = "Kanidm login gates for this cluster, added to the fleet's";
             };
 
             networks = lib.mkOption {
@@ -143,7 +136,7 @@
             tofu.enable = lib.mkOption {
               type = lib.types.bool;
               default = true;
-              description = "Render this cluster's own tofu stack (tf-stacks/<env>/k3s/main.tf.json, modules/den/batteries/tofu). Off for a cluster that reuses another one's cloud resources and 1Password items: the stack path has no cluster segment, so two clusters of one environment can't both render it.";
+              description = "Render this cluster's own tofu stack (tf-stacks/clusters/<name>/main.tf.json, modules/den/batteries/tofu). Off for a cluster that reuses another one's cloud resources and 1Password items.";
             };
 
             egressGateways = lib.mkOption {

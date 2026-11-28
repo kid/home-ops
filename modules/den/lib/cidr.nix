@@ -1,8 +1,7 @@
 # IPv4 CIDR arithmetic — nixpkgs has no built-in equivalent of Terraform's
-# cidrsubnet()/cidrhost(). Used by modules/den/schema/networks.nix to compute
-# each VLAN's subnet from environment.cidrBase + vlanId/prefix, the same
-# formula tf-stacks/prd/env.hcl's `vlans` local used:
-#   cidrsubnet(env_cidr, prefix - env_cidr_prefix, vlan_id)
+# cidrsubnet()/cidrhost(). Used by modules/den/schema/fleet.nix to compute
+# each VLAN's subnet from den.fleet.cidrBase + vlanId/prefix:
+#   cidrsubnet(cidrBase, prefix - cidrBase_prefix, vlan_id)
 { lib, ... }:
 let
   pow2 = n: if n == 0 then 1 else 2 * pow2 (n - 1);
