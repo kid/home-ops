@@ -49,6 +49,7 @@ in
       dev.libvirt
       hardware.razer
       games.helldivers2
+      shell.atuin
     ];
 
     persist.directories = [
