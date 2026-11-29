@@ -1,26 +1,10 @@
-# Atuin's shell history on every workstation (profiles.workstation). Its daemon
-# also captures the coding agents' sessions as threads, and every agent with
-# enableMcpIntegration (modules/aspects/home/ai) gets `atuin mcp` to search
-# both. The agents' hooks record the commands they run into the history,
-# tagged with the agent: declared here, since `atuin hook install` can't write
-# home-manager's read-only settings files. shell.atuin.sync syncs it through
-# the cluster's LAN-only server (modules/aspects/kubernetes/atuin): log in
-# once per machine with `atuin login` (or `atuin register` the first time).
-{ config, den, ... }:
-let
-  syncAddress = "https://atuin.${config.den.clusters.prd.domain}";
-in
-{
-  den.aspects.shell.atuin.sync = {
-    includes = [ den.aspects.shell.atuin ];
-
-    homeManager.programs.atuin.settings = {
-      sync_address = syncAddress;
-      auto_sync = true;
-      sync_frequency = "5m";
-    };
-  };
-
+# Atuin's shell history for every user (profiles.cli), kept local: auto_sync
+# is off unless shell.atuin.sync turns it on. With the coding agents of the
+# `ai` aspect, its daemon also captures their sessions as threads, they get
+# `atuin mcp` to search both, and their hooks record the commands they run
+# into the history, tagged with the agent: declared here, since
+# `atuin hook install` can't write home-manager's read-only settings files.
+_: {
   den.aspects.shell.atuin.homeManager =
     {
       config,
@@ -31,9 +15,10 @@ in
     let
       # Daemon, threads, MCP, hooks and the threads picker are for the coding
       # agents; elsewhere (servers) Atuin only keeps the shell history. Keyed
-      # on the agents the `ai` aspect enables: `ai` is host-included on Linux
-      # and user-included on the Mac, and den's hasAspect sees neither from
-      # here on the Mac.
+      # on the agents the `ai` aspect enables rather than on hasAspect: `ai`
+      # is user-included on the Mac, and reading the user entity there trips
+      # over its `_module.args.user` being defined twice
+      # (modules/den/schema/users.nix).
       withAgents =
         config.programs.claude-code.enable
         || config.programs.codex.enable
@@ -83,7 +68,12 @@ in
       '';
     in
     lib.mkMerge [
-      { programs.atuin.enable = true; }
+      {
+        programs.atuin = {
+          enable = true;
+          settings.auto_sync = lib.mkDefault false;
+        };
+      }
       (lib.mkIf withAgents {
         programs.atuin = {
           # Thread capture needs it.
