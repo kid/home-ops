@@ -1,4 +1,4 @@
-# The `cloudflare` tofu stack (tf-stacks/cloudflare): account-wide Cloudflare
+# The `cloudflare` tofu stack (generated/stacks/cloudflare): account-wide Cloudflare
 # resources no cluster owns.
 { den, ... }:
 {

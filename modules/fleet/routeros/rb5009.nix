@@ -1,6 +1,6 @@
 # rb5009's RouterOS stack inputs (base/capsman/dns/firewall/qos/wireguard),
 # read by the shared modules/aspects/routeros/* aspects that make up its tofu
-# stack (tf-stacks/routeros/rb5009).
+# stack (generated/stacks/routeros/rb5009).
 {
   lib,
   den,

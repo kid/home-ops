@@ -9,7 +9,7 @@
 # K3s reuses vlanId 40, previously named "Talos" and backing the legacy
 # Talos+Flux cluster (clusters/dev/, out of scope here) that this cluster
 # replaces. Renaming it is real, live RouterOS infrastructure — see
-# tf-stacks/routeros/rb5009/main.tf.json after `write-flake`; requires a
+# generated/stacks/routeros/rb5009/main.tf.json after `write-flake`; requires a
 # human-reviewed `just tofu routeros-rb5009 plan` before apply.
 {
   den,

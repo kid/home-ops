@@ -1,4 +1,4 @@
-# crs320's RouterOS stack inputs: a single "base" stack (tf-stacks/routeros/crs320).
+# crs320's RouterOS stack inputs: a single "base" stack (generated/stacks/routeros/crs320).
 # rb5009 routes its management network, so apply rb5009's stack first.
 {
   lib,
