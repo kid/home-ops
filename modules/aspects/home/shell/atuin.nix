@@ -26,6 +26,18 @@ in
         };
       };
 
+      # Ctrl-T opens the threads picker (`atuin threads resume`). 18.24's
+      # `--bind-ai-resume` binds Ctrl-] instead, so bind the widgets that
+      # `atuin init` defines. After everything else: fzf's key-bindings.zsh
+      # also claims Ctrl-T (its file widget).
+      programs.zsh.initContent = lib.mkAfter ''
+        if [[ $options[zle] = on ]]; then
+          bindkey -M emacs '^T' atuin-ai-resume
+          bindkey -M viins '^T' atuin-ai-resume-viins
+          bindkey -M vicmd '^T' atuin-ai-resume-vicmd
+        fi
+      '';
+
       programs.mcp = {
         enable = true;
         servers.atuin = {
