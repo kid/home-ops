@@ -12,10 +12,12 @@
       }:
       let
         inherit (host.settings.k3s) clusterName;
+        # Where write-flake renders the cluster's manifests.
+        inherit (den.clusters.${clusterName}.nixidy) rootPath;
         manifestPath =
           name:
           builtins.path {
-            path = self + "/manifests/${clusterName}/${name}";
+            path = self + "/${rootPath}/${name}";
             name = "k3s-${clusterName}-${builtins.replaceStrings [ "/" "." ] [ "-" "-" ] name}";
           };
         ciliumDir = manifestPath "cilium";
@@ -25,7 +27,7 @@
         certManagerConfigDir = manifestPath "cert-manager-config";
         # Swept generically by waves 0-1 so a new app's Namespace/CRDs need no list entry here.
         allManifestsDir = builtins.path {
-          path = self + "/manifests/${clusterName}";
+          path = self + "/${rootPath}";
           name = "k3s-${clusterName}-all";
         };
         hasCilium = host.hasAspect den.aspects.k3s.cilium;

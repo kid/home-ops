@@ -1,5 +1,5 @@
 # OpenTofu on a tofu stack (modules/den/batteries/tofu), named after its
-# directory under tf-stacks/ with dashes, e.g. `just tofu clusters-prd plan`.
+# directory under generated/stacks/ with dashes, e.g. `just tofu clusters-prd plan`.
 [positional-arguments]
 tofu stack *args:
     shift; secretspec run nix run ".#tofu-{{ stack }}" -- "$@"

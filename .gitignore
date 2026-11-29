@@ -12,7 +12,7 @@ result
 # OpenTofu/Terraform
 .terraform
 # tofunix's CLI copies it next to a tofu stack; its providers are pinned in Nix.
-/tf-stacks/**/.terraform.lock.hcl
+/generated/stacks/**/.terraform.lock.hcl
 *.tfstate
 *.tfstate.backup
 *.tfstate.lock.info

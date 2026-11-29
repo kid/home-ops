@@ -2,7 +2,7 @@
 # recipients sourced from den.users.registry, plus one path-scoped rule per
 # host that has a committed SSH key (modules/flake/provision-host-key.nix)
 # and one per cluster whose member hosts have committed keys. `.sops.yaml`
-# becomes generated output, like manifests/prd/** and tf-stacks/prd/**.
+# becomes generated output, like generated/**.
 #
 # pkgs.formats.yaml renders the attrset straight to YAML — no hand-built
 # templating needed, unlike _render-lib.nix's HCL renderer.

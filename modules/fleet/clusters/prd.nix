@@ -112,7 +112,7 @@ in
     nixidy = {
       repository = "https://github.com/kid/home-ops.git";
       branch = "main";
-      rootPath = "manifests/prd";
+      rootPath = "generated/manifests/prd";
     };
   };
 

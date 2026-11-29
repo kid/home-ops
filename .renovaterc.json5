@@ -6,7 +6,7 @@
   ignorePaths: [
     '**/resources/**',
     // nixidy-generated, regenerated from modules/aspects/kubernetes/**/*.nix via `nix run .#write-flake`
-    'manifests/**',
+    'generated/manifests/**',
   ],
   // A jump over several majors becomes one PR per major, so each step's
   // breaking changes land (and get reviewed) on their own.
@@ -99,7 +99,7 @@
       semanticCommitScope: "nix",
       postUpgradeTasks: {
         commands: ["nix run .#write-flake"],
-        fileFilters: ["manifests/**"],
+        fileFilters: ["generated/manifests/**"],
         executionMode: "update",
       },
     },
@@ -188,7 +188,7 @@
           "nix run .#rehash-changed-pins",
           "nix run .#write-flake",
         ],
-        fileFilters: ["**/*.nix", "manifests/**", "tf-stacks/**/main.tf.json"],
+        fileFilters: ["**/*.nix", "generated/manifests/**", "generated/stacks/**/main.tf.json"],
         executionMode: "update",
       },
     },

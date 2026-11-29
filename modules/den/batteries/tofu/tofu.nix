@@ -5,17 +5,18 @@
 # from each provider's schema. Tofu orders resources by their references, so
 # aspects only name each other's resources, never stacks.
 #
-# One stack per entity, each collecting its own subtree's `tofu` content:
-#   - a cluster: tf-stacks/clusters/<cluster>;
-#   - a RouterOS device: tf-stacks/routeros/<device>;
+# One stack per entity, each collecting its own subtree's `tofu` content,
+# under generated/stacks:
+#   - a cluster: clusters/<cluster>;
+#   - a RouterOS device: routeros/<device>;
 #   - a named stack (den.tofuStacks.<name>, e.g. cloudflare), for resources
-#     no cluster or device owns: tf-stacks/<name>.
+#     no cluster or device owns: <name>.
 # Each root module is written to <dir>/main.tf.json by `nix run .#write-flake`
 # (a flake-file write hook; checks.tofu diffs it) and run with
-# `just tofu <key> <args>`, its key being its dir under tf-stacks, dashed
-# (`just tofu routeros-rb5009 plan`). State is in R2, at
-# home-ops/<dir under tf-stacks>/tofu.tfstate. The evaluated stacks are at
-# tofuStacks.<key>.
+# `just tofu <key> <args>`, its key being its path under generated/stacks,
+# dashed (`just tofu routeros-rb5009 plan`). State is in R2, at
+# home-ops/<path under generated/stacks>/tofu.tfstate. The evaluated stacks
+# are at tofuStacks.<key>.
 #
 # Linux only: tofunix builds each provider's schema while evaluating, by
 # running tofu on it, so an aarch64-darwin output would need a darwin builder.
@@ -34,10 +35,10 @@ let
   # The R2 bucket the stacks keep their state in. The endpoint and the
   # credentials come from the environment, out of secrets/cloudflare.sops.yaml
   # (see the tofu-<stack> apps).
-  backend = dir: {
+  backend = path: {
     terraform.backend.s3 = {
       bucket = "terragrunt";
-      key = "home-ops/${lib.removePrefix "tf-stacks/" dir}/tofu.tfstate";
+      key = "home-ops/${path}/tofu.tfstate";
       region = "auto";
       encrypt = true;
       use_path_style = true;
@@ -195,16 +196,19 @@ let
         };
     };
 
-  # Evaluates an entity's collected content into its stack, rooted at `dir`,
-  # at flake.tofuStacks.<dir under tf-stacks, dashed>.
+  # Evaluates an entity's collected content into its stack, rooted at
+  # generated/stacks/<path>, at flake.tofuStacks.<path, dashed>.
   instantiateStack =
-    { name, dir }:
+    { name, path }:
+    let
+      dir = "generated/stacks/${path}";
+    in
     den.lib.policy.instantiate {
       inherit name;
       class = "tofu";
       intoAttr = [
         "tofuStacks"
-        (dir |> lib.removePrefix "tf-stacks/" |> lib.replaceStrings [ "/" ] [ "-" ])
+        (lib.replaceStrings [ "/" ] [ "-" ] path)
       ];
       instantiate =
         { modules, ... }:
@@ -216,7 +220,7 @@ let
           tfx.mkModule {
             sources = plugins;
             moduleConfig.imports = modules ++ [
-              (backend dir)
+              (backend path)
               extraBlocks
             ];
           }
@@ -247,7 +251,7 @@ in
     lib.optionals cluster.tofu.enable [
       (instantiateStack {
         name = "${cluster.name}-tofu";
-        dir = "tf-stacks/clusters/${cluster.name}";
+        path = "clusters/${cluster.name}";
       })
     ];
 
@@ -256,7 +260,7 @@ in
     [
       (instantiateStack {
         name = "${routerosDevice.name}-tofu";
-        dir = "tf-stacks/routeros/${routerosDevice.name}";
+        path = "routeros/${routerosDevice.name}";
       })
     ];
 
@@ -265,7 +269,7 @@ in
     [
       (instantiateStack {
         name = "${tofuStack.name}-tofu";
-        dir = "tf-stacks/${tofuStack.name}";
+        path = tofuStack.name;
       })
     ];
 

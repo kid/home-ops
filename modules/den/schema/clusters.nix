@@ -136,7 +136,7 @@
             tofu.enable = lib.mkOption {
               type = lib.types.bool;
               default = true;
-              description = "Render this cluster's own tofu stack (tf-stacks/clusters/<name>/main.tf.json, modules/den/batteries/tofu). Off for a cluster that reuses another one's cloud resources and 1Password items.";
+              description = "Render this cluster's own tofu stack (generated/stacks/clusters/<name>/main.tf.json, modules/den/batteries/tofu). Off for a cluster that reuses another one's cloud resources and 1Password items.";
             };
 
             egressGateways = lib.mkOption {
