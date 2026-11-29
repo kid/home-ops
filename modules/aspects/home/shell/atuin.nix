@@ -74,26 +74,29 @@ in
           sync_frequency = "5m";
           # nixpkgs' 18.24 reads `capture`; 18.25 renamed it `enabled` and
           # still reads `capture`.
-          threads.capture = true;
+          threads = {
+            capture = true;
+            # Enter resumes the thread in its own agent; Ctrl-X still forks.
+            resume_chooser = false;
+          };
         };
       };
 
-      # Atuin owns Ctrl-R and Ctrl-T (below): fzf's own bindings would only be
-      # overridden, and home-manager warns about the Ctrl-R one.
-      programs.fzf = {
-        historyWidget.command = "";
-        fileWidget.command = "";
-      };
+      # Atuin owns Ctrl-R; home-manager warns when fzf binds it too.
+      programs.fzf.historyWidget.command = "";
 
-      # Ctrl-T opens the threads picker (`atuin threads resume`). 18.24's
-      # `--bind-ai-resume` binds Ctrl-] instead, so bind the widgets that
-      # `atuin init` defines. After everything else: fzf's key-bindings.zsh
-      # also claims Ctrl-T (its file widget).
+      # Ctrl-T opens the threads picker (`atuin threads resume`), and fzf's
+      # file widget moves from Ctrl-T to Ctrl-F. 18.24's `--bind-ai-resume`
+      # binds Ctrl-] instead, so bind the widgets that `atuin init` defines,
+      # after fzf's key-bindings.zsh has bound Ctrl-T.
       programs.zsh.initContent = lib.mkAfter ''
         if [[ $options[zle] = on ]]; then
           bindkey -M emacs '^T' atuin-ai-resume
           bindkey -M viins '^T' atuin-ai-resume-viins
           bindkey -M vicmd '^T' atuin-ai-resume-vicmd
+          bindkey -M emacs '^F' fzf-file-widget
+          bindkey -M viins '^F' fzf-file-widget
+          bindkey -M vicmd '^F' fzf-file-widget
         fi
       '';
 
