@@ -5,5 +5,6 @@
     (den.batteries.user-shell "zsh")
     den.aspects.shell.zsh
     den.aspects.apps.git
+    den.aspects.shell.atuin
   ];
 }

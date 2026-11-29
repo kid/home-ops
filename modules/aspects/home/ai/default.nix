@@ -1,4 +1,4 @@
-# Coding agents (claude-code, codex, omp, opencode) with shared context, LSPs and the numtide cache.
+# Coding agents (claude-code, codex, omp) with shared context, LSPs and the numtide cache.
 { inputs, ... }:
 {
   flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
@@ -26,14 +26,7 @@
       {
         imports = [ ./_omp.nix ];
 
-        home = {
-          packages =
-            with llmAgents;
-            [
-              opencode
-            ]
-            ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ claude-desktop ];
-        };
+        home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ llmAgents.claude-desktop ];
 
         programs = lib.mkMerge [
           (lib.genAttrs

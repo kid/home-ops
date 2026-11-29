@@ -49,7 +49,7 @@ in
       dev.libvirt
       hardware.razer
       games.helldivers2
-      shell.atuin
+      shell.atuin.sync
     ];
 
     persist.directories = [

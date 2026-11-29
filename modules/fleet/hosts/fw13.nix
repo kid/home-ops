@@ -35,7 +35,7 @@ in
       profiles.desktop
       disk.btrfs
       impermanence
-      shell.atuin
+      shell.atuin.sync
     ];
 
     persist.directories = [
