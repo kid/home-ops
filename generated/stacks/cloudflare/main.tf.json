@@ -1,5 +1,47 @@
 {
+  "data": {
+    "cloudflare_account_api_token_permission_groups_list": [
+      {
+        "r2_write": {
+          "account_id": "fadfc390b1e5fb0ce019b9f7a8917d42",
+          "name": "Workers%20R2%20Storage%20Bucket%20Item%20Write"
+        }
+      }
+    ],
+    "onepassword_vault": [
+      {
+        "home_ops": {
+          "name": "home-ops"
+        }
+      }
+    ]
+  },
+  "import": [
+    {
+      "id": "fadfc390b1e5fb0ce019b9f7a8917d42/terragrunt/eu",
+      "to": "cloudflare_r2_bucket.tofu_state"
+    }
+  ],
   "resource": {
+    "cloudflare_account_token": [
+      {
+        "tofu_state": {
+          "account_id": "fadfc390b1e5fb0ce019b9f7a8917d42",
+          "name": "tofu-state@home-ops",
+          "policies": [
+            {
+              "effect": "allow",
+              "permission_groups": [
+                {
+                  "id": "${data.cloudflare_account_api_token_permission_groups_list.r2_write.result[0].id}"
+                }
+              ],
+              "resources": "{\"com.cloudflare.edge.r2.bucket.fadfc390b1e5fb0ce019b9f7a8917d42_eu_terragrunt\":\"*\"}"
+            }
+          ]
+        }
+      }
+    ],
     "cloudflare_dns_record": [
       {
         "home_kidibox_net": {
@@ -21,6 +63,49 @@
           "ttl": 300,
           "type": "CNAME",
           "zone_id": "dba2b63221015f1957d718defbf6b871"
+        }
+      }
+    ],
+    "cloudflare_r2_bucket": [
+      {
+        "tofu_state": {
+          "account_id": "fadfc390b1e5fb0ce019b9f7a8917d42",
+          "jurisdiction": "eu",
+          "lifecycle": {
+            "prevent_destroy": true
+          },
+          "name": "terragrunt"
+        }
+      }
+    ],
+    "onepassword_item": [
+      {
+        "tofu_state": {
+          "category": "secure_note",
+          "section": [
+            {
+              "field": [
+                {
+                  "label": "access-key-id",
+                  "type": "STRING",
+                  "value": "${cloudflare_account_token.tofu_state.id}"
+                },
+                {
+                  "label": "secret-access-key",
+                  "type": "CONCEALED",
+                  "value": "${sha256(cloudflare_account_token.tofu_state.value)}"
+                },
+                {
+                  "label": "endpoint",
+                  "type": "URL",
+                  "value": "https://fadfc390b1e5fb0ce019b9f7a8917d42.eu.r2.cloudflarestorage.com"
+                }
+              ],
+              "label": "credentials"
+            }
+          ],
+          "title": "Cloudflare - tofu state",
+          "vault": "${data.onepassword_vault.home_ops.uuid}"
         }
       }
     ]
