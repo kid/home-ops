@@ -10,8 +10,8 @@
 # nothing else), also copied to tank by syncoid; `nfs`, when true, also
 # exports `path` over NFS on the Storage VLAN, from `cluster.methods.nfsServer`
 # (kopiur's local repository); `writer`, on an NFS export, the cluster whose
-# k3s nodes (the k3s-nodes quirk) get it read-write, through their Storage
-# addresses; every other client gets it read-only.
+# k3s nodes (the k3s-nodes quirk) alone get it, read-write, through their
+# Storage addresses.
 { config, lib, ... }:
 let
   appDataset = cluster: app: {

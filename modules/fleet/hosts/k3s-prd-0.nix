@@ -71,10 +71,8 @@ in
       ...
     }:
     let
-      # An export with a `writer` cluster (the app-datasets quirk) is
-      # read-write only for its nodes' Storage addresses and read-only for the
-      # rest of the VLAN. Linux NFS picks a single host's entry over a
-      # network's, whatever their order on the line.
+      # An export with a `writer` cluster (the app-datasets quirk) is only
+      # exported to its nodes' Storage addresses, read-write.
       exportOf =
         e:
         let
@@ -82,7 +80,6 @@ in
           clients =
             if e ? writer then
               map (address: address + options "rw") (lib.concatMap storageAddresses (writersOf e))
-              ++ [ (storageCidr + options "ro") ]
             else
               [ (storageCidr + options "rw") ];
         in
@@ -181,14 +178,10 @@ in
       boot.zfs.extraPools = [ "tank" ];
 
       # disko-zfs manages only zroot; it would list every tank dataset as one
-      # to destroy (it never runs destroys, but a later version might). Same
-      # for the Incus VMs' datasets, kept as the rollback point until they
-      # are destroyed by hand.
+      # to destroy (it never runs destroys, but a later version might).
       disko.zfs.settings.ignoredDatasets = [
         "tank"
         "tank/*"
-        "zroot/incus"
-        "zroot/incus/*"
       ];
 
       # The Brother HL-2030 on USB, shared with the Trusted VLAN as
