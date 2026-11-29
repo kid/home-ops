@@ -77,6 +77,19 @@ let
       # v8 has no JSON output.
       ''merge_maps(log.cache, ExtractPatterns(log.body, "^\\[(?P<serilog_sev>VRB|DBG|INF|WRN|ERR|FTL)\\] (?P<serilog_msg>[\\s\\S]*)$"), "upsert") where resource.attributes["k8s.container.name"] == "recyclarr" and IsString(log.body)''
       ''set(log.body, log.cache["serilog_msg"]) where log.cache["serilog_msg"] != nil''
+
+      # Rust tracing's default text format, for apps with no JSON output
+      # (atuin-server): "<ts> <LEVEL> [span{k=v ...}:...] <target>: <message> k=v ...".
+      # Only the first span's fields are kept.
+      ''merge_maps(log.cache, ExtractPatterns(log.body, "^\\d{4}-\\d\\d-\\d\\dT[0-9:.]+Z +(?P<tr_lvl>TRACE|DEBUG|INFO|WARN|ERROR) (?:(?P<tr_spans>(?:[\\w.]+(?:\\{[^}]*\\})?:)+) )?(?P<tr_target>\\w+(?:::\\w+)*): (?P<tr_rest>[\\s\\S]*)$"), "upsert") where log.cache["json"] == nil and IsString(log.body)''
+      ''set(log.cache["lvl"], ToLowerCase(log.cache["tr_lvl"])) where log.cache["tr_lvl"] != nil''
+      ''set(log.attributes["logger.name"], log.cache["tr_target"]) where log.cache["tr_target"] != nil''
+      ''merge_maps(log.cache, ExtractPatterns(log.cache["tr_spans"], "^[\\w.]+\\{(?P<tr_span_kv>[^}]*)\\}"), "upsert") where log.cache["tr_spans"] != nil''
+      ''merge_maps(log.attributes, ParseKeyValue(log.cache["tr_span_kv"], "=", " "), "upsert") where log.cache["tr_span_kv"] != nil and log.cache["tr_span_kv"] != ""''
+      ''merge_maps(log.cache, ExtractPatterns(log.cache["tr_rest"], "^(?P<tr_msg>[\\s\\S]*?) ?(?P<tr_kv>(?:[\\w.]+=(?:\"[^\"]*\"|[^ \"]*)(?: |$))*)$"), "upsert") where log.cache["tr_rest"] != nil''
+      ''merge_maps(log.attributes, ParseKeyValue(log.cache["tr_kv"], "=", " "), "upsert") where log.cache["tr_kv"] != nil and log.cache["tr_kv"] != ""''
+      ''set(log.body, log.cache["tr_rest"]) where log.cache["tr_rest"] != nil''
+      ''set(log.body, log.cache["tr_msg"]) where log.cache["tr_msg"] != nil and log.cache["tr_msg"] != ""''
     ]
     ++
       lib.mapAttrsToList

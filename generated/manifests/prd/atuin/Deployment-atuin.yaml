@@ -27,6 +27,8 @@ spec:
               value: "true"
             - name: ATUIN_PORT
               value: "8888"
+            - name: NO_COLOR
+              value: "1"
             - name: RUST_LOG
               value: atuin_server=info
           image: ghcr.io/atuinsh/atuin:18.25.1@sha256:8049083e74727566e314ca5de07f4d9db6f7baf357035b3adb23cbe23bcc2926
