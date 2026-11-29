@@ -6,7 +6,7 @@
 # to search both. The agents' hooks record the commands they run into the
 # history, tagged with the agent: declared here, since `atuin hook install`
 # can't write home-manager's read-only settings files.
-{ config, inputs, ... }:
+{ config, ... }:
 let
   syncAddress = "https://atuin.${config.den.clusters.prd.domain}";
 in
@@ -55,25 +55,13 @@ in
             |> builtins.hashString "sha256"
             |> (hash: "sha256:${hash}");
         };
-      # The extensions `atuin hook install` writes for the agents that load
-      # one instead. opencode's depends on its major version.
-      extensions =
-        pkgs.runCommand "atuin-agent-extensions"
-          {
-            nativeBuildInputs = [
-              atuin
-              inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
-            ];
-          }
-          ''
-            export HOME=$TMPDIR XDG_CONFIG_HOME=$TMPDIR/.config
-            for agent in pi omp opencode; do
-              atuin hook install $agent
-            done
-            install -Dm644 $HOME/.pi/agent/extensions/atuin.ts $out/pi.ts
-            install -Dm644 $HOME/.omp/agent/extensions/atuin.ts $out/omp.ts
-            install -Dm644 $XDG_CONFIG_HOME/opencode/plugins/atuin.ts $out/opencode.ts
-          '';
+      # The extension `atuin hook install` writes for omp, which loads one
+      # instead of running a hook command.
+      ompExtension = pkgs.runCommand "atuin-omp-extension" { nativeBuildInputs = [ atuin ]; } ''
+        export HOME=$TMPDIR
+        atuin hook install omp
+        install -Dm644 $HOME/.omp/agent/extensions/atuin.ts $out
+      '';
     in
     {
       programs.atuin = {
@@ -88,6 +76,13 @@ in
           # still reads `capture`.
           threads.capture = true;
         };
+      };
+
+      # Atuin owns Ctrl-R and Ctrl-T (below): fzf's own bindings would only be
+      # overridden, and home-manager warns about the Ctrl-R one.
+      programs.fzf = {
+        historyWidget.command = "";
+        fileWidget.command = "";
       };
 
       # Ctrl-T opens the threads picker (`atuin threads resume`). 18.24's
@@ -124,10 +119,6 @@ in
         ];
       };
 
-      home.file = {
-        ".pi/agent/extensions/atuin.ts".source = "${extensions}/pi.ts";
-        ".omp/agent/extensions/atuin.ts".source = "${extensions}/omp.ts";
-      };
-      xdg.configFile."opencode/plugins/atuin.ts".source = "${extensions}/opencode.ts";
+      home.file.".omp/agent/extensions/atuin.ts".source = ompExtension;
     };
 }

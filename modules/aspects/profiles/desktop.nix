@@ -16,7 +16,6 @@
     apps.neovim
     apps.wezterm
     ai
-    ai.pi
     games.kitten-space-agency
     dev.arduino
     dev.incus
