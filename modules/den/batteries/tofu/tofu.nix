@@ -32,9 +32,10 @@
 let
   pins = import ./_providers.nix;
 
-  # The R2 bucket the stacks keep their state in. The endpoint and the
-  # credentials come from the environment, out of secrets/cloudflare.sops.yaml
-  # (see the tofu-<stack> apps).
+  # The R2 bucket the stacks keep their state in (managed by the cloudflare
+  # stack, modules/aspects/cloudflare/tofu-state.nix). The endpoint and the
+  # credentials come from the environment, set by `just tofu` through
+  # secretspec.toml.
   backend = path: {
     terraform.backend.s3 = {
       bucket = "terragrunt";
@@ -360,17 +361,9 @@ in
             app: module:
             pkgs.writeShellApplication {
               name = app;
-              runtimeInputs = [
-                pkgs.git
-                pkgs.sops
-              ];
+              runtimeInputs = [ pkgs.git ];
               text = ''
                 root=$(git rev-parse --show-toplevel)
-                secrets="$root/secrets/cloudflare.sops.yaml"
-                AWS_ENDPOINT_URL_S3=$(sops --decrypt --extract '["r2_endpoint"]' "$secrets")
-                AWS_ACCESS_KEY_ID=$(sops --decrypt --extract '["r2_access_key"]' "$secrets")
-                AWS_SECRET_ACCESS_KEY=$(sops --decrypt --extract '["r2_secret_key"]' "$secrets")
-                export AWS_ENDPOINT_URL_S3 AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
                 # terraform-routeros warns once per field RouterOS returns that its
                 # schema lacks ("Field '…' not found in the schema"), on every
                 # resource read: one summary line each instead of a full block.
