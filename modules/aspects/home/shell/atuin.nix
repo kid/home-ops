@@ -78,21 +78,15 @@ in
         };
       };
 
-      # Atuin owns Ctrl-R; home-manager warns when fzf binds it too.
-      programs.fzf.historyWidget.command = "";
-
-      # Ctrl-T opens the threads picker (`atuin threads resume`), and fzf's
-      # file widget moves from Ctrl-T to Ctrl-F. 18.24's `--bind-ai-resume`
-      # binds Ctrl-] instead, so bind the widgets that `atuin init` defines,
-      # after fzf's key-bindings.zsh has bound Ctrl-T.
+      # Ctrl-T opens the threads picker (`atuin threads resume`); shell.fzf
+      # moves fzf's file widget to Ctrl-F. 18.24's `--bind-ai-resume` binds
+      # Ctrl-] instead, so bind the widgets that `atuin init` defines, after
+      # fzf's key-bindings.zsh has bound Ctrl-T.
       programs.zsh.initContent = lib.mkAfter ''
         if [[ $options[zle] = on ]]; then
           bindkey -M emacs '^T' atuin-ai-resume
           bindkey -M viins '^T' atuin-ai-resume-viins
           bindkey -M vicmd '^T' atuin-ai-resume-vicmd
-          bindkey -M emacs '^F' fzf-file-widget
-          bindkey -M viins '^F' fzf-file-widget
-          bindkey -M vicmd '^F' fzf-file-widget
         fi
       '';
 
