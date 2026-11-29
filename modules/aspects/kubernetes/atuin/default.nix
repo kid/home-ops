@@ -59,6 +59,9 @@ in
                     # only, and the records are end-to-end encrypted.
                     ATUIN_OPEN_REGISTRATION = "true";
                     RUST_LOG = "atuin_server=info";
+                    # No ANSI colours: plain tracing text, which the OTel
+                    # collector parses (it has no JSON output).
+                    NO_COLOR = "1";
                   };
                   ports.http.containerPort = port;
                   livenessProbe.httpGet = probe;
