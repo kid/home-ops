@@ -74,7 +74,12 @@ in
           sync_frequency = "5m";
           # nixpkgs' 18.24 reads `capture`; 18.25 renamed it `enabled` and
           # still reads `capture`.
-          threads.capture = true;
+          threads = {
+            capture = true;
+            # Enter resumes the thread in its own agent; Ctrl-X still opens
+            # the chooser, with the fork selected.
+            resume_chooser = false;
+          };
         };
       };
 
