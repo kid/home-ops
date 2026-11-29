@@ -4,5 +4,8 @@
 {
   den.tofuStacks.cloudflare = { };
 
-  den.aspects.cloudflare.includes = [ den.aspects.cloudflare.dns ];
+  den.aspects.cloudflare.includes = [
+    den.aspects.cloudflare.dns
+    den.aspects.cloudflare.tofu-state
+  ];
 }
