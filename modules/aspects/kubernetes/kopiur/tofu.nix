@@ -5,7 +5,7 @@ _: {
     { cluster, ... }:
     let
       accountId = cluster.cloudflare.accountId;
-      bucket = "home-ops-${cluster.environment}-kopiur";
+      bucket = "home-ops-${cluster.name}-kopiur";
     in
     {
       data.onepassword_vault.home_ops_prd.name = cluster.secrets.onepasswordVault;
@@ -22,7 +22,7 @@ _: {
 
       resource.cloudflare_account_token.kopiur_r2 = {
         account_id = accountId;
-        name = "kopiur@home-ops/${cluster.environment}";
+        name = "kopiur@home-ops/${cluster.name}";
         policies = [
           {
             effect = "allow";

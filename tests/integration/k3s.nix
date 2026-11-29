@@ -46,7 +46,6 @@ let
     in
     {
       den.clusters.test = {
-        environment = "prd";
         network = "K3s";
         networks.pods.cidr = "172.50.0.0/16";
         networks.services.cidr = "172.52.0.0/16";
@@ -56,7 +55,6 @@ let
       den.hosts.x86_64-linux = lib.genAttrs names (name: {
         # Only a test node, not a nixosConfigurations output.
         intoAttr = [ ];
-        environment = "prd";
         settings.k3s = {
           clusterName = "test";
         }

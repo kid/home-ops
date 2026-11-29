@@ -6,7 +6,7 @@
 # aspects only name each other's resources, never stacks.
 #
 # One stack per entity, each collecting its own subtree's `tofu` content:
-#   - a cluster: tf-stacks/<env>/k3s;
+#   - a cluster: tf-stacks/clusters/<cluster>;
 #   - a RouterOS device: tf-stacks/routeros/<device>;
 #   - a named stack (den.tofuStacks.<name>, e.g. cloudflare), for resources
 #     no cluster or device owns: tf-stacks/<name>.
@@ -242,29 +242,14 @@ in
     description = "OpenTofu resources collected into one root module per cluster, RouterOS device or named stack";
   };
 
-  # A cluster's stack has no cluster segment, so two clusters of one
-  # environment can't both have one.
   den.policies.cluster-to-tofu =
     { cluster, ... }:
-    let
-      sharing =
-        config.den.clusters
-        |> lib.filterAttrs (
-          name: c: name != cluster.name && c.tofu.enable && c.environment == cluster.environment
-        )
-        |> builtins.attrNames;
-    in
-    lib.optionals cluster.tofu.enable (
-      if sharing != [ ] then
-        throw "den.clusters.${cluster.name}: shares tf-stacks/${cluster.environment}/k3s with ${lib.concatStringsSep ", " sharing}. Set tofu.enable = false on all but one of them."
-      else
-        [
-          (instantiateStack {
-            name = "${cluster.name}-tofu";
-            dir = "tf-stacks/${cluster.environment}/k3s";
-          })
-        ]
-    );
+    lib.optionals cluster.tofu.enable [
+      (instantiateStack {
+        name = "${cluster.name}-tofu";
+        dir = "tf-stacks/clusters/${cluster.name}";
+      })
+    ];
 
   den.policies.routeros-device-to-tofu =
     { routerosDevice, ... }:

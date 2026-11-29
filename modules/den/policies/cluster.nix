@@ -2,12 +2,12 @@
 #
 # Adapted from nixopslab's modules/den/policies/cluster.nix. Unlike
 # nixopslab, there's no separate `flake-to-clusters`/`cluster-aspect`
-# policy here: `env-to-clusters` (modules/den/policies/fleet.nix) already
-# fans environment -> cluster, and den.schema.cluster's `aspect` field
+# policy here: `fleet-to-clusters` (modules/den/policies/fleet.nix) already
+# fans fleet -> cluster, and den.schema.cluster's `aspect` field
 # (modules/den/schema/clusters.nix) already self-provides
 # `den.aspects.<cluster.name>` via den's built-in selfProvide mechanism —
-# the same convention already used for `network`/`routerosDevice`/`environment` in
-# this repo, so no explicit "walk den.aspects by name" policy is needed.
+# the same convention already used for `network`/`routerosDevice` in this
+# repo, so no explicit "walk den.aspects by name" policy is needed.
 {
   lib,
   den,

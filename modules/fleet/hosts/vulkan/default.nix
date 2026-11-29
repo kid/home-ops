@@ -14,7 +14,6 @@ in
   flake-file.inputs.nixos-hardware.url = "github:nixos/nixos-hardware";
 
   den.hosts.x86_64-linux.vulkan = {
-    environment = "prd";
     system-access-groups = [ "admins" ];
     settings.disk.btrfs = {
       device = "/dev/disk/by-id/nvme-WD_BLACK_SN8100_2000GB_25264U800487";

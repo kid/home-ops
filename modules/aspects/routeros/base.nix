@@ -8,7 +8,7 @@
 #
 # routeros_users/routeros_groups are merged in here instead, derived from
 # the access-control model (modules/den/policies/users.nix): every registry
-# user the device's gates (its environment's plus its own
+# user the device's gates (the fleet's plus its own
 # system-access-groups) admit gets an account, in the one `routeros`-labelled
 # group of its closure; custom group policies come from den.routerosGroups.
 {

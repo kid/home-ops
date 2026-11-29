@@ -1008,7 +1008,7 @@
       "s3": {
         "bucket": "terragrunt",
         "encrypt": true,
-        "key": "home-ops/prd/k3s/tofu.tfstate",
+        "key": "home-ops/clusters/prd/tofu.tfstate",
         "region": "auto",
         "skip_credentials_validation": true,
         "skip_metadata_api_check": true,

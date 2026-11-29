@@ -20,9 +20,7 @@
 let
   # `config` inside the submodule below is that device's own resolved config
   # (shadowing this one) — capture the flake-root config here so `address`'s
-  # `default` can still reach den.networks/den.environments, same pattern
-  # modules/den/schema/environments.nix uses for its own computed `networks`
-  # field.
+  # `default` can still reach den.fleet.networks.
   rootConfig = config;
 in
 {
@@ -75,12 +73,7 @@ in
 
                       address = lib.mkOption {
                         type = lib.types.str;
-                        default =
-                          let
-                            networkCfg = rootConfig.den.networks.${config.network};
-                            envNetworks = rootConfig.den.environments.${networkCfg.environment}.networks;
-                          in
-                          envNetworks.${config.network}.methods.host config.hostNum;
+                        default = rootConfig.den.fleet.networks.${config.network}.methods.host config.hostNum;
                         defaultText = "<network's resolved methods.host> hostNum";
                         description = "Resolved IP address (network.cidr host'd at hostNum)";
                       };

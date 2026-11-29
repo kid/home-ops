@@ -425,7 +425,7 @@ in
         resources.clusterRepositories.r2.spec = {
           allowedNamespaces.all = true;
           backend.s3 = {
-            bucket = "home-ops-${cluster.environment}-kopiur";
+            bucket = "home-ops-${cluster.name}-kopiur";
             endpoint = r2Endpoint;
             region = "auto";
             auth.secretRef = {

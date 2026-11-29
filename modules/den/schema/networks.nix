@@ -1,18 +1,13 @@
 # Network entity schema and instance registry.
 #
-# One entry per item in tf-stacks/prd/env.hcl's `vlans_array`. A network is
-# declared like a device (den.networks.<name> = { environment = "prd"; vlanId
-# = ...; }) and fanned into its environment's scope by
-# den.policies.env-to-networks (modules/den/policies/fleet.nix) — the same
-# den.lib.policy.instantiate + resolve.to "network" mechanism any entity's
-# aspect content can call, so a future cluster entity could contribute its
-# own VLAN into an environment without a hand edit here (mirrors nixopslab's
-# cluster-collect-k3s-nodes pipe collecting host data up into cluster scope).
+# One entry per VLAN. A network is declared like a device
+# (den.networks.<name> = { vlanId = ...; }) and fanned into the fleet's scope
+# by den.policies.fleet-to-networks (modules/den/policies/fleet.nix). Any
+# module can declare one (modules/fleet/clusters/prd.nix declares its own).
 #
-# This registry only holds the *declared* fields — cidr/prefix computation
-# from environment.cidrBase happens downstream, in env-to-networks, once a
-# network is actually resolved against its environment (a network doesn't
-# have a live handle to its environment entity at registry-definition time).
+# This registry only holds the *declared* fields — cidr computation from
+# den.fleet.cidrBase happens in den.fleet.networks
+# (modules/den/schema/fleet.nix).
 { lib, den, ... }:
 {
   config.den.schema.network.isEntity = true;
@@ -29,11 +24,6 @@
               description = "Network (VLAN) name";
             };
 
-            environment = lib.mkOption {
-              type = lib.types.str;
-              description = "Name of the den.environments entry this network belongs to";
-            };
-
             vlanId = lib.mkOption {
               type = lib.types.ints.u16;
               description = "802.1Q VLAN ID";
@@ -42,13 +32,13 @@
             prefix = lib.mkOption {
               type = lib.types.ints.between 0 32;
               default = 24;
-              description = "Subnet prefix length carved out of the environment's cidrBase";
+              description = "Subnet prefix length carved out of den.fleet.cidrBase";
             };
 
             domain = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description = "DNS domain for this network, e.g. \${name}.\${environment.domain}";
+              description = "DNS domain for this network, e.g. \${name}.\${den.fleet.domain}";
             };
 
             interfaceLists = lib.mkOption {
@@ -78,7 +68,7 @@
             cidr = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description = "Explicit CIDR override — skips the environment.cidrBase/vlanId computation";
+              description = "Explicit CIDR override — skips the den.fleet.cidrBase/vlanId computation";
             };
 
             dhcpGateway = lib.mkOption {

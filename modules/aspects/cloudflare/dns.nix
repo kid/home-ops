@@ -7,7 +7,7 @@ let
   # rb5009's IP Cloud DDNS name, hand-copied from the rb5009 stack's
   # ip_cloud_dns_name output, like den.clusters.prd.cloudflare.tunnelId.
   rb5009DnsName = "hcy083ckp76.sn.mynetname.net";
-  homeDomain = config.den.environments.prd.domain;
+  homeDomain = config.den.fleet.domain;
 
   records = {
     ${homeDomain} = {

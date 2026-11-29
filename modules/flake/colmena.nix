@@ -20,8 +20,7 @@ let
     let
       host = allHosts.${name};
     in
-    [ "env-${host.environment}" ]
-    ++ lib.optionals (host.hasAspect den.aspects.k3s.node-base) [
+    lib.optionals (host.hasAspect den.aspects.k3s.node-base) [
       "k3s"
       "k3s-${host.settings.k3s.clusterName}"
       (if host.hasAspect den.aspects.k3s.agent then "k3s-agent" else "k3s-server")

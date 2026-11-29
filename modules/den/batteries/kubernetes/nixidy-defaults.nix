@@ -8,7 +8,7 @@ let
   nixidyDefaultsAspect = {
     name = "nixidy/defaults";
     k8s-manifests =
-      { cluster, environment, ... }:
+      { cluster, ... }:
       {
         lib,
         config,
@@ -226,7 +226,7 @@ let
         };
 
         config.nixidy = {
-          env = lib.mkDefault "${environment.name}-${cluster.name}";
+          env = lib.mkDefault cluster.name;
           target = {
             repository = lib.mkDefault cluster.nixidy.repository;
             branch = lib.mkDefault cluster.nixidy.branch;

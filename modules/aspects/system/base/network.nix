@@ -14,8 +14,7 @@
       physical = lib.filter (i: !i.tagged) interfaces;
       tagged = lib.filter (i: i.tagged) interfaces;
       vlanName = i: lib.toLower i.network;
-      netOf =
-        i: config.den.environments.${config.den.networks.${i.network}.environment}.networks.${i.network};
+      netOf = i: config.den.fleet.networks.${i.network};
       addressOf = i: "${i.address}/${toString (netOf i).prefix}";
       mtuOf = i: lib.optionalAttrs (i.mtu != null) { MTUBytes = i.mtu; };
     in

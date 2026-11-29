@@ -19,7 +19,6 @@ in
   };
 
   den.hosts.x86_64-linux.fw13 = {
-    environment = "prd";
     system-access-groups = [ "admins" ];
     settings.disk.btrfs = {
       device = "/dev/disk/by-id/nvme-SHPP41-2000GM_ASD9N54741120A36G_1";

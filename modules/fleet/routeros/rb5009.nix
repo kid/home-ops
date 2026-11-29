@@ -16,8 +16,7 @@ let
     staticLeasesByNetwork
     ;
 
-  environment = config.den.environments.prd;
-  inherit (environment) networks;
+  inherit (config.den.fleet) networks;
 
   allVlanIds = rosLib.allVlanIds networks;
   routedNetworks = lib.filterAttrs (_: net: net.routed) networks;
@@ -41,7 +40,6 @@ let
 in
 {
   den.routerosDevices.rb5009 = {
-    environment = "prd";
     system-access-groups = [ "admins" ];
     hostname = "rb5009";
     routerosEndpoint = "10.99.0.1";
