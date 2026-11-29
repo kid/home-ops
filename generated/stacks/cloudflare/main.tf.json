@@ -16,12 +16,6 @@
       }
     ]
   },
-  "import": [
-    {
-      "id": "fadfc390b1e5fb0ce019b9f7a8917d42/terragrunt/eu",
-      "to": "cloudflare_r2_bucket.tofu_state"
-    }
-  ],
   "resource": {
     "cloudflare_account_token": [
       {

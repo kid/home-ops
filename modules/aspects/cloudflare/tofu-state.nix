@@ -1,8 +1,8 @@
 # The R2 bucket every tofu stack keeps its state in (see the backend in
 # modules/den/batteries/tofu/tofu.nix), its access token, and the
 # "Cloudflare - tofu state" 1Password item secretspec.toml reads the backend's
-# credentials from. This stack's own state lives in the bucket too, so the
-# bucket was imported rather than created, and can't be destroyed from here.
+# credentials from. This stack's own state lives in the bucket too, so it
+# can't be destroyed from here.
 _:
 let
   # Also den.clusters.prd.cloudflare.accountId.
@@ -18,14 +18,6 @@ in
       account_id = accountId;
       name = "Workers%20R2%20Storage%20Bucket%20Item%20Write";
     };
-
-    # Created by hand before the stacks existed. A no-op once it's in state.
-    import = [
-      {
-        to = "cloudflare_r2_bucket.tofu_state";
-        id = "${accountId}/${bucket}/${jurisdiction}";
-      }
-    ];
 
     resource.cloudflare_r2_bucket.tofu_state = {
       account_id = accountId;
