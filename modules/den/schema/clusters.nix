@@ -202,7 +202,7 @@
               local = lib.mkOption {
                 type = lib.types.bool;
                 default = false;
-                description = "Whether this cluster writes full backups to its own on-site `local` kopiur repository (modules/aspects/kubernetes/kopiur), a k3s-prd-0 NFS export: a daily root `<name>-full` SnapshotPolicy per backed-up claim, ignore rules and all, plus VMSingle's and VLSingle's claims, scheduled only with kopiur.backups. At most one cluster per environment: the others open it ReadOnly when restoreFrom is \"local\".";
+                description = "Whether this cluster writes full backups to its own on-site `local` kopiur repository (modules/aspects/kubernetes/kopiur), a k3s-prd-0 NFS export to its own nodes only: a daily root `<name>-full` SnapshotPolicy per backed-up claim, ignore rules and all, plus VMSingle's and VLSingle's claims, scheduled only with kopiur.backups. Required for restoreFrom = \"local\".";
               };
               restoreFrom = lib.mkOption {
                 type = lib.types.enum [

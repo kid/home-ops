@@ -237,26 +237,16 @@ in
     let
       r2Endpoint = "${cluster.cloudflare.accountId}.r2.cloudflarestorage.com";
       inherit (cluster.kopiur) local;
-      # The kopiur.local cluster only writes and maintains it with
-      # kopiur.backups: without, it opens it ReadOnly like any other reader.
+      # kopiur.local without kopiur.backups (a restore-only rebuild) opens it
+      # ReadOnly: no snapshots, no maintenance.
       writesLocal = local && cluster.kopiur.backups;
-      restoresLocal = cluster.kopiur.restoreFrom == "local";
-      # The cluster writing the environment's local repository: this one with
-      # kopiur.local, else the single one that has it (opened ReadOnly, like a
-      # restore-only cluster's r2).
-      localWriter =
-        let
-          writers =
-            den.clusters
-            |> lib.filterAttrs (_: c: c.environment == cluster.environment && c.kopiur.local)
-            |> lib.attrValues;
-        in
-        if local then
-          cluster
-        else if lib.length writers == 1 then
-          lib.head writers
-        else
-          throw "kopiur: cluster ${cluster.name} restores from local, but environment ${cluster.environment} has ${toString (lib.length writers)} clusters with kopiur.local instead of one";
+      # restoreFrom = "local" needs the cluster's own local repository.
+      restoresLocal =
+        cluster.kopiur.restoreFrom == "local"
+        && (
+          local
+          || throw "kopiur: cluster ${cluster.name} restores from local without kopiur.local: only a cluster's own nodes can reach its local repository"
+        );
       # Exported with root_squash and owned nobody:nogroup, and kopia writes
       # its files 0600: the repository's own movers run as 65534, and a root
       # mover's requests reach k3s-prd-0 as 65534 too.
@@ -264,7 +254,7 @@ in
         path = "/repo";
         volume.nfs = {
           server = cluster.methods.nfsServer;
-          inherit (localWriter.methods.appDataset "kopiur-local") path;
+          inherit (cluster.methods.appDataset "kopiur-local") path;
         };
       };
       nobody = {
@@ -309,7 +299,7 @@ in
       # maintenance run in kopiur-system), are past restricted.
       podSecurity.namespaces =
         lib.genAttrs privilegedNamespaces (_: "baseline")
-        // lib.optionalAttrs (local || restoresLocal) { kopiur-system = "baseline"; };
+        // lib.optionalAttrs local { kopiur-system = "baseline"; };
 
       applications.kopiur = {
         namespace = "kopiur-system";
@@ -466,11 +456,8 @@ in
         );
 
         # The on-site full backup repository: the `<name>-full` policies,
-        # daily, nothing ignored, VMSingle and VLSingle included. Written and
-        # maintained by its kopiur.local cluster only, and only with
-        # kopiur.backups; any other cluster of the environment that restores
-        # from it opens it ReadOnly, over an export k3s-prd-0 serves it
-        # read-only anyway. Same password as r2.
+        # daily, nothing ignored, VMSingle and VLSingle included. Same
+        # password as r2.
         resources.clusterRepositories.local = lib.mkIf (local || restoresLocal) {
           spec = {
             allowedNamespaces.all = true;
