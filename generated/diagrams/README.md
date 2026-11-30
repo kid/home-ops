@@ -84,6 +84,7 @@ graph TD
 
 ## Views
 
+- [Network](fleet/network.md)
 - [Pipe flow](fleet/pipe-flow.md)
 - [Policy resolution](fleet/policy-resolution.md)
 - [Scope topology](fleet/scope-topology.md)

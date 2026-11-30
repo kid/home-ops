@@ -193,6 +193,213 @@ let
     ++ map (scope: "style ${scopeId scope} ${kindFill scope}") collectingOnly
     |> lib.concatStringsSep "\n";
 
+  # The fleet's networks, all from the inventory: den.fleet.networks (VLANs),
+  # den.devices (static addresses), den.clusters (overlays, BGP, the
+  # LoadBalancer pool) and each RouterOS device's ports (routerosInputs).
+  vlans = den.fleet.networks |> builtins.attrValues |> lib.sort (a: b: a.vlanId < b.vlanId);
+  vlanLabel =
+    id:
+    let
+      net = lib.findFirst (n: n.vlanId == id) null vlans;
+    in
+    if net == null then toString id else "${net.name} (${toString id})";
+  portsOf = name: den.aspects.${name}.routerosInputs.base.inputs.ethernet_interfaces or { };
+  # Routers: the RouterOS devices with a WAN port.
+  routers =
+    den.routerosDevices
+    |> builtins.attrNames
+    |> builtins.filter (
+      name:
+      portsOf name
+      |> builtins.attrValues
+      |> builtins.any (port: builtins.elem "WAN" (port.interface_lists or [ ]))
+    );
+  clusters = builtins.attrValues den.clusters;
+
+  networkFlow =
+    style:
+    let
+      nodeId = s: "n_" + lib.replaceStrings [ "-" " " "." "/" ] [ "_" "_" "_" "_" ] s;
+      vlanId = net: nodeId "vlan-${net.name}";
+      accent = i: builtins.elemAt style.theme.accentPool (lib.mod i 8);
+      solid = colour: "fill:${colour},stroke:${colour},color:${style.text}";
+      devicesOn =
+        net:
+        den.devices
+        |> lib.mapAttrsToList (
+          name: device:
+          device.interfaces
+          |> builtins.filter (i: i.network == net.name)
+          |> map (i: {
+            inherit name;
+            inherit (i) address hostNum;
+          })
+        )
+        |> lib.concatLists
+        |> lib.sort (a: b: a.hostNum < b.hostNum);
+      vlanBlock =
+        i: net:
+        let
+          members = devicesOn net;
+          memberId = d: nodeId "${net.name}-${d.name}";
+        in
+        [ "subgraph ${vlanId net}[\"${net.name} · VLAN ${toString net.vlanId} · ${net.cidr}\"]" ]
+        ++ [ "  direction LR" ]
+        ++ (
+          if members == [ ] then
+            [ "  ${nodeId "${net.name}-dhcp"}[\"DHCP clients only\"]" ]
+          else
+            map (d: "  ${memberId d}[\"${d.name}<br/>${d.address}\"]") members
+        )
+        ++ [
+          "end"
+          "style ${vlanId net} stroke:${accent i}"
+        ]
+        ++ map (d: "style ${memberId d} ${solid (accent i)}") members;
+      clusterBlock =
+        cluster:
+        let
+          id = nodeId "cluster-${cluster.name}";
+          pool = cluster.networks.loadBalancer or null;
+          poolId = nodeId "pool-${cluster.name}";
+        in
+        [
+          "${id}[\"cluster ${cluster.name}<br/>Cilium · AS ${toString cluster.bgp.localAsn}\"]"
+          "${vlanId { name = cluster.network; }} --- ${id}"
+          "style ${id} ${accentFill style kindAccent.cluster}"
+        ]
+        ++ map (
+          peer: "${nodeId peer.name} <-->|\"BGP · AS ${toString peer.asn} at ${peer.ip}\"| ${id}"
+        ) cluster.bgp.peers
+        ++ lib.optionals (pool != null) [
+          "${poolId}[\"LoadBalancer pool · ${pool.cidr}<br/>${
+            pool.assignments |> lib.mapAttrsToList (name: ip: "${name} ${ip}") |> lib.concatStringsSep "<br/>"
+          }\"]"
+          "${id} -->|advertises| ${poolId}"
+          "style ${poolId} ${accentFill style pipeAccent}"
+        ]
+        ++ lib.optional (
+          (cluster.cloudflare.tunnelId or null) != null
+        ) "internet -.->|Cloudflare Tunnel| ${id}";
+    in
+    [
+      "graph TD"
+      "internet((Internet))"
+    ]
+    ++ lib.concatMap (router: [
+      "${nodeId router}[\"${router} · router\"]"
+      "internet ---|WAN| ${nodeId router}"
+      # Neutral: the eight VLANs take all eight accents.
+      "style ${nodeId router} ${solid style.theme.foreground}"
+    ]) routers
+    ++ lib.concatLists (lib.imap0 vlanBlock vlans)
+    ++ lib.concatMap (
+      router: map (net: "${nodeId router} -->|${net.gateway}| ${vlanId net}") vlans
+    ) routers
+    ++ lib.concatMap clusterBlock clusters
+    |> lib.concatStringsSep "\n";
+
+  networkTables =
+    let
+      row = cells: "| ${lib.concatStringsSep " | " cells} |";
+      table =
+        header: rows:
+        lib.concatStringsSep "\n" (
+          [
+            (row header)
+            (row (map (_: "---") header))
+          ]
+          ++ map row rows
+        );
+      orDash = v: if v == null || v == "" || v == [ ] then "—" else v;
+    in
+    ''
+      ## VLANs
+
+      ${table
+        [
+          "Network"
+          "VLAN"
+          "CIDR"
+          "Gateway"
+          "Domain"
+          "Internet"
+          "MTU"
+        ]
+        (
+          map (net: [
+            net.name
+            (toString net.vlanId)
+            net.cidr
+            net.gateway
+            net.domain
+            (
+              if net.internetAccess == null then
+                "—"
+              else if net.internetAccess then
+                "yes"
+              else
+                "no"
+            )
+            (if net.mtu == null then "default" else toString net.mtu)
+          ]) vlans
+        )
+      }
+
+      ## Cluster networks
+
+      ${table [ "Cluster" "Network" "CIDR" "Purpose" "Pinned addresses" ] (
+        lib.concatMap (
+          cluster:
+          lib.mapAttrsToList (name: net: [
+            cluster.name
+            name
+            net.cidr
+            (orDash net.description)
+            (orDash (
+              net.assignments |> lib.mapAttrsToList (holder: ip: "${holder} ${ip}") |> lib.concatStringsSep ", "
+            ))
+          ]) cluster.networks
+        ) clusters
+      )}
+
+      ## Switch ports
+
+      ${
+        den.routerosDevices
+        |> builtins.attrNames
+        |> map (
+          name:
+          let
+            ports = portsOf name;
+          in
+          ''
+            ### ${name}
+
+            ${table [ "Port" "Connected to" "Untagged" "Tagged" "Interface lists" ] (
+              ports
+              |> builtins.attrNames
+              |> lib.naturalSort
+              |> map (
+                port:
+                let
+                  p = ports.${port};
+                in
+                [
+                  "`${port}`"
+                  (orDash (p.comment or null))
+                  (if p ? untagged then vlanLabel p.untagged else "—")
+                  (orDash (map vlanLabel (p.tagged or [ ]) |> lib.concatStringsSep ", "))
+                  (orDash (lib.concatStringsSep ", " (p.interface_lists or [ ])))
+                ]
+              )
+            )}
+          ''
+        )
+        |> lib.concatStringsSep "\n"
+      }
+    '';
+
   # A view: `source` takes a style (githubStyle or siteStyle) and returns
   # mermaid source.
   scopeTopologyView = {
@@ -247,6 +454,24 @@ let
           source = style: lib.optionalString (style.init != "") "${style.init}\n" + pipeFlow style;
         }
       ];
+    };
+    "fleet/network" = {
+      title = "Network";
+      label = "Network";
+      views = [
+        {
+          id = "network";
+          heading = "Topology";
+          description = ''
+            Every VLAN behind the router, with the devices that have a static
+            lease on it (`modules/inventory/networks.nix`, `devices.nix`, and
+            the hosts' and RouterOS devices' own entries), and each cluster:
+            its nodes' VLAN, its BGP session with the router and the
+            LoadBalancer pool it advertises (`modules/fleet/clusters/`).'';
+          source = style: lib.optionalString (style.init != "") "${style.init}\n" + networkFlow style;
+        }
+      ];
+      outro = networkTables;
     };
     # den-diagram's summary also counts and tabulates a scope kind this
     # fleet doesn't use: drop both.
