@@ -30,6 +30,7 @@ graph TD
   fleet_fleet_routerosDevice_crs320["routerosDevice: crs320"]
   fleet_fleet_routerosDevice_rb5009["routerosDevice: rb5009"]
   fleet_fleet_tofuStack_cloudflare["tofuStack: cloudflare"]
+  fleet_fleet_tofuStack_github["tofuStack: github"]
   system_x86_64_linux["flake-system: system=x86_64-linux"]
 
   fleet_fleet --> cluster_prd_fleet_fleet
@@ -53,6 +54,7 @@ graph TD
   fleet_fleet --> fleet_fleet_routerosDevice_crs320
   fleet_fleet --> fleet_fleet_routerosDevice_rb5009
   fleet_fleet --> fleet_fleet_tofuStack_cloudflare
+  fleet_fleet --> fleet_fleet_tofuStack_github
 
   style cluster_prd_fleet_fleet fill:#a475f9,stroke:#a475f9,color:#1f2328
   style fleet_fleet fill:#218bff,stroke:#218bff,color:#1f2328
@@ -76,5 +78,6 @@ graph TD
   style fleet_fleet_routerosDevice_crs320 fill:#fa4549,stroke:#fa4549,color:#1f2328
   style fleet_fleet_routerosDevice_rb5009 fill:#fa4549,stroke:#fa4549,color:#1f2328
   style fleet_fleet_tofuStack_cloudflare fill:#e85aad,stroke:#e85aad,color:#1f2328
+  style fleet_fleet_tofuStack_github fill:#e85aad,stroke:#e85aad,color:#1f2328
   style system_x86_64_linux fill:#339D9B,stroke:#339D9B,color:#1f2328
 ```

@@ -1,0 +1,154 @@
+{
+  "import": [
+    {
+      "id": "home-ops",
+      "to": "github_repository.home_ops"
+    },
+    {
+      "id": "home-ops:15569112",
+      "to": "github_repository_ruleset.home_ops_default"
+    }
+  ],
+  "provider": {
+    "github": [
+      {
+        "owner": "kid"
+      }
+    ]
+  },
+  "resource": {
+    "github_repository": [
+      {
+        "home_ops": {
+          "allow_auto_merge": true,
+          "allow_merge_commit": true,
+          "allow_rebase_merge": false,
+          "allow_squash_merge": false,
+          "archive_on_destroy": true,
+          "delete_branch_on_merge": true,
+          "description": "My homelab, generated from one Nix flake",
+          "has_issues": true,
+          "has_projects": true,
+          "has_wiki": true,
+          "homepage_url": "https://kid.github.io/home-ops/",
+          "lifecycle": {
+            "prevent_destroy": true
+          },
+          "merge_commit_message": "PR_BODY",
+          "merge_commit_title": "PR_TITLE",
+          "name": "home-ops",
+          "squash_merge_commit_message": "PR_BODY",
+          "squash_merge_commit_title": "PR_TITLE",
+          "topics": [
+            "homelab",
+            "nixos",
+            "kubernetes",
+            "k3s",
+            "flux",
+            "gitops",
+            "opentofu",
+            "mikrotik"
+          ],
+          "visibility": "public"
+        }
+      }
+    ],
+    "github_repository_pages": [
+      {
+        "home_ops": {
+          "build_type": "workflow",
+          "repository": "${github_repository.home_ops.name}"
+        }
+      }
+    ],
+    "github_repository_ruleset": [
+      {
+        "home_ops_default": {
+          "bypass_actors": [
+            {
+              "actor_id": 5,
+              "actor_type": "RepositoryRole",
+              "bypass_mode": "always"
+            }
+          ],
+          "conditions": {
+            "ref_name": {
+              "exclude": [],
+              "include": [
+                "~DEFAULT_BRANCH"
+              ]
+            }
+          },
+          "enforcement": "active",
+          "name": "default",
+          "repository": "${github_repository.home_ops.name}",
+          "rules": {
+            "deletion": true,
+            "non_fast_forward": true,
+            "pull_request": {
+              "allowed_merge_methods": [
+                "merge"
+              ],
+              "dismiss_stale_reviews_on_push": false,
+              "require_code_owner_review": false,
+              "require_last_push_approval": false,
+              "required_approving_review_count": 0,
+              "required_review_thread_resolution": false
+            },
+            "required_signatures": true,
+            "required_status_checks": {
+              "do_not_enforce_on_create": false,
+              "required_check": [
+                {
+                  "context": "checks",
+                  "integration_id": 15368
+                }
+              ],
+              "strict_required_status_checks_policy": false
+            }
+          },
+          "target": "branch"
+        }
+      }
+    ]
+  },
+  "terraform": {
+    "backend": {
+      "s3": {
+        "bucket": "terragrunt",
+        "encrypt": true,
+        "key": "home-ops/github/tofu.tfstate",
+        "region": "auto",
+        "skip_credentials_validation": true,
+        "skip_metadata_api_check": true,
+        "skip_region_validation": true,
+        "skip_requesting_account_id": true,
+        "skip_s3_checksum": true,
+        "use_lockfile": true,
+        "use_path_style": true
+      }
+    },
+    "required_providers": {
+      "cloudflare": {
+        "source": "cloudflare/cloudflare",
+        "version": "5.29.0"
+      },
+      "github": {
+        "source": "integrations/github",
+        "version": "6.13.0"
+      },
+      "onepassword": {
+        "source": "1password/onepassword",
+        "version": "3.4.1"
+      },
+      "random": {
+        "source": "hashicorp/random",
+        "version": "3.9.1"
+      },
+      "routeros": {
+        "source": "terraform-routeros/routeros",
+        "version": "1.99.1"
+      }
+    }
+  }
+}
