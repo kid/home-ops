@@ -1,10 +1,11 @@
-# Umbriel compositor session with the Noctalia shell, keybinds and stylix-mapped colours.
+# Umbriel compositor session with the Noctalia shell, the Luciole file manager, keybinds and stylix-mapped colours.
 { inputs, den, ... }:
 {
   # Track the cachix branches without following nixpkgs, otherwise the binary caches miss.
   flake-file.inputs = {
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    luciole.url = "github:noctalia-dev/luciole/cachix";
   };
 
   den.aspects.desktop.umbriel = {
@@ -19,6 +20,8 @@
       programs.umbriel.enable = true;
       services.displayManager.defaultSession = "umbriel";
       services.upower.enable = true;
+      # Luciole's Trash and remote folders (sftp, smb, WebDAV) go through GVfs.
+      services.gvfs.enable = true;
 
       nix.settings = {
         extra-substituters = [
@@ -64,6 +67,7 @@
         imports = [
           inputs.umbriel.homeModules.default
           inputs.noctalia.homeModules.default
+          inputs.luciole.homeModules.default
         ];
 
         # Theme comes from stylix's noctalia target; started by umbriel's autostart, not systemd,
@@ -74,6 +78,11 @@
             # Umbriel has no polkit agent of its own; without one, 1Password system unlock fails instantly.
             shell.polkit_agent = true;
             wallpaper.enabled = true;
+            # Writes ~/.config/luciole/colors.toml from the stylix palette; Luciole reloads it live.
+            theme.templates = {
+              enable_builtin_templates = true;
+              builtin_ids = [ "luciole" ];
+            };
             idle.behavior = {
               lock = {
                 timeout = 600;
@@ -92,6 +101,8 @@
             };
           };
         };
+
+        programs.luciole.enable = true;
 
         programs.umbriel = {
           enable = true;
