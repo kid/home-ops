@@ -3,10 +3,11 @@
 ## Cluster prd
 
 Every app's Flux Kustomization in prd, with its
-namespace, coloured by namespace. An arrow from A to B means B's
-`flux.dependsOn` lists A: Flux applies B only once A is Ready, so
-apps further right wait on those to their left. Apps without
-arrows reconcile independently.
+namespace, coloured by namespace (more namespaces than colours, so
+colours repeat). An arrow from A to B means B's `flux.dependsOn`
+lists A: Flux applies B only once A is Ready, so apps further right
+wait on those to their left. Apps without arrows reconcile
+independently.
 
 ```mermaid
 graph LR

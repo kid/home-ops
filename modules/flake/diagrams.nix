@@ -502,10 +502,11 @@ let
         heading = "Cluster ${cluster.name}";
         description = ''
           Every app's Flux Kustomization in ${cluster.name}, with its
-          namespace, coloured by namespace. An arrow from A to B means B's
-          `flux.dependsOn` lists A: Flux applies B only once A is Ready, so
-          apps further right wait on those to their left. Apps without
-          arrows reconcile independently.'';
+          namespace, coloured by namespace (more namespaces than colours, so
+          colours repeat). An arrow from A to B means B's `flux.dependsOn`
+          lists A: Flux applies B only once A is Ready, so apps further right
+          wait on those to their left. Apps without arrows reconcile
+          independently.'';
         source = style: lib.optionalString (style.init != "") "${style.init}\n" + fluxFlow cluster style;
       }) clusters;
     };
