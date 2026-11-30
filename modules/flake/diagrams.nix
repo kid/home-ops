@@ -417,38 +417,43 @@ let
         |> lib.unique
         |> lib.sort lib.lessThan;
       # The theme has eight accents and the cluster more namespaces, so
-      # each round of eight gets its own style: solid fills, then outlines,
-      # then dashed outlines.
+      # each round of eight gets its own app style: solid fills, then
+      # outlines, then dashed outlines. A namespace's box takes its colour.
       namespaceStyle =
         namespace:
         let
           index = lib.lists.findFirstIndex (ns: ns == namespace) 0 namespaces;
+          round = lib.mod (index / 8) 3;
           colour = builtins.elemAt style.theme.accentPool (lib.mod index 8);
+          dashed = lib.optionalString (round == 2) ",stroke-dasharray:5 3";
           outline = "fill:${style.theme.background},stroke:${colour},stroke-width:2px,color:${colour}";
         in
-        builtins.elemAt [
-          "fill:${colour},stroke:${colour},color:${style.text}"
-          outline
-          "${outline},stroke-dasharray:5 3"
-        ] (lib.mod (index / 8) 3);
-      legendId = namespace: "ns_" + lib.replaceStrings [ "-" ] [ "_" ] namespace;
+        {
+          app =
+            builtins.elemAt [
+              "fill:${colour},stroke:${colour},color:${style.text}"
+              outline
+              outline
+            ] round
+            + dashed;
+          box = "fill:${style.theme.clusterBg},stroke:${colour},stroke-width:2px,color:${colour}${dashed}";
+        };
+      boxId = namespace: "ns_" + lib.replaceStrings [ "-" ] [ "_" ] namespace;
     in
-    # No namespace subgraphs: the shared dependencies (external-secrets-config,
-    # kopiur-config, kaniop) feed most apps, and routing those edges around
-    # boxes tangles them; ranked by dependency depth instead, roots leftmost.
     [ "graph LR" ]
-    ++ map (name: "${nodeId name}[\"${name}\"]") names
+    ++ lib.concatMap (
+      namespace:
+      [ "subgraph ${boxId namespace}[\"${namespace}\"]" ]
+      ++ map (name: "  ${nodeId name}[\"${name}\"]") (
+        builtins.filter (name: (appOf name).namespace == namespace) names
+      )
+      ++ [ "end" ]
+    ) namespaces
     ++ lib.concatMap (
       name: map (dep: "${nodeId dep} --> ${nodeId name}") (lib.unique (appOf name).flux.dependsOn)
     ) names
-    ++ [
-      "subgraph legend[\"Namespaces\"]"
-      "  direction LR"
-    ]
-    ++ map (namespace: "  ${legendId namespace}[\"${namespace}\"]") namespaces
-    ++ [ "end" ]
-    ++ map (name: "style ${nodeId name} ${namespaceStyle (appOf name).namespace}") names
-    ++ map (namespace: "style ${legendId namespace} ${namespaceStyle namespace}") namespaces
+    ++ map (name: "style ${nodeId name} ${(namespaceStyle (appOf name).namespace).app}") names
+    ++ map (namespace: "style ${boxId namespace} ${(namespaceStyle namespace).box}") namespaces
     |> lib.concatStringsSep "\n";
 
   # A view: `source` takes a style (githubStyle or siteStyle) and returns
@@ -513,11 +518,10 @@ let
         id = "flux-${cluster.name}";
         heading = "Cluster ${cluster.name}";
         description = ''
-          Every app's Flux Kustomization in ${cluster.name}, styled by
-          namespace (see the legend). An arrow from A to B means B's
-          `flux.dependsOn` lists A: Flux applies B only once A is Ready, so
-          apps further right wait on those to their left. Apps without
-          arrows reconcile independently.'';
+          Every app's Flux Kustomization in ${cluster.name}, in a box per
+          namespace. An arrow from A to B means B's `flux.dependsOn` lists A:
+          Flux applies B only once A is Ready. Apps without arrows reconcile
+          independently.'';
         source = style: lib.optionalString (style.init != "") "${style.init}\n" + fluxFlow cluster style;
       }) clusters;
     };
