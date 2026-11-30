@@ -1,8 +1,9 @@
-# Renders den-diagram views of the fleet into generated/diagrams/: a
-# flake-file write hook, so `nix run .#write-flake` writes them, and
-# checks.diagrams diffs them. Follows den's "Visualising a Fleet with
-# den-diagram" case study: capture the fleet once per class, then project
-# each entity's subtree out of that capture.
+# Renders den-diagram's fleet views twice: as mermaid Markdown into
+# generated/diagrams/ (a flake-file write hook, so `nix run .#write-flake`
+# writes them, and checks.diagrams diffs them), and as themed SVGs for the
+# docs site (`diagrams.site`, read by modules/flake/docs/). Follows den's
+# "Visualising a Fleet with den-diagram" case study, minus its per-host
+# aspect graphs, which are unreadable at this fleet's size.
 {
   den,
   lib,
@@ -12,81 +13,82 @@
 }:
 let
   diagram = inputs.den-diagram.lib;
-  render = diagram.renderers { };
+  # Not part of den-diagram's public lib: the %%{init}%% line its renderers
+  # prepend, needed for the hand-built pipe-flow graph.
+  inherit (import "${inputs.den-diagram}/nix/themes.nix" { inherit lib; }) mermaidFrontmatter;
 
   targetDir = "generated/diagrams";
 
-  # One pipeline run per class: hosts produce `nixos`, clusters
-  # `k8s-manifests`, and clusters, RouterOS devices and named stacks `tofu`.
-  captures = lib.genAttrs [ "nixos" "k8s-manifests" "tofu" ] (
-    class: den.lib.capture.captureFleet { inherit class; }
-  );
+  # One pipeline run over the whole fleet.
+  fleetCapture = den.lib.capture.captureFleet { };
 
-  # Drop den-diagram's %%{init}%% theme line so GitHub applies its own.
+  # How a view is drawn. GitHub gets den-diagram's default theme with its
+  # %%{init}%% line stripped, so GitHub's own theme applies; the site gets
+  # a base16 theme. (Not ELK: nixpkgs' mermaid-cli lacks
+  # @mermaid-js/layout-elk, and mermaid silently falls back to dagre.)
+  githubStyle = {
+    theme = diagram.defaultTheme;
+    render = diagram.renderers { };
+    init = "";
+    text = diagram.defaultTheme.rootText;
+  };
+  # Node text in the background colour: den-diagram's own choice (base07
+  # on light schemes) is dark on gruvbox-light's dark accents.
+  siteStyle = theme: {
+    inherit theme;
+    render = diagram.renderers { inherit theme; };
+    init = mermaidFrontmatter theme { };
+    text = theme.background;
+  };
+
+  # Accent slots (theme.accentPool, base08..base0F) per entity kind:
+  # den-diagram's own for hosts, and for the kinds it doesn't know (it
+  # would draw them in the plain node colour, grey on grey in a dark theme)
+  # the slots it leaves free.
+  kindAccent = {
+    routerosDevice = 0;
+    network = 2;
+    host = 3;
+    cluster = 6;
+    tofuStack = 7;
+  };
+  pipeAccent = 4;
+  accentFill =
+    style: slot:
+    let
+      colour = builtins.elemAt style.theme.accentPool slot;
+    in
+    "fill:${colour},stroke:${colour},color:${style.text}";
+
+  # Rewrites den-diagram's `style` lines: the style's text colour on every
+  # node, and an accent for those left at the plain node colour, by the
+  # kind in the node id (`fleet_fleet_network_Guest`).
+  colourKinds =
+    style: source:
+    source
+    |> lib.splitString "\n"
+    |> map (
+      line:
+      let
+        m = builtins.match "  style ([^ ]+) fill:([^,]+),stroke:([^,]+),color:.*" line;
+        id = lib.elemAt m 0;
+        kind = builtins.match "(.*_)?(network|cluster|routerosDevice|tofuStack)_.*" id;
+      in
+      if m == null then
+        line
+      else if lib.elemAt m 1 == style.theme.nodeBg && kind != null then
+        "  style ${id} ${accentFill style kindAccent.${lib.elemAt kind 1}}"
+      else
+        "  style ${id} fill:${lib.elemAt m 1},stroke:${lib.elemAt m 2},color:${style.text}"
+    )
+    |> lib.concatStringsSep "\n";
+
   stripInit =
     source:
     source
     |> lib.splitString "\n"
     |> builtins.filter (l: !(lib.hasPrefix "%%{init:" l))
     |> lib.concatStringsSep "\n";
-
-  mermaidSection = heading: description: source: ''
-    ## ${heading}
-
-    ${description}
-
-    ```mermaid
-    ${stripInit source}
-    ```
-  '';
-
-  page = title: sections: "# ${title}\n\n" + lib.concatStringsSep "\n" sections;
-
-  project =
-    class: kind: name:
-    diagram.projectScope {
-      fleetCapture = captures.${class};
-      inherit kind name;
-      direction = "TD";
-    };
-
-  classSection =
-    class: kind: name:
-    project class kind name
-    |> diagram.graph.classSlice class
-    |> render.toMermaid
-    |> mermaidSection "`${class}` content" ''
-      The aspects whose `${class}` content reached ${name}, plus the chain of
-      includes above each one: follow the arrows back from a node to find
-      where a module came from. Dotted `provides` edges point from a parent
-      aspect to the sub-aspect taken from it.'';
-
-  hostPage =
-    name:
-    page "host: ${name}" [
-      (
-        project "nixos" "host" name
-        |> diagram.graph.aspectsOnly
-        |> render.toMermaid
-        |> mermaidSection "Aspects" ''
-          Every aspect that reaches ${name}, by scope. Dashed `-x` edges are
-          exclusions and `replaced` edges substitutions. Hexagons are
-          parametric aspects, trapezoids sub-aspects reached through
-          `provides`, and loose nodes the policies that fired in each scope.''
-      )
-      (classSection "nixos" "host" name)
-    ];
-
-  entityPage =
-    class: kind: name:
-    page "${kind}: ${name}" [ (classSection class kind name) ];
-
-  hostNames =
-    den.hosts
-    |> builtins.attrValues
-    |> lib.concatMap builtins.attrValues
-    |> builtins.filter (host: host.intoAttr != [ ])
-    |> map (host: host.name);
 
   # A scope id is `kind=name` pairs, e.g. `fleet=fleet,host=fw13`.
   scopeName =
@@ -96,23 +98,17 @@ let
     |> lib.findFirst (lib.hasPrefix "${kind}=") "${kind}=${scope}"
     |> lib.removePrefix "${kind}=";
 
-  # den-diagram's toPipeFlowMermaid only draws host-to-host pipes inside
-  # `environment` scopes. This fleet has none, and its pipes run between
-  # networks, clusters, hosts and RouterOS devices, so draw the same
-  # capture data (pipeProducers, collect stages) for any scope kind, with
-  # one node per pipe so a pipe's n producers and m collectors take n + m
-  # edges, not n × m.
+  # den-diagram's toPipeFlowMermaid only draws pipes between hosts, and
+  # renders nothing here: this fleet's pipes run between networks,
+  # clusters, hosts and RouterOS devices. So draw the same capture data
+  # for any scope kind: each emitting scope is a box of the aspects that
+  # emit (pipeProducers), each pipe one node, and each collecting scope
+  # (collect stages) an arrow's target, so a pipe's n emitters and m
+  # collectors take n + m edges, not n × m.
   pipeFlow =
+    style:
     let
-      inherit (captures.nixos) pipeProducers scopedPipeEffects scopeEntityKind;
-
-      producers =
-        pipeProducers
-        |> map (p: {
-          inherit (p) scope;
-          pipe = p.pipeName;
-        })
-        |> lib.unique;
+      inherit (fleetCapture) pipeProducers scopedPipeEffects scopeEntityKind;
 
       collectors =
         scopedPipeEffects
@@ -139,175 +135,669 @@ let
 
       piped = collectors |> map (c: c.pipe) |> lib.unique;
 
-      edges =
-        (
-          producers
-          |> builtins.filter (p: builtins.elem p.pipe piped)
-          |> map (p: {
-            from = p.scope;
-            to = p.pipe;
+      # Emissions into pipes that something collects.
+      emitters =
+        pipeProducers
+        |> map (p: {
+          inherit (p) scope;
+          aspect = p.aspectIdentity;
+          pipe = p.pipeName;
+        })
+        |> builtins.filter (e: builtins.elem e.pipe piped)
+        |> lib.unique;
+
+      sanitize = lib.replaceStrings [ "=" "," "-" "/" ] [ "_" "__" "_" "_" ];
+      scopeId = scope: "s_" + sanitize scope;
+      pipeId = pipe: "p_" + sanitize pipe;
+      aspectId = e: "a_" + sanitize "${e.scope}__${e.aspect}";
+      kindOf = scope: scopeEntityKind.${scope};
+      kindFill = scope: accentFill style kindAccent.${kindOf scope};
+
+      emittingScopes = emitters |> map (e: e.scope) |> lib.unique;
+      collectingOnly =
+        collectors
+        |> map (c: c.scope)
+        |> lib.unique
+        |> builtins.filter (scope: !builtins.elem scope emittingScopes);
+      aspectsOf =
+        scope:
+        emitters
+        |> builtins.filter (e: e.scope == scope)
+        |> map (e: {
+          inherit (e) scope aspect;
+        })
+        |> lib.unique;
+
+      # An emitting scope is a box of its emitting aspects, a scope that
+      # only collects a plain node.
+      scopeDecls =
+        map (scope: ''
+          subgraph ${scopeId scope}["${kindOf scope}: ${scopeName (kindOf scope) scope}"]
+          ${aspectsOf scope |> map (e: "  ${aspectId e}[\"${e.aspect}\"]") |> lib.concatStringsSep "\n"}
+          end'') emittingScopes
+        ++ map (
+          scope: "${scopeId scope}[\"${kindOf scope}: ${scopeName (kindOf scope) scope}\"]"
+        ) collectingOnly;
+    in
+    # Top-down: emitters, pipes and collectors each form a row, which runs
+    # wide; left-right stacked each into a tall column.
+    [ "graph TD" ]
+    ++ map (pipe: "${pipeId pipe}((\"${pipe}\"))") piped
+    ++ scopeDecls
+    ++ map (e: "${aspectId e} --> ${pipeId e.pipe}") emitters
+    ++ map (c: "${pipeId c.pipe} --> ${scopeId c.scope}") collectors
+    ++ map (pipe: "style ${pipeId pipe} ${accentFill style pipeAccent}") piped
+    ++ lib.concatMap (
+      scope: map (e: "style ${aspectId e} ${kindFill scope}") (aspectsOf scope)
+    ) emittingScopes
+    ++ map (scope: "style ${scopeId scope} ${kindFill scope}") collectingOnly
+    |> lib.concatStringsSep "\n";
+
+  # The fleet's networks, all from the inventory: den.fleet.networks (VLANs),
+  # den.devices (static addresses), den.clusters (overlays, BGP, the
+  # LoadBalancer pool) and each RouterOS device's ports (routerosInputs).
+  vlans = den.fleet.networks |> builtins.attrValues |> lib.sort (a: b: a.vlanId < b.vlanId);
+  vlanLabel =
+    id:
+    let
+      net = lib.findFirst (n: n.vlanId == id) null vlans;
+    in
+    if net == null then toString id else "${net.name} (${toString id})";
+  portsOf = name: den.aspects.${name}.routerosInputs.base.inputs.ethernet_interfaces or { };
+  # Routers: the RouterOS devices with a WAN port.
+  routers =
+    den.routerosDevices
+    |> builtins.attrNames
+    |> builtins.filter (
+      name:
+      portsOf name
+      |> builtins.attrValues
+      |> builtins.any (port: builtins.elem "WAN" (port.interface_lists or [ ]))
+    );
+  clusters = builtins.attrValues den.clusters;
+
+  networkFlow =
+    style:
+    let
+      nodeId = s: "n_" + lib.replaceStrings [ "-" " " "." "/" ] [ "_" "_" "_" "_" ] s;
+      vlanId = net: nodeId "vlan-${net.name}";
+      accent = i: builtins.elemAt style.theme.accentPool (lib.mod i 8);
+      solid = colour: "fill:${colour},stroke:${colour},color:${style.text}";
+      devicesOn =
+        net:
+        den.devices
+        |> lib.mapAttrsToList (
+          name: device:
+          device.interfaces
+          |> builtins.filter (i: i.network == net.name)
+          |> map (i: {
+            inherit name;
+            inherit (i) address hostNum;
           })
         )
-        ++ map (c: {
-          from = c.pipe;
-          to = c.scope;
-        }) collectors;
+        |> lib.concatLists
+        |> lib.sort (a: b: a.hostNum < b.hostNum);
+      vlanBlock =
+        i: net:
+        let
+          members = devicesOn net;
+          memberId = d: nodeId "${net.name}-${d.name}";
+        in
+        [ "subgraph ${vlanId net}[\"${net.name} · VLAN ${toString net.vlanId} · ${net.cidr}\"]" ]
+        ++ [ "  direction LR" ]
+        ++ (
+          if members == [ ] then
+            [ "  ${nodeId "${net.name}-dhcp"}[\"DHCP clients only\"]" ]
+          else
+            map (d: "  ${memberId d}[\"${d.name}<br/>${d.address}\"]") members
+        )
+        ++ [
+          "end"
+          "style ${vlanId net} stroke:${accent i}"
+        ]
+        ++ map (d: "style ${memberId d} ${solid (accent i)}") members;
+      clusterBlock =
+        cluster:
+        let
+          id = nodeId "cluster-${cluster.name}";
+          pool = cluster.networks.loadBalancer or null;
+          poolId = nodeId "pool-${cluster.name}";
+        in
+        [
+          "${id}[\"cluster ${cluster.name}<br/>Cilium · AS ${toString cluster.bgp.localAsn}\"]"
+          "${vlanId { name = cluster.network; }} --- ${id}"
+          "style ${id} ${accentFill style kindAccent.cluster}"
+        ]
+        ++ map (
+          peer: "${nodeId peer.name} <-->|\"BGP · AS ${toString peer.asn} at ${peer.ip}\"| ${id}"
+        ) cluster.bgp.peers
+        ++ lib.optionals (pool != null) [
+          "${poolId}[\"LoadBalancer pool · ${pool.cidr}<br/>${
+            pool.assignments |> lib.mapAttrsToList (name: ip: "${name} ${ip}") |> lib.concatStringsSep "<br/>"
+          }\"]"
+          "${id} -->|advertises| ${poolId}"
+          "style ${poolId} ${accentFill style pipeAccent}"
+        ]
+        ++ lib.optional (
+          (cluster.cloudflare.tunnelId or null) != null
+        ) "internet -.->|Cloudflare Tunnel| ${id}";
+    in
+    [
+      "graph TD"
+      "internet((Internet))"
+    ]
+    ++ lib.concatMap (router: [
+      "${nodeId router}[\"${router} · router\"]"
+      "internet ---|WAN| ${nodeId router}"
+      # Neutral: the eight VLANs take all eight accents.
+      "style ${nodeId router} ${solid style.theme.foreground}"
+    ]) routers
+    ++ lib.concatLists (lib.imap0 vlanBlock vlans)
+    ++ lib.concatMap (
+      router: map (net: "${nodeId router} -->|${net.gateway}| ${vlanId net}") vlans
+    ) routers
+    ++ lib.concatMap clusterBlock clusters
+    |> lib.concatStringsSep "\n";
 
-      scopeId = scope: "s_" + lib.replaceStrings [ "=" "," "-" ] [ "_" "__" "_" ] scope;
-      pipeId = pipe: "p_" + lib.replaceStrings [ "-" ] [ "_" ] pipe;
-      nodeId = node: if builtins.elem node piped then pipeId node else scopeId node;
-
-      subgraphs =
-        edges
-        |> lib.concatMap (e: [
-          e.from
-          e.to
-        ])
-        |> lib.unique
-        |> builtins.filter (node: !builtins.elem node piped)
-        |> lib.groupBy (scope: scopeEntityKind.${scope})
-        |> lib.mapAttrsToList (
-          kind: scopes: ''
-            subgraph kind_${kind}["${kind}"]
-            ${
-              scopes
-              |> map (scope: "  ${scopeId scope}[\"${scopeName kind scope}\"]")
-              |> lib.concatStringsSep "\n"
-            }
-            end''
+  networkTables =
+    let
+      row = cells: "| ${lib.concatStringsSep " | " cells} |";
+      table =
+        header: rows:
+        lib.concatStringsSep "\n" (
+          [
+            (row header)
+            (row (map (_: "---") header))
+          ]
+          ++ map row rows
         );
+      orDash = v: if v == null || v == "" || v == [ ] then "—" else v;
+    in
+    ''
+      ## VLANs
+
+      ${table
+        [
+          "Network"
+          "VLAN"
+          "CIDR"
+          "Gateway"
+          "Domain"
+          "Internet"
+          "MTU"
+        ]
+        (
+          map (net: [
+            net.name
+            (toString net.vlanId)
+            net.cidr
+            net.gateway
+            net.domain
+            (
+              if net.internetAccess == null then
+                "—"
+              else if net.internetAccess then
+                "yes"
+              else
+                "no"
+            )
+            (if net.mtu == null then "default" else toString net.mtu)
+          ]) vlans
+        )
+      }
+
+      ## Cluster networks
+
+      ${table [ "Cluster" "Network" "CIDR" "Purpose" "Pinned addresses" ] (
+        lib.concatMap (
+          cluster:
+          lib.mapAttrsToList (name: net: [
+            cluster.name
+            name
+            net.cidr
+            (orDash net.description)
+            (orDash (
+              net.assignments |> lib.mapAttrsToList (holder: ip: "${holder} ${ip}") |> lib.concatStringsSep ", "
+            ))
+          ]) cluster.networks
+        ) clusters
+      )}
+
+      ## Switch ports
+
+      ${
+        den.routerosDevices
+        |> builtins.attrNames
+        |> map (
+          name:
+          let
+            ports = portsOf name;
+          in
+          ''
+            ### ${name}
+
+            ${table [ "Port" "Connected to" "Untagged" "Tagged" "Interface lists" ] (
+              ports
+              |> builtins.attrNames
+              |> lib.naturalSort
+              |> map (
+                port:
+                let
+                  p = ports.${port};
+                in
+                [
+                  "`${port}`"
+                  (orDash (p.comment or null))
+                  (if p ? untagged then vlanLabel p.untagged else "—")
+                  (orDash (map vlanLabel (p.tagged or [ ]) |> lib.concatStringsSep ", "))
+                  (orDash (lib.concatStringsSep ", " (p.interface_lists or [ ])))
+                ]
+              )
+            )}
+          ''
+        )
+        |> lib.concatStringsSep "\n"
+      }
+    '';
+
+  # Each cluster's Flux Kustomizations, one per app (written by
+  # modules/den/batteries/kubernetes/nixidy-defaults.nix), and their
+  # dependsOn. Read from the x86_64-linux nixidy env, the nodes' system;
+  # only app names, namespaces and dependsOn are read, so nothing is built.
+  fluxFlow =
+    cluster: style:
+    let
+      env = self.nixidyEnvs.x86_64-linux.${cluster.name}.config;
+      names = builtins.filter (name: name != env.nixidy.appOfApps.name) env.nixidy.publicApps;
+      appOf = name: env.applications.${name};
+      nodeId = name: "k_" + lib.replaceStrings [ "-" ] [ "_" ] name;
+      namespaces =
+        names
+        |> map (name: (appOf name).namespace)
+        |> lib.unique
+        |> lib.sort lib.lessThan;
+      # The theme has eight accents and the cluster more namespaces, so
+      # each round of eight gets its own app style: solid fills, then
+      # outlines, then dashed outlines. A namespace's box takes its colour.
+      namespaceStyle =
+        namespace:
+        let
+          index = lib.lists.findFirstIndex (ns: ns == namespace) 0 namespaces;
+          round = lib.mod (index / 8) 3;
+          colour = builtins.elemAt style.theme.accentPool (lib.mod index 8);
+          dashed = lib.optionalString (round == 2) ",stroke-dasharray:5 3";
+          outline = "fill:${style.theme.background},stroke:${colour},stroke-width:2px,color:${colour}";
+        in
+        {
+          app =
+            builtins.elemAt [
+              "fill:${colour},stroke:${colour},color:${style.text}"
+              outline
+              outline
+            ] round
+            + dashed;
+          box = "fill:${style.theme.clusterBg},stroke:${colour},stroke-width:2px,color:${colour}${dashed}";
+        };
+      boxId = namespace: "ns_" + lib.replaceStrings [ "-" ] [ "_" ] namespace;
     in
     [ "graph LR" ]
-    ++ map (pipe: "${pipeId pipe}((\"${pipe}\"))") piped
-    ++ subgraphs
-    ++ map (e: "${nodeId e.from} --> ${nodeId e.to}") edges
+    ++ lib.concatMap (
+      namespace:
+      [ "subgraph ${boxId namespace}[\"${namespace}\"]" ]
+      ++ map (name: "  ${nodeId name}[\"${name}\"]") (
+        builtins.filter (name: (appOf name).namespace == namespace) names
+      )
+      ++ [ "end" ]
+    ) namespaces
+    ++ lib.concatMap (
+      name: map (dep: "${nodeId dep} --> ${nodeId name}") (lib.unique (appOf name).flux.dependsOn)
+    ) names
+    ++ map (name: "style ${nodeId name} ${(namespaceStyle (appOf name).namespace).app}") names
+    ++ map (namespace: "style ${boxId namespace} ${(namespaceStyle namespace).box}") namespaces
     |> lib.concatStringsSep "\n";
 
-  entityPages =
-    dir: pageFor: names:
-    names
-    |> map (name: {
-      name = "${dir}/${name}.md";
-      value = pageFor name;
-    })
-    |> lib.listToAttrs;
-
-  scopeTopology = render.toScopeTopologyMermaid captures.nixos;
-
-  fleetPages = {
-    "fleet/scope-topology.md" = page "Scope topology" [
-      (mermaidSection "Scopes" ''
-        The scopes den creates for this flake: flake → fleet → {network,
-        routerosDevice, cluster, host, tofuStack}, with a user scope under
-        each host that grants one (`modules/den/policies/fleet.nix`).'' scopeTopology)
-    ];
-
-    "fleet/policy-resolution.md" = page "Policy resolution" [
-      (
-        render.toPolicyResolutionMapMermaid captures.nixos
-        |> mermaidSection "Policies" ''
-          The scope tree with, on each edge, the policy that created the
-          scope it points to.''
-      )
-    ];
-
-    "fleet/pipe-flow.md" = page "Pipe flow" [
-      (mermaidSection "Pipes" ''
-        Which scopes feed which through `pipe.collect`
-        (`modules/den/policies/pipes.nix`, `firewall-ports.nix`). Each
-        circle is a pipe: arrows in come from scopes emitting that quirk,
-        arrows out go to scopes collecting it. A scope that does both (e.g.
-        k3s-prd-0 and `k3s-nodes`) only receives the other emitters' values;
-        it never collects its own. Collect predicates and filters are not
-        evaluated, so an arrow means the pipe reaches the scope, not that a
-        value survives the filter.'' pipeFlow)
-    ];
+  # A view: `source` takes a style (githubStyle or siteStyle) and returns
+  # mermaid source.
+  scopeTopologyView = {
+    id = "scopes";
+    heading = "Scopes";
+    description = ''
+      The scopes den creates for this flake: flake → fleet → {network,
+      routerosDevice, cluster, host, tofuStack}, with a user scope under
+      each host that grants one (`modules/den/policies/fleet.nix`).'';
+    source = style: style.render.toScopeTopologyMermaid fleetCapture |> colourKinds style;
   };
 
-  allEntityPages =
-    entityPages "hosts" hostPage hostNames
-    // entityPages "clusters" (entityPage "k8s-manifests" "cluster") (builtins.attrNames den.clusters)
-    // entityPages "routeros" (entityPage "tofu" "routerosDevice") (
-      builtins.attrNames den.routerosDevices
-    )
-    // entityPages "stacks" (entityPage "tofu" "tofuStack") (builtins.attrNames den.tofuStacks);
-
-  pageIndex =
-    pages:
-    pages
-    |> builtins.attrNames
-    |> map (path: "- [${lib.removeSuffix ".md" (baseNameOf path)}](${path})")
-    |> lib.concatStringsSep "\n";
-
-  pages =
-    fleetPages
-    // allEntityPages
-    // {
-      "README.md" = ''
-        # Diagrams
-
-        Generated by `nix run .#write-flake` (`modules/flake/diagrams.nix`)
-        from den's capture of the fleet; do not edit by hand.
-
-        ```mermaid
-        ${stripInit scopeTopology}
-        ```
-
-        ## Fleet
-
-        ${pageIndex fleetPages}
-
-        ## Entities
-
-        ${pageIndex allEntityPages}
-      '';
+  # Page path (under generated/diagrams/, without .md) → page: its `views`,
+  # or `markdown` as is.
+  pages = {
+    "fleet/scope-topology" = {
+      title = "Scope topology";
+      label = "Scope topology";
+      views = [ scopeTopologyView ];
     };
+    "fleet/policy-resolution" = {
+      title = "Policy resolution";
+      label = "Policy resolution";
+      views = [
+        {
+          id = "policies";
+          heading = "Policies";
+          description = ''
+            The scope tree with, on each edge, the policy that created the
+            scope it points to.'';
+          source = style: style.render.toPolicyResolutionMapMermaid fleetCapture |> colourKinds style;
+        }
+      ];
+    };
+    "fleet/pipe-flow" = {
+      title = "Pipe flow";
+      label = "Pipe flow";
+      views = [
+        {
+          id = "pipes";
+          heading = "Pipes";
+          description = ''
+            Which aspects feed which scopes through `pipe.collect`
+            (`modules/den/policies/pipes.nix`, `firewall-ports.nix`). Each
+            box is a scope, holding the aspects in it that emit into a pipe;
+            each circle is a pipe, and its arrows out go to the scopes that
+            collect it. A scope that both emits and collects a pipe (e.g.
+            k3s-prd-0 and `k3s-nodes`) only receives the other emitters'
+            values. Collect predicates and filters are not evaluated, so an
+            arrow means the pipe reaches the scope, not that a value survives
+            the filter.'';
+          source = style: lib.optionalString (style.init != "") "${style.init}\n" + pipeFlow style;
+        }
+      ];
+    };
+    "fleet/flux" = {
+      title = "Flux apps";
+      label = "Flux apps";
+      views = map (cluster: {
+        id = "flux-${cluster.name}";
+        heading = "Cluster ${cluster.name}";
+        description = ''
+          Every app's Flux Kustomization in ${cluster.name}, in a box per
+          namespace. An arrow from A to B means B's `flux.dependsOn` lists A:
+          Flux applies B only once A is Ready. Apps without arrows reconcile
+          independently.'';
+        source = style: lib.optionalString (style.init != "") "${style.init}\n" + fluxFlow cluster style;
+      }) clusters;
+    };
+    "fleet/network" = {
+      title = "Network";
+      label = "Network";
+      views = [
+        {
+          id = "network";
+          heading = "Topology";
+          description = ''
+            Every VLAN behind the router, with the devices that have a static
+            lease on it (`modules/inventory/networks.nix`, `devices.nix`, and
+            the hosts' and RouterOS devices' own entries), and each cluster:
+            its nodes' VLAN, its BGP session with the router and the
+            LoadBalancer pool it advertises (`modules/fleet/clusters/`).'';
+          source = style: lib.optionalString (style.init != "") "${style.init}\n" + networkFlow style;
+        }
+      ];
+      outro = networkTables;
+    };
+    # den-diagram's summary also counts and tabulates a scope kind this
+    # fleet doesn't use: drop both.
+    "fleet/summary" = {
+      label = "Summary";
+      views = [ ];
+      markdown =
+        diagram.text.fleetSummary fleetCapture
+        |> lib.splitString "\n## "
+        |> builtins.filter (section: !lib.hasPrefix "Environments\n" section)
+        |> lib.concatStringsSep "\n## "
+        |> lib.splitString "\n"
+        |> map (
+          line:
+          let
+            rest = builtins.match "- \\*\\*[0-9]+\\*\\* environments, (.*)" line;
+          in
+          if rest == null then line else "- ${lib.head rest}"
+        )
+        |> lib.concatStringsSep "\n";
+    };
+  };
 
-  diagramsFor =
+  # The index page: README.md, so GitHub and MkDocs both open it for the
+  # directory.
+  indexPath = "README";
+  index = {
+    title = "Diagrams";
+    intro = ''
+      Generated by `nix run .#write-flake` (`modules/flake/diagrams.nix`)
+      from den's capture of the fleet; do not edit by hand.
+    '';
+    views = [ scopeTopologyView ];
+    outro = ''
+      ## Views
+
+      ${
+        pages
+        |> lib.mapAttrsToList (path: page: "- [${page.label}](${path}.md)")
+        |> lib.concatStringsSep "\n"
+      }
+    '';
+  };
+
+  renderPage =
+    viewBlock: page:
+    page.markdown or (lib.concatStringsSep "\n" (
+      [ "# ${page.title}\n" ]
+      ++ lib.optional (page ? intro) page.intro
+      ++ map (view: ''
+        ## ${view.heading}
+
+        ${view.description}
+
+        ${viewBlock view}
+      '') page.views
+      ++ lib.optional (page ? outro) page.outro
+    ));
+
+  githubPages =
+    pages // { ${indexPath} = index; }
+    |> lib.mapAttrs (
+      _:
+      renderPage (view: ''
+        ```mermaid
+        ${stripInit (view.source githubStyle)}
+        ```'')
+    );
+
+  githubDiagramsFor =
     pkgs:
-    pages
+    githubPages
     |> lib.mapAttrsToList (
-      name: text: {
-        inherit name;
-        path = pkgs.writeText (baseNameOf name) text;
+      path: text: {
+        name = "${path}.md";
+        path = pkgs.writeText "${baseNameOf path}.md" text;
       }
     )
     |> pkgs.linkFarm "diagrams";
+
+  # mermaid-cli in headless Chromium. Unlike den-diagram's mmdSourceToSvg,
+  # a failed render fails the build instead of writing a placeholder.
+  mmdToSvg =
+    pkgs: theme: name: source:
+    let
+      fonts = [ pkgs.jetbrains-mono ];
+      puppeteerConfig = pkgs.writeText "puppeteer.json" (
+        builtins.toJSON {
+          args = [
+            "--no-sandbox"
+            "--disable-dev-shm-usage"
+          ];
+        }
+      );
+      mermaidConfig = pkgs.writeText "mermaid.json" (
+        builtins.toJSON {
+          maxTextSize = 10000000;
+          maxEdges = 100000;
+          fontFamily = "JetBrains Mono, monospace";
+          htmlLabels = false;
+        }
+      );
+    in
+    pkgs.runCommand "${name}.svg"
+      {
+        nativeBuildInputs = [ pkgs.mermaid-cli ];
+        FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = fonts; };
+      }
+      ''
+        export HOME=$TMPDIR
+        mmdc -q \
+          -p ${puppeteerConfig} \
+          -c ${mermaidConfig} \
+          -b '${theme.background}' \
+          -i ${pkgs.writeText "${name}.mmd" source} \
+          -o "$TMPDIR/out.svg"
+        mv "$TMPDIR/out.svg" "$out"
+      '';
+
+  # The docs site's diagram pages, under the same generated/diagrams/
+  # paths, so links from the rest of the repo resolve unchanged, and the
+  # hand-written pages given as `markdown` (site path without .md → text),
+  # whose ```mermaid fences GitHub renders itself. Each view becomes an
+  # empty div naming its dark and light SVGs; modules/flake/docs/
+  # diagrams.js mounts the one matching the site's colour scheme.
+  siteFor =
+    {
+      pkgs,
+      themes,
+      markdown ? { },
+    }:
+    let
+      svgFile =
+        sitePath: view: variant:
+        "${baseNameOf sitePath}-${view.id}.${variant}.svg";
+      divFor =
+        sitePath: view:
+        ''<div class="diagram" data-dark="${svgFile sitePath view "dark"}" data-light="${svgFile sitePath view "light"}"></div>'';
+      svgEntries =
+        sitePath:
+        lib.concatMap (
+          view:
+          themes
+          |> lib.mapAttrsToList (
+            variant: theme: {
+              name =
+                lib.optionalString (dirOf sitePath != ".") "${dirOf sitePath}/" + svgFile sitePath view variant;
+              path = mmdToSvg pkgs theme "${baseNameOf sitePath}-${view.id}-${variant}" (
+                view.source (siteStyle theme)
+              );
+            }
+          )
+        );
+
+      pageEntries =
+        path: page:
+        let
+          sitePath = "${targetDir}/${path}";
+        in
+        [
+          {
+            name = "${sitePath}.md";
+            # The table of contents would only take width from the diagrams.
+            path = pkgs.writeText "${baseNameOf path}.md" (
+              lib.optionalString (page.views != [ ]) "---\nhide:\n  - toc\n---\n\n"
+              + renderPage (divFor sitePath) page
+            );
+          }
+        ]
+        ++ svgEntries sitePath page.views;
+
+      fencedEntries =
+        sitePath: text:
+        let
+          chunks = lib.splitString "```mermaid\n" text;
+          fences = lib.imap1 (
+            i: chunk:
+            let
+              parts = lib.splitString "\n```" chunk;
+            in
+            {
+              view = {
+                id = "mermaid-${toString i}";
+                source = style: lib.optionalString (style.init != "") "${style.init}\n" + lib.head parts;
+              };
+              rest = lib.concatStringsSep "\n```" (lib.tail parts);
+            }
+          ) (lib.tail chunks);
+        in
+        [
+          {
+            name = "${sitePath}.md";
+            path = pkgs.writeText "${baseNameOf sitePath}.md" (
+              lib.head chunks + lib.concatMapStrings (f: divFor sitePath f.view + f.rest) fences
+            );
+          }
+        ]
+        ++ svgEntries sitePath (map (f: f.view) fences);
+    in
+    {
+      tree =
+        (pages // { ${indexPath} = index; } |> lib.mapAttrsToList pageEntries)
+        ++ lib.mapAttrsToList fencedEntries markdown
+        |> lib.concatLists
+        |> pkgs.linkFarm "diagrams-site";
+
+      nav = [
+        { Overview = "${targetDir}/${indexPath}.md"; }
+      ]
+      ++ lib.mapAttrsToList (path: page: { ${page.label} = "${targetDir}/${path}.md"; }) pages;
+    };
 in
 {
-  flake-file.inputs.den-diagram = {
-    url = "github:denful/den-diagram";
-    inputs.nixpkgs.follows = "nixpkgs";
+  options.diagrams.site = lib.mkOption {
+    type = lib.types.raw;
+    internal = true;
+    description = "`{ pkgs, themes, markdown }` → the docs site's diagram pages and hand-written pages with their diagrams as SVGs (`tree`), and the diagram pages' `nav`.";
   };
 
-  flake-file.write-hooks = [
-    {
-      index = 120;
-      program =
-        pkgs:
-        pkgs.writeShellApplication {
-          name = "write-diagrams";
-          runtimeInputs = [ pkgs.rsync ];
-          text = ''
-            echo "==> Writing diagrams to ${targetDir}..."
-            mkdir -p "${targetDir}"
-            rsync -rL --checksum --delete --chmod=Du+w,Fu+w "${diagramsFor pkgs}/" "${targetDir}/"
-          '';
-        };
-    }
-  ];
+  config = {
+    diagrams.site = siteFor;
 
-  perSystem =
-    { pkgs, ... }:
-    {
-      checks.diagrams =
-        pkgs.runCommandLocal "diagrams-check" { nativeBuildInputs = [ pkgs.diffutils ]; }
-          ''
-            if ! diff -r "${self}/${targetDir}" "${diagramsFor pkgs}"; then
-              echo "${targetDir} is stale — run: nix run .#write-flake" >&2
-              exit 1
-            fi
-            touch $out
-          '';
+    flake-file.inputs.den-diagram = {
+      url = "github:denful/den-diagram";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    flake-file.write-hooks = [
+      {
+        index = 120;
+        program =
+          pkgs:
+          pkgs.writeShellApplication {
+            name = "write-diagrams";
+            runtimeInputs = [ pkgs.rsync ];
+            text = ''
+              echo "==> Writing diagrams to ${targetDir}..."
+              mkdir -p "${targetDir}"
+              rsync -rL --checksum --delete --chmod=Du+w,Fu+w "${githubDiagramsFor pkgs}/" "${targetDir}/"
+            '';
+          };
+      }
+    ];
+
+    perSystem =
+      { pkgs, ... }:
+      {
+        checks.diagrams =
+          pkgs.runCommandLocal "diagrams-check" { nativeBuildInputs = [ pkgs.diffutils ]; }
+            ''
+              if ! diff -r "${self}/${targetDir}" "${githubDiagramsFor pkgs}"; then
+                echo "${targetDir} is stale — run: nix run .#write-flake" >&2
+                exit 1
+              fi
+              touch $out
+            '';
+      };
+  };
 }
