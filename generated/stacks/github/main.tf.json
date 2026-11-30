@@ -1,14 +1,4 @@
 {
-  "import": [
-    {
-      "id": "home-ops",
-      "to": "github_repository.home_ops"
-    },
-    {
-      "id": "home-ops:15569112",
-      "to": "github_repository_ruleset.home_ops_default"
-    }
-  ],
   "provider": {
     "github": [
       {

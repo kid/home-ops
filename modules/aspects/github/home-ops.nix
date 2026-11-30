@@ -2,7 +2,7 @@
 # (modules/fleet/stacks/github.nix): repository settings, GitHub Pages for
 # the docs site (published by .github/workflows/docs.yaml) and the default
 # branch's ruleset. The repository and the ruleset were created by hand and
-# are adopted with import blocks; the token comes from `gh auth token` on
+# imported into the stack's state; the token comes from `gh auth token` on
 # the machine running tofu.
 _:
 let
@@ -17,17 +17,6 @@ in
 {
   den.aspects.github.home-ops.tofu = {
     provider.github.default.owner = owner;
-
-    import = [
-      {
-        to = "github_repository.home_ops";
-        id = repository;
-      }
-      {
-        to = "github_repository_ruleset.home_ops_default";
-        id = "${repository}:15569112";
-      }
-    ];
 
     resource.github_repository.home_ops = {
       name = repository;
