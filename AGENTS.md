@@ -21,6 +21,7 @@ flowchart LR
   W --> TJ[generated/stacks/**/main.tf.json] --> JT[just tofu stack plan/apply] --> CR[RouterOS / Cloudflare / 1Password / GitHub]
   W --> SY[.sops.yaml]
   W --> FN[flake.nix]
+  W --> DG[generated/diagrams/]
 ```
 
 - **Entry point.** `flake.nix` calls `flake-parts.lib.mkFlake` with `import-tree ./modules`, so every `.nix` file under `modules/` is a module. Files whose names start with `_` (e.g. `_ros-lib.nix`) are helpers that other files import; they are not loaded as modules.
@@ -59,6 +60,7 @@ flowchart LR
 | `generated/stacks/clusters/<cluster>/main.tf.json` | **Generated** tofu root module of a cluster, from its aspects' `tofu` content |
 | `generated/stacks/routeros/<device>/main.tf.json` | **Generated** tofu root module of a RouterOS device, from `modules/aspects/routeros/*.nix` and the device's `routerosInputs` |
 | `generated/stacks/<name>/main.tf.json` | **Generated** tofu root module of a named stack (`den.tofuStacks.<name>`, e.g. `cloudflare`) |
+| `generated/diagrams/` | **Generated** den-diagram views (scope topology, policy resolution, aspect namespace, the aspects reaching each host/cluster/RouterOS device/stack), from `modules/flake/diagrams.nix` |
 | `secrets/` | SOPS files: `hosts/<host>/ssh_host_ed25519_key.*`, `clusters/prd/*.sops` |
 | `tests/integration/` | NixOS VM tests (`k3s.nix`, `impermanence.nix`) |
 | `esphome/` | ESPHome configs, built and flashed by hand. Get secrets with `op inject -i secrets.tpl.yaml -o secrets.yaml` |
@@ -124,6 +126,7 @@ To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhe
 
 - `flake.nix` (generated) and `modules/flake/core.nix`, which imports den and flake-file and sets the systems: `x86_64-linux` for every NixOS host, `aarch64-darwin` for the work Mac.
 - `modules/flake/files.nix`: the `write-flake` hook syncing `generated/manifests/`, and `checks.manifests`.
+- `modules/flake/diagrams.nix`: the `write-flake` hook rendering `generated/diagrams/` with den-diagram (`den.lib.capture.captureFleet` once per class, `projectScope` per entity), and `checks.diagrams`.
 - `modules/flake/formatter.nix`, `git-hooks.nix`, `devshell.nix`, `charts.nix`, `colmena.nix`, `images.nix`, `integration-tests.nix`, `nixos-checks.nix`, `sops-config.nix`.
 - `modules/den/batteries/tofu/`: the `tofu` class, tofunix and its provider pins (`_providers.nix`, rehashed by `rehash-changed-pins`); defines the `tofu-<key>` apps, `checks.tofu` and the flake-file write hook that makes `write-flake` write each `main.tf.json` (x86_64-linux only: tofunix builds provider schemas at eval time). Inspect an evaluated stack at `tofuStacks.<key>.config.final` (the root module) or `.config.resource.<type>.<name>`, `<key>` being its dir under `generated/stacks/`, dashed (`clusters-prd`, `routeros-rb5009`, `cloudflare`).
 - `modules/den/schema/tofuStacks.nix` and `modules/fleet/stacks/*.nix`: named stacks (`den.tofuStacks.<name>`), for resources no cluster or device owns. A stack's `tofu` content comes from `den.aspects.<name>` and its includes.
@@ -147,7 +150,7 @@ To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhe
     1. runs `nix flake check`
     2. pushes any missing images with skopeo
     3. posts a closure diff for `k3s-prd-0` as a sticky PR comment (informational only)
-- **Flake checks:** `treefmt`, `manifests`, `tofu`, `sops-config`, `check-flake-file`, `pre-commit`, and `nixos-<host>` (a toplevel build for each host).
+- **Flake checks:** `treefmt`, `manifests`, `diagrams`, `tofu`, `sops-config`, `check-flake-file`, `pre-commit`, and `nixos-<host>` (a toplevel build for each host).
 - **There is no** kubeconform, `terraform validate` or `tofu test`. Manifests are validated only by diffing them against the nixidy build; the tofu stack's resources are type-checked by tofunix's options while it evaluates.
 - **Integration tests** boot real VMs, take minutes, and are **not** part of `flake check`. Run them by hand when you touch k3s, disk or impermanence:
 
