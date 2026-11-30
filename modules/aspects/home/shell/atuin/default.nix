@@ -90,6 +90,15 @@ _: {
           };
         };
 
+        # home-manager puts the daemon's socket in xdg.dataHome on darwin, which
+        # Atuin doesn't create where it keeps its data in the legacy ~/.atuin:
+        # without it the launchd agent fails to listen and keeps restarting.
+        home.activation.atuinDaemonSocketDir = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+          lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+            run mkdir -p ${lib.escapeShellArg (dirOf config.programs.atuin.settings.daemon.socket_path)}
+          ''
+        );
+
         # Ctrl-T opens the threads picker (`atuin threads resume`); shell.fzf
         # moves fzf's file widget to Ctrl-F. 18.24's `--bind-ai-resume` binds
         # Ctrl-] instead, so bind the widgets that `atuin init` defines, after
