@@ -13,6 +13,7 @@ spec:
     metadata:
       annotations:
         checksum/alertmanager-package: cfd2116aff5c330965d6fba37c7326077584f57c884df811d7590650128c0409
+        checksum/doorbell-package: 7281aec69c1130f7c09316a5a3d58f306abca8f384088dd89e09798f9ae501b5
       labels:
         app.kubernetes.io/name: home-assistant
     spec:
@@ -69,6 +70,8 @@ spec:
         - name: packages
           projected:
             sources:
+              - configMap:
+                  name: frigate-homeassistant
               - configMap:
                   name: alertmanager-homeassistant
               - secret:
