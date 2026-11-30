@@ -173,6 +173,7 @@ The [network page](generated/diagrams/fleet/network.md) is generated from the in
 
 - the [scope topology](generated/diagrams/fleet/scope-topology.md), [policy resolution](generated/diagrams/fleet/policy-resolution.md) and [pipe flow](generated/diagrams/fleet/pipe-flow.md) (which aspects feed which scopes through quirks)
 - the [network](generated/diagrams/fleet/network.md): VLANs, devices, the cluster's BGP and LoadBalancer pool, switch ports
+- the [Flux apps](generated/diagrams/fleet/flux.md): every app's Kustomization and its `dependsOn`
 - a [fleet summary](generated/diagrams/fleet/summary.md): aspects per host, pipes and the policies that fired, as tables
 
 They are written by `nix run .#write-flake` (`modules/flake/diagrams.nix`), and `checks.diagrams` fails when they are stale. The [docs site](https://kid.github.io/home-ops/) shows the same views as gruvbox SVGs with pan and zoom; preview it locally with `nix run .#docs-serve` (then <http://localhost:8000>).

@@ -84,6 +84,7 @@ graph TD
 
 ## Views
 
+- [Flux apps](fleet/flux.md)
 - [Network](fleet/network.md)
 - [Pipe flow](fleet/pipe-flow.md)
 - [Policy resolution](fleet/policy-resolution.md)
