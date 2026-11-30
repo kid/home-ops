@@ -13,7 +13,7 @@ arrow means the pipe reaches the scope, not that a value survives
 the filter.
 
 ```mermaid
-graph LR
+graph TD
 p_firewall_ports(("firewall-ports"))
 p_k3s_nodes(("k3s-nodes"))
 p_app_datasets(("app-datasets"))

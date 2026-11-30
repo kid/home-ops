@@ -179,7 +179,9 @@ let
           scope: "${scopeId scope}[\"${kindOf scope}: ${scopeName (kindOf scope) scope}\"]"
         ) collectingOnly;
     in
-    [ "graph LR" ]
+    # Top-down: emitters, pipes and collectors each form a row, which runs
+    # wide; left-right stacked each into a tall column.
+    [ "graph TD" ]
     ++ map (pipe: "${pipeId pipe}((\"${pipe}\"))") piped
     ++ scopeDecls
     ++ map (e: "${aspectId e} --> ${pipeId e.pipe}") emitters
