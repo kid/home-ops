@@ -69,6 +69,12 @@ let
       --md-mermaid-label-bg-color: ${p.base00};
       --md-mermaid-label-fg-color: ${p.base05};
     }
+    [data-md-color-scheme="${selector}"] .md-typeset h1 {
+      color: ${p.base0A};
+    }
+    [data-md-color-scheme="${selector}"] .md-typeset :is(h2, h3) {
+      color: ${p.base09};
+    }
   '';
 in
 {

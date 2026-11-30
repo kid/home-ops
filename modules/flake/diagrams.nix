@@ -27,13 +27,61 @@ let
   # a base16 theme. (Not ELK: nixpkgs' mermaid-cli lacks
   # @mermaid-js/layout-elk, and mermaid silently falls back to dagre.)
   githubStyle = {
+    theme = diagram.defaultTheme;
     render = diagram.renderers { };
     init = "";
+    text = diagram.defaultTheme.rootText;
   };
+  # Node text in the background colour: den-diagram's own choice (base07
+  # on light schemes) is dark on gruvbox-light's dark accents.
   siteStyle = theme: {
+    inherit theme;
     render = diagram.renderers { inherit theme; };
     init = mermaidFrontmatter theme { };
+    text = theme.background;
   };
+
+  # Accent slots (theme.accentPool, base08..base0F) per entity kind:
+  # den-diagram's own for hosts, and for the kinds it doesn't know (it
+  # would draw them in the plain node colour, grey on grey in a dark theme)
+  # the slots it leaves free.
+  kindAccent = {
+    routerosDevice = 0;
+    network = 2;
+    host = 3;
+    cluster = 6;
+    tofuStack = 7;
+  };
+  pipeAccent = 4;
+  accentFill =
+    style: slot:
+    let
+      colour = builtins.elemAt style.theme.accentPool slot;
+    in
+    "fill:${colour},stroke:${colour},color:${style.text}";
+
+  # Rewrites den-diagram's `style` lines: the style's text colour on every
+  # node, and an accent for those left at the plain node colour, by the
+  # kind in the node id (`fleet_fleet_network_Guest`).
+  colourKinds =
+    style: source:
+    source
+    |> lib.splitString "\n"
+    |> map (
+      line:
+      let
+        m = builtins.match "  style ([^ ]+) fill:([^,]+),stroke:([^,]+),color:.*" line;
+        id = lib.elemAt m 0;
+        kind = builtins.match "(.*_)?(network|cluster|routerosDevice|tofuStack)_.*" id;
+      in
+      if m == null then
+        line
+      else if lib.elemAt m 1 == style.theme.nodeBg && kind != null then
+        "  style ${id} ${accentFill style kindAccent.${lib.elemAt kind 1}}"
+      else
+        "  style ${id} fill:${lib.elemAt m 1},stroke:${lib.elemAt m 2},color:${style.text}"
+    )
+    |> lib.concatStringsSep "\n";
 
   stripInit =
     source:
@@ -51,12 +99,13 @@ let
     |> lib.removePrefix "${kind}=";
 
   # den-diagram's toPipeFlowMermaid only draws host-to-host pipes inside
-  # `environment` scopes. This fleet has none, and its pipes run between
+  # its `environment` scopes. This fleet has none, and its pipes run between
   # networks, clusters, hosts and RouterOS devices, so draw the same
   # capture data (pipeProducers, collect stages) for any scope kind, with
   # one node per pipe so a pipe's n producers and m collectors take n + m
   # edges, not n × m.
   pipeFlow =
+    style:
     let
       inherit (fleetCapture) pipeProducers scopedPipeEffects scopeEntityKind;
 
@@ -111,14 +160,17 @@ let
       pipeId = pipe: "p_" + lib.replaceStrings [ "-" ] [ "_" ] pipe;
       nodeId = node: if builtins.elem node piped then pipeId node else scopeId node;
 
-      subgraphs =
+      scopes =
         edges
         |> lib.concatMap (e: [
           e.from
           e.to
         ])
         |> lib.unique
-        |> builtins.filter (node: !builtins.elem node piped)
+        |> builtins.filter (node: !builtins.elem node piped);
+
+      subgraphs =
+        scopes
         |> lib.groupBy (scope: scopeEntityKind.${scope})
         |> lib.mapAttrsToList (
           kind: scopes: ''
@@ -135,6 +187,10 @@ let
     ++ map (pipe: "${pipeId pipe}((\"${pipe}\"))") piped
     ++ subgraphs
     ++ map (e: "${nodeId e.from} --> ${nodeId e.to}") edges
+    ++ map (pipe: "style ${pipeId pipe} ${accentFill style pipeAccent}") piped
+    ++ map (
+      scope: "style ${scopeId scope} ${accentFill style kindAccent.${scopeEntityKind.${scope}}}"
+    ) scopes
     |> lib.concatStringsSep "\n";
 
   # A view: `source` takes a style (githubStyle or siteStyle) and returns
@@ -146,7 +202,7 @@ let
       The scopes den creates for this flake: flake → fleet → {network,
       routerosDevice, cluster, host, tofuStack}, with a user scope under
       each host that grants one (`modules/den/policies/fleet.nix`).'';
-    source = style: style.render.toScopeTopologyMermaid fleetCapture;
+    source = style: style.render.toScopeTopologyMermaid fleetCapture |> colourKinds style;
   };
 
   # Page path (under generated/diagrams/, without .md) → page: its `views`,
@@ -167,7 +223,7 @@ let
           description = ''
             The scope tree with, on each edge, the policy that created the
             scope it points to.'';
-          source = style: style.render.toPolicyResolutionMapMermaid fleetCapture;
+          source = style: style.render.toPolicyResolutionMapMermaid fleetCapture |> colourKinds style;
         }
       ];
     };
@@ -187,14 +243,29 @@ let
             it never collects its own. Collect predicates and filters are not
             evaluated, so an arrow means the pipe reaches the scope, not that a
             value survives the filter.'';
-          source = style: lib.optionalString (style.init != "") "${style.init}\n" + pipeFlow;
+          source = style: lib.optionalString (style.init != "") "${style.init}\n" + pipeFlow style;
         }
       ];
     };
+    # den-diagram's summary also tabulates its `environment` scopes, which
+    # this fleet doesn't have: drop that section and count.
     "fleet/summary" = {
       label = "Summary";
       views = [ ];
-      markdown = diagram.text.fleetSummary fleetCapture;
+      markdown =
+        diagram.text.fleetSummary fleetCapture
+        |> lib.splitString "\n## "
+        |> builtins.filter (section: !lib.hasPrefix "Environments\n" section)
+        |> lib.concatStringsSep "\n## "
+        |> lib.splitString "\n"
+        |> map (
+          line:
+          let
+            rest = builtins.match "- \\*\\*[0-9]+\\*\\* environments, (.*)" line;
+          in
+          if rest == null then line else "- ${lib.head rest}"
+        )
+        |> lib.concatStringsSep "\n";
     };
   };
 

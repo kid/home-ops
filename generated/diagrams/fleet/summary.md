@@ -2,14 +2,9 @@
 
 ## Topology
 
-- **0** environments, **5** hosts, **1** users
+- **5** hosts, **1** users
 - Scope chain: flake → flake-system; flake → fleet → cluster; flake → fleet → host → user; flake → fleet → network; flake → fleet → routerosDevice; flake → fleet → tofuStack
 - Trace entries: 457
-
-## Environments
-
-| Environment | Hosts | Host Count | Users |
-| ------------- | ------- | ------------ | ------- |
 
 ## Aspects by Host
 

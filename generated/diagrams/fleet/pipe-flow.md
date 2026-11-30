@@ -69,4 +69,24 @@ p_app_datasets --> s_fleet_fleet__host_vulkan
 p_k3s_nodes --> s_fleet_fleet__host_vulkan
 p_firewall --> s_fleet_fleet__routerosDevice_crs320
 p_firewall --> s_fleet_fleet__routerosDevice_rb5009
+style p_firewall_ports fill:#339D9B,stroke:#339D9B,color:#1f2328
+style p_k3s_nodes fill:#339D9B,stroke:#339D9B,color:#1f2328
+style p_app_datasets fill:#339D9B,stroke:#339D9B,color:#1f2328
+style p_firewall fill:#339D9B,stroke:#339D9B,color:#1f2328
+style s_cluster_prd__fleet_fleet fill:#a475f9,stroke:#a475f9,color:#1f2328
+style s_fleet_fleet__host_k3s_prd_0 fill:#2da44e,stroke:#2da44e,color:#1f2328
+style s_fleet_fleet__host_test_vm fill:#2da44e,stroke:#2da44e,color:#1f2328
+style s_fleet_fleet__network_Guest fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_IotInternet fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_IotLocal fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_K3s fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_Management fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_Servers fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_Storage fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_Trusted fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__host_fw13 fill:#2da44e,stroke:#2da44e,color:#1f2328
+style s_fleet_fleet__host_node1 fill:#2da44e,stroke:#2da44e,color:#1f2328
+style s_fleet_fleet__host_vulkan fill:#2da44e,stroke:#2da44e,color:#1f2328
+style s_fleet_fleet__routerosDevice_crs320 fill:#fa4549,stroke:#fa4549,color:#1f2328
+style s_fleet_fleet__routerosDevice_rb5009 fill:#fa4549,stroke:#fa4549,color:#1f2328
 ```

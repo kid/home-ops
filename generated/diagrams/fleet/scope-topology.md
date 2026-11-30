@@ -54,7 +54,7 @@ graph TD
   fleet_fleet --> fleet_fleet_routerosDevice_rb5009
   fleet_fleet --> fleet_fleet_tofuStack_cloudflare
 
-  style cluster_prd_fleet_fleet fill:#d0d7de,stroke:#d0d7de,color:#1f2328
+  style cluster_prd_fleet_fleet fill:#a475f9,stroke:#a475f9,color:#1f2328
   style fleet_fleet fill:#218bff,stroke:#218bff,color:#1f2328
   style fleet_fleet_host_fw13 fill:#2da44e,stroke:#2da44e,color:#1f2328
   style fleet_fleet_host_fw13_user_kid fill:#e16f24,stroke:#e16f24,color:#1f2328
@@ -65,16 +65,16 @@ graph TD
   style fleet_fleet_host_test_vm fill:#2da44e,stroke:#2da44e,color:#1f2328
   style fleet_fleet_host_vulkan fill:#2da44e,stroke:#2da44e,color:#1f2328
   style fleet_fleet_host_vulkan_user_kid fill:#e16f24,stroke:#e16f24,color:#1f2328
-  style fleet_fleet_network_Guest fill:#d0d7de,stroke:#d0d7de,color:#1f2328
-  style fleet_fleet_network_IotInternet fill:#d0d7de,stroke:#d0d7de,color:#1f2328
-  style fleet_fleet_network_IotLocal fill:#d0d7de,stroke:#d0d7de,color:#1f2328
-  style fleet_fleet_network_K3s fill:#d0d7de,stroke:#d0d7de,color:#1f2328
-  style fleet_fleet_network_Management fill:#d0d7de,stroke:#d0d7de,color:#1f2328
-  style fleet_fleet_network_Servers fill:#d0d7de,stroke:#d0d7de,color:#1f2328
-  style fleet_fleet_network_Storage fill:#d0d7de,stroke:#d0d7de,color:#1f2328
-  style fleet_fleet_network_Trusted fill:#d0d7de,stroke:#d0d7de,color:#1f2328
-  style fleet_fleet_routerosDevice_crs320 fill:#d0d7de,stroke:#d0d7de,color:#1f2328
-  style fleet_fleet_routerosDevice_rb5009 fill:#d0d7de,stroke:#d0d7de,color:#1f2328
-  style fleet_fleet_tofuStack_cloudflare fill:#d0d7de,stroke:#d0d7de,color:#1f2328
+  style fleet_fleet_network_Guest fill:#bf8700,stroke:#bf8700,color:#1f2328
+  style fleet_fleet_network_IotInternet fill:#bf8700,stroke:#bf8700,color:#1f2328
+  style fleet_fleet_network_IotLocal fill:#bf8700,stroke:#bf8700,color:#1f2328
+  style fleet_fleet_network_K3s fill:#bf8700,stroke:#bf8700,color:#1f2328
+  style fleet_fleet_network_Management fill:#bf8700,stroke:#bf8700,color:#1f2328
+  style fleet_fleet_network_Servers fill:#bf8700,stroke:#bf8700,color:#1f2328
+  style fleet_fleet_network_Storage fill:#bf8700,stroke:#bf8700,color:#1f2328
+  style fleet_fleet_network_Trusted fill:#bf8700,stroke:#bf8700,color:#1f2328
+  style fleet_fleet_routerosDevice_crs320 fill:#fa4549,stroke:#fa4549,color:#1f2328
+  style fleet_fleet_routerosDevice_rb5009 fill:#fa4549,stroke:#fa4549,color:#1f2328
+  style fleet_fleet_tofuStack_cloudflare fill:#e85aad,stroke:#e85aad,color:#1f2328
   style system_x86_64_linux fill:#339D9B,stroke:#339D9B,color:#1f2328
 ```
