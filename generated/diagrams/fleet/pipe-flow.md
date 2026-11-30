@@ -5,10 +5,11 @@
 Which scopes feed which through `pipe.collect`
 (`modules/den/policies/pipes.nix`, `firewall-ports.nix`). Each
 circle is a pipe: arrows in come from scopes emitting that quirk,
-arrows out go to scopes collecting it (a scope never collects its
-own emission). Collect predicates and filters are not evaluated, so
-an arrow means the pipe reaches the scope, not that a value
-survives the filter.
+arrows out go to scopes collecting it. A scope that does both (e.g.
+k3s-prd-0 and `k3s-nodes`) only receives the other emitters' values;
+it never collects its own. Collect predicates and filters are not
+evaluated, so an arrow means the pipe reaches the scope, not that a
+value survives the filter.
 
 ```mermaid
 graph LR
