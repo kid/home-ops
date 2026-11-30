@@ -2,10 +2,11 @@
 
 ## Cluster prd
 
-Every app's Flux Kustomization in prd. An arrow from A
-to B means B's `flux.dependsOn` lists A: Flux applies B only once A
-is Ready, so apps further right wait on those to their left. Apps
-without arrows reconcile independently.
+Every app's Flux Kustomization in prd, coloured by
+namespace (more namespaces than colours, so colours repeat). An
+arrow from A to B means B's `flux.dependsOn` lists A: Flux applies
+B only once A is Ready, so apps further right wait on those to
+their left. Apps without arrows reconcile independently.
 
 ```mermaid
 graph LR
@@ -122,49 +123,49 @@ k_kopiur_config --> k_victoria_metrics
 k_kaniop --> k_zigbee2mqtt
 k_kopiur_config --> k_zigbee2mqtt
 k_mosquitto --> k_zigbee2mqtt
-style k_actions_runner_controller fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_actions_runners fill:#a475f9,stroke:#a475f9,color:#1f2328
+style k_actions_runner_controller fill:#e16f24,stroke:#e16f24,color:#1f2328
+style k_actions_runners fill:#fa4549,stroke:#fa4549,color:#1f2328
 style k_animarr fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_apiserver fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_atuin fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_cert_manager fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_cert_manager_config fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_cilium fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_cloudflare_tunnel_gateway fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_coredns fill:#a475f9,stroke:#a475f9,color:#1f2328
+style k_apiserver fill:#218bff,stroke:#218bff,color:#1f2328
+style k_atuin fill:#bf8700,stroke:#bf8700,color:#1f2328
+style k_cert_manager fill:#2da44e,stroke:#2da44e,color:#1f2328
+style k_cert_manager_config fill:#2da44e,stroke:#2da44e,color:#1f2328
+style k_cilium fill:#218bff,stroke:#218bff,color:#1f2328
+style k_cloudflare_tunnel_gateway fill:#339D9B,stroke:#339D9B,color:#1f2328
+style k_coredns fill:#218bff,stroke:#218bff,color:#1f2328
 style k_envoy_gateway fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_external_dns fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_external_dns_cloudflare fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_external_secrets fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_external_secrets_config fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_flux_operator fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_flux_operator_mcp fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_flux_web fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_flux_web_client fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_flux_webhook fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_frigate fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_generic_device_plugin fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_grafana_operator fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_home_assistant fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_kanidm fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_kaniop fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_kopiur fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_kopiur_config fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_mosquitto fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_opentelemetry_collector fill:#a475f9,stroke:#a475f9,color:#1f2328
+style k_external_dns fill:#e85aad,stroke:#e85aad,color:#1f2328
+style k_external_dns_cloudflare fill:#e85aad,stroke:#e85aad,color:#1f2328
+style k_external_secrets fill:#fa4549,stroke:#fa4549,color:#1f2328
+style k_external_secrets_config fill:#fa4549,stroke:#fa4549,color:#1f2328
+style k_flux_operator fill:#e16f24,stroke:#e16f24,color:#1f2328
+style k_flux_operator_mcp fill:#e16f24,stroke:#e16f24,color:#1f2328
+style k_flux_web fill:#e16f24,stroke:#e16f24,color:#1f2328
+style k_flux_web_client fill:#e16f24,stroke:#e16f24,color:#1f2328
+style k_flux_webhook fill:#e16f24,stroke:#e16f24,color:#1f2328
+style k_frigate fill:#bf8700,stroke:#bf8700,color:#1f2328
+style k_generic_device_plugin fill:#218bff,stroke:#218bff,color:#1f2328
+style k_grafana_operator fill:#e85aad,stroke:#e85aad,color:#1f2328
+style k_home_assistant fill:#bf8700,stroke:#bf8700,color:#1f2328
+style k_kanidm fill:#2da44e,stroke:#2da44e,color:#1f2328
+style k_kaniop fill:#2da44e,stroke:#2da44e,color:#1f2328
+style k_kopiur fill:#339D9B,stroke:#339D9B,color:#1f2328
+style k_kopiur_config fill:#339D9B,stroke:#339D9B,color:#1f2328
+style k_mosquitto fill:#bf8700,stroke:#bf8700,color:#1f2328
+style k_opentelemetry_collector fill:#e85aad,stroke:#e85aad,color:#1f2328
 style k_plex fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_prometheus_operator_crds fill:#a475f9,stroke:#a475f9,color:#1f2328
+style k_prometheus_operator_crds fill:#e85aad,stroke:#e85aad,color:#1f2328
 style k_prowlarr fill:#a475f9,stroke:#a475f9,color:#1f2328
 style k_radarr fill:#a475f9,stroke:#a475f9,color:#1f2328
 style k_recyclarr fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_renovate fill:#a475f9,stroke:#a475f9,color:#1f2328
+style k_renovate fill:#fa4549,stroke:#fa4549,color:#1f2328
 style k_sabnzbd fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_snapshot_controller fill:#a475f9,stroke:#a475f9,color:#1f2328
+style k_snapshot_controller fill:#e16f24,stroke:#e16f24,color:#1f2328
 style k_sonarr fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_trust_manager fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_trust_manager_config fill:#a475f9,stroke:#a475f9,color:#1f2328
+style k_trust_manager fill:#2da44e,stroke:#2da44e,color:#1f2328
+style k_trust_manager_config fill:#2da44e,stroke:#2da44e,color:#1f2328
 style k_unpackerr fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_victoria_metrics fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_zfs_localpv fill:#a475f9,stroke:#a475f9,color:#1f2328
-style k_zigbee2mqtt fill:#a475f9,stroke:#a475f9,color:#1f2328
+style k_victoria_metrics fill:#e85aad,stroke:#e85aad,color:#1f2328
+style k_zfs_localpv fill:#bf8700,stroke:#bf8700,color:#1f2328
+style k_zigbee2mqtt fill:#bf8700,stroke:#bf8700,color:#1f2328
 ```

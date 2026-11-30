@@ -403,7 +403,7 @@ let
   # Each cluster's Flux Kustomizations, one per app (written by
   # modules/den/batteries/kubernetes/nixidy-defaults.nix), and their
   # dependsOn. Read from the x86_64-linux nixidy env, the nodes' system;
-  # only app names and dependsOn are read, so nothing is built.
+  # only app names, namespaces and dependsOn are read, so nothing is built.
   fluxFlow =
     cluster: style:
     let
@@ -411,6 +411,16 @@ let
       names = builtins.filter (name: name != env.nixidy.appOfApps.name) env.nixidy.publicApps;
       appOf = name: env.applications.${name};
       nodeId = name: "k_" + lib.replaceStrings [ "-" ] [ "_" ] name;
+      namespaces =
+        names
+        |> map (name: (appOf name).namespace)
+        |> lib.unique
+        |> lib.sort lib.lessThan;
+      namespaceColour =
+        namespace:
+        builtins.elemAt style.theme.accentPool (
+          lib.mod (lib.lists.findFirstIndex (ns: ns == namespace) 0 namespaces) 8
+        );
     in
     # No namespace subgraphs: the shared dependencies (external-secrets-config,
     # kopiur-config, kaniop) feed most apps, and routing those edges around
@@ -420,7 +430,13 @@ let
     ++ lib.concatMap (
       name: map (dep: "${nodeId dep} --> ${nodeId name}") (lib.unique (appOf name).flux.dependsOn)
     ) names
-    ++ map (name: "style ${nodeId name} ${accentFill style kindAccent.cluster}") names
+    ++ map (
+      name:
+      let
+        colour = namespaceColour (appOf name).namespace;
+      in
+      "style ${nodeId name} fill:${colour},stroke:${colour},color:${style.text}"
+    ) names
     |> lib.concatStringsSep "\n";
 
   # A view: `source` takes a style (githubStyle or siteStyle) and returns
@@ -485,10 +501,11 @@ let
         id = "flux-${cluster.name}";
         heading = "Cluster ${cluster.name}";
         description = ''
-          Every app's Flux Kustomization in ${cluster.name}. An arrow from A
-          to B means B's `flux.dependsOn` lists A: Flux applies B only once A
-          is Ready, so apps further right wait on those to their left. Apps
-          without arrows reconcile independently.'';
+          Every app's Flux Kustomization in ${cluster.name}, coloured by
+          namespace (more namespaces than colours, so colours repeat). An
+          arrow from A to B means B's `flux.dependsOn` lists A: Flux applies
+          B only once A is Ready, so apps further right wait on those to
+          their left. Apps without arrows reconcile independently.'';
         source = style: lib.optionalString (style.init != "") "${style.init}\n" + fluxFlow cluster style;
       }) clusters;
     };
