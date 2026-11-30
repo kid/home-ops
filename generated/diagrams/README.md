@@ -82,29 +82,9 @@ graph TD
   style system_x86_64_linux fill:#339D9B,stroke:#339D9B,color:#1f2328
 ```
 
-## Fleet
+## Views
 
 - [Pipe flow](fleet/pipe-flow.md)
 - [Policy resolution](fleet/policy-resolution.md)
 - [Scope topology](fleet/scope-topology.md)
-
-## Hosts
-
-- [fw13](hosts/fw13.md)
-- [k3s-prd-0](hosts/k3s-prd-0.md)
-- [node1](hosts/node1.md)
-- [test-vm](hosts/test-vm.md)
-- [vulkan](hosts/vulkan.md)
-
-## Clusters
-
-- [prd](clusters/prd.md)
-
-## RouterOS
-
-- [crs320](routeros/crs320.md)
-- [rb5009](routeros/rb5009.md)
-
-## Stacks
-
-- [cloudflare](stacks/cloudflare.md)
+- [Summary](fleet/summary.md)

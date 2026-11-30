@@ -1,9 +1,9 @@
-# Renders den-diagram views of the fleet twice: as mermaid Markdown into
+# Renders den-diagram's fleet views twice: as mermaid Markdown into
 # generated/diagrams/ (a flake-file write hook, so `nix run .#write-flake`
 # writes them, and checks.diagrams diffs them), and as themed SVGs for the
 # docs site (`diagrams.site`, read by modules/flake/docs/). Follows den's
-# "Visualising a Fleet with den-diagram" case study: capture the fleet once
-# per class, then project each entity's subtree out of that capture.
+# "Visualising a Fleet with den-diagram" case study, minus its per-host
+# aspect graphs, which are unreadable at this fleet's size.
 {
   den,
   lib,
@@ -19,11 +19,8 @@ let
 
   targetDir = "generated/diagrams";
 
-  # One pipeline run per class: hosts produce `nixos`, clusters
-  # `k8s-manifests`, and clusters, RouterOS devices and named stacks `tofu`.
-  captures = lib.genAttrs [ "nixos" "k8s-manifests" "tofu" ] (
-    class: den.lib.capture.captureFleet { inherit class; }
-  );
+  # One pipeline run over the whole fleet.
+  fleetCapture = den.lib.capture.captureFleet { };
 
   # How a view is drawn. GitHub gets den-diagram's default theme with its
   # %%{init}%% line stripped, so GitHub's own theme applies; the site gets
@@ -45,21 +42,6 @@ let
     |> builtins.filter (l: !(lib.hasPrefix "%%{init:" l))
     |> lib.concatStringsSep "\n";
 
-  project =
-    class: kind: name:
-    diagram.projectScope {
-      fleetCapture = captures.${class};
-      inherit kind name;
-      direction = "TD";
-    };
-
-  hostNames =
-    den.hosts
-    |> builtins.attrValues
-    |> lib.concatMap builtins.attrValues
-    |> builtins.filter (host: host.intoAttr != [ ])
-    |> map (host: host.name);
-
   # A scope id is `kind=name` pairs, e.g. `fleet=fleet,host=fw13`.
   scopeName =
     kind: scope:
@@ -76,7 +58,7 @@ let
   # edges, not n × m.
   pipeFlow =
     let
-      inherit (captures.nixos) pipeProducers scopedPipeEffects scopeEntityKind;
+      inherit (fleetCapture) pipeProducers scopedPipeEffects scopeEntityKind;
 
       producers =
         pipeProducers
@@ -164,115 +146,57 @@ let
       The scopes den creates for this flake: flake → fleet → {network,
       routerosDevice, cluster, host, tofuStack}, with a user scope under
       each host that grants one (`modules/den/policies/fleet.nix`).'';
-    source = style: style.render.toScopeTopologyMermaid captures.nixos;
+    source = style: style.render.toScopeTopologyMermaid fleetCapture;
   };
 
-  classView = class: kind: name: {
-    id = class;
-    heading = "`${class}` content";
-    description = ''
-      The aspects whose `${class}` content reached ${name}, plus the chain of
-      includes above each one: follow the arrows back from a node to find
-      where a module came from. Dotted `provides` edges point from a parent
-      aspect to the sub-aspect taken from it.'';
-    source = style: project class kind name |> diagram.graph.classSlice class |> style.render.toMermaid;
+  # Page path (under generated/diagrams/, without .md) → page: its `views`,
+  # or `markdown` as is.
+  pages = {
+    "fleet/scope-topology" = {
+      title = "Scope topology";
+      label = "Scope topology";
+      views = [ scopeTopologyView ];
+    };
+    "fleet/policy-resolution" = {
+      title = "Policy resolution";
+      label = "Policy resolution";
+      views = [
+        {
+          id = "policies";
+          heading = "Policies";
+          description = ''
+            The scope tree with, on each edge, the policy that created the
+            scope it points to.'';
+          source = style: style.render.toPolicyResolutionMapMermaid fleetCapture;
+        }
+      ];
+    };
+    "fleet/pipe-flow" = {
+      title = "Pipe flow";
+      label = "Pipe flow";
+      views = [
+        {
+          id = "pipes";
+          heading = "Pipes";
+          description = ''
+            Which scopes feed which through `pipe.collect`
+            (`modules/den/policies/pipes.nix`, `firewall-ports.nix`). Each
+            circle is a pipe: arrows in come from scopes emitting that quirk,
+            arrows out go to scopes collecting it. A scope that does both (e.g.
+            k3s-prd-0 and `k3s-nodes`) only receives the other emitters' values;
+            it never collects its own. Collect predicates and filters are not
+            evaluated, so an arrow means the pipe reaches the scope, not that a
+            value survives the filter.'';
+          source = style: lib.optionalString (style.init != "") "${style.init}\n" + pipeFlow;
+        }
+      ];
+    };
+    "fleet/summary" = {
+      label = "Summary";
+      views = [ ];
+      markdown = diagram.text.fleetSummary fleetCapture;
+    };
   };
-
-  hostPage = name: {
-    title = "host: ${name}";
-    label = name;
-    views = [
-      {
-        id = "aspects";
-        heading = "Aspects";
-        description = ''
-          Every aspect that reaches ${name}, by scope. Dashed `-x` edges are
-          exclusions and `replaced` edges substitutions. Hexagons are
-          parametric aspects, trapezoids sub-aspects reached through
-          `provides`, and loose nodes the policies that fired in each scope.'';
-        source = style: project "nixos" "host" name |> diagram.graph.aspectsOnly |> style.render.toMermaid;
-      }
-      (classView "nixos" "host" name)
-    ];
-  };
-
-  entityPage = class: kind: name: {
-    title = "${kind}: ${name}";
-    label = name;
-    views = [ (classView class kind name) ];
-  };
-
-  # Page path (under generated/diagrams/, without .md) → page.
-  pageGroups = [
-    {
-      label = "Fleet";
-      pages = {
-        "fleet/scope-topology" = {
-          title = "Scope topology";
-          label = "Scope topology";
-          views = [ scopeTopologyView ];
-        };
-        "fleet/policy-resolution" = {
-          title = "Policy resolution";
-          label = "Policy resolution";
-          views = [
-            {
-              id = "policies";
-              heading = "Policies";
-              description = ''
-                The scope tree with, on each edge, the policy that created the
-                scope it points to.'';
-              source = style: style.render.toPolicyResolutionMapMermaid captures.nixos;
-            }
-          ];
-        };
-        "fleet/pipe-flow" = {
-          title = "Pipe flow";
-          label = "Pipe flow";
-          views = [
-            {
-              id = "pipes";
-              heading = "Pipes";
-              description = ''
-                Which scopes feed which through `pipe.collect`
-                (`modules/den/policies/pipes.nix`, `firewall-ports.nix`). Each
-                circle is a pipe: arrows in come from scopes emitting that quirk,
-                arrows out go to scopes collecting it. A scope that does both (e.g.
-                k3s-prd-0 and `k3s-nodes`) only receives the other emitters' values;
-                it never collects its own. Collect predicates and filters are not
-                evaluated, so an arrow means the pipe reaches the scope, not that a
-                value survives the filter.'';
-              source = style: lib.optionalString (style.init != "") "${style.init}\n" + pipeFlow;
-            }
-          ];
-        };
-      };
-    }
-    {
-      label = "Hosts";
-      pages = lib.genAttrs' hostNames (name: lib.nameValuePair "hosts/${name}" (hostPage name));
-    }
-    {
-      label = "Clusters";
-      pages = lib.genAttrs' (builtins.attrNames den.clusters) (
-        name: lib.nameValuePair "clusters/${name}" (entityPage "k8s-manifests" "cluster" name)
-      );
-    }
-    {
-      label = "RouterOS";
-      pages = lib.genAttrs' (builtins.attrNames den.routerosDevices) (
-        name: lib.nameValuePair "routeros/${name}" (entityPage "tofu" "routerosDevice" name)
-      );
-    }
-    {
-      label = "Stacks";
-      pages = lib.genAttrs' (builtins.attrNames den.tofuStacks) (
-        name: lib.nameValuePair "stacks/${name}" (entityPage "tofu" "tofuStack" name)
-      );
-    }
-  ];
-
-  pages = pageGroups |> map (g: g.pages) |> lib.mergeAttrsList;
 
   # The index page: README.md, so GitHub and MkDocs both open it for the
   # directory.
@@ -284,24 +208,20 @@ let
       from den's capture of the fleet; do not edit by hand.
     '';
     views = [ scopeTopologyView ];
-    outro =
-      pageGroups
-      |> map (g: ''
-        ## ${g.label}
+    outro = ''
+      ## Views
 
-        ${
-          g.pages
-          |> builtins.attrNames
-          |> map (path: "- [${g.pages.${path}.label}](${path}.md)")
-          |> lib.concatStringsSep "\n"
-        }
-      '')
-      |> lib.concatStringsSep "\n";
+      ${
+        pages
+        |> lib.mapAttrsToList (path: page: "- [${page.label}](${path}.md)")
+        |> lib.concatStringsSep "\n"
+      }
+    '';
   };
 
   renderPage =
     viewBlock: page:
-    lib.concatStringsSep "\n" (
+    page.markdown or (lib.concatStringsSep "\n" (
       [ "# ${page.title}\n" ]
       ++ lib.optional (page ? intro) page.intro
       ++ map (view: ''
@@ -312,7 +232,7 @@ let
         ${viewBlock view}
       '') page.views
       ++ lib.optional (page ? outro) page.outro
-    );
+    ));
 
   githubPages =
     pages // { ${indexPath} = index; }
@@ -395,7 +315,7 @@ let
             name = "${targetDir}/${path}.md";
             # The table of contents would only take width from the diagrams.
             path = pkgs.writeText "${baseNameOf path}.md" (
-              "---\nhide:\n  - toc\n---\n\n"
+              lib.optionalString (page.views != [ ]) "---\nhide:\n  - toc\n---\n\n"
               + renderPage (
                 view:
                 ''<div class="diagram" data-dark="${svgFile path view "dark"}" data-light="${svgFile path view "light"}"></div>''
@@ -426,10 +346,7 @@ let
       nav = [
         { Overview = "${targetDir}/${indexPath}.md"; }
       ]
-      ++ map (g: {
-        ${g.label} =
-          g.pages |> lib.mapAttrsToList (path: page: { ${page.label} = "${targetDir}/${path}.md"; });
-      }) pageGroups;
+      ++ lib.mapAttrsToList (path: page: { ${page.label} = "${targetDir}/${path}.md"; }) pages;
     };
 in
 {

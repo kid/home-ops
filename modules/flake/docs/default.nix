@@ -190,6 +190,20 @@ in
       in
       {
         packages.docs = docs;
+        # A fresh copy: the store's fixed mtimes would let the browser keep
+        # a previous build's CSS and JS.
+        packages.docs-serve = pkgs.writeShellApplication {
+          name = "docs-serve";
+          runtimeInputs = [ pkgs.python3 ];
+          text = ''
+            site=$(mktemp -d)
+            trap 'rm -rf "$site"' EXIT
+            cp -r --no-preserve=mode ${docs}/. "$site"
+            port=''${1:-8000}
+            echo "Serving the docs on http://localhost:$port"
+            python3 -m http.server --bind 127.0.0.1 --directory "$site" "$port"
+          '';
+        };
         checks.docs = docs;
       }
     );
