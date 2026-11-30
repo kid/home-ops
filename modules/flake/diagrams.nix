@@ -101,21 +101,14 @@ let
   # den-diagram's toPipeFlowMermaid only draws pipes between hosts, and
   # renders nothing here: this fleet's pipes run between networks,
   # clusters, hosts and RouterOS devices. So draw the same capture data
-  # (pipeProducers, collect stages) for any scope kind, with one node per
-  # pipe so a pipe's n producers and m collectors take n + m edges, not
-  # n × m.
+  # for any scope kind: each emitting scope is a box of the aspects that
+  # emit (pipeProducers), each pipe one node, and each collecting scope
+  # (collect stages) an arrow's target, so a pipe's n emitters and m
+  # collectors take n + m edges, not n × m.
   pipeFlow =
     style:
     let
       inherit (fleetCapture) pipeProducers scopedPipeEffects scopeEntityKind;
-
-      producers =
-        pipeProducers
-        |> map (p: {
-          inherit (p) scope;
-          pipe = p.pipeName;
-        })
-        |> lib.unique;
 
       collectors =
         scopedPipeEffects
@@ -142,55 +135,60 @@ let
 
       piped = collectors |> map (c: c.pipe) |> lib.unique;
 
-      edges =
-        (
-          producers
-          |> builtins.filter (p: builtins.elem p.pipe piped)
-          |> map (p: {
-            from = p.scope;
-            to = p.pipe;
-          })
-        )
-        ++ map (c: {
-          from = c.pipe;
-          to = c.scope;
-        }) collectors;
+      # Emissions into pipes that something collects.
+      emitters =
+        pipeProducers
+        |> map (p: {
+          inherit (p) scope;
+          aspect = p.aspectIdentity;
+          pipe = p.pipeName;
+        })
+        |> builtins.filter (e: builtins.elem e.pipe piped)
+        |> lib.unique;
 
-      scopeId = scope: "s_" + lib.replaceStrings [ "=" "," "-" ] [ "_" "__" "_" ] scope;
-      pipeId = pipe: "p_" + lib.replaceStrings [ "-" ] [ "_" ] pipe;
-      nodeId = node: if builtins.elem node piped then pipeId node else scopeId node;
+      sanitize = lib.replaceStrings [ "=" "," "-" "/" ] [ "_" "__" "_" "_" ];
+      scopeId = scope: "s_" + sanitize scope;
+      pipeId = pipe: "p_" + sanitize pipe;
+      aspectId = e: "a_" + sanitize "${e.scope}__${e.aspect}";
+      kindOf = scope: scopeEntityKind.${scope};
+      kindFill = scope: accentFill style kindAccent.${kindOf scope};
 
-      scopes =
-        edges
-        |> lib.concatMap (e: [
-          e.from
-          e.to
-        ])
+      emittingScopes = emitters |> map (e: e.scope) |> lib.unique;
+      collectingOnly =
+        collectors
+        |> map (c: c.scope)
         |> lib.unique
-        |> builtins.filter (node: !builtins.elem node piped);
+        |> builtins.filter (scope: !builtins.elem scope emittingScopes);
+      aspectsOf =
+        scope:
+        emitters
+        |> builtins.filter (e: e.scope == scope)
+        |> map (e: {
+          inherit (e) scope aspect;
+        })
+        |> lib.unique;
 
-      subgraphs =
-        scopes
-        |> lib.groupBy (scope: scopeEntityKind.${scope})
-        |> lib.mapAttrsToList (
-          kind: scopes: ''
-            subgraph kind_${kind}["${kind}"]
-            ${
-              scopes
-              |> map (scope: "  ${scopeId scope}[\"${scopeName kind scope}\"]")
-              |> lib.concatStringsSep "\n"
-            }
-            end''
-        );
+      # An emitting scope is a box of its emitting aspects, a scope that
+      # only collects a plain node.
+      scopeDecls =
+        map (scope: ''
+          subgraph ${scopeId scope}["${kindOf scope}: ${scopeName (kindOf scope) scope}"]
+          ${aspectsOf scope |> map (e: "  ${aspectId e}[\"${e.aspect}\"]") |> lib.concatStringsSep "\n"}
+          end'') emittingScopes
+        ++ map (
+          scope: "${scopeId scope}[\"${kindOf scope}: ${scopeName (kindOf scope) scope}\"]"
+        ) collectingOnly;
     in
     [ "graph LR" ]
     ++ map (pipe: "${pipeId pipe}((\"${pipe}\"))") piped
-    ++ subgraphs
-    ++ map (e: "${nodeId e.from} --> ${nodeId e.to}") edges
+    ++ scopeDecls
+    ++ map (e: "${aspectId e} --> ${pipeId e.pipe}") emitters
+    ++ map (c: "${pipeId c.pipe} --> ${scopeId c.scope}") collectors
     ++ map (pipe: "style ${pipeId pipe} ${accentFill style pipeAccent}") piped
-    ++ map (
-      scope: "style ${scopeId scope} ${accentFill style kindAccent.${scopeEntityKind.${scope}}}"
-    ) scopes
+    ++ lib.concatMap (
+      scope: map (e: "style ${aspectId e} ${kindFill scope}") (aspectsOf scope)
+    ) emittingScopes
+    ++ map (scope: "style ${scopeId scope} ${kindFill scope}") collectingOnly
     |> lib.concatStringsSep "\n";
 
   # A view: `source` takes a style (githubStyle or siteStyle) and returns
@@ -235,14 +233,15 @@ let
           id = "pipes";
           heading = "Pipes";
           description = ''
-            Which scopes feed which through `pipe.collect`
+            Which aspects feed which scopes through `pipe.collect`
             (`modules/den/policies/pipes.nix`, `firewall-ports.nix`). Each
-            circle is a pipe: arrows in come from scopes emitting that quirk,
-            arrows out go to scopes collecting it. A scope that does both (e.g.
-            k3s-prd-0 and `k3s-nodes`) only receives the other emitters' values;
-            it never collects its own. Collect predicates and filters are not
-            evaluated, so an arrow means the pipe reaches the scope, not that a
-            value survives the filter.'';
+            box is a scope, holding the aspects in it that emit into a pipe;
+            each circle is a pipe, and its arrows out go to the scopes that
+            collect it. A scope that both emits and collects a pipe (e.g.
+            k3s-prd-0 and `k3s-nodes`) only receives the other emitters'
+            values. Collect predicates and filters are not evaluated, so an
+            arrow means the pipe reaches the scope, not that a value survives
+            the filter.'';
           source = style: lib.optionalString (style.init != "") "${style.init}\n" + pipeFlow style;
         }
       ];
