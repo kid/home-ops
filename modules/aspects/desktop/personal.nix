@@ -25,6 +25,7 @@
           chromium
           discord
           telegram-desktop
+          zapzap
           nfs-utils
           pulsemixer
           freecad

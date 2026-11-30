@@ -97,10 +97,12 @@
           enable = true;
           settings = {
             include.optional.files = [ "~/.config/umbriel/local.toml" ];
-            # Telegram starts through XDG autostart (den.aspects.desktop.xdg) and lands hidden in its
-            # scratchpad; 1Password autostarts --silent to the tray and floats when it shows a window.
+            # Telegram starts through XDG autostart (den.aspects.desktop.xdg); ZapZap starts here because
+            # its first-run setup deletes its XDG autostart entry. Both land hidden in their scratchpad.
+            # 1Password autostarts --silent to the tray and floats when it shows a window.
             general.autostart = [
               "noctalia"
+              "zapzap"
               # Hands the login password from pam_kwallet to ksecretd so kdewallet opens.
               "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init"
             ];
@@ -162,7 +164,18 @@
             # Naming any scratchpad drops the implicit "default" one, hence "scratch".
             scratchpad = [
               { name = "scratch"; }
-              { name = "chat"; }
+              {
+                name = "chat";
+                # Tiled so its apps sit side by side; the centred strip of two 0.4 columns leaves a 10%
+                # margin on each side, and the struts leave a matching vertical margin.
+                layout = {
+                  mode = "scrolling";
+                  struts = {
+                    top = 100;
+                    bottom = 100;
+                  };
+                };
+              }
             ];
             window_rule = [
               {
@@ -178,13 +191,12 @@
                 };
               }
               {
-                match.app_id = "^org\\.telegram\\.desktop$";
+                match.app_id = [
+                  "^org\\.telegram\\.desktop$"
+                  "^com\\.rtosta\\.zapzap$"
+                ];
                 default_scratchpad = "chat";
-                # Centered by default; 80% leaves a ~10% margin on each side.
-                default_floating_size = {
-                  width = 0.8;
-                  height = 0.8;
-                };
+                default_scrolling_extent = 0.4;
               }
               {
                 # Quick Access shares the app id and must stay a normal popup.
