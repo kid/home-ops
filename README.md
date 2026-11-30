@@ -28,8 +28,9 @@ den nests its scopes as flake → fleet → {network, routerosDevice, cluster, h
 
 [`generated/diagrams/`](generated/diagrams/README.md) holds views of the fleet rendered by [den-diagram](https://github.com/denful/den-diagram) from the same pipeline run that builds the configuration, so they can't drift from it:
 
-- the [scope topology](generated/diagrams/fleet/scope-topology.md), [policy resolution](generated/diagrams/fleet/policy-resolution.md), [aspect namespace](generated/diagrams/fleet/namespace.md) and a [text summary](generated/diagrams/fleet/summary.md)
-- per host, cluster, RouterOS device and named stack: the aspects that reach it, e.g. [`k3s-prd-0`](generated/diagrams/hosts/k3s-prd-0.md), [`prd`](generated/diagrams/clusters/prd.md), [`rb5009`](generated/diagrams/routeros/rb5009.md)
+- the [scope topology](generated/diagrams/fleet/scope-topology.md), [policy resolution](generated/diagrams/fleet/policy-resolution.md) and [pipe flow](generated/diagrams/fleet/pipe-flow.md) (which scopes feed which through quirks)
+- per host: every aspect that reaches it, and where its `nixos` content came from, e.g. [`k3s-prd-0`](generated/diagrams/hosts/k3s-prd-0.md)
+- per cluster, RouterOS device and named stack: where its `k8s-manifests` or `tofu` content came from, e.g. [`prd`](generated/diagrams/clusters/prd.md), [`rb5009`](generated/diagrams/routeros/rb5009.md)
 
 They are written by `nix run .#write-flake` (`modules/flake/diagrams.nix`), and `checks.diagrams` fails when they are stale.
 

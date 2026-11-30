@@ -1,12 +1,14 @@
-# cluster: prd (k8s-manifests)
+# cluster: prd
 
-Aspects whose `k8s-manifests` content reaches this scope, with the include
-edges that brought them in. Hexagons are parametric aspects, trapezoids
-are sub-aspects reached through `provides`, and loose nodes are the
-policies that fired in each scope.
+## `k8s-manifests` content
+
+The aspects whose `k8s-manifests` content reached prd, plus the chain of
+includes above each one: follow the arrows back from a node to find
+where a module came from. Dotted `provides` edges point from a parent
+aspect to the sub-aspect taken from it.
 
 ```mermaid
-graph LR
+graph TD
   prd([prd]):::root
 
   subgraph ctx_cluster_prd["cluster: prd"]
@@ -22,10 +24,6 @@ graph LR
   kubernetes__cilium_network_policy[/"kubernetes/cilium-network-policy"\]:::kubernetes__cilium_network_policy_c
   kubernetes__cloudflared[/"kubernetes/cloudflared"\]:::kubernetes__cloudflared_c
   cluster["cluster"]:::cluster_c
-  cluster_collect_firewall_ports["cluster-collect-firewall-ports"]:::cluster_collect_firewall_ports_c
-  cluster_collect_k3s_nodes["cluster-collect-k3s-nodes"]:::cluster_collect_k3s_nodes_c
-  cluster_to_nixidy["cluster-to-nixidy"]:::cluster_to_nixidy_c
-  cluster_to_tofu["cluster-to-tofu"]:::cluster_to_tofu_c
   kubernetes__coredns[/"kubernetes/coredns"\]:::kubernetes__coredns_c
   kubernetes__envoy_gateway[/"kubernetes/envoy-gateway"\]:::kubernetes__envoy_gateway_c
   kubernetes__external_dns[/"kubernetes/external-dns"\]:::kubernetes__external_dns_c
@@ -122,10 +120,6 @@ graph LR
   classDef kubernetes__cilium_network_policy_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:3px
   classDef kubernetes__cloudflared_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
   classDef cluster_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
-  classDef cluster_collect_firewall_ports_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:2px,stroke-dasharray: 8 4
-  classDef cluster_collect_k3s_nodes_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:2px,stroke-dasharray: 8 4
-  classDef cluster_to_nixidy_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:2px,stroke-dasharray: 8 4
-  classDef cluster_to_tofu_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:2px,stroke-dasharray: 8 4
   classDef kubernetes__coredns_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
   classDef kubernetes__envoy_gateway_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
   classDef kubernetes__external_dns_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:3px

@@ -60,7 +60,7 @@ flowchart LR
 | `generated/stacks/clusters/<cluster>/main.tf.json` | **Generated** tofu root module of a cluster, from its aspects' `tofu` content |
 | `generated/stacks/routeros/<device>/main.tf.json` | **Generated** tofu root module of a RouterOS device, from `modules/aspects/routeros/*.nix` and the device's `routerosInputs` |
 | `generated/stacks/<name>/main.tf.json` | **Generated** tofu root module of a named stack (`den.tofuStacks.<name>`, e.g. `cloudflare`) |
-| `generated/diagrams/` | **Generated** den-diagram views (scope topology, policy resolution, aspect namespace, the aspects reaching each host/cluster/RouterOS device/stack), from `modules/flake/diagrams.nix` |
+| `generated/diagrams/` | **Generated** den-diagram views (scope topology, policy resolution, pipe flow, the aspects reaching each host, and a class slice per host/cluster/RouterOS device/stack), from `modules/flake/diagrams.nix` |
 | `secrets/` | SOPS files: `hosts/<host>/ssh_host_ed25519_key.*`, `clusters/prd/*.sops` |
 | `tests/integration/` | NixOS VM tests (`k3s.nix`, `impermanence.nix`) |
 | `esphome/` | ESPHome configs, built and flashed by hand. Get secrets with `op inject -i secrets.tpl.yaml -o secrets.yaml` |

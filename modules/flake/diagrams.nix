@@ -30,8 +30,8 @@ let
     |> builtins.filter (l: !(lib.hasPrefix "%%{init:" l))
     |> lib.concatStringsSep "\n";
 
-  mermaidPage = title: description: source: ''
-    # ${title}
+  mermaidSection = heading: description: source: ''
+    ## ${heading}
 
     ${description}
 
@@ -40,20 +40,46 @@ let
     ```
   '';
 
-  entityPage =
-    {
-      kind,
-      name,
-      class,
-      description,
-    }:
+  page = title: sections: "# ${title}\n\n" + lib.concatStringsSep "\n" sections;
+
+  project =
+    class: kind: name:
     diagram.projectScope {
       fleetCapture = captures.${class};
       inherit kind name;
-    }
-    |> diagram.graph.aspectsOnly
+      direction = "TD";
+    };
+
+  classSection =
+    class: kind: name:
+    project class kind name
+    |> diagram.graph.classSlice class
     |> render.toMermaid
-    |> mermaidPage "${kind}: ${name} (${class})" description;
+    |> mermaidSection "`${class}` content" ''
+      The aspects whose `${class}` content reached ${name}, plus the chain of
+      includes above each one: follow the arrows back from a node to find
+      where a module came from. Dotted `provides` edges point from a parent
+      aspect to the sub-aspect taken from it.'';
+
+  hostPage =
+    name:
+    page "host: ${name}" [
+      (
+        project "nixos" "host" name
+        |> diagram.graph.aspectsOnly
+        |> render.toMermaid
+        |> mermaidSection "Aspects" ''
+          Every aspect that reaches ${name}, by scope. Dashed `-x` edges are
+          exclusions and `replaced` edges substitutions. Hexagons are
+          parametric aspects, trapezoids sub-aspects reached through
+          `provides`, and loose nodes the policies that fired in each scope.''
+      )
+      (classSection "nixos" "host" name)
+    ];
+
+  entityPage =
+    class: kind: name:
+    page "${kind}: ${name}" [ (classSection class kind name) ];
 
   hostNames =
     den.hosts
@@ -62,70 +88,155 @@ let
     |> builtins.filter (host: host.intoAttr != [ ])
     |> map (host: host.name);
 
+  # A scope id is `kind=name` pairs, e.g. `fleet=fleet,host=fw13`.
+  scopeName =
+    kind: scope:
+    scope
+    |> lib.splitString ","
+    |> lib.findFirst (lib.hasPrefix "${kind}=") "${kind}=${scope}"
+    |> lib.removePrefix "${kind}=";
+
+  # den-diagram's toPipeFlowMermaid only draws host-to-host pipes inside
+  # `environment` scopes. This fleet has none, and its pipes run between
+  # networks, clusters, hosts and RouterOS devices, so draw the same
+  # capture data (pipeProducers, collect stages) for any scope kind, with
+  # one node per pipe so a pipe's n producers and m collectors take n + m
+  # edges, not n × m.
+  pipeFlow =
+    let
+      inherit (captures.nixos) pipeProducers scopedPipeEffects scopeEntityKind;
+
+      producers =
+        pipeProducers
+        |> map (p: {
+          inherit (p) scope;
+          pipe = p.pipeName;
+        })
+        |> lib.unique;
+
+      collectors =
+        scopedPipeEffects
+        |> lib.mapAttrsToList (
+          scope: effects:
+          effects
+          |> builtins.filter (
+            e:
+            builtins.any (
+              s:
+              builtins.elem (s.__pipeStage or null) [
+                "collect"
+                "collectAll"
+              ]
+            ) (e.stages or [ ])
+          )
+          |> map (e: {
+            inherit scope;
+            pipe = e.pipeName;
+          })
+        )
+        |> lib.concatLists
+        |> lib.unique;
+
+      piped = collectors |> map (c: c.pipe) |> lib.unique;
+
+      edges =
+        (
+          producers
+          |> builtins.filter (p: builtins.elem p.pipe piped)
+          |> map (p: {
+            from = p.scope;
+            to = p.pipe;
+          })
+        )
+        ++ map (c: {
+          from = c.pipe;
+          to = c.scope;
+        }) collectors;
+
+      scopeId = scope: "s_" + lib.replaceStrings [ "=" "," "-" ] [ "_" "__" "_" ] scope;
+      pipeId = pipe: "p_" + lib.replaceStrings [ "-" ] [ "_" ] pipe;
+      nodeId = node: if builtins.elem node piped then pipeId node else scopeId node;
+
+      subgraphs =
+        edges
+        |> lib.concatMap (e: [
+          e.from
+          e.to
+        ])
+        |> lib.unique
+        |> builtins.filter (node: !builtins.elem node piped)
+        |> lib.groupBy (scope: scopeEntityKind.${scope})
+        |> lib.mapAttrsToList (
+          kind: scopes: ''
+            subgraph kind_${kind}["${kind}"]
+            ${
+              scopes
+              |> map (scope: "  ${scopeId scope}[\"${scopeName kind scope}\"]")
+              |> lib.concatStringsSep "\n"
+            }
+            end''
+        );
+    in
+    [ "graph LR" ]
+    ++ map (pipe: "${pipeId pipe}((\"${pipe}\"))") piped
+    ++ subgraphs
+    ++ map (e: "${nodeId e.from} --> ${nodeId e.to}") edges
+    |> lib.concatStringsSep "\n";
+
   entityPages =
-    dir: kind: class: description: names:
+    dir: pageFor: names:
     names
     |> map (name: {
       name = "${dir}/${name}.md";
-      value = entityPage {
-        inherit
-          kind
-          name
-          class
-          description
-          ;
-      };
+      value = pageFor name;
     })
     |> lib.listToAttrs;
-
-  entityDescription = class: ''
-    Aspects whose `${class}` content reaches this scope, with the include
-    edges that brought them in. Hexagons are parametric aspects, trapezoids
-    are sub-aspects reached through `provides`, and loose nodes are the
-    policies that fired in each scope.'';
 
   scopeTopology = render.toScopeTopologyMermaid captures.nixos;
 
   fleetPages = {
-    "fleet/scope-topology.md" = mermaidPage "Scope topology" ''
-      The scopes den creates for this flake: flake → fleet → {network,
-      routerosDevice, cluster, host, tofuStack}, with a user scope under
-      each host that grants one (`modules/den/policies/fleet.nix`).'' scopeTopology;
+    "fleet/scope-topology.md" = page "Scope topology" [
+      (mermaidSection "Scopes" ''
+        The scopes den creates for this flake: flake → fleet → {network,
+        routerosDevice, cluster, host, tofuStack}, with a user scope under
+        each host that grants one (`modules/den/policies/fleet.nix`).'' scopeTopology)
+    ];
 
-    "fleet/policy-resolution.md" =
-      render.toPolicyResolutionMapMermaid captures.nixos
-      |> mermaidPage "Policy resolution" ''
-        The scope tree with the policy that created each scope on the edge
-        pointing to it.'';
+    "fleet/policy-resolution.md" = page "Policy resolution" [
+      (
+        render.toPolicyResolutionMapMermaid captures.nixos
+        |> mermaidSection "Policies" ''
+          The scope tree with, on each edge, the policy that created the
+          scope it points to.''
+      )
+    ];
 
-    "fleet/namespace.md" =
-      diagram.graph.ofNamespace { inherit (den) aspects; }
-      |> render.toMermaid
-      |> mermaidPage "Aspect namespace" ''
-        Every declared aspect (`den.aspects`) and its `includes`, independent
-        of which scopes use it.'';
-
-    "fleet/summary.md" = diagram.text.fleetSummary captures.nixos;
+    "fleet/pipe-flow.md" = page "Pipe flow" [
+      (mermaidSection "Pipes" ''
+        Which scopes feed which through `pipe.collect`
+        (`modules/den/policies/pipes.nix`, `firewall-ports.nix`). Each
+        circle is a pipe: arrows in come from scopes emitting that quirk,
+        arrows out go to scopes collecting it (a scope never collects its
+        own emission). Collect predicates and filters are not evaluated, so
+        an arrow means the pipe reaches the scope, not that a value
+        survives the filter.'' pipeFlow)
+    ];
   };
 
-  entityIndex =
+  allEntityPages =
+    entityPages "hosts" hostPage hostNames
+    // entityPages "clusters" (entityPage "k8s-manifests" "cluster") (builtins.attrNames den.clusters)
+    // entityPages "routeros" (entityPage "tofu" "routerosDevice") (
+      builtins.attrNames den.routerosDevices
+    )
+    // entityPages "stacks" (entityPage "tofu" "tofuStack") (builtins.attrNames den.tofuStacks);
+
+  pageIndex =
     pages:
     pages
     |> builtins.attrNames
     |> map (path: "- [${lib.removeSuffix ".md" (baseNameOf path)}](${path})")
     |> lib.concatStringsSep "\n";
-
-  allEntityPages =
-    entityPages "hosts" "host" "nixos" (entityDescription "nixos") hostNames
-    // entityPages "clusters" "cluster" "k8s-manifests" (entityDescription "k8s-manifests") (
-      builtins.attrNames den.clusters
-    )
-    // entityPages "routeros" "routerosDevice" "tofu" (entityDescription "tofu") (
-      builtins.attrNames den.routerosDevices
-    )
-    // entityPages "stacks" "tofuStack" "tofu" (entityDescription "tofu") (
-      builtins.attrNames den.tofuStacks
-    );
 
   pages =
     fleetPages
@@ -143,11 +254,11 @@ let
 
         ## Fleet
 
-        ${entityIndex fleetPages}
+        ${pageIndex fleetPages}
 
         ## Entities
 
-        ${entityIndex allEntityPages}
+        ${pageIndex allEntityPages}
       '';
     };
 

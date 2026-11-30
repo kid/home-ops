@@ -1,12 +1,14 @@
-# host: node1 (nixos)
+# host: node1
 
-Aspects whose `nixos` content reaches this scope, with the include
-edges that brought them in. Hexagons are parametric aspects, trapezoids
-are sub-aspects reached through `provides`, and loose nodes are the
-policies that fired in each scope.
+## Aspects
+
+Every aspect that reaches node1, by scope. Dashed `-x` edges are
+exclusions and `replaced` edges substitutions. Hexagons are
+parametric aspects, trapezoids sub-aspects reached through
+`provides`, and loose nodes the policies that fired in each scope.
 
 ```mermaid
-graph LR
+graph TD
   node1([node1]):::root
 
   subgraph ctx_user_kid["user: kid"]
@@ -182,6 +184,121 @@ graph LR
   classDef users_ssh_keys__kid_vulkan_c fill:#e16f24,stroke:#e16f24,color:#1f2328,stroke-width:2px
   classDef disk__zfs_c fill:#218bff,stroke:#218bff,color:#1f2328,stroke-width:3px
   classDef shell__zsh_c fill:#fa4549,stroke:#fa4549,color:#1f2328,stroke-width:3px
+style ctx_user_kid fill:#d0d7de,stroke:#8c959f,stroke-width:2px
+style ctx_host_node1 fill:#d0d7de,stroke:#8c959f,stroke-width:2px
+```
+
+## `nixos` content
+
+The aspects whose `nixos` content reached node1, plus the chain of
+includes above each one: follow the arrows back from a node to find
+where a module came from. Dotted `provides` edges point from a parent
+aspect to the sub-aspect taken from it.
+
+```mermaid
+graph TD
+  node1([node1]):::root
+
+  subgraph ctx_user_kid["user: kid"]
+  users__define[/"users/define"\]:::users__define_c
+  kid{{"kid"}}:::kid_c
+  users__privileged[/"users/privileged"\]:::users__privileged_c
+  users__ssh_keys[/"users/ssh-keys"\]:::users__ssh_keys_c
+  users_define__kid_fw13{{"users.define/kid@fw13"}}:::users_define__kid_fw13_c
+  users_define__kid_k3s_prd_0{{"users.define/kid@k3s-prd-0"}}:::users_define__kid_k3s_prd_0_c
+  users_define__kid_node1{{"users.define/kid@node1"}}:::users_define__kid_node1_c
+  users_define__kid_vulkan{{"users.define/kid@vulkan"}}:::users_define__kid_vulkan_c
+  users_privileged__kid_fw13{{"users.privileged/kid@fw13"}}:::users_privileged__kid_fw13_c
+  users_privileged__kid_k3s_prd_0{{"users.privileged/kid@k3s-prd-0"}}:::users_privileged__kid_k3s_prd_0_c
+  users_privileged__kid_node1{{"users.privileged/kid@node1"}}:::users_privileged__kid_node1_c
+  users_privileged__kid_vulkan{{"users.privileged/kid@vulkan"}}:::users_privileged__kid_vulkan_c
+  users_ssh_keys__kid_fw13{{"users.ssh-keys/kid@fw13"}}:::users_ssh_keys__kid_fw13_c
+  users_ssh_keys__kid_k3s_prd_0{{"users.ssh-keys/kid@k3s-prd-0"}}:::users_ssh_keys__kid_k3s_prd_0_c
+  users_ssh_keys__kid_node1{{"users.ssh-keys/kid@node1"}}:::users_ssh_keys__kid_node1_c
+  users_ssh_keys__kid_vulkan{{"users.ssh-keys/kid@vulkan"}}:::users_ssh_keys__kid_vulkan_c
+  kid --> users__privileged
+  users__define --> users_define__kid_fw13
+  users__define --> users_define__kid_k3s_prd_0
+  users__define --> users_define__kid_node1
+  users__define --> users_define__kid_vulkan
+  users__privileged --> users_privileged__kid_fw13
+  users__privileged --> users_privileged__kid_k3s_prd_0
+  users__privileged --> users_privileged__kid_node1
+  users__privileged --> users_privileged__kid_vulkan
+  users__ssh_keys --> users_ssh_keys__kid_fw13
+  users__ssh_keys --> users_ssh_keys__kid_k3s_prd_0
+  users__ssh_keys --> users_ssh_keys__kid_node1
+  users__ssh_keys --> users_ssh_keys__kid_vulkan
+  end
+  subgraph ctx_host_node1["host: node1"]
+  base["base"]:::base_c
+  disk__zfs__collect[/"zfs/collect"\]:::disk__zfs__collect_c
+  impermanence__collect[/"impermanence/collect"\]:::impermanence__collect_c
+  impermanence["impermanence"]:::impermanence_c
+  insecure_predicate["insecure-predicate"]:::insecure_predicate_c
+  base__network[/"base/network"\]:::base__network_c
+  unfree_predicate__os{{"unfree-predicate/os"}}:::unfree_predicate__os_c
+  insecure_predicate__os{{"insecure-predicate/os"}}:::insecure_predicate__os_c
+  power_saving["power-saving"]:::power_saving_c
+  impermanence__rollback_btrfs[/"impermanence/rollback-btrfs"\]:::impermanence__rollback_btrfs_c
+  impermanence__rollback_zfs[/"impermanence/rollback-zfs"\]:::impermanence__rollback_zfs_c
+  server["server"]:::server_c
+  profiles__server[/"profiles/server"\]:::profiles__server_c
+  unfree_predicate["unfree-predicate"]:::unfree_predicate_c
+  disk__zfs[/"disk/zfs"\]:::disk__zfs_c
+  disk__zfs --> disk__zfs__collect
+  impermanence --> impermanence__collect
+  impermanence --> impermanence__rollback_btrfs
+  impermanence --> impermanence__rollback_zfs
+  insecure_predicate --> insecure_predicate__os
+  node1 --> impermanence
+  node1 --> power_saving
+  node1 --> profiles__server
+  node1 --> disk__zfs
+  profiles__server --> base
+  profiles__server --> base__network
+  profiles__server --> server
+  unfree_predicate --> unfree_predicate__os
+  base -.->|provides| base__network
+  end
+
+
+  classDef root fill:#218bff,stroke:#218bff,color:#1f2328,font-weight:bold
+  classDef base_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
+  classDef disk__zfs__collect_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:3px
+  classDef impermanence__collect_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:3px
+  classDef users__define_c fill:#fa4549,stroke:#fa4549,color:#1f2328,stroke-dasharray: 3 3,stroke-width:1px
+  classDef disk_c fill:#2da44e,stroke:#2da44e,color:#1f2328,stroke-dasharray: 3 3,stroke-width:1px
+  classDef impermanence_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
+  classDef insecure_predicate_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
+  classDef kid_c fill:#fa4549,stroke:#fa4549,color:#1f2328,stroke-width:3px
+  classDef base__network_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
+  classDef node1_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:3px
+  classDef unfree_predicate__os_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:2px
+  classDef insecure_predicate__os_c fill:#218bff,stroke:#218bff,color:#1f2328,stroke-width:2px
+  classDef power_saving_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
+  classDef users__privileged_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
+  classDef profiles_c fill:#2da44e,stroke:#2da44e,color:#1f2328,stroke-dasharray: 3 3,stroke-width:1px
+  classDef impermanence__rollback_btrfs_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:3px
+  classDef impermanence__rollback_zfs_c fill:#218bff,stroke:#218bff,color:#1f2328,stroke-width:3px
+  classDef server_c fill:#218bff,stroke:#218bff,color:#1f2328,stroke-width:3px
+  classDef profiles__server_c fill:#a475f9,stroke:#a475f9,color:#1f2328,stroke-width:3px
+  classDef users__ssh_keys_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-dasharray: 3 3,stroke-width:1px
+  classDef unfree_predicate_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:3px
+  classDef users_c fill:#2da44e,stroke:#2da44e,color:#1f2328,stroke-dasharray: 3 3,stroke-width:1px
+  classDef users_define__kid_fw13_c fill:#e16f24,stroke:#e16f24,color:#1f2328,stroke-width:2px
+  classDef users_define__kid_k3s_prd_0_c fill:#e16f24,stroke:#e16f24,color:#1f2328,stroke-width:2px
+  classDef users_define__kid_node1_c fill:#e16f24,stroke:#e16f24,color:#1f2328,stroke-width:2px
+  classDef users_define__kid_vulkan_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:2px
+  classDef users_privileged__kid_fw13_c fill:#fa4549,stroke:#fa4549,color:#1f2328,stroke-width:2px
+  classDef users_privileged__kid_k3s_prd_0_c fill:#e85aad,stroke:#e85aad,color:#1f2328,stroke-width:2px
+  classDef users_privileged__kid_node1_c fill:#e16f24,stroke:#e16f24,color:#1f2328,stroke-width:2px
+  classDef users_privileged__kid_vulkan_c fill:#fa4549,stroke:#fa4549,color:#1f2328,stroke-width:2px
+  classDef users_ssh_keys__kid_fw13_c fill:#e16f24,stroke:#e16f24,color:#1f2328,stroke-width:2px
+  classDef users_ssh_keys__kid_k3s_prd_0_c fill:#e16f24,stroke:#e16f24,color:#1f2328,stroke-width:2px
+  classDef users_ssh_keys__kid_node1_c fill:#fa4549,stroke:#fa4549,color:#1f2328,stroke-width:2px
+  classDef users_ssh_keys__kid_vulkan_c fill:#e16f24,stroke:#e16f24,color:#1f2328,stroke-width:2px
+  classDef disk__zfs_c fill:#218bff,stroke:#218bff,color:#1f2328,stroke-width:3px
 style ctx_user_kid fill:#d0d7de,stroke:#8c959f,stroke-width:2px
 style ctx_host_node1 fill:#d0d7de,stroke:#8c959f,stroke-width:2px
 ```

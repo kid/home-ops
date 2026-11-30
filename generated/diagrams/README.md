@@ -78,10 +78,9 @@ graph TD
 
 ## Fleet
 
-- [namespace](fleet/namespace.md)
+- [pipe-flow](fleet/pipe-flow.md)
 - [policy-resolution](fleet/policy-resolution.md)
 - [scope-topology](fleet/scope-topology.md)
-- [summary](fleet/summary.md)
 
 ## Entities
 

@@ -1,7 +1,9 @@
 # Policy resolution
 
-The scope tree with the policy that created each scope on the edge
-pointing to it.
+## Policies
+
+The scope tree with, on each edge, the policy that created the
+scope it points to.
 
 ```mermaid
 graph TD

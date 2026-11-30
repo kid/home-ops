@@ -1,5 +1,7 @@
 # Scope topology
 
+## Scopes
+
 The scopes den creates for this flake: flake → fleet → {network,
 routerosDevice, cluster, host, tofuStack}, with a user scope under
 each host that grants one (`modules/den/policies/fleet.nix`).
