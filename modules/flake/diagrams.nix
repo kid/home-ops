@@ -98,12 +98,12 @@ let
     |> lib.findFirst (lib.hasPrefix "${kind}=") "${kind}=${scope}"
     |> lib.removePrefix "${kind}=";
 
-  # den-diagram's toPipeFlowMermaid only draws host-to-host pipes inside
-  # its `environment` scopes. This fleet has none, and its pipes run between
-  # networks, clusters, hosts and RouterOS devices, so draw the same
-  # capture data (pipeProducers, collect stages) for any scope kind, with
-  # one node per pipe so a pipe's n producers and m collectors take n + m
-  # edges, not n × m.
+  # den-diagram's toPipeFlowMermaid only draws pipes between hosts, and
+  # renders nothing here: this fleet's pipes run between networks,
+  # clusters, hosts and RouterOS devices. So draw the same capture data
+  # (pipeProducers, collect stages) for any scope kind, with one node per
+  # pipe so a pipe's n producers and m collectors take n + m edges, not
+  # n × m.
   pipeFlow =
     style:
     let
@@ -247,8 +247,8 @@ let
         }
       ];
     };
-    # den-diagram's summary also tabulates its `environment` scopes, which
-    # this fleet doesn't have: drop that section and count.
+    # den-diagram's summary also counts and tabulates a scope kind this
+    # fleet doesn't use: drop both.
     "fleet/summary" = {
       label = "Summary";
       views = [ ];
