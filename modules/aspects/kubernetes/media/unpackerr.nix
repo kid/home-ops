@@ -9,7 +9,7 @@ let
   uid = 100330;
   downloads = "/var/lib/sabnzbd/Downloads";
   # renovate: datasource=docker depName=ghcr.io/unpackerr/unpackerr
-  tag = "v1.0.1@sha256:22b4693fbeaae4bd927905d63b59b8f67b4a1446682d965ac876c61a48976658";
+  tag = "v1.1.0@sha256:36c5d4a0ecb691ad2ac61f2c40741c7b906fa0a26f83786ef79819c076d5472c";
 
   # <UN_ app prefix> = { instance; port; }
   apps = {
