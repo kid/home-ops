@@ -32,7 +32,7 @@ den nests its scopes as flake → fleet → {network, routerosDevice, cluster, h
 - per host: every aspect that reaches it, and where its `nixos` content came from, e.g. [`k3s-prd-0`](generated/diagrams/hosts/k3s-prd-0.md)
 - per cluster, RouterOS device and named stack: where its `k8s-manifests` or `tofu` content came from, e.g. [`prd`](generated/diagrams/clusters/prd.md), [`rb5009`](generated/diagrams/routeros/rb5009.md)
 
-They are written by `nix run .#write-flake` (`modules/flake/diagrams.nix`), and `checks.diagrams` fails when they are stale. The [docs site](https://kid.github.io/home-ops/) shows the same views as gruvbox SVGs laid out by ELK, with pan and zoom; build it locally with `nix build .#docs`.
+They are written by `nix run .#write-flake` (`modules/flake/diagrams.nix`), and `checks.diagrams` fails when they are stale. The [docs site](https://kid.github.io/home-ops/) shows the same views as gruvbox SVGs with pan and zoom; build it locally with `nix build .#docs`.
 
 ## Layout
 

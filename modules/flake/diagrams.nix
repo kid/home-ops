@@ -27,20 +27,16 @@ let
 
   # How a view is drawn. GitHub gets den-diagram's default theme with its
   # %%{init}%% line stripped, so GitHub's own theme applies; the site gets
-  # a base16 theme and the ELK layout.
+  # a base16 theme. (Not ELK: nixpkgs' mermaid-cli lacks
+  # @mermaid-js/layout-elk, and mermaid silently falls back to dagre.)
   githubStyle = {
     render = diagram.renderers { };
     init = "";
   };
-  siteStyle =
-    theme:
-    let
-      mermaidConfig.layout = "elk";
-    in
-    {
-      render = diagram.renderers { inherit theme mermaidConfig; };
-      init = mermaidFrontmatter theme mermaidConfig;
-    };
+  siteStyle = theme: {
+    render = diagram.renderers { inherit theme; };
+    init = mermaidFrontmatter theme { };
+  };
 
   stripInit =
     source:
