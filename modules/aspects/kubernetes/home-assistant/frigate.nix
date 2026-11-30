@@ -123,6 +123,10 @@ let
               # carport opening where parcels are left; `house` is where
               # someone from the house walks in, so a mailbox visit right
               # after it is a pickup, not a delivery (the HA automation).
+              # `mailbox` is where a postman who pulls up in front stands at
+              # the box, for a second or two and half behind the van's door;
+              # walkers come out from behind the wall there too, so the
+              # automation counts it only right after a car reached `street`.
               zones = {
                 everywhere = {
                   coordinates = "0,0,1,0,1,1,0,1";
@@ -150,6 +154,11 @@ let
                   objects = [ "person" ];
                   inertia = 1;
                 };
+                mailbox = {
+                  coordinates = "0.25,0.55,0.36,0.55,0.36,0.7,0.25,0.7";
+                  objects = [ "person" ];
+                  inertia = 1;
+                };
               };
               review = {
                 alerts = {
@@ -174,6 +183,103 @@ let
           };
         };
   };
+
+  # The doorbell's delivery notification, an HA package (see alertmanager.nix
+  # for how packages are loaded). Frigate's HA integration names the zone
+  # sensors binary_sensor.<zone>_<label>_occupancy.
+  occupancy = zone: label: "binary_sensor.${zone}_${label}_occupancy";
+  deliveryMessage = "📦 Someone is at the mailbox / carport";
+  doorbellPackage = {
+    automation = [
+      {
+        id = "frigate_doorbell_delivery";
+        alias = "Doorbell delivery notification";
+        description = "Someone stood 3 s at the mailbox / carport opening (delivery) without coming from the house in the last 5 min or with a car stopped in the lane, or someone reached the mailbox within 20 s of a car entering or leaving the street (a postman who pulls up).";
+        mode = "single";
+        triggers = [
+          {
+            trigger = "state";
+            entity_id = occupancy "delivery" "person";
+            to = "on";
+            id = "delivery";
+          }
+          {
+            trigger = "state";
+            entity_id = occupancy "mailbox" "person";
+            to = "on";
+            id = "mailbox";
+          }
+        ];
+        conditions = [
+          {
+            condition = "or";
+            conditions = [
+              {
+                condition = "and";
+                conditions = [
+                  {
+                    condition = "trigger";
+                    id = "delivery";
+                  }
+                  {
+                    condition = "template";
+                    value_template = "{{ is_state('${occupancy "lane" "car"}', 'on') or (not is_state('${occupancy "house" "person"}', 'on') and now() - states.${occupancy "house" "person"}.last_changed > timedelta(minutes=5)) }}";
+                  }
+                ];
+              }
+              {
+                condition = "and";
+                conditions = [
+                  {
+                    condition = "trigger";
+                    id = "mailbox";
+                  }
+                  {
+                    condition = "template";
+                    value_template = "{{ now() - states.${occupancy "street" "car"}.last_changed < timedelta(seconds=20) }}";
+                  }
+                ];
+              }
+            ];
+          }
+        ];
+        actions = [
+          {
+            action = "notify.mobile_app_arnauds_iphone";
+            continue_on_error = true;
+            data = {
+              message = deliveryMessage;
+              data = {
+                url = "/?more-info-entity-id=camera.doorbell";
+                entity_id = "camera.doorbell";
+              };
+            };
+          }
+        ]
+        ++
+          map
+            (phone: {
+              action = "notify.mobile_app_${phone}";
+              continue_on_error = true;
+              data = {
+                message = deliveryMessage;
+                data = {
+                  channel = "Doorbell";
+                  clickAction = "/?more-info-entity-id=camera.doorbell";
+                  image = "/api/camera_proxy/camera.doorbell";
+                };
+              };
+            })
+            [
+              "titan_2"
+              "titan_2_elite"
+            ]
+        ++ [ { delay = "00:02:00"; } ];
+      }
+    ];
+  };
+  # JSON is YAML.
+  doorbellYaml = builtins.toJSON doorbellPackage;
 in
 {
   # RouterOS access this app needs — see modules/den/quirks/firewall.nix.
@@ -283,6 +389,21 @@ in
       # Public through the tunnel, still behind the Envoy OIDC below.
       applications.envoy-gateway.resources.httpRoutes."${name}-public" =
         cluster.methods.mkGatewayTunnelRoute hostname;
+
+      applications.home-assistant.resources = {
+        configMaps.frigate-homeassistant.data."doorbell.yaml" = doorbellYaml;
+        deployments.home-assistant.spec.template = {
+          # HA reads the package only when it starts.
+          metadata.annotations."checksum/doorbell-package" = builtins.hashString "sha256" doorbellYaml;
+          spec = {
+            containers.home-assistant.volumeMounts."/config/packages" = {
+              name = "packages";
+              readOnly = true;
+            };
+            volumes.packages.projected.sources = [ { configMap.name = "frigate-homeassistant"; } ];
+          };
+        };
+      };
 
       applications.frigate = {
         inherit namespace;

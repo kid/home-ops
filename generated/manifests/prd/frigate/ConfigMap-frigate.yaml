@@ -51,6 +51,11 @@ data:
             loitering_time: 10
             objects:
             - car
+          mailbox:
+            coordinates: 0.25,0.55,0.36,0.55,0.36,0.7,0.25,0.7
+            inertia: 1
+            objects:
+            - person
           street:
             coordinates: 0.25,0.42,0.88,0.42,0.88,0.8,0.25,0.8
             objects:
