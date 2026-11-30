@@ -85,9 +85,12 @@ in
       let
         palettes = lib.mapAttrs (_: scheme: diagram.paletteFromBase16 { inherit pkgs scheme; }) schemes;
 
+        # The README's and AGENTS.md's mermaid fences become zoomable SVGs
+        # too; the charts README has none.
         diagrams = config.diagrams.site {
           inherit pkgs;
           themes = lib.mapAttrs (_: diagram.themeFromPalette) palettes;
+          markdown = lib.genAttrs [ "README" "AGENTS" ] (name: builtins.readFile "${self}/${name}.md");
         };
 
         css = pkgs.writeText "site.css" ''
@@ -129,8 +132,7 @@ in
           { Diagrams = diagrams.nav; }
         ];
 
-        # JSON values inline, as YAML; the mermaid fence needs a Python tag
-        # JSON can't spell.
+        # The nav is inlined as JSON, which YAML reads as-is.
         mkdocsYml = pkgs.writeText "mkdocs.yml" ''
           site_name: home-ops
           site_url: https://kid.github.io/home-ops/
@@ -171,11 +173,7 @@ in
             - admonition
             - tables
             - pymdownx.highlight
-            - pymdownx.superfences:
-                custom_fences:
-                  - name: mermaid
-                    class: mermaid
-                    format: !!python/name:pymdownx.superfences.fence_code_format
+            - pymdownx.superfences
           nav: ${builtins.toJSON nav}
         '';
 
@@ -184,7 +182,6 @@ in
             { nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.mkdocs-material ])) ]; }
             ''
               mkdir -p docs/charts docs/assets
-              cp ${self}/README.md ${self}/AGENTS.md docs/
               cp ${self}/charts/README.md docs/charts/
               cp -rL ${diagrams.tree}/. docs/
               cp ${svgPanZoom} docs/assets/svg-pan-zoom.min.js

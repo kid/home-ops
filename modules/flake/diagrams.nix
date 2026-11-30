@@ -592,51 +592,89 @@ let
       '';
 
   # The docs site's diagram pages, under the same generated/diagrams/
-  # paths, so links from the rest of the repo resolve unchanged. Each view
-  # is an empty div naming its dark and light SVGs; modules/flake/docs/
+  # paths, so links from the rest of the repo resolve unchanged, and the
+  # hand-written pages given as `markdown` (site path without .md → text),
+  # whose ```mermaid fences GitHub renders itself. Each view becomes an
+  # empty div naming its dark and light SVGs; modules/flake/docs/
   # diagrams.js mounts the one matching the site's colour scheme.
   siteFor =
     {
       pkgs,
       themes,
+      markdown ? { },
     }:
     let
       svgFile =
-        path: view: variant:
-        "${baseNameOf path}-${view.id}.${variant}.svg";
-
-      pageEntries =
-        path: page:
-        [
-          {
-            name = "${targetDir}/${path}.md";
-            # The table of contents would only take width from the diagrams.
-            path = pkgs.writeText "${baseNameOf path}.md" (
-              lib.optionalString (page.views != [ ]) "---\nhide:\n  - toc\n---\n\n"
-              + renderPage (
-                view:
-                ''<div class="diagram" data-dark="${svgFile path view "dark"}" data-light="${svgFile path view "light"}"></div>''
-              ) page
-            );
-          }
-        ]
-        ++ lib.concatMap (
+        sitePath: view: variant:
+        "${baseNameOf sitePath}-${view.id}.${variant}.svg";
+      divFor =
+        sitePath: view:
+        ''<div class="diagram" data-dark="${svgFile sitePath view "dark"}" data-light="${svgFile sitePath view "light"}"></div>'';
+      svgEntries =
+        sitePath:
+        lib.concatMap (
           view:
           themes
           |> lib.mapAttrsToList (
             variant: theme: {
-              name = "${dirOf "${targetDir}/${path}"}/${svgFile path view variant}";
-              path = mmdToSvg pkgs theme (baseNameOf path + "-" + view.id + "-" + variant) (
+              name =
+                lib.optionalString (dirOf sitePath != ".") "${dirOf sitePath}/" + svgFile sitePath view variant;
+              path = mmdToSvg pkgs theme "${baseNameOf sitePath}-${view.id}-${variant}" (
                 view.source (siteStyle theme)
               );
             }
           )
-        ) page.views;
+        );
+
+      pageEntries =
+        path: page:
+        let
+          sitePath = "${targetDir}/${path}";
+        in
+        [
+          {
+            name = "${sitePath}.md";
+            # The table of contents would only take width from the diagrams.
+            path = pkgs.writeText "${baseNameOf path}.md" (
+              lib.optionalString (page.views != [ ]) "---\nhide:\n  - toc\n---\n\n"
+              + renderPage (divFor sitePath) page
+            );
+          }
+        ]
+        ++ svgEntries sitePath page.views;
+
+      fencedEntries =
+        sitePath: text:
+        let
+          chunks = lib.splitString "```mermaid\n" text;
+          fences = lib.imap1 (
+            i: chunk:
+            let
+              parts = lib.splitString "\n```" chunk;
+            in
+            {
+              view = {
+                id = "mermaid-${toString i}";
+                source = style: lib.optionalString (style.init != "") "${style.init}\n" + lib.head parts;
+              };
+              rest = lib.concatStringsSep "\n```" (lib.tail parts);
+            }
+          ) (lib.tail chunks);
+        in
+        [
+          {
+            name = "${sitePath}.md";
+            path = pkgs.writeText "${baseNameOf sitePath}.md" (
+              lib.head chunks + lib.concatMapStrings (f: divFor sitePath f.view + f.rest) fences
+            );
+          }
+        ]
+        ++ svgEntries sitePath (map (f: f.view) fences);
     in
     {
       tree =
-        pages // { ${indexPath} = index; }
-        |> lib.mapAttrsToList pageEntries
+        (pages // { ${indexPath} = index; } |> lib.mapAttrsToList pageEntries)
+        ++ lib.mapAttrsToList fencedEntries markdown
         |> lib.concatLists
         |> pkgs.linkFarm "diagrams-site";
 
@@ -650,7 +688,7 @@ in
   options.diagrams.site = lib.mkOption {
     type = lib.types.raw;
     internal = true;
-    description = "`{ pkgs, themes }` → the docs site's diagram pages (`tree`) and their `nav`.";
+    description = "`{ pkgs, themes, markdown }` → the docs site's diagram pages and hand-written pages with their diagrams as SVGs (`tree`), and the diagram pages' `nav`.";
   };
 
   config = {
