@@ -9,7 +9,7 @@
 - RouterOS devices and cloud resources, applied with OpenTofu (one tofunix stack per cluster, RouterOS device and the fleet)
 - secrets (SOPS for bootstrap secrets, 1Password for everything else)
 
-Merging to `main` is a production deploy. Direct pushes to `main` are rejected, so every change goes through a PR.
+Merging to `main` is a production deploy. Direct pushes to `main` are rejected, so every change goes through a PR. That ruleset (signed commits, merge commits only, the `checks` CI job), the repository's settings and its GitHub Pages are the `github` tofu stack, in `modules/aspects/github/home-ops.nix`.
 
 ## Architecture & Data Flow
 
@@ -59,7 +59,7 @@ flowchart LR
 | `generated/manifests/<cluster>/` | **Generated** nixidy output, written as `<app>/<Kind>-<name>.yaml` |
 | `generated/stacks/clusters/<cluster>/main.tf.json` | **Generated** tofu root module of a cluster, from its aspects' `tofu` content |
 | `generated/stacks/routeros/<device>/main.tf.json` | **Generated** tofu root module of a RouterOS device, from `modules/aspects/routeros/*.nix` and the device's `routerosInputs` |
-| `generated/stacks/<name>/main.tf.json` | **Generated** tofu root module of a named stack (`den.tofuStacks.<name>`, e.g. `cloudflare`) |
+| `generated/stacks/<name>/main.tf.json` | **Generated** tofu root module of a named stack (`den.tofuStacks.<name>`: `cloudflare`, `github`) |
 | `generated/diagrams/` | **Generated** fleet views (scope topology, policy resolution, pipe flow, network, summary), from `modules/flake/diagrams.nix` |
 | `secrets/` | SOPS files: `hosts/<host>/ssh_host_ed25519_key.*`, `clusters/prd/*.sops` |
 | `tests/integration/` | NixOS VM tests (`k3s.nix`, `impermanence.nix`) |
@@ -84,7 +84,7 @@ nix run .#rehash-changed-pins                # refresh hashes next to Renovate-b
 
 # Deploy
 colmena apply --on <host> [switch|boot]      # tags: k3s, k3s-<cluster>, k3s-server|k3s-agent
-just tofu clusters-prd plan                  # a tofu stack, keyed by its dir under generated/stacks/, dashed (also routeros-rb5009, routeros-crs320, cloudflare); wraps `secretspec run nix run .#tofu-<key>`
+just tofu clusters-prd plan                  # a tofu stack, keyed by its dir under generated/stacks/, dashed (also routeros-rb5009, routeros-crs320, cloudflare, github); wraps `secretspec run nix run .#tofu-<key>`
 
 # Local VM
 nix build .#nixosConfigurations.test-vm.config.system.build.vmWithDisko

@@ -32,7 +32,7 @@ den nests its scopes as flake → fleet → {network, routerosDevice, cluster, h
 |Hosts|[NixOS](https://nixos.org), [colmena](https://github.com/zhaofengli/colmena), [nixos-anywhere](https://github.com/nix-community/nixos-anywhere), [disko](https://github.com/nix-community/disko)|Install over SSH, deploy from a workstation; ZFS root rolled back to empty on every boot ([impermanence](https://github.com/nix-community/impermanence))|
 |Kubernetes|[k3s](https://k3s.io), [nixidy](https://github.com/arnarg/nixidy), [Helm](https://helm.sh)|Single-node cluster `prd` on `k3s-prd-0`; charts rendered to plain YAML at build time, pinned in `charts/`|
 |GitOps|[Flux Operator](https://fluxcd.control-plane.io/operator/)|Reconciles `generated/manifests/prd/` from `main`|
-|Infrastructure|[OpenTofu](https://opentofu.org), [tofunix](https://tofunix.projects.tf)|RouterOS (rb5009, crs320), Cloudflare, 1Password and GitHub resources; state in Cloudflare R2|
+|Infrastructure|[OpenTofu](https://opentofu.org), [tofunix](https://tofunix.projects.tf)|RouterOS (rb5009, crs320), Cloudflare, 1Password and GitHub resources, including this repository's settings, Pages and branch ruleset; state in Cloudflare R2|
 |Bootstrap secrets|[SOPS](https://github.com/getsops/sops) + [age](https://github.com/FiloSottile/age), [sops-nix](https://github.com/Mic92/sops-nix)|Host SSH keys, the k3s token, the cluster CA and the 1Password service-account token|
 |Runtime secrets|[1Password](https://1password.com), [External Secrets](https://external-secrets.io), [secretspec](https://secretspec.dev)|Apps read vault `home-ops-prd`; tofu's credentials come from 1Password through `just tofu`|
 |Updates|[Renovate](https://docs.renovatebot.com) (in-cluster)|Bumps charts, images, flake inputs and providers, then rehashes pins and reruns `write-flake`|
@@ -159,7 +159,7 @@ flowchart LR
   coredns --> cm["cert-manager<br/>+ ClusterIssuers"] --> flux["Flux Operator<br/>+ FluxInstance"] -->|takes over| gitops(["GitOps flow"])
 ```
 
-Each wave skips itself when its resources already exist, and the namespace and CRD waves stop running once Flux does, so a reboot never fights Flux. RouterOS and Cloudflare come from their tofu stacks: `just tofu routeros-rb5009 apply` before `routeros-crs320`, which is reached through rb5009's management network.
+Each wave skips itself when its resources already exist, and the namespace and CRD waves stop running once Flux does, so a reboot never fights Flux. RouterOS and Cloudflare come from their tofu stacks: `just tofu routeros-rb5009 apply` before `routeros-crs320`, which is reached through rb5009's management network. `just tofu github apply` sets up this repository: its settings, the `main` ruleset and GitHub Pages for the docs site.
 
 ## Network
 
@@ -203,7 +203,7 @@ nix fmt                            # treefmt
 nix run .#write-flake              # regenerate flake.nix, generated/**, .sops.yaml
 
 colmena apply --on <host>          # deploy a host
-just tofu clusters-prd plan        # plan a tofu stack (also routeros-rb5009, routeros-crs320, cloudflare)
+just tofu clusters-prd plan        # plan a tofu stack (also routeros-rb5009, routeros-crs320, cloudflare, github)
 ```
 
 Changes go through a PR; CI runs `nix flake check` on the in-cluster runner. [`AGENTS.md`](AGENTS.md) has the full conventions.
