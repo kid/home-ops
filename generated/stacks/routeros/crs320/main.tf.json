@@ -36,7 +36,7 @@
     }
   ],
   "locals": {
-    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\",\"ether10\",\"ether11\",\"ether14\",\"ether16\",\"ether2\",\"ether7\",\"ether9\",\"sfp-sfpplus1\",\"sfp-sfpplus3\",\"sfp-sfpplus4\"], ifce.default_name)]}",
+    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\",\"ether10\",\"ether11\",\"ether14\",\"ether16\",\"ether2\",\"sfp-sfpplus1\",\"sfp-sfpplus3\",\"sfp-sfpplus4\"], ifce.default_name)]}",
     "base_ethernet_max_l2mtu": "${{ for _, ifce in data.routeros_interfaces.base.interfaces : ifce.default_name => ifce.max_l2mtu if ifce.type == \"ether\" }}"
   },
   "provider": {
@@ -119,22 +119,6 @@
         }
       },
       {
-        "base_ether7": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "capxr1",
-          "frame_types": "admit-only-vlan-tagged",
-          "interface": "ether7"
-        }
-      },
-      {
-        "base_ether9": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "capxr0",
-          "frame_types": "admit-only-vlan-tagged",
-          "interface": "ether9"
-        }
-      },
-      {
         "base_sfp-sfpplus1": {
           "bridge": "${routeros_interface_bridge.base.name}",
           "comment": "uplink to rb5009",
@@ -166,8 +150,6 @@
           "bridge": "${routeros_interface_bridge.base.name}",
           "tagged": [
             "${routeros_interface_bridge.base.name}",
-            "ether7",
-            "ether9",
             "sfp-sfpplus1",
             "sfp-sfpplus4"
           ],
@@ -184,8 +166,6 @@
           "bridge": "${routeros_interface_bridge.base.name}",
           "tagged": [
             "${routeros_interface_bridge.base.name}",
-            "ether7",
-            "ether9",
             "sfp-sfpplus1",
             "sfp-sfpplus4"
           ],
@@ -202,8 +182,6 @@
           "bridge": "${routeros_interface_bridge.base.name}",
           "tagged": [
             "${routeros_interface_bridge.base.name}",
-            "ether7",
-            "ether9",
             "sfp-sfpplus1",
             "sfp-sfpplus4"
           ],
@@ -218,8 +196,6 @@
           "bridge": "${routeros_interface_bridge.base.name}",
           "tagged": [
             "${routeros_interface_bridge.base.name}",
-            "ether7",
-            "ether9",
             "sfp-sfpplus1",
             "sfp-sfpplus4"
           ],
@@ -234,8 +210,6 @@
           "bridge": "${routeros_interface_bridge.base.name}",
           "tagged": [
             "${routeros_interface_bridge.base.name}",
-            "ether7",
-            "ether9",
             "sfp-sfpplus1",
             "sfp-sfpplus4"
           ],
@@ -250,8 +224,6 @@
           "bridge": "${routeros_interface_bridge.base.name}",
           "tagged": [
             "${routeros_interface_bridge.base.name}",
-            "ether7",
-            "ether9",
             "sfp-sfpplus1",
             "sfp-sfpplus4"
           ],
@@ -268,8 +240,6 @@
           "bridge": "${routeros_interface_bridge.base.name}",
           "tagged": [
             "${routeros_interface_bridge.base.name}",
-            "ether7",
-            "ether9",
             "sfp-sfpplus1",
             "sfp-sfpplus4"
           ],
@@ -287,8 +257,6 @@
           "tagged": [
             "${routeros_interface_bridge.base.name}",
             "ether1",
-            "ether7",
-            "ether9",
             "sfp-sfpplus1",
             "sfp-sfpplus4"
           ],
@@ -360,22 +328,6 @@
         }
       },
       {
-        "base_ether7": {
-          "comment": "capxr1",
-          "factory_name": "ether7",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether7\"]}",
-          "name": "ether7"
-        }
-      },
-      {
-        "base_ether9": {
-          "comment": "capxr0",
-          "factory_name": "ether9",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether9\"]}",
-          "name": "ether9"
-        }
-      },
-      {
         "base_sfp-sfpplus1": {
           "comment": "uplink to rb5009",
           "factory_name": "sfp-sfpplus1",
@@ -419,8 +371,6 @@
             "routeros_interface_ethernet.base_ether16",
             "routeros_interface_ethernet.base_ether17",
             "routeros_interface_ethernet.base_ether2",
-            "routeros_interface_ethernet.base_ether7",
-            "routeros_interface_ethernet.base_ether9",
             "routeros_interface_ethernet.base_sfp-sfpplus1",
             "routeros_interface_ethernet.base_sfp-sfpplus3",
             "routeros_interface_ethernet.base_sfp-sfpplus4",
@@ -441,8 +391,6 @@
             "routeros_interface_ethernet.base_ether16",
             "routeros_interface_ethernet.base_ether17",
             "routeros_interface_ethernet.base_ether2",
-            "routeros_interface_ethernet.base_ether7",
-            "routeros_interface_ethernet.base_ether9",
             "routeros_interface_ethernet.base_sfp-sfpplus1",
             "routeros_interface_ethernet.base_sfp-sfpplus3",
             "routeros_interface_ethernet.base_sfp-sfpplus4",
@@ -475,8 +423,6 @@
             "routeros_interface_ethernet.base_ether16",
             "routeros_interface_ethernet.base_ether17",
             "routeros_interface_ethernet.base_ether2",
-            "routeros_interface_ethernet.base_ether7",
-            "routeros_interface_ethernet.base_ether9",
             "routeros_interface_ethernet.base_sfp-sfpplus1",
             "routeros_interface_ethernet.base_sfp-sfpplus3",
             "routeros_interface_ethernet.base_sfp-sfpplus4",
@@ -496,8 +442,6 @@
             "routeros_interface_ethernet.base_ether16",
             "routeros_interface_ethernet.base_ether17",
             "routeros_interface_ethernet.base_ether2",
-            "routeros_interface_ethernet.base_ether7",
-            "routeros_interface_ethernet.base_ether9",
             "routeros_interface_ethernet.base_sfp-sfpplus1",
             "routeros_interface_ethernet.base_sfp-sfpplus3",
             "routeros_interface_ethernet.base_sfp-sfpplus4",
