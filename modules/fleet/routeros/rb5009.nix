@@ -103,7 +103,6 @@ in
               ether1 = {
                 comment = "k3s-prd-0";
                 untagged = networks.K3s.vlanId;
-                tagged = [ networks.Storage.vlanId ];
                 peer.node = "k3s-prd-0";
               };
               ether2 = {

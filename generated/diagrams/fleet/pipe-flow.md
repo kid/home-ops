@@ -55,9 +55,6 @@ end
 subgraph s_fleet_fleet__network_Servers["network: Servers"]
   a_fleet_fleet__network_Servers__routeros_internet_access["routeros/internet-access"]
 end
-subgraph s_fleet_fleet__network_Storage["network: Storage"]
-  a_fleet_fleet__network_Storage__routeros_internet_access["routeros/internet-access"]
-end
 subgraph s_fleet_fleet__network_Trusted["network: Trusted"]
   a_fleet_fleet__network_Trusted__routeros_internet_access["routeros/internet-access"]
 end
@@ -86,7 +83,6 @@ a_fleet_fleet__network_IotLocal__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_K3s__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_Management__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_Servers__routeros_internet_access --> p_firewall
-a_fleet_fleet__network_Storage__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_Trusted__routeros_internet_access --> p_firewall
 p_firewall_ports --> s_cluster_prd__fleet_fleet
 p_k3s_nodes --> s_cluster_prd__fleet_fleet
@@ -125,7 +121,6 @@ style a_fleet_fleet__network_IotLocal__routeros_internet_access fill:#bf8700,str
 style a_fleet_fleet__network_K3s__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_Management__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_Servers__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
-style a_fleet_fleet__network_Storage__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_Trusted__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style s_fleet_fleet__host_fw13 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__host_node1 fill:#2da44e,stroke:#2da44e,color:#1f2328

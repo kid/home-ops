@@ -28,12 +28,6 @@ in
       internetAccess = true;
     };
 
-    Storage = {
-      vlanId = 20;
-      domain = "storage.${tld}";
-      mtu = 9000;
-    };
-
     # VLAN 42 stays unused: its /24 is prd's LoadBalancer pool.
 
     IotLocal = {

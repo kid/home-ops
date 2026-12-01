@@ -40,7 +40,7 @@ spec:
             - port: "631"
               protocol: TCP
     - fromCIDR:
-        - 10.0.20.0/24
+        - 10.0.40.0/24
       toPorts:
         - ports:
             - port: "2049"

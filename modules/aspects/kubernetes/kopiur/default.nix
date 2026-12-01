@@ -200,7 +200,7 @@ in
   # Daily ZFS snapshots keep a bad maintenance run or a deleted snapshot
   # recoverable; k3s-prd-0 also replicates them to tank (modules/fleet/hosts/k3s-prd-0.nix).
   # Only the cluster with kopiur.local writes it: k3s-prd-0 exports it read-write
-  # to that cluster's nodes only, read-only to every other Storage client.
+  # to that cluster's nodes only.
   den.aspects.kubernetes.kopiur.app-datasets =
     { cluster, ... }:
     lib.optionals cluster.kopiur.local [

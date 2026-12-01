@@ -28,7 +28,6 @@ graph TD
   fleet_fleet_network_K3s["network: K3s"]
   fleet_fleet_network_Management["network: Management"]
   fleet_fleet_network_Servers["network: Servers"]
-  fleet_fleet_network_Storage["network: Storage"]
   fleet_fleet_network_Trusted["network: Trusted"]
   fleet_fleet_routerosDevice_crs320["routerosDevice: crs320"]
   fleet_fleet_routerosDevice_rb5009["routerosDevice: rb5009"]
@@ -52,7 +51,6 @@ graph TD
   fleet_fleet --> fleet_fleet_network_K3s
   fleet_fleet --> fleet_fleet_network_Management
   fleet_fleet --> fleet_fleet_network_Servers
-  fleet_fleet --> fleet_fleet_network_Storage
   fleet_fleet --> fleet_fleet_network_Trusted
   fleet_fleet --> fleet_fleet_routerosDevice_crs320
   fleet_fleet --> fleet_fleet_routerosDevice_rb5009
@@ -76,7 +74,6 @@ graph TD
   style fleet_fleet_network_K3s fill:#bf8700,stroke:#bf8700,color:#1f2328
   style fleet_fleet_network_Management fill:#bf8700,stroke:#bf8700,color:#1f2328
   style fleet_fleet_network_Servers fill:#bf8700,stroke:#bf8700,color:#1f2328
-  style fleet_fleet_network_Storage fill:#bf8700,stroke:#bf8700,color:#1f2328
   style fleet_fleet_network_Trusted fill:#bf8700,stroke:#bf8700,color:#1f2328
   style fleet_fleet_routerosDevice_crs320 fill:#fa4549,stroke:#fa4549,color:#1f2328
   style fleet_fleet_routerosDevice_rb5009 fill:#fa4549,stroke:#fa4549,color:#1f2328
