@@ -38,35 +38,6 @@
       ];
     };
 
-    # Trusted
-    "everything-presence-lite-20b1c4" = {
-      interfaces = [
-        {
-          network = "Trusted";
-          hostNum = 108;
-          mac = "08:d1:f9:20:b1:c4";
-        }
-      ];
-    };
-    prtsrv = {
-      interfaces = [
-        {
-          network = "Trusted";
-          hostNum = 137;
-          mac = "bc:24:11:42:5b:fc";
-        }
-      ];
-    };
-    shield = {
-      interfaces = [
-        {
-          network = "Trusted";
-          hostNum = 212;
-          mac = "48:b0:2d:18:ec:cd";
-        }
-      ];
-    };
-
     # IotLocal
     doorbell = {
       interfaces = [
@@ -140,6 +111,15 @@
           network = "IotInternet";
           hostNum = 20;
           mac = "40:fd:f3:6c:c0:ba";
+        }
+      ];
+    };
+    shield = {
+      interfaces = [
+        {
+          network = "IotInternet";
+          hostNum = 21;
+          mac = "48:b0:2d:18:ec:cd";
         }
       ];
     };

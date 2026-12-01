@@ -1061,6 +1061,14 @@
         }
       },
       {
+        "base_dhcp_IotInternet_48_b0_2d_18_ec_cd": {
+          "address": "10.0.51.21",
+          "comment": "shield",
+          "mac_address": "48:b0:2d:18:ec:cd",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_IotInternet.name}"
+        }
+      },
+      {
         "base_dhcp_IotInternet_70_c9_32_4e_21_7d": {
           "address": "10.0.51.31",
           "comment": "dreame_vacuum_r2465a",
@@ -1205,34 +1213,10 @@
         }
       },
       {
-        "base_dhcp_Trusted_08_d1_f9_20_b1_c4": {
-          "address": "10.0.100.108",
-          "comment": "everything-presence-lite-20b1c4",
-          "mac_address": "08:d1:f9:20:b1:c4",
-          "server": "${routeros_ip_dhcp_server.base_dhcp_Trusted.name}"
-        }
-      },
-      {
         "base_dhcp_Trusted_10_ff_e0_8a_b8_cc": {
           "address": "10.0.100.20",
           "comment": "vulkan",
           "mac_address": "10:ff:e0:8a:b8:cc",
-          "server": "${routeros_ip_dhcp_server.base_dhcp_Trusted.name}"
-        }
-      },
-      {
-        "base_dhcp_Trusted_48_b0_2d_18_ec_cd": {
-          "address": "10.0.100.212",
-          "comment": "shield",
-          "mac_address": "48:b0:2d:18:ec:cd",
-          "server": "${routeros_ip_dhcp_server.base_dhcp_Trusted.name}"
-        }
-      },
-      {
-        "base_dhcp_Trusted_bc_24_11_42_5b_fc": {
-          "address": "10.0.100.137",
-          "comment": "prtsrv",
-          "mac_address": "bc:24:11:42:5b:fc",
           "server": "${routeros_ip_dhcp_server.base_dhcp_Trusted.name}"
         }
       }
@@ -1603,6 +1587,7 @@
             "routeros_ip_firewall_filter.firewall_forward-Guest-000",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-000",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-001",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-002",
             "routeros_ip_firewall_filter.firewall_forward-IotLocal-000",
             "routeros_ip_firewall_filter.firewall_forward-K3s-000",
             "routeros_ip_firewall_filter.firewall_forward-K3s-001",
@@ -1700,6 +1685,7 @@
             "routeros_ip_firewall_filter.firewall_forward-Guest-000",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-000",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-001",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-002",
             "routeros_ip_firewall_filter.firewall_forward-IotLocal-000",
             "routeros_ip_firewall_filter.firewall_forward-K3s-000",
             "routeros_ip_firewall_filter.firewall_forward-K3s-001",
@@ -2086,6 +2072,27 @@
           "log": false,
           "protocol": "tcp",
           "src_address": "10.0.51.20"
+        }
+      },
+      {
+        "firewall_forward-IotInternet-002": {
+          "action": "accept",
+          "chain": "forward-IotInternet",
+          "comment": "Managed by Terraform: Allow shield on IotInternet to reach Plex through the apps gateway",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.0.42.2",
+          "dst_port": "443",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp",
+          "src_address": "10.0.51.21"
         }
       },
       {
@@ -3802,6 +3809,7 @@
             "${routeros_ip_firewall_filter.firewall_forward-Guest-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-IotInternet-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-IotInternet-001.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-002.id}",
             "${routeros_ip_firewall_filter.firewall_forward-IotLocal-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-K3s-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-K3s-001.id}",
