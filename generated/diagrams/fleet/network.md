@@ -53,11 +53,13 @@ style n_IotLocal_sma_inverter fill:#2da44e,stroke:#2da44e,color:#1f2328
 subgraph n_vlan_IotInternet["IotInternet · VLAN 51 · 10.0.51.0/24"]
   direction LR
   n_IotInternet_coreelec["coreelec<br/>10.0.51.20"]
+  n_IotInternet_shield["shield<br/>10.0.51.21"]
   n_IotInternet_roborock_vacuum_a38["roborock-vacuum-a38<br/>10.0.51.30"]
   n_IotInternet_dreame_vacuum_r2465a["dreame_vacuum_r2465a<br/>10.0.51.31"]
 end
 style n_vlan_IotInternet stroke:#339D9B
 style n_IotInternet_coreelec fill:#339D9B,stroke:#339D9B,color:#1f2328
+style n_IotInternet_shield fill:#339D9B,stroke:#339D9B,color:#1f2328
 style n_IotInternet_roborock_vacuum_a38 fill:#339D9B,stroke:#339D9B,color:#1f2328
 style n_IotInternet_dreame_vacuum_r2465a fill:#339D9B,stroke:#339D9B,color:#1f2328
 subgraph n_vlan_Management["Management · VLAN 99 · 10.99.0.0/16"]
@@ -79,15 +81,9 @@ style n_Management_node1_ipmi fill:#218bff,stroke:#218bff,color:#1f2328
 subgraph n_vlan_Trusted["Trusted · VLAN 100 · 10.0.100.0/24"]
   direction LR
   n_Trusted_vulkan["vulkan<br/>10.0.100.20"]
-  n_Trusted_everything_presence_lite_20b1c4["everything-presence-lite-20b1c4<br/>10.0.100.108"]
-  n_Trusted_prtsrv["prtsrv<br/>10.0.100.137"]
-  n_Trusted_shield["shield<br/>10.0.100.212"]
 end
 style n_vlan_Trusted stroke:#a475f9
 style n_Trusted_vulkan fill:#a475f9,stroke:#a475f9,color:#1f2328
-style n_Trusted_everything_presence_lite_20b1c4 fill:#a475f9,stroke:#a475f9,color:#1f2328
-style n_Trusted_prtsrv fill:#a475f9,stroke:#a475f9,color:#1f2328
-style n_Trusted_shield fill:#a475f9,stroke:#a475f9,color:#1f2328
 subgraph n_vlan_Guest["Guest · VLAN 101 · 10.0.101.0/24"]
   direction LR
   n_Guest_mbp["mbp<br/>10.0.101.50"]
