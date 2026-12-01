@@ -108,6 +108,19 @@ in
           );
         };
 
+        # A DHCP client on the Trusted passphrase group of the CAPsMAN
+        # Wi-Fi, so not in den.devices: its topology link is declared here.
+        topology.self.interfaces.trusted = {
+          type = "wifi";
+          network = "Trusted";
+          physicalConnections = [
+            {
+              node = "wifi";
+              interface = "Trusted";
+            }
+          ];
+        };
+
         networking = {
           useNetworkd = lib.mkForce false;
           networkmanager.enable = lib.mkForce true;

@@ -75,6 +75,9 @@ in
             Management = toVlanInput networks.Management;
           };
 
+          # `peer`: what the port is cabled to, for the topology diagrams
+          # (modules/flake/topology.nix); not read by the RouterOS stack.
+          # The uplink and ether2 are declared on rb5009's side.
           ethernet_interfaces = {
             "sfp-sfpplus1" = {
               comment = "uplink to rb5009";
@@ -83,6 +86,7 @@ in
             "sfp-sfpplus3" = {
               comment = "node1";
               untagged = networks.Servers.vlanId;
+              peer.node = "node1";
             };
             "sfp-sfpplus4" = {
               comment = "spare";
@@ -95,22 +99,16 @@ in
               command = "vulkan";
               untagged = networks.Trusted.vlanId;
               tagged = [ networks.Management.vlanId ];
+              peer.node = "vulkan";
             };
             ether2 = {
               comment = "rb5009";
               untagged = networks.Management.vlanId;
             };
-            ether7 = {
-              comment = "capxr1";
-              tagged = allVlanIds;
-            };
-            ether9 = {
-              comment = "capxr0";
-              tagged = allVlanIds;
-            };
             ether10 = {
               comment = "doorbell";
               untagged = networks.IotLocal.vlanId;
+              peer.node = "doorbell";
             };
             ether11 = {
               comment = "petdoor";
@@ -119,6 +117,7 @@ in
             ether14 = {
               comment = "node1-ipmi";
               untagged = networks.Management.vlanId;
+              peer.node = "node1-ipmi";
             };
             ether16 = {
               comment = "k3s-prd-0-kvm";

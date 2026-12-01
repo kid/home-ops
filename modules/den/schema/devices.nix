@@ -71,6 +71,12 @@ in
                         description = "Reaches the host as an 802.1Q VLAN on its first interface's NIC (set mac to that NIC's MAC), not on a NIC of its own";
                       };
 
+                      wifi = lib.mkOption {
+                        type = lib.types.bool;
+                        default = false;
+                        description = "Associates over the CAPsMAN Wi-Fi (whichever access point it roams to), on its network's passphrase group, instead of a cable";
+                      };
+
                       address = lib.mkOption {
                         type = lib.types.str;
                         default = rootConfig.den.fleet.networks.${config.network}.methods.host config.hostNum;
@@ -82,6 +88,12 @@ in
                 )
               );
               description = "Network attachments (VLAN/host-number/MAC)";
+            };
+
+            accessPoint = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "A CAPsMAN access point, radiating the Wi-Fi its RouterOS controller provisions (routerosInputs.capsman)";
             };
 
             # Resolved directly here (not left to every consumer to redo

@@ -1322,6 +1322,29 @@
         "type": "github"
       }
     },
+    "nix-topology": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794868872,
+        "narHash": "sha256-QX/xF96EpRi31a2W7kFrSV1EFx/zlWd+q8UQM6afnGk=",
+        "owner": "oddlama",
+        "repo": "nix-topology",
+        "rev": "82f6a84d776777226ea86f62e38065845c90a95a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oddlama",
+        "repo": "nix-topology",
+        "type": "github"
+      }
+    },
     "nix-vm-test": {
       "inputs": {
         "nixpkgs": [
@@ -1888,6 +1911,7 @@
         "nix-gaming-edge": "nix-gaming-edge",
         "nix-homebrew": "nix-homebrew",
         "nix-kube-generators": "nix-kube-generators",
+        "nix-topology": "nix-topology",
         "nixhelm": "nixhelm",
         "nixidy": "nixidy",
         "nixos-anywhere": "nixos-anywhere",

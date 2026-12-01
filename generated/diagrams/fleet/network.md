@@ -137,8 +137,6 @@ internet -.->|Cloudflare Tunnel| n_cluster_prd
 | --- | --- | --- | --- | --- |
 | `ether1` | — | Trusted (100) | Management (99) | — |
 | `ether2` | rb5009 | Management (99) | — | — |
-| `ether7` | capxr1 | — | Servers (10), Storage (20), K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
-| `ether9` | capxr0 | — | Servers (10), Storage (20), K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
 | `ether10` | doorbell | IotLocal (50) | — | — |
 | `ether11` | petdoor | IotInternet (51) | — | — |
 | `ether14` | node1-ipmi | Management (99) | — | — |

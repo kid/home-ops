@@ -3,7 +3,9 @@
 # writes them, and checks.diagrams diffs them), and as themed SVGs for the
 # docs site (`diagrams.site`, read by modules/flake/docs/). Follows den's
 # "Visualising a Fleet with den-diagram" case study, minus its per-host
-# aspect graphs, which are unreadable at this fleet's size.
+# aspect graphs, which are unreadable at this fleet's size. The physical
+# topology page holds nix-topology's SVGs (modules/flake/topology.nix)
+# instead, committed next to it and shown as-is in both themes.
 {
   den,
   lib,
@@ -22,11 +24,16 @@ let
   # One pipeline run over the whole fleet.
   fleetCapture = den.lib.capture.captureFleet { };
 
-  # How a view is drawn. GitHub gets den-diagram's default theme with its
-  # %%{init}%% line stripped, so GitHub's own theme applies; the site gets
-  # a base16 theme. (Not ELK: nixpkgs' mermaid-cli lacks
+  # nix-topology's rendering, for the current system (it builds through
+  # import-from-derivation).
+  topologyOutput = pkgs: self.topology.${pkgs.stdenv.hostPlatform.system}.config.output;
+
+  # How a view is drawn, on which system. GitHub gets den-diagram's default
+  # theme with its %%{init}%% line stripped, so GitHub's own theme applies;
+  # the site gets a base16 theme. (Not ELK: nixpkgs' mermaid-cli lacks
   # @mermaid-js/layout-elk, and mermaid silently falls back to dagre.)
-  githubStyle = {
+  githubStyle = system: {
+    inherit system;
     theme = diagram.defaultTheme;
     render = diagram.renderers { };
     init = "";
@@ -34,8 +41,8 @@ let
   };
   # Node text in the background colour: den-diagram's own choice (base07
   # on light schemes) is dark on gruvbox-light's dark accents.
-  siteStyle = theme: {
-    inherit theme;
+  siteStyle = system: theme: {
+    inherit system theme;
     render = diagram.renderers { inherit theme; };
     init = mermaidFrontmatter theme { };
     text = theme.background;
@@ -402,12 +409,13 @@ let
 
   # Each cluster's Flux Kustomizations, one per app (written by
   # modules/den/batteries/kubernetes/nixidy-defaults.nix), and their
-  # dependsOn. Read from the x86_64-linux nixidy env, the nodes' system;
-  # only app names, namespaces and dependsOn are read, so nothing is built.
+  # dependsOn. Read from the rendering system's nixidy env: evaluating one
+  # builds its CRD schemas (import-from-derivation), and only app names,
+  # namespaces and dependsOn are read, the same on every system.
   fluxFlow =
     cluster: style:
     let
-      env = self.nixidyEnvs.x86_64-linux.${cluster.name}.config;
+      env = self.nixidyEnvs.${style.system}.${cluster.name}.config;
       names = builtins.filter (name: name != env.nixidy.appOfApps.name) env.nixidy.publicApps;
       appOf = name: env.applications.${name};
       nodeId = name: "k_" + lib.replaceStrings [ "-" ] [ "_" ] name;
@@ -543,6 +551,31 @@ let
       ];
       outro = networkTables;
     };
+    "fleet/physical" = {
+      title = "Physical topology";
+      label = "Physical topology";
+      views = [
+        {
+          id = "cabling";
+          heading = "Cabling";
+          description = ''
+            Every cable and Wi-Fi link, by nix-topology
+            (`modules/flake/topology.nix`): each RouterOS port's `peer`
+            (`modules/fleet/routeros/`), and the den.devices interfaces
+            marked `wifi`, which join the CAPsMAN Wi-Fi on their network's
+            passphrase group whichever access point they roam to.'';
+          svg = pkgs: "${topologyOutput pkgs}/main.svg";
+        }
+        {
+          id = "networks";
+          heading = "Networks";
+          description = ''
+            The same nodes grouped by network: each VLAN with the
+            interfaces on it.'';
+          svg = pkgs: "${topologyOutput pkgs}/network.svg";
+        }
+      ];
+    };
     # den-diagram's summary also counts and tabulates a scope kind this
     # fleet doesn't use: drop both.
     "fleet/summary" = {
@@ -601,24 +634,49 @@ let
       ++ lib.optional (page ? outro) page.outro
     ));
 
-  githubPages =
+  # A view given as an `svg` (pkgs → file) instead of a mermaid `source`.
+  svgName = path: view: "${baseNameOf path}-${view.id}.svg";
+
+  githubPagesFor =
+    system:
     pages // { ${indexPath} = index; }
     |> lib.mapAttrs (
-      _:
-      renderPage (view: ''
-        ```mermaid
-        ${stripInit (view.source githubStyle)}
-        ```'')
+      path:
+      renderPage (
+        view:
+        if view ? svg then
+          "![${view.heading}](${svgName path view})"
+        else
+          ''
+            ```mermaid
+            ${stripInit (view.source (githubStyle system))}
+            ```''
+      )
     );
 
   githubDiagramsFor =
     pkgs:
-    githubPages
-    |> lib.mapAttrsToList (
-      path: text: {
-        name = "${path}.md";
-        path = pkgs.writeText "${baseNameOf path}.md" text;
-      }
+    (
+      githubPagesFor pkgs.stdenv.hostPlatform.system
+      |> lib.mapAttrsToList (
+        path: text: {
+          name = "${path}.md";
+          path = pkgs.writeText "${baseNameOf path}.md" text;
+        }
+      )
+    )
+    ++ (
+      pages
+      |> lib.mapAttrsToList (
+        path: page:
+        page.views
+        |> builtins.filter (view: view ? svg)
+        |> map (view: {
+          name = "${dirOf path}/${svgName path view}";
+          path = view.svg pkgs;
+        })
+      )
+      |> lib.concatLists
     )
     |> pkgs.linkFarm "diagrams";
 
@@ -689,9 +747,13 @@ let
             variant: theme: {
               name =
                 lib.optionalString (dirOf sitePath != ".") "${dirOf sitePath}/" + svgFile sitePath view variant;
-              path = mmdToSvg pkgs theme "${baseNameOf sitePath}-${view.id}-${variant}" (
-                view.source (siteStyle theme)
-              );
+              path =
+                if view ? svg then
+                  view.svg pkgs
+                else
+                  mmdToSvg pkgs theme "${baseNameOf sitePath}-${view.id}-${variant}" (
+                    view.source (siteStyle pkgs.stdenv.hostPlatform.system theme)
+                  );
             }
           )
         );

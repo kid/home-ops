@@ -1,5 +1,6 @@
 # Settings common to every NixOS host, servers and desktops: srvos mixins,
-# the state version default and kid's binary cache. The server-only srvos
+# the state version default, kid's binary cache and nix-topology's NixOS
+# module (modules/flake/topology.nix). The server-only srvos
 # profile lives in den.aspects.server (modules/aspects/system/server.nix).
 { inputs, ... }:
 {
@@ -11,11 +12,18 @@
   den.aspects.base.nixos =
     { lib, ... }:
     {
-      imports = with inputs.srvos.nixosModules; [
-        mixins-nix-experimental
-        mixins-systemd-boot
-        mixins-terminfo
-      ];
+      imports =
+        with inputs.srvos.nixosModules;
+        [
+          mixins-nix-experimental
+          mixins-systemd-boot
+          mixins-terminfo
+        ]
+        ++ [ inputs.nix-topology.nixosModules.default ];
+
+      # The topology's interfaces come from den.devices; this extractor
+      # would add the MAC-matched networkd units under their unit names.
+      topology.extractors.systemd-network.enable = false;
 
       # The release every current host was installed with. Never bump it:
       # that changes it for every existing host. A host installed from a

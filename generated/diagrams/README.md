@@ -89,6 +89,7 @@ graph TD
 
 - [Flux apps](fleet/flux.md)
 - [Network](fleet/network.md)
+- [Physical topology](fleet/physical.md)
 - [Pipe flow](fleet/pipe-flow.md)
 - [Policy resolution](fleet/policy-resolution.md)
 - [Scope topology](fleet/scope-topology.md)

@@ -88,35 +88,51 @@ in
 
             vlans = lib.mapAttrs (_: toVlanInput) networks;
 
+            # `peer`: what the port is cabled to, for the topology diagrams
+            # (modules/flake/topology.nix); not read by the RouterOS stack.
+            # Each cable is declared on one side only.
             ethernet_interfaces = {
               "sfp-sfpplus1" = {
                 comment = "uplink to crs320";
                 tagged = allVlanIds;
+                peer = {
+                  node = "crs320";
+                  interface = "sfp-sfpplus1";
+                };
               };
               ether1 = {
                 comment = "k3s-prd-0";
                 untagged = networks.K3s.vlanId;
                 tagged = [ networks.Storage.vlanId ];
+                peer.node = "k3s-prd-0";
               };
               ether2 = {
                 comment = "switch";
                 untagged = networks.Management.vlanId;
+                peer = {
+                  node = "crs320";
+                  interface = "ether2";
+                };
               };
               ether3 = {
                 comment = "capxr1";
                 tagged = allVlanIds;
+                peer.node = "capxr1";
               };
               ether4 = {
                 comment = "capxr0";
                 tagged = allVlanIds;
+                peer.node = "capxr0";
               };
               ether5 = {
                 comment = "uzg-01";
                 untagged = networks.IotLocal.vlanId;
+                peer.node = "uzg-01";
               };
               ether6 = {
                 comment = "sma-inverter";
                 untagged = networks.IotLocal.vlanId;
+                peer.node = "sma-inverter";
               };
               ether7 = {
                 comment = "oob";
@@ -127,6 +143,10 @@ in
                 comment = "wan";
                 bridge_port = false;
                 interface_lists = [ "WAN" ];
+                peer = {
+                  node = "internet";
+                  interface = "*";
+                };
               };
             };
 
