@@ -3,9 +3,9 @@
 # writes them, and checks.diagrams diffs them), and as themed SVGs for the
 # docs site (`diagrams.site`, read by modules/flake/docs/). Follows den's
 # "Visualising a Fleet with den-diagram" case study, minus its per-host
-# aspect graphs, which are unreadable at this fleet's size. The physical
-# topology page holds nix-topology's SVGs (modules/flake/topology.nix)
-# instead, committed next to it and shown as-is in both themes.
+# aspect graphs, which are unreadable at this fleet's size. The network
+# page also holds nix-topology's network view (modules/flake/topology.nix),
+# an SVG committed next to it and shown as-is in both themes.
 {
   den,
   lib,
@@ -548,33 +548,19 @@ let
             LoadBalancer pool it advertises (`modules/fleet/clusters/`).'';
           source = style: lib.optionalString (style.init != "") "${style.init}\n" + networkFlow style;
         }
-      ];
-      outro = networkTables;
-    };
-    "fleet/physical" = {
-      title = "Physical topology";
-      label = "Physical topology";
-      views = [
         {
-          id = "cabling";
-          heading = "Cabling";
+          id = "interfaces";
+          heading = "Interfaces";
           description = ''
-            Every cable and Wi-Fi link, by nix-topology
-            (`modules/flake/topology.nix`): each RouterOS port's `peer`
-            (`modules/fleet/routeros/`), and the den.devices interfaces
-            marked `wifi`, which join the CAPsMAN Wi-Fi on their network's
-            passphrase group whichever access point they roam to.'';
-          svg = pkgs: "${topologyOutput pkgs}/main.svg";
-        }
-        {
-          id = "networks";
-          heading = "Networks";
-          description = ''
-            The same nodes grouped by network: each VLAN with the
-            interfaces on it.'';
+            Each VLAN with the interfaces on it, by nix-topology
+            (`modules/flake/topology.nix`): the den.devices interfaces, each
+            RouterOS device's ports and VLANs, and the CAPsMAN Wi-Fi, which
+            the den.devices interfaces marked `wifi` join on their network's
+            passphrase group.'';
           svg = pkgs: "${topologyOutput pkgs}/network.svg";
         }
       ];
+      outro = networkTables;
     };
     # den-diagram's summary also counts and tabulates a scope kind this
     # fleet doesn't use: drop both.

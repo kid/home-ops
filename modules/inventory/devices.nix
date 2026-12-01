@@ -14,6 +14,8 @@
           network = "Management";
           hostNum = 10;
           mac = "48:a9:8a:cc:6d:62";
+          # Tagged on ether1, the trunk from rb5009.
+          tagged = true;
         }
       ];
     };
@@ -24,6 +26,7 @@
           network = "Management";
           hostNum = 11;
           mac = "48:a9:8a:ba:2a:6e";
+          tagged = true;
         }
       ];
     };

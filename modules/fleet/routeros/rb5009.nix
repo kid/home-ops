@@ -117,12 +117,18 @@ in
               ether3 = {
                 comment = "capxr1";
                 tagged = allVlanIds;
-                peer.node = "capxr1";
+                peer = {
+                  node = "capxr1";
+                  interface = "ether1";
+                };
               };
               ether4 = {
                 comment = "capxr0";
                 tagged = allVlanIds;
-                peer.node = "capxr0";
+                peer = {
+                  node = "capxr0";
+                  interface = "ether1";
+                };
               };
               ether5 = {
                 comment = "uzg-01";

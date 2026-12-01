@@ -1,6 +1,7 @@
-# nix-topology's views of the fleet: the cabling and the networks, as SVGs
-# (`nix build .#topology.<system>.config.output`), rendered into
-# generated/diagrams/ by modules/flake/diagrams.nix. Its NixOS module
+# nix-topology's network view of the fleet, an SVG
+# (`nix build .#topology.<system>.config.output`, its network.svg; the
+# main.svg cabling view goes unused), rendered into generated/diagrams/ by
+# modules/flake/diagrams.nix. Its NixOS module
 # (imported by den.aspects.base) contributes each host's node and services;
 # every interface, cable and network comes from the inventory instead:
 # den.devices (a `wifi` interface joins the CAPsMAN Wi-Fi, an `accessPoint`
@@ -46,6 +47,20 @@ let
       |> lib.findFirst (i: !i.tagged && !i.wifi) (throw "peer ${peer.node}: has no wired interface")
       |> interfaceId
     );
+
+  # The NICs that RouterOS ports' peers name on a device. A NIC carrying
+  # only tagged VLANs (an access point's trunk) has no den.devices
+  # interface of its own.
+  peeredNics =
+    name:
+    den.routerosDevices
+    |> lib.attrNames
+    |> lib.concatMap (
+      router: (routerosInputs router).base.inputs.ethernet_interfaces or { } |> lib.attrValues
+    )
+    |> lib.filter (port: (port.peer.node or null) == name && port.peer ? interface)
+    |> map (port: lib.nameValuePair port.peer.interface { type = "ethernet"; })
+    |> lib.listToAttrs;
 
   withoutPrefix = address: lib.head (lib.splitString "/" address);
 
@@ -119,6 +134,7 @@ let
           )
         )
         |> lib.listToAttrs
+        |> lib.recursiveUpdate (peeredNics name)
         |> lib.recursiveUpdate (
           lib.optionalAttrs device.accessPoint {
             wifi = {

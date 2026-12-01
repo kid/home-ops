@@ -108,6 +108,16 @@ style n_pool_prd fill:#339D9B,stroke:#339D9B,color:#1f2328
 internet -.->|Cloudflare Tunnel| n_cluster_prd
 ```
 
+## Interfaces
+
+Each VLAN with the interfaces on it, by nix-topology
+(`modules/flake/topology.nix`): the den.devices interfaces, each
+RouterOS device's ports and VLANs, and the CAPsMAN Wi-Fi, which
+the den.devices interfaces marked `wifi` join on their network's
+passphrase group.
+
+![Interfaces](network-interfaces.svg)
+
 ## VLANs
 
 | Network | VLAN | CIDR | Gateway | Domain | Internet | MTU |
