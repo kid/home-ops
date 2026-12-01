@@ -67,7 +67,7 @@
       {
         "base_ether1": {
           "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "",
+          "comment": "vulkan",
           "frame_types": "admit-all",
           "interface": "ether1",
           "pvid": 100
@@ -274,7 +274,7 @@
     "routeros_interface_ethernet": [
       {
         "base_ether1": {
-          "comment": "",
+          "comment": "vulkan",
           "factory_name": "ether1",
           "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether1\"]}",
           "name": "ether1"
