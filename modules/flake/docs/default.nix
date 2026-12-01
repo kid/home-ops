@@ -79,135 +79,135 @@ let
 in
 {
   perSystem =
-    { pkgs, system, ... }:
-    # The palettes are read from base16-schemes at eval time.
-    lib.mkIf (system == "x86_64-linux") (
-      let
-        palettes = lib.mapAttrs (_: scheme: diagram.paletteFromBase16 { inherit pkgs scheme; }) schemes;
+    { pkgs, ... }:
+    let
+      # Read from base16-schemes at eval time (import-from-derivation).
+      palettes = lib.mapAttrs (_: scheme: diagram.paletteFromBase16 { inherit pkgs scheme; }) schemes;
 
-        # The README's and AGENTS.md's mermaid fences become zoomable SVGs
-        # too; the charts README has none.
-        diagrams = config.diagrams.site {
-          inherit pkgs;
-          themes = lib.mapAttrs (_: diagram.themeFromPalette) palettes;
-          markdown = lib.genAttrs [ "README" "AGENTS" ] (name: builtins.readFile "${self}/${name}.md");
-        };
+      # The README's and AGENTS.md's mermaid fences become zoomable SVGs
+      # too; the charts README has none.
+      diagrams = config.diagrams.site {
+        inherit pkgs;
+        themes = lib.mapAttrs (_: diagram.themeFromPalette) palettes;
+        markdown = lib.genAttrs [ "README" "AGENTS" ] (name: builtins.readFile "${self}/${name}.md");
+      };
 
-        css = pkgs.writeText "site.css" ''
-          ${schemeCss "slate" palettes.dark}
-          ${schemeCss "default" palettes.light}
-          .md-typeset .diagram {
-            margin: 1em 0;
-            border: 0.05rem solid var(--md-default-fg-color--lightest);
-            border-radius: 0.2rem;
-            overflow: hidden;
-          }
-          .md-typeset .diagram object {
-            display: block;
-            width: 100%;
-            min-height: 20rem;
-            max-height: 70vh;
-          }
-          .md-typeset .diagram .diagram-open {
-            display: block;
-            padding: 0.2rem 0.6rem;
-            border-top: 0.05rem solid var(--md-default-fg-color--lightest);
-            font-size: 0.7rem;
-            text-align: right;
-          }
-          .md-grid {
-            max-width: 80rem;
-          }
-        '';
+      css = pkgs.writeText "site.css" ''
+        ${schemeCss "slate" palettes.dark}
+        ${schemeCss "default" palettes.light}
+        .md-typeset .diagram {
+          margin: 1em 0;
+          border: 0.05rem solid var(--md-default-fg-color--lightest);
+          border-radius: 0.2rem;
+          overflow: hidden;
+        }
+        .md-typeset .diagram object {
+          display: block;
+          width: 100%;
+          min-height: 20rem;
+          max-height: 70vh;
+        }
+        .md-typeset .diagram .diagram-open {
+          display: block;
+          padding: 0.2rem 0.6rem;
+          border-top: 0.05rem solid var(--md-default-fg-color--lightest);
+          font-size: 0.7rem;
+          text-align: right;
+        }
+        .md-grid {
+          max-width: 80rem;
+        }
+      '';
 
-        svgPanZoom = pkgs.fetchurl {
-          url = "https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.2/dist/svg-pan-zoom.min.js";
-          hash = "sha256-nI/EGzNZ5pmZB2bdepQ1ldI0qAyICpDfwUuSCic7mdg=";
-        };
+      svgPanZoom = pkgs.fetchurl {
+        url = "https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.2/dist/svg-pan-zoom.min.js";
+        hash = "sha256-nI/EGzNZ5pmZB2bdepQ1ldI0qAyICpDfwUuSCic7mdg=";
+      };
 
-        nav = [
-          { Home = "README.md"; }
-          { Conventions = "AGENTS.md"; }
-          { Charts = "charts/README.md"; }
-          { Diagrams = diagrams.nav; }
-        ];
+      nav = [
+        { Home = "README.md"; }
+        { Conventions = "AGENTS.md"; }
+        { Charts = "charts/README.md"; }
+        { Diagrams = diagrams.nav; }
+      ];
 
-        # The nav is inlined as JSON, which YAML reads as-is.
-        mkdocsYml = pkgs.writeText "mkdocs.yml" ''
-          site_name: home-ops
-          site_url: https://kid.github.io/home-ops/
-          repo_url: https://github.com/kid/home-ops
-          edit_uri: ""
-          docs_dir: docs
-          use_directory_urls: false
-          theme:
-            name: material
-            font:
-              code: JetBrains Mono
-            palette:
-              - media: "(prefers-color-scheme: dark)"
-                scheme: slate
-                primary: custom
-                accent: custom
-                toggle:
-                  icon: material/weather-sunny
-                  name: Switch to light mode
-              - media: "(prefers-color-scheme: light)"
-                scheme: default
-                primary: custom
-                accent: custom
-                toggle:
-                  icon: material/weather-night
-                  name: Switch to dark mode
-            features:
-              - navigation.sections
-              - navigation.top
-              - search.highlight
-              - content.code.copy
-          extra_css:
-            - assets/site.css
-          extra_javascript:
-            - assets/svg-pan-zoom.min.js
-            - assets/diagrams.js
-          markdown_extensions:
-            - admonition
-            - tables
-            - pymdownx.highlight
-            - pymdownx.superfences
-          nav: ${builtins.toJSON nav}
-        '';
+      # The nav is inlined as JSON, which YAML reads as-is.
+      mkdocsYml = pkgs.writeText "mkdocs.yml" ''
+        site_name: home-ops
+        site_url: https://kid.github.io/home-ops/
+        repo_url: https://github.com/kid/home-ops
+        edit_uri: ""
+        docs_dir: docs
+        use_directory_urls: false
+        theme:
+          name: material
+          font:
+            code: JetBrains Mono
+          palette:
+            - media: "(prefers-color-scheme: dark)"
+              scheme: slate
+              primary: custom
+              accent: custom
+              toggle:
+                icon: material/weather-sunny
+                name: Switch to light mode
+            - media: "(prefers-color-scheme: light)"
+              scheme: default
+              primary: custom
+              accent: custom
+              toggle:
+                icon: material/weather-night
+                name: Switch to dark mode
+          features:
+            - navigation.sections
+            - navigation.top
+            - search.highlight
+            - content.code.copy
+        extra_css:
+          - assets/site.css
+        extra_javascript:
+          - assets/svg-pan-zoom.min.js
+          - assets/diagrams.js
+        markdown_extensions:
+          - admonition
+          - tables
+          - pymdownx.highlight
+          - pymdownx.superfences
+        nav: ${builtins.toJSON nav}
+      '';
 
-        docs =
-          pkgs.runCommand "home-ops-docs"
-            { nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.mkdocs-material ])) ]; }
-            ''
-              mkdir -p docs/charts docs/assets
-              cp ${self}/charts/README.md docs/charts/
-              cp -rL ${diagrams.tree}/. docs/
-              cp ${svgPanZoom} docs/assets/svg-pan-zoom.min.js
-              cp ${./diagrams.js} docs/assets/diagrams.js
-              cp ${css} docs/assets/site.css
-              cp ${mkdocsYml} mkdocs.yml
-              mkdocs build --strict --site-dir "$out"
-            '';
-      in
-      {
-        packages.docs = docs;
-        # A fresh copy: the store's fixed mtimes would let the browser keep
-        # a previous build's CSS and JS.
-        packages.docs-serve = pkgs.writeShellApplication {
-          name = "docs-serve";
-          runtimeInputs = [ pkgs.python3 ];
-          text = ''
-            site=$(mktemp -d)
-            trap 'rm -rf "$site"' EXIT
-            cp -r --no-preserve=mode ${docs}/. "$site"
-            port=''${1:-8000}
-            echo "Serving the docs on http://localhost:$port"
-            python3 -m http.server --bind 127.0.0.1 --directory "$site" "$port"
+      docs =
+        pkgs.runCommand "home-ops-docs"
+          { nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.mkdocs-material ])) ]; }
+          ''
+            mkdir -p docs/charts docs/assets
+            cp ${self}/charts/README.md docs/charts/
+            cp -rL ${diagrams.tree}/. docs/
+            cp ${svgPanZoom} docs/assets/svg-pan-zoom.min.js
+            cp ${./diagrams.js} docs/assets/diagrams.js
+            cp ${css} docs/assets/site.css
+            cp ${mkdocsYml} mkdocs.yml
+            mkdocs build --strict --site-dir "$out"
           '';
-        };
-        checks.docs = docs;
-      }
-    );
+    in
+    # mermaid-cli renders through Chromium, which nixpkgs only builds for
+    # Linux: on Darwin it has no browser to launch.
+    lib.mkIf (lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.chromium) {
+      packages.docs = docs;
+      # A fresh copy: the store's fixed mtimes would let the browser keep
+      # a previous build's CSS and JS.
+      packages.docs-serve = pkgs.writeShellApplication {
+        name = "docs-serve";
+        runtimeInputs = [ pkgs.python3 ];
+        text = ''
+          site=$(mktemp -d)
+          trap 'rm -rf "$site"' EXIT
+          cp -r --no-preserve=mode ${docs}/. "$site"
+          port=''${1:-8000}
+          echo "Serving the docs on http://localhost:$port"
+          python3 -m http.server --bind 127.0.0.1 --directory "$site" "$port"
+        '';
+      };
+      checks.docs = docs;
+    };
 }

@@ -8,20 +8,25 @@
   den.devices = {
     # Management
     capxr0 = {
+      accessPoint = true;
       interfaces = [
         {
           network = "Management";
           hostNum = 10;
           mac = "48:a9:8a:cc:6d:62";
+          # Tagged on ether1, the trunk from rb5009.
+          tagged = true;
         }
       ];
     };
     capxr1 = {
+      accessPoint = true;
       interfaces = [
         {
           network = "Management";
           hostNum = 11;
           mac = "48:a9:8a:ba:2a:6e";
+          tagged = true;
         }
       ];
     };
@@ -73,6 +78,7 @@
           network = "IotLocal";
           hostNum = 11;
           mac = "e0:01:c7:e4:e0:f3";
+          wifi = true;
         }
       ];
     };
@@ -82,6 +88,7 @@
           network = "IotLocal";
           hostNum = 20;
           mac = "f0:86:20:10:84:18";
+          wifi = true;
         }
       ];
     };
@@ -91,6 +98,7 @@
           network = "IotLocal";
           hostNum = 21;
           mac = "8c:a9:6f:33:3e:2c";
+          wifi = true;
         }
       ];
     };
@@ -100,6 +108,7 @@
           network = "IotLocal";
           hostNum = 30;
           mac = "88:12:ac:04:36:44";
+          wifi = true;
         }
       ];
     };
@@ -111,6 +120,7 @@
           network = "IotInternet";
           hostNum = 20;
           mac = "40:fd:f3:6c:c0:ba";
+          wifi = true;
         }
       ];
     };
@@ -120,6 +130,7 @@
           network = "IotInternet";
           hostNum = 21;
           mac = "48:b0:2d:18:ec:cd";
+          wifi = true;
         }
       ];
     };
@@ -129,6 +140,7 @@
           network = "IotInternet";
           hostNum = 30;
           mac = "b0:4a:39:98:1c:cb";
+          wifi = true;
         }
       ];
     };
@@ -138,6 +150,7 @@
           network = "IotInternet";
           hostNum = 31;
           mac = "70:c9:32:4e:21:7d";
+          wifi = true;
         }
       ];
     };
@@ -149,6 +162,7 @@
           network = "Guest";
           hostNum = 50;
           mac = "ae:60:59:b8:1a:a9";
+          wifi = true;
         }
       ];
     };

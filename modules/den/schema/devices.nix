@@ -68,7 +68,13 @@ in
                       tagged = lib.mkOption {
                         type = lib.types.bool;
                         default = false;
-                        description = "Reaches the host as an 802.1Q VLAN on its first interface's NIC (set mac to that NIC's MAC), not on a NIC of its own";
+                        description = "Reaches the device as an 802.1Q VLAN on its first interface's NIC (set mac to that NIC's MAC), not on a NIC of its own; on a device whose NIC carries only tagged VLANs, on the NIC a RouterOS port's `peer.interface` names";
+                      };
+
+                      wifi = lib.mkOption {
+                        type = lib.types.bool;
+                        default = false;
+                        description = "Associates over the CAPsMAN Wi-Fi (whichever access point it roams to), on its network's passphrase group, instead of a cable";
                       };
 
                       address = lib.mkOption {
@@ -82,6 +88,12 @@ in
                 )
               );
               description = "Network attachments (VLAN/host-number/MAC)";
+            };
+
+            accessPoint = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "A CAPsMAN access point, radiating the Wi-Fi its RouterOS controller provisions (routerosInputs.capsman)";
             };
 
             # Resolved directly here (not left to every consumer to redo

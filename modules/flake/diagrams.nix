@@ -22,11 +22,12 @@ let
   # One pipeline run over the whole fleet.
   fleetCapture = den.lib.capture.captureFleet { };
 
-  # How a view is drawn. GitHub gets den-diagram's default theme with its
-  # %%{init}%% line stripped, so GitHub's own theme applies; the site gets
-  # a base16 theme. (Not ELK: nixpkgs' mermaid-cli lacks
+  # How a view is drawn, on which system. GitHub gets den-diagram's default
+  # theme with its %%{init}%% line stripped, so GitHub's own theme applies;
+  # the site gets a base16 theme. (Not ELK: nixpkgs' mermaid-cli lacks
   # @mermaid-js/layout-elk, and mermaid silently falls back to dagre.)
-  githubStyle = {
+  githubStyle = system: {
+    inherit system;
     theme = diagram.defaultTheme;
     render = diagram.renderers { };
     init = "";
@@ -34,8 +35,8 @@ let
   };
   # Node text in the background colour: den-diagram's own choice (base07
   # on light schemes) is dark on gruvbox-light's dark accents.
-  siteStyle = theme: {
-    inherit theme;
+  siteStyle = system: theme: {
+    inherit system theme;
     render = diagram.renderers { inherit theme; };
     init = mermaidFrontmatter theme { };
     text = theme.background;
@@ -299,6 +300,138 @@ let
     ++ lib.concatMap clusterBlock clusters
     |> lib.concatStringsSep "\n";
 
+  # The cabling: each RouterOS port's `peer` (modules/fleet/routeros/, one
+  # entry per cable), with the VLANs the port carries, and the CAPsMAN
+  # Wi-Fi, radiated by the den.devices access points and joined by the
+  # den.devices interfaces marked `wifi`, on their network's passphrase
+  # group, whichever access point they roam to.
+  cablingFlow =
+    style:
+    let
+      nodeId = s: "c_" + lib.replaceStrings [ "-" " " "." "/" ] [ "_" "_" "_" "_" ] s;
+      solid = colour: "fill:${colour},stroke:${colour},color:${style.text}";
+      # The same accent per VLAN as the topology view.
+      netAccent =
+        name:
+        builtins.elemAt style.theme.accentPool (
+          lib.mod (lib.lists.findFirstIndex (net: net.name == name) 0 vlans) 8
+        );
+      neutral = style.theme.foreground;
+      vlanName = id: (lib.findFirst (net: net.vlanId == id) { name = toString id; } vlans).name;
+      allVlanIds = map (net: net.vlanId) vlans;
+
+      # What a port carries: its untagged VLAN, its tagged ones, or else
+      # its interface lists (the WAN).
+      carried =
+        port:
+        let
+          untagged = port.untagged or null;
+          tagged = port.tagged or [ ];
+          vlanText =
+            lib.optional (untagged != null) (vlanName untagged)
+            ++ lib.optional (tagged != [ ]) (
+              if lib.sort lib.lessThan tagged == lib.sort lib.lessThan allVlanIds then
+                "all tagged"
+              else
+                "${tagged |> map vlanName |> lib.concatStringsSep ", "} tagged"
+            );
+        in
+        if vlanText != [ ] then vlanText else port.interface_lists or [ ];
+
+      cables =
+        den.routerosDevices
+        |> builtins.attrNames
+        |> lib.concatMap (
+          router:
+          portsOf router
+          |> lib.filterAttrs (_: port: port ? peer)
+          |> lib.mapAttrsToList (name: port: { inherit router name port; })
+        );
+      cableEdge = c: {
+        line = "${nodeId c.router} ---|\"${
+          lib.concatStringsSep " · " (
+            [ (c.name + lib.optionalString (c.port.peer ? interface) " ↔ ${c.port.peer.interface}") ]
+            ++ carried c.port
+          )
+        }\"| ${nodeId c.port.peer.node}";
+        # A port with one untagged VLAN takes its colour; trunks stay neutral.
+        colour =
+          if (c.port.untagged or null) != null && (c.port.tagged or [ ]) == [ ] then
+            netAccent (vlanName c.port.untagged)
+          else
+            neutral;
+      };
+
+      controllers =
+        den.routerosDevices
+        |> builtins.attrNames
+        |> builtins.filter (name: den.aspects.${name}.routerosInputs ? capsman);
+      accessPoints = den.devices |> lib.filterAttrs (_: d: d.accessPoint) |> builtins.attrNames;
+      wifiClients =
+        den.devices
+        |> lib.mapAttrsToList (
+          name: device:
+          device.interfaces
+          |> builtins.filter (i: i.wifi)
+          |> map (i: {
+            inherit name;
+            inherit (i) network;
+          })
+        )
+        |> lib.concatLists;
+      wifiEdges =
+        map (ap: {
+          line = "${nodeId ap} -.- wifi";
+          colour = neutral;
+        }) accessPoints
+        # From the Wi-Fi, so the layout puts the clients after it.
+        ++ map (c: {
+          line = "wifi -.-|${c.network}| ${nodeId c.name}";
+          colour = netAccent c.network;
+        }) wifiClients;
+
+      edges = map cableEdge cables ++ wifiEdges;
+
+      nodeNames =
+        builtins.attrNames den.routerosDevices
+        ++ map (c: c.port.peer.node) cables
+        ++ accessPoints
+        ++ map (c: c.name) wifiClients
+        |> lib.unique;
+      nodeDecl =
+        name:
+        if name == "internet" then
+          [ "${nodeId name}((Internet))" ]
+        else if den.routerosDevices ? ${name} then
+          [
+            "${nodeId name}[\"${name}<br/>RouterOS ${
+              if builtins.elem name routers then "router" else "switch"
+            }\"]"
+            "style ${nodeId name} fill:${style.theme.background},stroke:${neutral},stroke-width:2px,color:${neutral}"
+          ]
+        else if den.devices ? ${name} then
+          let
+            inherit (den.devices.${name}) interfaces;
+          in
+          [
+            "${nodeId name}[\"${name}<br/>${
+              interfaces |> map (i: "${i.network} ${i.address}") |> lib.concatStringsSep "<br/>"
+            }\"]"
+            "style ${nodeId name} ${solid (netAccent (builtins.head interfaces).network)}"
+          ]
+        else
+          throw "cabling diagram: ${name} is a port's peer but neither a RouterOS device nor in den.devices";
+    in
+    [ "graph LR" ]
+    ++ lib.concatMap nodeDecl nodeNames
+    ++ lib.optionals (wifiEdges != [ ]) [
+      "wifi((\"Wi-Fi<br/>CAPsMAN on ${lib.concatStringsSep ", " controllers}\"))"
+      "style wifi fill:${style.theme.background},stroke:${neutral},color:${neutral}"
+    ]
+    ++ map (e: e.line) edges
+    ++ lib.imap0 (i: e: "linkStyle ${toString i} stroke:${e.colour},stroke-width:2px") edges
+    |> lib.concatStringsSep "\n";
+
   networkTables =
     let
       row = cells: "| ${lib.concatStringsSep " | " cells} |";
@@ -402,12 +535,13 @@ let
 
   # Each cluster's Flux Kustomizations, one per app (written by
   # modules/den/batteries/kubernetes/nixidy-defaults.nix), and their
-  # dependsOn. Read from the x86_64-linux nixidy env, the nodes' system;
-  # only app names, namespaces and dependsOn are read, so nothing is built.
+  # dependsOn. Read from the rendering system's nixidy env: evaluating one
+  # builds its CRD schemas (import-from-derivation), and only app names,
+  # namespaces and dependsOn are read, the same on every system.
   fluxFlow =
     cluster: style:
     let
-      env = self.nixidyEnvs.x86_64-linux.${cluster.name}.config;
+      env = self.nixidyEnvs.${style.system}.${cluster.name}.config;
       names = builtins.filter (name: name != env.nixidy.appOfApps.name) env.nixidy.publicApps;
       appOf = name: env.applications.${name};
       nodeId = name: "k_" + lib.replaceStrings [ "-" ] [ "_" ] name;
@@ -540,6 +674,19 @@ let
             LoadBalancer pool it advertises (`modules/fleet/clusters/`).'';
           source = style: lib.optionalString (style.init != "") "${style.init}\n" + networkFlow style;
         }
+        {
+          id = "cabling";
+          heading = "Cabling";
+          description = ''
+            Every cable, from each RouterOS port's `peer`
+            (`modules/fleet/routeros/`), labelled with the port, the peer's
+            interface when it names one, and the VLANs the port carries; a
+            port with one untagged VLAN takes that VLAN's colour. Dotted: the
+            CAPsMAN Wi-Fi, radiated by the access points and joined by the
+            den.devices interfaces marked `wifi`, on their network's
+            passphrase group.'';
+          source = style: lib.optionalString (style.init != "") "${style.init}\n" + cablingFlow style;
+        }
       ];
       outro = networkTables;
     };
@@ -601,19 +748,20 @@ let
       ++ lib.optional (page ? outro) page.outro
     ));
 
-  githubPages =
+  githubPagesFor =
+    system:
     pages // { ${indexPath} = index; }
     |> lib.mapAttrs (
       _:
       renderPage (view: ''
         ```mermaid
-        ${stripInit (view.source githubStyle)}
+        ${stripInit (view.source (githubStyle system))}
         ```'')
     );
 
   githubDiagramsFor =
     pkgs:
-    githubPages
+    githubPagesFor pkgs.stdenv.hostPlatform.system
     |> lib.mapAttrsToList (
       path: text: {
         name = "${path}.md";
@@ -690,7 +838,7 @@ let
               name =
                 lib.optionalString (dirOf sitePath != ".") "${dirOf sitePath}/" + svgFile sitePath view variant;
               path = mmdToSvg pkgs theme "${baseNameOf sitePath}-${view.id}-${variant}" (
-                view.source (siteStyle theme)
+                view.source (siteStyle pkgs.stdenv.hostPlatform.system theme)
               );
             }
           )

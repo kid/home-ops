@@ -108,6 +108,109 @@ style n_pool_prd fill:#339D9B,stroke:#339D9B,color:#1f2328
 internet -.->|Cloudflare Tunnel| n_cluster_prd
 ```
 
+## Cabling
+
+Every cable, from each RouterOS port's `peer`
+(`modules/fleet/routeros/`), labelled with the port, the peer's
+interface when it names one, and the VLANs the port carries; a
+port with one untagged VLAN takes that VLAN's colour. Dotted: the
+CAPsMAN Wi-Fi, radiated by the access points and joined by the
+den.devices interfaces marked `wifi`, on their network's
+passphrase group.
+
+```mermaid
+graph LR
+c_crs320["crs320<br/>RouterOS switch"]
+style c_crs320 fill:#eaeef2,stroke:#424a53,stroke-width:2px,color:#424a53
+c_rb5009["rb5009<br/>RouterOS router"]
+style c_rb5009 fill:#eaeef2,stroke:#424a53,stroke-width:2px,color:#424a53
+c_vulkan["vulkan<br/>Trusted 10.0.100.20<br/>Management 10.99.0.20"]
+style c_vulkan fill:#a475f9,stroke:#a475f9,color:#1f2328
+c_doorbell["doorbell<br/>IotLocal 10.0.50.10"]
+style c_doorbell fill:#2da44e,stroke:#2da44e,color:#1f2328
+c_node1_ipmi["node1-ipmi<br/>Management 10.99.10.11"]
+style c_node1_ipmi fill:#218bff,stroke:#218bff,color:#1f2328
+c_node1["node1<br/>Servers 10.0.10.11"]
+style c_node1 fill:#fa4549,stroke:#fa4549,color:#1f2328
+c_k3s_prd_0["k3s-prd-0<br/>K3s 10.0.40.40<br/>Storage 10.0.20.40"]
+style c_k3s_prd_0 fill:#bf8700,stroke:#bf8700,color:#1f2328
+c_capxr1["capxr1<br/>Management 10.99.0.11"]
+style c_capxr1 fill:#218bff,stroke:#218bff,color:#1f2328
+c_capxr0["capxr0<br/>Management 10.99.0.10"]
+style c_capxr0 fill:#218bff,stroke:#218bff,color:#1f2328
+c_uzg_01["uzg-01<br/>IotLocal 10.0.50.40"]
+style c_uzg_01 fill:#2da44e,stroke:#2da44e,color:#1f2328
+c_sma_inverter["sma-inverter<br/>IotLocal 10.0.50.41"]
+style c_sma_inverter fill:#2da44e,stroke:#2da44e,color:#1f2328
+c_internet((Internet))
+c_LGwebOSTV["LGwebOSTV<br/>IotLocal 10.0.50.20"]
+style c_LGwebOSTV fill:#2da44e,stroke:#2da44e,color:#1f2328
+c_Somfy_Box["Somfy Box<br/>IotLocal 10.0.50.30"]
+style c_Somfy_Box fill:#2da44e,stroke:#2da44e,color:#1f2328
+c_coreelec["coreelec<br/>IotInternet 10.0.51.20"]
+style c_coreelec fill:#339D9B,stroke:#339D9B,color:#1f2328
+c_denon["denon<br/>IotLocal 10.0.50.21"]
+style c_denon fill:#2da44e,stroke:#2da44e,color:#1f2328
+c_dreame_vacuum_r2465a["dreame_vacuum_r2465a<br/>IotInternet 10.0.51.31"]
+style c_dreame_vacuum_r2465a fill:#339D9B,stroke:#339D9B,color:#1f2328
+c_litters_camera["litters camera<br/>IotLocal 10.0.50.11"]
+style c_litters_camera fill:#2da44e,stroke:#2da44e,color:#1f2328
+c_mbp["mbp<br/>Guest 10.0.101.50"]
+style c_mbp fill:#e85aad,stroke:#e85aad,color:#1f2328
+c_roborock_vacuum_a38["roborock-vacuum-a38<br/>IotInternet 10.0.51.30"]
+style c_roborock_vacuum_a38 fill:#339D9B,stroke:#339D9B,color:#1f2328
+c_shield["shield<br/>IotInternet 10.0.51.21"]
+style c_shield fill:#339D9B,stroke:#339D9B,color:#1f2328
+wifi(("Wi-Fi<br/>CAPsMAN on rb5009"))
+style wifi fill:#eaeef2,stroke:#424a53,color:#424a53
+c_crs320 ---|"ether1 · Trusted · Management tagged"| c_vulkan
+c_crs320 ---|"ether10 · IotLocal"| c_doorbell
+c_crs320 ---|"ether14 · Management"| c_node1_ipmi
+c_crs320 ---|"sfp-sfpplus3 · Servers"| c_node1
+c_rb5009 ---|"ether1 · K3s · Storage tagged"| c_k3s_prd_0
+c_rb5009 ---|"ether2 ↔ ether2 · Management"| c_crs320
+c_rb5009 ---|"ether3 ↔ ether1 · all tagged"| c_capxr1
+c_rb5009 ---|"ether4 ↔ ether1 · all tagged"| c_capxr0
+c_rb5009 ---|"ether5 · IotLocal"| c_uzg_01
+c_rb5009 ---|"ether6 · IotLocal"| c_sma_inverter
+c_rb5009 ---|"ether8 · WAN"| c_internet
+c_rb5009 ---|"sfp-sfpplus1 ↔ sfp-sfpplus1 · all tagged"| c_crs320
+c_capxr0 -.- wifi
+c_capxr1 -.- wifi
+wifi -.-|IotLocal| c_LGwebOSTV
+wifi -.-|IotLocal| c_Somfy_Box
+wifi -.-|IotInternet| c_coreelec
+wifi -.-|IotLocal| c_denon
+wifi -.-|IotInternet| c_dreame_vacuum_r2465a
+wifi -.-|IotLocal| c_litters_camera
+wifi -.-|Guest| c_mbp
+wifi -.-|IotInternet| c_roborock_vacuum_a38
+wifi -.-|IotInternet| c_shield
+linkStyle 0 stroke:#424a53,stroke-width:2px
+linkStyle 1 stroke:#2da44e,stroke-width:2px
+linkStyle 2 stroke:#218bff,stroke-width:2px
+linkStyle 3 stroke:#fa4549,stroke-width:2px
+linkStyle 4 stroke:#424a53,stroke-width:2px
+linkStyle 5 stroke:#218bff,stroke-width:2px
+linkStyle 6 stroke:#424a53,stroke-width:2px
+linkStyle 7 stroke:#424a53,stroke-width:2px
+linkStyle 8 stroke:#2da44e,stroke-width:2px
+linkStyle 9 stroke:#2da44e,stroke-width:2px
+linkStyle 10 stroke:#424a53,stroke-width:2px
+linkStyle 11 stroke:#424a53,stroke-width:2px
+linkStyle 12 stroke:#424a53,stroke-width:2px
+linkStyle 13 stroke:#424a53,stroke-width:2px
+linkStyle 14 stroke:#2da44e,stroke-width:2px
+linkStyle 15 stroke:#2da44e,stroke-width:2px
+linkStyle 16 stroke:#339D9B,stroke-width:2px
+linkStyle 17 stroke:#2da44e,stroke-width:2px
+linkStyle 18 stroke:#339D9B,stroke-width:2px
+linkStyle 19 stroke:#2da44e,stroke-width:2px
+linkStyle 20 stroke:#e85aad,stroke-width:2px
+linkStyle 21 stroke:#339D9B,stroke-width:2px
+linkStyle 22 stroke:#339D9B,stroke-width:2px
+```
+
 ## VLANs
 
 | Network | VLAN | CIDR | Gateway | Domain | Internet | MTU |
@@ -137,8 +240,6 @@ internet -.->|Cloudflare Tunnel| n_cluster_prd
 | --- | --- | --- | --- | --- |
 | `ether1` | — | Trusted (100) | Management (99) | — |
 | `ether2` | rb5009 | Management (99) | — | — |
-| `ether7` | capxr1 | — | Servers (10), Storage (20), K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
-| `ether9` | capxr0 | — | Servers (10), Storage (20), K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
 | `ether10` | doorbell | IotLocal (50) | — | — |
 | `ether11` | petdoor | IotInternet (51) | — | — |
 | `ether14` | node1-ipmi | Management (99) | — | — |
