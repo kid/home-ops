@@ -88,8 +88,8 @@ in
 
             vlans = lib.mapAttrs (_: toVlanInput) networks;
 
-            # `peer`: what the port is cabled to, for the topology diagrams
-            # (modules/flake/topology.nix); not read by the RouterOS stack.
+            # `peer`: what the port is cabled to, for the cabling diagram
+            # (modules/flake/diagrams.nix); not read by the RouterOS stack.
             # Each cable is declared on one side only.
             ethernet_interfaces = {
               "sfp-sfpplus1" = {
@@ -149,10 +149,7 @@ in
                 comment = "wan";
                 bridge_port = false;
                 interface_lists = [ "WAN" ];
-                peer = {
-                  node = "internet";
-                  interface = "*";
-                };
+                peer.node = "internet";
               };
             };
 

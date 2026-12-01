@@ -75,8 +75,8 @@ in
             Management = toVlanInput networks.Management;
           };
 
-          # `peer`: what the port is cabled to, for the topology diagrams
-          # (modules/flake/topology.nix); not read by the RouterOS stack.
+          # `peer`: what the port is cabled to, for the cabling diagram
+          # (modules/flake/diagrams.nix); not read by the RouterOS stack.
           # The uplink and ether2 are declared on rb5009's side.
           ethernet_interfaces = {
             "sfp-sfpplus1" = {
