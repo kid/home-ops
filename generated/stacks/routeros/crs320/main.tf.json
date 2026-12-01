@@ -192,20 +192,6 @@
         }
       },
       {
-        "base_20": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "sfp-sfpplus1",
-            "sfp-sfpplus4"
-          ],
-          "untagged": [],
-          "vlan_ids": [
-            "20"
-          ]
-        }
-      },
-      {
         "base_40": {
           "bridge": "${routeros_interface_bridge.base.name}",
           "tagged": [

@@ -90,7 +90,7 @@
         "base_ether1": {
           "bridge": "${routeros_interface_bridge.base.name}",
           "comment": "k3s-prd-0",
-          "frame_types": "admit-all",
+          "frame_types": "admit-only-untagged-and-priority-tagged",
           "interface": "ether1",
           "pvid": 40
         }
@@ -190,22 +190,6 @@
           "untagged": [],
           "vlan_ids": [
             "101"
-          ]
-        }
-      },
-      {
-        "base_20": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "ether1",
-            "ether3",
-            "ether4",
-            "sfp-sfpplus1"
-          ],
-          "untagged": [],
-          "vlan_ids": [
-            "20"
           ]
         }
       },
@@ -382,7 +366,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "Management",
@@ -409,7 +392,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "ether7",
@@ -436,7 +418,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "ether8",
@@ -500,14 +481,6 @@
         }
       },
       {
-        "base_Storage": {
-          "interface": "${routeros_interface_bridge.base.name}",
-          "mtu": "9000",
-          "name": "Storage",
-          "vlan_id": 20
-        }
-      },
-      {
         "base_Trusted": {
           "interface": "${routeros_interface_bridge.base.name}",
           "mtu": "1500",
@@ -558,7 +531,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "Guest"
@@ -583,7 +555,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "IotInternet"
@@ -608,7 +579,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "IotLocal"
@@ -633,7 +603,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "K3s"
@@ -658,7 +627,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "Management"
@@ -683,35 +651,9 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "Servers"
-        }
-      },
-      {
-        "base_Storage": {
-          "address": "10.0.20.1/24",
-          "depends_on": [
-            "routeros_interface_ethernet.base_ether1",
-            "routeros_interface_ethernet.base_ether2",
-            "routeros_interface_ethernet.base_ether3",
-            "routeros_interface_ethernet.base_ether4",
-            "routeros_interface_ethernet.base_ether5",
-            "routeros_interface_ethernet.base_ether6",
-            "routeros_interface_ethernet.base_ether7",
-            "routeros_interface_ethernet.base_ether8",
-            "routeros_interface_ethernet.base_sfp-sfpplus1",
-            "routeros_interface_vlan.base_Guest",
-            "routeros_interface_vlan.base_IotInternet",
-            "routeros_interface_vlan.base_IotLocal",
-            "routeros_interface_vlan.base_K3s",
-            "routeros_interface_vlan.base_Management",
-            "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
-            "routeros_interface_vlan.base_Trusted"
-          ],
-          "interface": "Storage"
         }
       },
       {
@@ -733,7 +675,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "Trusted"
@@ -758,7 +699,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "ether7"
@@ -783,7 +723,6 @@
             "routeros_interface_vlan.base_K3s",
             "routeros_interface_vlan.base_Management",
             "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Storage",
             "routeros_interface_vlan.base_Trusted"
           ],
           "interface": "ether8"
@@ -839,7 +778,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -863,7 +801,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -887,7 +824,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -911,7 +847,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -935,7 +870,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -959,7 +893,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -968,30 +901,6 @@
           "interface": "Servers",
           "lease_time": "1d",
           "name": "Servers"
-        }
-      },
-      {
-        "base_dhcp_Storage": {
-          "address_pool": "${routeros_ip_pool.base_dhcp_Storage.name}",
-          "client_mac_limit": 1,
-          "comment": "Storage DHCP Server",
-          "conflict_detection": false,
-          "depends_on": [
-            "routeros_ip_address.base_Guest",
-            "routeros_ip_address.base_IotInternet",
-            "routeros_ip_address.base_IotLocal",
-            "routeros_ip_address.base_K3s",
-            "routeros_ip_address.base_Management",
-            "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
-            "routeros_ip_address.base_Trusted",
-            "routeros_ip_address.base_ether7",
-            "routeros_ip_address.base_ether8"
-          ],
-          "dynamic_lease_identifiers": "client-mac,client-id",
-          "interface": "Storage",
-          "lease_time": "1d",
-          "name": "Storage"
         }
       },
       {
@@ -1007,7 +916,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -1031,7 +939,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -1205,14 +1112,6 @@
         }
       },
       {
-        "base_dhcp_Storage_74_56_3c_69_1e_30": {
-          "address": "10.0.20.40",
-          "comment": "k3s-prd-0",
-          "mac_address": "74:56:3c:69:1e:30",
-          "server": "${routeros_ip_dhcp_server.base_dhcp_Storage.name}"
-        }
-      },
-      {
         "base_dhcp_Trusted_10_ff_e0_8a_b8_cc": {
           "address": "10.0.100.20",
           "comment": "vulkan",
@@ -1233,7 +1132,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -1262,7 +1160,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -1290,7 +1187,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -1317,7 +1213,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -1344,7 +1239,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -1371,7 +1265,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -1388,33 +1281,6 @@
         }
       },
       {
-        "base_dhcp_Storage": {
-          "address": "10.0.20.0/24",
-          "comment": "Storage DHCP Network",
-          "depends_on": [
-            "routeros_ip_address.base_Guest",
-            "routeros_ip_address.base_IotInternet",
-            "routeros_ip_address.base_IotLocal",
-            "routeros_ip_address.base_K3s",
-            "routeros_ip_address.base_Management",
-            "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
-            "routeros_ip_address.base_Trusted",
-            "routeros_ip_address.base_ether7",
-            "routeros_ip_address.base_ether8"
-          ],
-          "dns_none": false,
-          "dns_server": [
-            "10.0.20.1"
-          ],
-          "domain": "storage.home.kidibox.net",
-          "gateway": "10.0.20.1",
-          "ntp_server": [
-            "10.0.20.1"
-          ]
-        }
-      },
-      {
         "base_dhcp_Trusted": {
           "address": "10.0.100.0/24",
           "comment": "Trusted DHCP Network",
@@ -1425,7 +1291,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -1452,7 +1317,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -1491,14 +1355,6 @@
           "address": "10.0.40.40",
           "disabled": false,
           "name": "k3s-prd-0.k3s.home.kidibox.net",
-          "type": "A"
-        }
-      },
-      {
-        "dns_k3s-prd-0_storage_home_kidibox_net": {
-          "address": "10.0.20.40",
-          "disabled": false,
-          "name": "k3s-prd-0.storage.home.kidibox.net",
           "type": "A"
         }
       },
@@ -1583,7 +1439,6 @@
             "routeros_ip_firewall_filter.firewall_forward-009",
             "routeros_ip_firewall_filter.firewall_forward-010",
             "routeros_ip_firewall_filter.firewall_forward-011",
-            "routeros_ip_firewall_filter.firewall_forward-012",
             "routeros_ip_firewall_filter.firewall_forward-Guest-000",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-000",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-001",
@@ -1616,7 +1471,6 @@
             "routeros_ip_firewall_filter.firewall_input-007",
             "routeros_ip_firewall_filter.firewall_input-008",
             "routeros_ip_firewall_filter.firewall_input-009",
-            "routeros_ip_firewall_filter.firewall_input-010",
             "routeros_ip_firewall_filter.firewall_input-Guest-000",
             "routeros_ip_firewall_filter.firewall_input-Guest-001",
             "routeros_ip_firewall_filter.firewall_input-Guest-002",
@@ -1650,11 +1504,6 @@
             "routeros_ip_firewall_filter.firewall_input-Servers-002",
             "routeros_ip_firewall_filter.firewall_input-Servers-003",
             "routeros_ip_firewall_filter.firewall_input-Servers-004",
-            "routeros_ip_firewall_filter.firewall_input-Storage-000",
-            "routeros_ip_firewall_filter.firewall_input-Storage-001",
-            "routeros_ip_firewall_filter.firewall_input-Storage-002",
-            "routeros_ip_firewall_filter.firewall_input-Storage-003",
-            "routeros_ip_firewall_filter.firewall_input-Storage-004",
             "routeros_ip_firewall_filter.firewall_input-Trusted-000",
             "routeros_ip_firewall_filter.firewall_input-Trusted-001",
             "routeros_ip_firewall_filter.firewall_input-Trusted-002",
@@ -1681,7 +1530,6 @@
             "routeros_ip_firewall_filter.firewall_forward-009",
             "routeros_ip_firewall_filter.firewall_forward-010",
             "routeros_ip_firewall_filter.firewall_forward-011",
-            "routeros_ip_firewall_filter.firewall_forward-012",
             "routeros_ip_firewall_filter.firewall_forward-Guest-000",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-000",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-001",
@@ -1714,7 +1562,6 @@
             "routeros_ip_firewall_filter.firewall_input-007",
             "routeros_ip_firewall_filter.firewall_input-008",
             "routeros_ip_firewall_filter.firewall_input-009",
-            "routeros_ip_firewall_filter.firewall_input-010",
             "routeros_ip_firewall_filter.firewall_input-Guest-000",
             "routeros_ip_firewall_filter.firewall_input-Guest-001",
             "routeros_ip_firewall_filter.firewall_input-Guest-002",
@@ -1748,11 +1595,6 @@
             "routeros_ip_firewall_filter.firewall_input-Servers-002",
             "routeros_ip_firewall_filter.firewall_input-Servers-003",
             "routeros_ip_firewall_filter.firewall_input-Servers-004",
-            "routeros_ip_firewall_filter.firewall_input-Storage-000",
-            "routeros_ip_firewall_filter.firewall_input-Storage-001",
-            "routeros_ip_firewall_filter.firewall_input-Storage-002",
-            "routeros_ip_firewall_filter.firewall_input-Storage-003",
-            "routeros_ip_firewall_filter.firewall_input-Storage-004",
             "routeros_ip_firewall_filter.firewall_input-Trusted-000",
             "routeros_ip_firewall_filter.firewall_input-Trusted-001",
             "routeros_ip_firewall_filter.firewall_input-Trusted-002",
@@ -1970,26 +1812,6 @@
             "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
           ],
           "disabled": false,
-          "in_interface": "Storage",
-          "jump_target": "forward-Storage",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-011": {
-          "action": "jump",
-          "chain": "forward",
-          "comment": "Managed by Terraform",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
           "in_interface": "Trusted",
           "jump_target": "forward-Trusted",
           "lifecycle": {
@@ -1999,7 +1821,7 @@
         }
       },
       {
-        "firewall_forward-012": {
+        "firewall_forward-011": {
           "action": "drop",
           "chain": "forward",
           "comment": "Managed by Terraform: Drop bad forward IPs",
@@ -2606,26 +2428,6 @@
             "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
           ],
           "disabled": false,
-          "in_interface": "Storage",
-          "jump_target": "input-Storage",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_input-009": {
-          "action": "jump",
-          "chain": "input",
-          "comment": "Managed by Terraform",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
           "in_interface": "Trusted",
           "jump_target": "input-Trusted",
           "lifecycle": {
@@ -2635,7 +2437,7 @@
         }
       },
       {
-        "firewall_input-010": {
+        "firewall_input-009": {
           "action": "accept",
           "chain": "input",
           "comment": "Managed by Terraform: Allow WireGuard",
@@ -3326,108 +3128,6 @@
         }
       },
       {
-        "firewall_input-Storage-000": {
-          "action": "accept",
-          "chain": "input-Storage",
-          "comment": "Managed by Terraform: Allow ICMP from Storage",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.20.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "icmp"
-        }
-      },
-      {
-        "firewall_input-Storage-001": {
-          "action": "accept",
-          "chain": "input-Storage",
-          "comment": "Managed by Terraform: Allow DNS over TCP from Storage",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.20.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_input-Storage-002": {
-          "action": "accept",
-          "chain": "input-Storage",
-          "comment": "Managed by Terraform: Allow DNS over UDP from Storage",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.20.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp"
-        }
-      },
-      {
-        "firewall_input-Storage-003": {
-          "action": "accept",
-          "chain": "input-Storage",
-          "comment": "Managed by Terraform: Allow DHCP on Storage",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.20.1",
-          "dst_port": "67",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp"
-        }
-      },
-      {
-        "firewall_input-Storage-004": {
-          "action": "accept",
-          "chain": "input-Storage",
-          "comment": "Managed by Terraform: Allow NTP on Storage",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.20.1",
-          "dst_port": "123",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp"
-        }
-      },
-      {
         "firewall_input-Trusted-000": {
           "action": "accept",
           "chain": "input-Trusted",
@@ -3580,7 +3280,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -3601,7 +3300,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -3622,7 +3320,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -3643,7 +3340,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -3664,7 +3360,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -3685,7 +3380,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -3693,27 +3387,6 @@
           "name": "Servers-dhcp-pool",
           "ranges": [
             "${cidrhost(\"10.0.10.0/24\", 200)}-${cidrhost(\"10.0.10.0/24\", 254)}"
-          ]
-        }
-      },
-      {
-        "base_dhcp_Storage": {
-          "comment": "Storage DHCP Pool",
-          "depends_on": [
-            "routeros_ip_address.base_Guest",
-            "routeros_ip_address.base_IotInternet",
-            "routeros_ip_address.base_IotLocal",
-            "routeros_ip_address.base_K3s",
-            "routeros_ip_address.base_Management",
-            "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
-            "routeros_ip_address.base_Trusted",
-            "routeros_ip_address.base_ether7",
-            "routeros_ip_address.base_ether8"
-          ],
-          "name": "Storage-dhcp-pool",
-          "ranges": [
-            "${cidrhost(\"10.0.20.0/24\", 200)}-${cidrhost(\"10.0.20.0/24\", 254)}"
           ]
         }
       },
@@ -3727,7 +3400,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -3748,7 +3420,6 @@
             "routeros_ip_address.base_K3s",
             "routeros_ip_address.base_Management",
             "routeros_ip_address.base_Servers",
-            "routeros_ip_address.base_Storage",
             "routeros_ip_address.base_Trusted",
             "routeros_ip_address.base_ether7",
             "routeros_ip_address.base_ether8"
@@ -3805,7 +3476,6 @@
             "${routeros_ip_firewall_filter.firewall_forward-009.id}",
             "${routeros_ip_firewall_filter.firewall_forward-010.id}",
             "${routeros_ip_firewall_filter.firewall_forward-011.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-012.id}",
             "${routeros_ip_firewall_filter.firewall_forward-Guest-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-IotInternet-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-IotInternet-001.id}",
@@ -3838,7 +3508,6 @@
             "${routeros_ip_firewall_filter.firewall_input-007.id}",
             "${routeros_ip_firewall_filter.firewall_input-008.id}",
             "${routeros_ip_firewall_filter.firewall_input-009.id}",
-            "${routeros_ip_firewall_filter.firewall_input-010.id}",
             "${routeros_ip_firewall_filter.firewall_input-Guest-000.id}",
             "${routeros_ip_firewall_filter.firewall_input-Guest-001.id}",
             "${routeros_ip_firewall_filter.firewall_input-Guest-002.id}",
@@ -3872,11 +3541,6 @@
             "${routeros_ip_firewall_filter.firewall_input-Servers-002.id}",
             "${routeros_ip_firewall_filter.firewall_input-Servers-003.id}",
             "${routeros_ip_firewall_filter.firewall_input-Servers-004.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Storage-000.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Storage-001.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Storage-002.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Storage-003.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Storage-004.id}",
             "${routeros_ip_firewall_filter.firewall_input-Trusted-000.id}",
             "${routeros_ip_firewall_filter.firewall_input-Trusted-001.id}",
             "${routeros_ip_firewall_filter.firewall_input-Trusted-002.id}",

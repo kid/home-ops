@@ -1,5 +1,5 @@
 # The prd cluster's only k3s server, on bare metal (the former node0), which
-# also holds the data pool (tank) and serves NFS on the Storage VLAN.
+# also holds the data pool (tank) and serves kopiur's local repository over NFS.
 # Installed with nixos-anywhere, updated with `colmena apply --on k3s-prd-0`.
 {
   den,
@@ -7,7 +7,7 @@
   ...
 }:
 let
-  storageCidr = config.den.fleet.networks.Storage.cidr;
+  k3sCidr = config.den.fleet.networks.K3s.cidr;
   trustedCidr = config.den.fleet.networks.Trusted.cidr;
 in
 {
@@ -19,25 +19,19 @@ in
     settings.k3s.clusterName = "prd";
   };
 
-  # One NIC: K3s native at the cluster's API address, Storage tagged.
+  # One NIC, untagged on K3s at the cluster's API address.
   den.devices.k3s-prd-0.interfaces = [
     {
       network = "K3s";
       hostNum = 40;
       mac = "74:56:3c:69:1e:30";
-      # The NIC's own MTU: a VLAN can't exceed its parent's, and the
-      # tagged Storage VLAN is jumbo.
-      inherit (den.networks.Storage) mtu;
-    }
-    {
-      network = "Storage";
-      hostNum = 40;
-      mac = "74:56:3c:69:1e:30";
-      tagged = true;
+      # Explicit: networkd leaves an unset MTU as it is, so a switch alone
+      # wouldn't undo the 9000 the former jumbo Storage VLAN needed.
+      mtu = 1500;
     }
   ];
 
-  # NFS for the Storage VLAN (the exports below) and IPP for the Trusted one
+  # NFS for the K3s VLAN (the exports below) and IPP for the Trusted one
   # (the printer below), through Cilium's host firewall
   # (modules/aspects/kubernetes/cilium/host-firewall.nix), which replaces the NixOS
   # one on a k3s node. NFSv4 only: nothing but 2049. Its own pods' mounts
@@ -49,7 +43,7 @@ in
         port = 2049;
         protocol = "TCP";
         description = "NFS";
-        fromCIDR = [ storageCidr ];
+        fromCIDR = [ k3sCidr ];
         cluster = host.settings.k3s.clusterName;
       }
       {
@@ -71,29 +65,24 @@ in
     }:
     let
       # An export with a `writer` cluster (the app-datasets quirk) is only
-      # exported to its nodes' Storage addresses, read-write.
+      # exported to its nodes' addresses, read-write.
       exportOf =
         e:
         let
           options = access: "(${access},insecure,no_subtree_check)";
           clients =
             if e ? writer then
-              map (address: address + options "rw") (lib.concatMap storageAddresses (writersOf e))
+              map (address: address + options "rw") (writersOf e)
             else
-              [ (storageCidr + options "rw") ];
+              [ (k3sCidr + options "rw") ];
         in
         "${e.path} ${builtins.concatStringsSep " " clients}\n";
       writersOf =
         e:
         k3s-nodes
         |> lib.filter (n: n.cluster == e.writer && n.address != null)
-        |> map (n: n.hostname)
+        |> map (n: n.address)
         |> lib.unique;
-      storageAddresses =
-        hostname:
-        config.den.devices.${hostname}.interfaces
-        |> lib.filter (i: i.network == "Storage")
-        |> map (i: i.address);
       # The app datasets k3s-prd-0 also exports over NFS (their `nfs`).
       exported = lib.filter (e: e.nfs or false) app-datasets;
       # Where syncoid keeps a copy of a snapshotted dataset: the same path on
@@ -221,17 +210,7 @@ in
 
       services.nfs.server = {
         enable = true;
-        exports =
-          map (path: { inherit path; }) [
-            "/tank/library"
-            "/tank/library/animes"
-            "/tank/library/movies"
-            "/tank/library/series"
-            "/tank/downloads/sabnzbd"
-          ]
-          ++ exported
-          |> map exportOf
-          |> builtins.concatStringsSep "";
+        exports = exported |> map exportOf |> builtins.concatStringsSep "";
       };
 
       # The apps' own datasets (the app-datasets quirk), on the NVMe pool, not
@@ -275,11 +254,8 @@ in
           app-datasets
           |> lib.filter (e: e ? writer)
           |> map (e: {
-            assertion =
-              (e.nfs or false)
-              && writersOf e != [ ]
-              && lib.all (hostname: lib.length (storageAddresses hostname) == 1) (writersOf e);
-            message = "app-datasets: ${e.dataset} is writable by cluster ${e.writer}, which needs `nfs = true` and k3s nodes with exactly one Storage interface each in den.devices";
+            assertion = (e.nfs or false) && writersOf e != [ ];
+            message = "app-datasets: ${e.dataset} is writable by cluster ${e.writer}, which needs `nfs = true` and k3s nodes with an address in den.devices";
           })
         );
       # Exported with root_squash: the apps run as root, so the server sees

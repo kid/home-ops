@@ -8,21 +8,17 @@
 # pods mount from the host; `properties` extra ZFS properties; `sanoid`, when
 # set, the dataset's `services.sanoid.datasets` entry (k3s-prd-0 snapshots
 # nothing else), also copied to tank by syncoid; `nfs`, when true, also
-# exports `path` over NFS on the Storage VLAN, from `cluster.methods.nfsServer`
-# (kopiur's local repository); `writer`, on an NFS export, the cluster whose
-# k3s nodes (the k3s-nodes quirk) alone get it, read-write, through their
-# Storage addresses.
-{ config, lib, ... }:
+# exports `path` over NFS, from `cluster.methods.nfsServer` (kopiur's local
+# repository); `writer`, on an NFS export, the cluster whose k3s nodes (the
+# k3s-nodes quirk) alone get it, read-write, through their addresses.
+{ config, ... }:
 let
   appDataset = cluster: app: {
     dataset = "zroot/clusters/${cluster}/apps/${app}";
     path = "/srv/clusters/${cluster}/apps/${app}";
   };
-  # The clients reach the server on the Storage VLAN, not through the router.
-  nfsServer =
-    config.den.devices.k3s-prd-0.interfaces
-    |> lib.findFirst (i: i.network == "Storage") (throw "k3s-prd-0 has no Storage interface")
-    |> (i: i.address);
+  # k3s-prd-0's own address: its pods' mounts never leave the host.
+  nfsServer = config.den.devices.k3s-prd-0.address;
 in
 {
   den.quirks.app-datasets.description = "zroot datasets k3s-prd-0 creates for cluster-scoped Kubernetes app aspects, optionally exported over NFS";
