@@ -60,8 +60,9 @@ _: {
             |> (hash: "sha256:${hash}");
         };
       # The extension `atuin hook install` writes for omp, which loads one
-      # instead of running a hook command.
-      ompExtension = pkgs.runCommand "atuin-omp-extension" { nativeBuildInputs = [ atuin ]; } ''
+      # instead of running a hook command. omp parses it at its resolved store
+      # path and enables TypeScript by extension, so the name ends in .ts.
+      ompExtension = pkgs.runCommand "atuin-omp-extension.ts" { nativeBuildInputs = [ atuin ]; } ''
         export HOME=$TMPDIR
         atuin hook install omp
         install -Dm644 $HOME/.omp/agent/extensions/atuin.ts $out
