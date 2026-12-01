@@ -93,10 +93,7 @@ in
               tagged = allVlanIds;
             };
             ether1 = {
-              # NB: "command" is not a field modules/aspects/routeros/base.nix
-              # reads (it wants "comment"), so it's ignored. Intentional, not a
-              # bug to fix.
-              command = "vulkan";
+              comment = "vulkan";
               untagged = networks.Trusted.vlanId;
               tagged = [ networks.Management.vlanId ];
               peer.node = "vulkan";

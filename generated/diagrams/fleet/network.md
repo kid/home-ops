@@ -238,7 +238,7 @@ linkStyle 22 stroke:#339D9B,stroke-width:2px
 
 | Port | Connected to | Untagged | Tagged | Interface lists |
 | --- | --- | --- | --- | --- |
-| `ether1` | — | Trusted (100) | Management (99) | — |
+| `ether1` | vulkan | Trusted (100) | Management (99) | — |
 | `ether2` | rb5009 | Management (99) | — | — |
 | `ether10` | doorbell | IotLocal (50) | — | — |
 | `ether11` | petdoor | IotInternet (51) | — | — |
