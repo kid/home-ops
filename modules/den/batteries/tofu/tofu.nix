@@ -324,6 +324,7 @@ in
             name = "rehash-tofu-provider";
             runtimeInputs = [
               pkgs.gnused
+              pkgs.gnugrep
               pkgs.curl
               pkgs.jq
             ];
