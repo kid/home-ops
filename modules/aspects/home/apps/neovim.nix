@@ -2,7 +2,7 @@
 { inputs, ... }:
 {
   # Pinned by rev so Renovate bumps it in its own PR (.renovaterc.json5); kid/neovim's CI requests that run on every push to main.
-  flake-file.inputs.neovim-flake.url = "github:kid/neovim/88a184786b28ffe8b9aa8f8f2813afd069800b25";
+  flake-file.inputs.neovim-flake.url = "github:kid/neovim/7db21e28dc744f3b88501308e00dfada18600fae";
 
   den.aspects.apps.neovim = {
     os.nixpkgs.overlays = [ inputs.neovim-flake.overlays.default ];
