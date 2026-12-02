@@ -9,7 +9,7 @@
 - RouterOS devices and cloud resources, applied with OpenTofu (one tofunix stack per cluster, RouterOS device and the fleet)
 - secrets (SOPS for bootstrap secrets, 1Password for everything else)
 
-Merging to `main` is a production deploy. Direct pushes to `main` are rejected, so every change goes through a PR. That ruleset (signed commits, merge commits only, the `checks` CI job), the repository's settings and its GitHub Pages are the `github` tofu stack, in `modules/aspects/github/home-ops.nix`.
+Merging to `main` is a production deploy. Direct pushes to `main` are rejected, so every change goes through a PR. That ruleset (signed commits, merge commits only, the `checks` CI job), the repository's settings and its GitHub Pages are the `github` tofu stack, in `modules/aspects/github/home-ops.nix`; `home-ops-private.nix` applies the same repository settings (`_repository.nix`) to kid/home-ops-private, without a ruleset (a private repository on GitHub Free has none).
 
 ## Architecture & Data Flow
 

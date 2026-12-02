@@ -18,7 +18,7 @@ in
   den.aspects.github.home-ops.tofu = {
     provider.github.default.owner = owner;
 
-    resource.github_repository.home_ops = {
+    resource.github_repository.home_ops = import ./_repository.nix // {
       name = repository;
       description = "My homelab, generated from one Nix flake";
       homepage_url = "https://${owner}.github.io/${repository}/";
@@ -33,27 +33,8 @@ in
         "mikrotik"
       ];
       visibility = "public";
-
-      has_issues = true;
-      has_projects = true;
       has_wiki = true;
-
-      # Merge commits only, titled and described from the PR, so each PR's
-      # signed commits land unchanged on main (the ruleset requires both).
-      allow_merge_commit = true;
-      allow_squash_merge = false;
-      allow_rebase_merge = false;
-      merge_commit_title = "PR_TITLE";
-      merge_commit_message = "PR_BODY";
-      # Unused with squash merges off, but GitHub keeps them: pinned to what
-      # it has, not the provider's defaults.
-      squash_merge_commit_title = "PR_TITLE";
-      squash_merge_commit_message = "PR_BODY";
       allow_auto_merge = true;
-      delete_branch_on_merge = true;
-
-      archive_on_destroy = true;
-      lifecycle.prevent_destroy = true;
     };
 
     # Published by the Actions workflow, not from a branch.
