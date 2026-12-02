@@ -1,4 +1,4 @@
-# Work host, user, and AI setup live in kid/nixfiles-work; `just` swaps that repo
+# Work host, user, and AI setup live in kid/home-ops-private; `just` swaps that repo
 # in with --override-input, else ./private is an empty stub. Its modules must not
 # declare flake-file.inputs: write-flake would put them in home-ops' public flake.nix.
 { inputs, lib, ... }:

@@ -216,6 +216,22 @@
         }
       },
       {
+        "renovate_home-ops-private": {
+          "active": true,
+          "configuration": {
+            "content_type": "json",
+            "insecure_ssl": false,
+            "secret": "${random_password.renovate_webhook_token.result}",
+            "url": "https://renovate-webhook.kidibox.net/webhook/v1/github?namespace=renovate&job=renovate"
+          },
+          "events": [
+            "issues",
+            "pull_request"
+          ],
+          "repository": "home-ops-private"
+        }
+      },
+      {
         "renovate_neovim": {
           "active": true,
           "configuration": {
@@ -229,22 +245,6 @@
             "pull_request"
           ],
           "repository": "neovim"
-        }
-      },
-      {
-        "renovate_nixfiles-work": {
-          "active": true,
-          "configuration": {
-            "content_type": "json",
-            "insecure_ssl": false,
-            "secret": "${random_password.renovate_webhook_token.result}",
-            "url": "https://renovate-webhook.kidibox.net/webhook/v1/github?namespace=renovate&job=renovate"
-          },
-          "events": [
-            "issues",
-            "pull_request"
-          ],
-          "repository": "nixfiles-work"
         }
       },
       {

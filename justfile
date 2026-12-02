@@ -6,8 +6,8 @@ tofu stack *args:
 
 hostname := `hostname -s`
 nh := if os() == "macos" { "nh darwin" } else { "nh os" }
-# kid/nixfiles-work, swapped in for the stub at ./private when checked out.
-private_dir := env("NIXFILES_PRIVATE", home_directory() / "Code/kid/nixfiles-work")
+# kid/home-ops-private, swapped in for the stub at ./private when checked out.
+private_dir := env("HOME_OPS_PRIVATE", home_directory() / "Code/kid/home-ops-private")
 private := if path_exists(private_dir) == "true" { "--override-input private git+file://" + private_dir } else { "" }
 
 build host=hostname *args:
