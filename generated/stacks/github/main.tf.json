@@ -1,10 +1,4 @@
 {
-  "import": [
-    {
-      "id": "home-ops-private",
-      "to": "github_repository.home_ops_private"
-    }
-  ],
   "provider": {
     "github": [
       {

@@ -1,9 +1,8 @@
 # kid/home-ops on GitHub, in the `github` tofu stack
 # (modules/fleet/stacks/github.nix): repository settings, GitHub Pages for
 # the docs site (published by .github/workflows/docs.yaml) and the default
-# branch's ruleset. The repository and the ruleset were created by hand and
-# imported into the stack's state; the token comes from `gh auth token` on
-# the machine running tofu.
+# branch's ruleset. The token comes from `gh auth token` on the machine
+# running tofu.
 _:
 let
   owner = "kid";
