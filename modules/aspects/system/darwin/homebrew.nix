@@ -63,6 +63,7 @@ in
 
             casks = [
               "1password"
+              "1password-cli"
               "pgadmin4"
               "rectangle"
               "scroll-reverser"
