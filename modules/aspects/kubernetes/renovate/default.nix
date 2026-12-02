@@ -2,11 +2,12 @@
 # renovate-operator discovers them through the Renovate GitHub App and runs one
 # executor Job per repository, in the Nix-built image of ./_image.nix. The
 # shared config is this repo's .renovate/org-inherited-config.json5, inherited
-# ahead of each repo's own. The UI is internal, behind Kanidm; the webhook
-# server is public through the Cloudflare tunnel, so the repositories' GitHub
-# webhooks start runs straight away: their dashboard and PR checkboxes, and a
-# push to a repository another one pins (`/webhook/v1/schedule`). The webhooks
-# and their token are this aspect's tofu resources.
+# ahead of each repo's own. The UI is public through the Cloudflare tunnel,
+# behind Kanidm; the webhook server is public through the Cloudflare tunnel,
+# so the repositories' GitHub webhooks start runs straight away: their
+# dashboard and PR checkboxes, and a push to a repository another one pins
+# (`/webhook/v1/schedule`). The webhooks and their token are this aspect's tofu
+# resources.
 { lib, ... }:
 let
   namespace = "renovate";
@@ -83,6 +84,10 @@ in
             kindFilter = [ "RenovateJob" ];
           })
         ];
+
+        # Public through the tunnel, still behind the Kanidm OIDC on the `renovate` route.
+        applications.envoy-gateway.resources.httpRoutes.renovate-public =
+          cluster.methods.mkGatewayTunnelRoute (uiHost cluster);
 
         applications.renovate = {
           inherit namespace;
