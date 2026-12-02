@@ -81,7 +81,7 @@
     };
     llm-agents.url = "github:numtide/llm-agents.nix";
     luciole.url = "github:noctalia-dev/luciole/cachix";
-    neovim-flake.url = "github:kid/neovim/88a184786b28ffe8b9aa8f8f2813afd069800b25";
+    neovim-flake.url = "github:kid/neovim/7db21e28dc744f3b88501308e00dfada18600fae";
     nix-gaming = {
       url = "github:fufexan/nix-gaming";
       inputs.nixpkgs.follows = "nixpkgs";
