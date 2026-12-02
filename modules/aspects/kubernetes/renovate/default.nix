@@ -22,7 +22,7 @@ let
   # Repositories whose GitHub webhook schedules a run.
   repositories = [
     "home-ops"
-    "nixfiles-work"
+    "home-ops-private"
     "neovim"
   ];
   # A push to a key repository moves the rev each listed repository pins
