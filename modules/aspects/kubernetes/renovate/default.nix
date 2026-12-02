@@ -178,7 +178,11 @@ in
             # A checkbox tick shouldn't wait behind other repositories' runs.
             parallelism = 3;
             provider.name = "github";
-            discoveryFilters = [ "${githubOwner cluster}/*" ];
+            discoveryFilters = [
+              "${githubOwner cluster}/*"
+              # Archived.
+              "!${githubOwner cluster}/nixfiles"
+            ];
             image = images.renovate;
             githubAppReference = {
               secretName = githubSecret;

@@ -6,6 +6,7 @@ metadata:
 spec:
   discoveryFilters:
     - kid/*
+    - '!kid/nixfiles'
   githubAppReference:
     appIdSecretKey: client-id
     installationIdSecretKey: installation-id
