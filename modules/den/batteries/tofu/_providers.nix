@@ -45,7 +45,7 @@
   # RouterOS BGP (modules/aspects/kubernetes/cilium/bgp.nix) goes through this one
   # rather than terraform-routeros/routeros, whose BGP creates RouterOS rejects
   # (terraform-routeros/terraform-provider-routeros#959). Not on the OpenTofu
-  # registry: `sha256` is its linux_amd64 release zip's, as
+  # registry: `sha256` is each platform's release zip's, as
   # registry.terraform.io publishes it. Untyped (the stack's `untyped.*`
   # blocks): its resource types share terraform-routeros's `routeros_`
   # prefix, so the two can't both have tofunix options.
@@ -56,6 +56,9 @@
     untyped = true;
     # renovate: datasource=terraform-provider depName=ebogdum/routeros
     version = "4.0.1";
-    sha256 = "7d9e4fc7dfdbe457bdb9ef884163748b923f52615a1b5d256268f26491368950";
+    sha256 = {
+      linux_amd64 = "7d9e4fc7dfdbe457bdb9ef884163748b923f52615a1b5d256268f26491368950";
+      darwin_arm64 = "f9759a0637324e967e45e56854f20e8bc71d24159c4697fe5102b32ba6acd5b1";
+    };
   };
 }

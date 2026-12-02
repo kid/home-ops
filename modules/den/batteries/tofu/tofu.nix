@@ -16,10 +16,9 @@
 # `just tofu <key> <args>`, its key being its path under generated/stacks,
 # dashed (`just tofu routeros-rb5009 plan`). State is in R2, at
 # home-ops/<path under generated/stacks>/tofu.tfstate. The evaluated stacks
-# are at tofuStacks.<key>.
-#
-# Linux only: tofunix builds each provider's schema while evaluating, by
-# running tofu on it, so an aarch64-darwin output would need a darwin builder.
+# are at tofuStacks.<key>.<system>: tofunix builds each provider's schema
+# while evaluating, by running tofu on it, so each system gets its own build.
+# The root module it renders is the same on every system.
 {
   lib,
   config,
@@ -150,7 +149,7 @@ let
               ;
             src = pkgs.fetchurl {
               url = "https://github.com/${pin.owner}/terraform-provider-${pin.repo}/releases/download/v${pin.version}/terraform-provider-${pin.repo}_${pin.version}_${pkgs.go.GOOS}_${pkgs.go.GOARCH}.zip";
-              inherit (pin) sha256;
+              sha256 = pin.sha256."${pkgs.go.GOOS}_${pkgs.go.GOARCH}";
             };
           }
         else
@@ -164,7 +163,7 @@ let
                 ;
             };
           in
-          if pin.patchElf or false then
+          if pin.patchElf or false && pkgs.stdenv.hostPlatform.isLinux then
             fetched.overrideAttrs (old: {
               nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.autoPatchelfHook ];
             })
@@ -198,7 +197,7 @@ let
     };
 
   # Evaluates an entity's collected content into its stack, rooted at
-  # generated/stacks/<path>, at flake.tofuStacks.<path, dashed>.
+  # generated/stacks/<path>, at flake.tofuStacks.<path, dashed>.<system>.
   instantiateStack =
     { name, path }:
     let
@@ -213,21 +212,24 @@ let
       ];
       instantiate =
         { modules, ... }:
-        withSystem "x86_64-linux" (
-          { pkgs, ... }:
-          let
-            inherit (tofunixFor pkgs) tfx plugins;
-          in
-          tfx.mkModule {
-            sources = plugins;
-            moduleConfig.imports = modules ++ [
-              (backend path)
-              extraBlocks
-            ];
-          }
-          // {
-            inherit dir;
-          }
+        lib.genAttrs config.systems (
+          system:
+          withSystem system (
+            { pkgs, ... }:
+            let
+              inherit (tofunixFor pkgs) tfx plugins;
+            in
+            tfx.mkModule {
+              sources = plugins;
+              moduleConfig.imports = modules ++ [
+                (backend path)
+                extraBlocks
+              ];
+            }
+            // {
+              inherit dir;
+            }
+          )
         );
     };
 
@@ -278,8 +280,7 @@ in
   den.schema.routerosDevice.includes = [ den.policies.routeros-device-to-tofu ];
   den.schema.tofuStack.includes = [ den.policies.tofu-stack-to-tofu ];
 
-  # `nix run .#write-flake` also writes every stack's main.tf.json. Elsewhere
-  # than on x86_64-linux it skips them, since they only evaluate there.
+  # `nix run .#write-flake` also writes every stack's main.tf.json.
   flake-file.write-hooks = [
     {
       index = 200;
@@ -288,18 +289,19 @@ in
         pkgs.writeShellApplication {
           name = "write-tofu-stacks";
           text =
-            if pkgs.stdenv.hostPlatform.system == "x86_64-linux" then
-              stacks
-              |> lib.mapAttrsToList (
-                _: module: ''
-                  echo "==> Writing ${module.dir}/main.tf.json..."
-                  mkdir -p "${module.dir}"
-                  install -m 644 "${stackJson module}" "${module.dir}/main.tf.json"
-                ''
-              )
-              |> lib.concatStrings
-            else
-              ''echo "Skipping the tofu stacks: they only evaluate on x86_64-linux" >&2'';
+            stacks
+            |> lib.mapAttrsToList (
+              _: stack:
+              let
+                module = stack.${pkgs.stdenv.hostPlatform.system};
+              in
+              ''
+                echo "==> Writing ${module.dir}/main.tf.json..."
+                mkdir -p "${module.dir}"
+                install -m 644 "${stackJson module}" "${module.dir}/main.tf.json"
+              ''
+            )
+            |> lib.concatStrings;
         };
     }
   ];
@@ -314,7 +316,7 @@ in
         {
           # Renovate bumps a pin's `version` only; this refreshes its `hash`
           # (the OpenTofu registry's metadata for the version) or, for a pin
-          # fetched from registry.terraform.io, its `sha256` (the linux_amd64
+          # fetched from registry.terraform.io, each platform's `sha256` (its
           # zip's, as that registry publishes it). Run by rehash-changed-pins
           # for every `datasource=terraform-provider` pin.
           #   rehash-tofu-provider <file> <owner/repo> <version>
@@ -335,8 +337,12 @@ in
               version=$3
               block=$(sed -n "\|depName=$dep\$|,/}/p" "$file")
               if grep -q 'sha256 = ' <<< "$block"; then
-                new=$(curl -fsS "https://registry.terraform.io/v1/providers/$dep/$version/download/linux/amd64" | jq -r .shasum)
-                sed -i "\|depName=$dep\$|,/sha256 = \"/{s|sha256 = \"[^\"]*\";|sha256 = \"$new\";|}" "$file"
+                new=
+                while read -r platform; do
+                  shasum=$(curl -fsS "https://registry.terraform.io/v1/providers/$dep/$version/download/''${platform%_*}/''${platform#*_}" | jq -r .shasum)
+                  sed -i "\|depName=$dep\$|,/}/{s|$platform = \"[^\"]*\";|$platform = \"$shasum\";|}" "$file"
+                  new="$new $platform:$shasum"
+                done < <(sed -n 's/^ *\([a-z0-9]*_[a-z0-9]*\) = ".*/\1/p' <<< "$block")
               else
                 expr="let pkgs = import ${pkgs.path} { }; tfx = import ${inputs.tofunix}/lib { inherit pkgs; }; in tfx.fetchProviderSpec { owner = \"''${dep%%/*}\"; repo = \"''${dep#*/}\"; version = \"$version\"; hash = pkgs.lib.fakeHash; }"
                 if output=$(nix-build --no-out-link -E "$expr" 2>&1); then
@@ -356,9 +362,12 @@ in
           };
         }
 
-        (lib.mkIf (system == "x86_64-linux") {
+        {
           packages = lib.mapAttrs (
-            app: module:
+            app: stack:
+            let
+              module = stack.${system};
+            in
             pkgs.writeShellApplication {
               name = app;
               runtimeInputs = [ pkgs.git ];
@@ -397,7 +406,11 @@ in
             (
               stacks
               |> lib.mapAttrsToList (
-                _: module: ''
+                _: stack:
+                let
+                  module = stack.${system};
+                in
+                ''
                   if ! diff -q "${self}/${module.dir}/main.tf.json" "${stackJson module}"; then
                     echo "${module.dir}/main.tf.json is stale — run: nix run .#write-flake" >&2
                     exit 1
@@ -408,7 +421,7 @@ in
             )
             + "touch $out\n"
           );
-        })
+        }
       ];
     };
 }
