@@ -314,6 +314,8 @@ in
               fw13 = {
                 public_key = "VU9KFnxmX/hCVfILJOP/9tQ/fn8tsNybd4J+2D4YWSg=";
                 address = "10.0.90.2";
+                # fw13's copy: modules/fleet/hosts/fw13.nix.
+                preshared_key_file = ../../../secrets/hosts/fw13/wg-home-psk.sops;
               };
             };
           };

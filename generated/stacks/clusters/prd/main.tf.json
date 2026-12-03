@@ -1084,6 +1084,10 @@
       "routeros-ebogdum": {
         "source": "registry.terraform.io/ebogdum/routeros",
         "version": "4.0.1"
+      },
+      "sops": {
+        "source": "carlpett/sops",
+        "version": "1.4.1"
       }
     }
   }
