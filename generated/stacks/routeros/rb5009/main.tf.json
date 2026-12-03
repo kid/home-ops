@@ -3793,7 +3793,7 @@
     "routeros_system_logging_action": [
       {
         "logging_prd": {
-          "name": "syslog-prd",
+          "name": "syslogprd",
           "remote": "10.0.42.3",
           "remote_log_format": "syslog",
           "remote_port": 5514,
