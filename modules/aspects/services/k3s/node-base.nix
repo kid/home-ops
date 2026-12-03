@@ -5,7 +5,7 @@
 {
   den.aspects.k3s.node-base.includes = [
     den.aspects.k3s.cordon-on-shutdown
-    den.aspects.logs
+    den.aspects.system.logs
     den.aspects.k3s.disk-power-mode
   ];
 

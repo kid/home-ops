@@ -44,7 +44,7 @@ in
       profiles.desktop
       disk.btrfs
       impermanence
-      logs
+      system.logs
       base.network
       dev.libvirt
       hardware.razer

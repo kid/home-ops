@@ -29,7 +29,7 @@ let
   ];
 in
 {
-  den.aspects.logs = {
+  den.aspects.system.logs = {
     # DynamicUser state.
     persist.directories = [ "/var/lib/private/opentelemetry-collector" ];
 
@@ -51,7 +51,7 @@ in
           else if lib.length (lib.attrNames receiving) == 1 then
             lib.head (lib.attrValues receiving)
           else
-            throw "den.aspects.logs on ${host.name}: needs exactly one cluster including kubernetes.victoria-metrics-hosts";
+            throw "den.aspects.system.logs on ${host.name}: needs exactly one cluster including kubernetes.victoria-metrics-hosts";
         endpoint =
           if isNode then
             "http://${cluster.networks.services.assignments.vlsingle-hosts}:9428"
