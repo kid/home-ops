@@ -40,14 +40,17 @@
       {
         imports = [
           inputs.impermanence.nixosModules.impermanence
-          # sops-nix decrypts with the host key in an activation script, which
-          # nothing orders after impermanence's bind mount of
-          # /etc/ssh/ssh_host_ed25519_key: read it from /persist directly.
+          # sops-nix decrypts with the host's post-quantum age key
+          # (modules/flake/provision-host-key.nix), not one derived from its
+          # SSH host key, read straight from /persist: no bind mount needed.
           (
             { options, ... }:
             {
               config = lib.optionalAttrs (options ? sops) {
-                sops.age.sshKeyPaths = [ "/persist/etc/ssh/ssh_host_ed25519_key" ];
+                sops.age = {
+                  keyFile = "/persist/var/lib/sops-nix/key.txt";
+                  sshKeyPaths = [ ];
+                };
               };
             }
           )
