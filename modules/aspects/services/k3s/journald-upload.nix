@@ -22,8 +22,14 @@
       lib.mkIf (cluster.includesAspect den.aspects.kubernetes.victoria-metrics && address != null) {
         services.journald.upload = {
           enable = true;
-          # journal-upload appends /upload.
-          settings.Upload.URL = "http://${address}:9428/insert/journald";
+          settings.Upload = {
+            # journal-upload appends /upload.
+            URL = "http://${address}:9428/insert/journald";
+            # VLSingle keeps journald's own field names (_HOSTNAME, ...); the
+            # host's logs also get host.name, as the syslog gateway's
+            # (kubernetes/opentelemetry-collector/syslog.nix) do.
+            Header = "VL-Extra-Fields: host.name=${host.name}";
+          };
         };
 
         # With no saved cursor, journal-upload sends the whole journal in one
