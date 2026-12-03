@@ -203,6 +203,7 @@ nix fmt                            # treefmt
 nix run .#write-flake              # regenerate flake.nix, generated/**, .sops.yaml
 
 colmena apply --on <host>          # deploy a host
+colmena apply-local --sudo         # deploy the host you're on (fw13, vulkan)
 just tofu clusters-prd plan        # plan a tofu stack (also routeros-rb5009, routeros-crs320, cloudflare, github)
 ```
 

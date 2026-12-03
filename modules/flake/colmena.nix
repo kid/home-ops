@@ -1,6 +1,7 @@
 # `colmena apply --on <host> [switch|boot|test|dry-activate|build|push]` in the
 # devshell — ongoing config push to an already-installed host over SSH (host
-# must already exist via nixos-anywhere-install). Hosts opt in via
+# must already exist via nixos-anywhere-install), or `colmena apply-local --sudo`
+# on a node with deployment.allowLocalDeployment. Hosts opt in via
 # fleet.colmena.deployment.<name>; nodes reuse the exact module list of
 # nixosConfigurations.<name>, so colmena builds the same toplevel.
 {

@@ -2,6 +2,7 @@
 # Secure Boot through lanzaboote. It reaches the homelab remotely through the
 # `wg-home` WireGuard profile.
 {
+  config,
   inputs,
   lib,
   den,
@@ -26,6 +27,23 @@ in
       subvolumePrefix = "/";
       persistSubvolume = "persist/system";
     };
+  };
+
+  # Trusted Wi-Fi via a static DHCP lease (NetworkManager keeps DHCP; no
+  # base.network). Off the LAN, deploy with `colmena apply-local --sudo`.
+  den.devices.fw13.interfaces = [
+    {
+      network = "Trusted";
+      hostNum = 21;
+      mac = "40:d1:33:cd:0a:fa";
+      wifi = true;
+    }
+  ];
+
+  # Pushed over SSH on the LAN; `colmena apply-local --sudo` on fw13 itself.
+  fleet.colmena.deployment.fw13 = {
+    targetHost = config.den.devices.fw13.address;
+    allowLocalDeployment = true;
   };
 
   den.aspects.fw13 = {

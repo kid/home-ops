@@ -84,6 +84,7 @@ nix run .#rehash-changed-pins                # refresh hashes next to Renovate-b
 
 # Deploy
 colmena apply --on <host> [switch|boot]      # tags: k3s, k3s-<cluster>, k3s-server|k3s-agent
+colmena apply-local --sudo [switch|boot]     # the host you're on, if it sets allowLocalDeployment (fw13, vulkan)
 just tofu clusters-prd plan                  # a tofu stack, keyed by its dir under generated/stacks/, dashed (also routeros-rb5009, routeros-crs320, cloudflare, github); wraps `secretspec run nix run .#tofu-<key>`
 
 # Local VM
