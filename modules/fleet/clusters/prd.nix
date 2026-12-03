@@ -55,8 +55,9 @@ in
         description = "k3s service overlay network";
         assignments = {
           coredns = "172.42.0.10";
-          # VLSingle's journald endpoint for the k3s nodes' journal uploads.
-          vlsingle-journald = "172.42.0.11";
+          # VLSingle, for the k3s nodes' journals (logs.nix): the hosts
+          # don't resolve cluster DNS.
+          vlsingle-hosts = "172.42.0.12";
         };
       };
       loadBalancer = {
@@ -71,6 +72,9 @@ in
           # The syslog gateway (opentelemetry-collector/syslog.nix): the
           # RouterOS devices and CoreELEC are configured with it.
           syslog = "10.0.42.3";
+          # The other hosts' journals, through an insert-only VMAuth
+          # (victoria-metrics/hosts.nix).
+          logs = "10.0.42.4";
         };
       };
     };
@@ -135,6 +139,7 @@ in
     prometheus-operator-crds
     victoria-metrics
     victoria-metrics-mcp
+    victoria-metrics-hosts
     opentelemetry-collector
     opentelemetry-collector-syslog
     mktxp

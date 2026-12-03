@@ -34,6 +34,7 @@ in
       profiles.desktop
       disk.btrfs
       impermanence
+      system.logs
       shell.atuin.sync
     ];
 
