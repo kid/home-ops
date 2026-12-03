@@ -61,6 +61,9 @@ data:
         - action: insert
           key: k8s.cluster.name
           value: prd
+        - action: insert
+          from_attribute: k8s.node.name
+          key: host.name
       transform/logs:
         error_mode: ignore
         log_statements:

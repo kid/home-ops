@@ -275,6 +275,13 @@ in
                   value = cluster.name;
                   action = "insert";
                 }
+                # The node is the host, as host.name names it for the syslog
+                # senders (syslog.nix).
+                {
+                  key = "host.name";
+                  from_attribute = "k8s.node.name";
+                  action = "insert";
+                }
               ];
               # kopiur's Job pods would otherwise take the Job's name, a new
               # timestamp or UUID every run, as service.name.
