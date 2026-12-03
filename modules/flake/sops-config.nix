@@ -1,8 +1,11 @@
 # Generates .sops.yaml from Nix instead of hand-maintaining it: human
 # recipients sourced from den.users.registry, plus one path-scoped rule per
-# host that has a committed SSH key (modules/flake/provision-host-key.nix)
+# host that has a committed age key (modules/flake/provision-host-key.nix)
 # and one per cluster whose member hosts have committed keys. `.sops.yaml`
 # becomes generated output, like generated/**.
+#
+# Every recipient is a post-quantum age1pq1... key: a file is only as strong
+# as its weakest recipient, and the ciphertext is public.
 #
 # pkgs.formats.yaml renders the attrset straight to YAML — no hand-built
 # templating needed, unlike _render-lib.nix's HCL renderer.
@@ -14,18 +17,18 @@
   ...
 }:
 let
-  # Every registry user's sshKeys, not just kid's — a service account has
-  # none, so this naturally stays human-only without singling out a user
+  # Every registry user's ageRecipients, not just kid's — a service account
+  # has none, so this naturally stays human-only without singling out a user
   # by name.
   humanKeys =
     config.den.users.registry
     |> lib.attrValues
-    |> lib.concatMap (u: u.sshKeys)
+    |> lib.concatMap (u: u.ageRecipients)
     |> lib.unique;
 
   secretsDir = ../../secrets;
-  hostPubKeyPath = host: secretsDir + "/hosts/${host}/ssh_host_ed25519_key.pub";
-  hostAgePubKeyPath = host: secretsDir + "/hosts/${host}/ssh_host_ed25519_key.age-pub";
+  hostAgePubKeyPath = host: secretsDir + "/hosts/${host}/age-key.pub";
+  hostAgePubKey = host: builtins.readFile (hostAgePubKeyPath host) |> lib.removeSuffix "\n";
 
   hostNames =
     config.systems
@@ -34,16 +37,15 @@ let
 
   # A host without a committed key yet (not provisioned via
   # provision-host-key) just doesn't get a rule — no error.
-  provisionedHosts = builtins.filter (host: builtins.pathExists (hostPubKeyPath host)) hostNames;
+  provisionedHosts = builtins.filter (host: builtins.pathExists (hostAgePubKeyPath host)) hostNames;
 
-  # The host's age-pub, not its raw ssh-ed25519 pubkey: sops-nix decrypts with
-  # the X25519 key it derives from the host key, which can't open an
-  # ssh-ed25519 recipient (same as clusterMemberHostKeys below).
+  # sops-nix decrypts with the host's age key (sops.age.keyFile,
+  # modules/aspects/system/impermanence/impermanence.nix).
   hostRule = host: {
     path_regex = "secrets/hosts/${host}/.*";
     key_groups = [
       {
-        age = humanKeys ++ [ (builtins.readFile (hostAgePubKeyPath host) |> lib.removeSuffix "\n") ];
+        age = humanKeys ++ [ (hostAgePubKey host) ];
       }
     ];
   };
@@ -58,11 +60,8 @@ let
   # their own committed key, in provisioned-host key order — sops-nix
   # (modules/aspects/services/k3s/external-secrets.nix) decrypts
   # cluster-scoped secrets (e.g. the 1Password service account token) on
-  # each such host, using that host's own persisted SSH key as its
-  # decryption identity, so this file needs each member host's key as a
-  # recipient. Uses each host's age-pub (provision-host-key.nix), not its
-  # raw ssh-ed25519 pubkey — sops-nix derives a different X25519 key from
-  # that.
+  # each such host with that host's own age key, so this file needs each
+  # member host's key as a recipient.
   clusterMemberHostKeys =
     cluster:
     provisionedHosts
@@ -70,9 +69,8 @@ let
       host:
       allHosts.${host}.hasAspect den.aspects.k3s.node-base
       && allHosts.${host}.settings.k3s.clusterName == cluster
-      && builtins.pathExists (hostAgePubKeyPath host)
     )
-    |> map (host: builtins.readFile (hostAgePubKeyPath host) |> lib.removeSuffix "\n");
+    |> map hostAgePubKey;
 
   clusterRule = cluster: {
     path_regex = "secrets/clusters/${cluster}/.*";

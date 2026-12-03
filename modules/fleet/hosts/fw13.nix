@@ -148,6 +148,9 @@ in
                 endpoint = "vpn.home.kidibox.net:51820";
                 allowed-ips = "10.0.0.0/16;10.99.0.0/16;";
                 persistent-keepalive = "25";
+                # Same PSK as the router's peer (rb5009.nix); 0: stored in the profile.
+                preshared-key = "$WG_HOME_PSK";
+                preshared-key-flags = "0";
               };
               ipv4 = {
                 method = "manual";
@@ -166,8 +169,13 @@ in
             sopsFile = ../../../secrets/hosts/fw13/wg-home-private-key.sops;
             format = "binary";
           };
+          secrets.wg-home-psk = {
+            sopsFile = ../../../secrets/hosts/fw13/wg-home-psk.sops;
+            format = "binary";
+          };
           templates."wg-home.env".content = ''
             WG_HOME_PRIVATE_KEY=${config.sops.placeholder.wg-home-private-key}
+            WG_HOME_PSK=${config.sops.placeholder.wg-home-psk}
           '';
         };
 

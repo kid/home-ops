@@ -28,6 +28,15 @@
     version = "3.9.1";
     hash = "sha256-RwRhybe8XwBqrVsr+kHtTq/OszZe/v4JfmBKSkk7psU=";
   };
+  # Decrypts the repo's sops files a stack needs (the WireGuard PSKs,
+  # modules/aspects/routeros/wireguard.nix), with the user's own age key.
+  sops = {
+    owner = "carlpett";
+    repo = "sops";
+    # renovate: datasource=terraform-provider depName=carlpett/sops
+    version = "1.4.1";
+    hash = "sha256-AlnuMNkmsTTRVI7VVoC8q7y64zx/+K833RtgEFK8A2s=";
+  };
   github = {
     owner = "integrations";
     repo = "github";

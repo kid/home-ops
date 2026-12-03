@@ -3,20 +3,22 @@
 # "apply this to real infrastructure" surface this repo's NixOS/cluster work
 # introduces; does nothing until run by hand.
 #
-# Auto-provisions the host's SSH key if it isn't committed yet (see
-# modules/flake/provision-host-key.nix), then injects it via --extra-files
-# so the host has its real, final identity from first boot. The payload
-# lands at persist/etc/ssh/, not etc/ssh/ — nix-community/impermanence
+# Auto-provisions the host's SSH and age keys if they aren't committed yet
+# (see modules/flake/provision-host-key.nix), then injects them via
+# --extra-files so the host has its real, final identity from first boot.
+# The payload lands under persist/, not etc/ssh/ — nix-community/impermanence
 # (modules/aspects/system/impermanence/collect.nix) bind-mounts
 # /etc/ssh/ssh_host_ed25519_key FROM /persist/etc/ssh/ssh_host_ed25519_key,
 # so that's the real storage location extra-files needs to land on;
 # /etc/ssh/... itself is just the bind-mount target, reset on every boot.
+# sops-nix reads the age key straight from /persist/var/lib/sops-nix/key.txt
+# (modules/aspects/system/impermanence/impermanence.nix).
 #
-# Only the host's own SSH identity is a one-shot install-time concern —
-# everything else the host needs to decrypt (e.g. the 1Password service
-# account token, modules/aspects/services/k3s/external-secrets.nix) is
-# sops-nix's job, declaratively decrypted from committed ciphertext on every
-# activation using this same host key, not injected once here.
+# Only the host's own keys are a one-shot install-time concern — everything
+# else the host needs to decrypt (e.g. the 1Password service account token,
+# modules/aspects/services/k3s/external-secrets.nix) is sops-nix's job,
+# declaratively decrypted from committed ciphertext on every activation
+# using that age key, not injected once here.
 {
   inputs,
   ...
@@ -60,23 +62,24 @@
           host=''${1:?usage: nixos-anywhere-install <host> <ssh-target, e.g. root@10.0.40.40> [--dry-run]}
           target=''${2:?usage: nixos-anywhere-install <host> <ssh-target, e.g. root@10.0.40.40> [--dry-run]}
 
-          sops_file="secrets/hosts/$host/ssh_host_ed25519_key.sops"
-          pub_file="secrets/hosts/$host/ssh_host_ed25519_key.pub"
+          host_dir="secrets/hosts/$host"
 
-          if [[ ! -f "$sops_file" ]]; then
-            echo "==> No committed SSH host key for $host, provisioning one..."
+          if [[ ! -f "$host_dir/ssh_host_ed25519_key.sops" || ! -f "$host_dir/age-key.sops" ]]; then
+            echo "==> Missing committed keys for $host, provisioning them..."
             provision-host-key "$host"
           fi
 
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
 
-          echo "==> Decrypting SSH host key for $host..."
-          install -d -m755 "$tmp/persist/etc/ssh"
-          sops --decrypt --input-type binary --output-type binary "$sops_file" > "$tmp/persist/etc/ssh/ssh_host_ed25519_key"
+          echo "==> Decrypting SSH host key and age key for $host..."
+          install -d -m755 "$tmp/persist/etc/ssh" "$tmp/persist/var/lib/sops-nix"
+          sops --decrypt --input-type binary --output-type binary "$host_dir/ssh_host_ed25519_key.sops" > "$tmp/persist/etc/ssh/ssh_host_ed25519_key"
           chmod 600 "$tmp/persist/etc/ssh/ssh_host_ed25519_key"
-          cp "$pub_file" "$tmp/persist/etc/ssh/ssh_host_ed25519_key.pub"
+          cp "$host_dir/ssh_host_ed25519_key.pub" "$tmp/persist/etc/ssh/ssh_host_ed25519_key.pub"
           chmod 644 "$tmp/persist/etc/ssh/ssh_host_ed25519_key.pub"
+          sops --decrypt --input-type binary --output-type binary "$host_dir/age-key.sops" > "$tmp/persist/var/lib/sops-nix/key.txt"
+          chmod 600 "$tmp/persist/var/lib/sops-nix/key.txt"
 
           nixos_anywhere_args=(--flake ".#$host" "$target" --extra-files "$tmp")
 

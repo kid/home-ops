@@ -42,6 +42,14 @@ let
               description = "SSH public keys for this user";
             };
 
+            # sops recipients (modules/flake/sops-config.nix); SSH keys can't be
+            # post-quantum, so they aren't.
+            ageRecipients = lib.mkOption {
+              type = lib.types.listOf (lib.types.strMatching "age1pq1[a-z0-9]+");
+              default = [ ];
+              description = "Post-quantum age recipients (age1pq1...) that can decrypt this repo's sops files";
+            };
+
             hashedPassword = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = "!";

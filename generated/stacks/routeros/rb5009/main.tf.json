@@ -40,6 +40,14 @@
           }
         }
       }
+    ],
+    "sops_file": [
+      {
+        "wireguard_fw13_psk": {
+          "input_type": "raw",
+          "source_file": "${path.cwd}/../../../../secrets/hosts/fw13/wg-home-psk.sops"
+        }
+      }
     ]
   },
   "import": [
@@ -548,6 +556,7 @@
           "comment": "fw13",
           "interface": "${routeros_interface_wireguard.wireguard.name}",
           "is_responder": true,
+          "preshared_key": "${trimspace(data.sops_file.wireguard_fw13_psk.raw)}",
           "public_key": "VU9KFnxmX/hCVfILJOP/9tQ/fn8tsNybd4J+2D4YWSg="
         }
       }
@@ -4303,6 +4312,10 @@
       "routeros": {
         "source": "terraform-routeros/routeros",
         "version": "1.99.1"
+      },
+      "sops": {
+        "source": "carlpett/sops",
+        "version": "1.4.1"
       }
     }
   },

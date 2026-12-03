@@ -160,6 +160,10 @@
       "routeros": {
         "source": "terraform-routeros/routeros",
         "version": "1.99.1"
+      },
+      "sops": {
+        "source": "carlpett/sops",
+        "version": "1.4.1"
       }
     }
   }
