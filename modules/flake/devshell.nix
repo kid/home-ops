@@ -1,5 +1,5 @@
 # devShell, carried over from the pre-dendritic flake.nix. treefmt config
-# lives in modules/flake/formatter.nix, git hooks in modules/flake/git-hooks.nix.
+# lives in modules/flake/formatter.nix.
 _: {
   perSystem =
     {
@@ -56,10 +56,7 @@ _: {
             inputs'.colmena.packages.colmena
           ];
 
-        inputsFrom = [
-          config.treefmt.build.devShell
-          config.pre-commit.devShell
-        ];
+        inputsFrom = [ config.treefmt.build.devShell ];
       };
     };
 }
