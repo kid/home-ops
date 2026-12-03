@@ -30,6 +30,44 @@ let
     # Zero the scores of custom formats it doesn't manage.
     reset_unmatched_scores.enabled = true;
   };
+  # A second profile, assigned by hand to the English-original titles that
+  # should also carry a French dub: TRaSH's MULTi.VO (original + French,
+  # falling back to original only, never French only). Plex's account
+  # language keeps English the selected track.
+  # Prefer the France dub, the guide's way: VFF and VF2 (VFF + VFQ) at 101,
+  # VFQ at -101; anything further invites download loops.
+  preferVff =
+    profileId:
+    {
+      vff,
+      vf2,
+      vfq,
+    }:
+    [
+      {
+        trash_ids = [
+          vff
+          vf2
+        ];
+        assign_scores_to = [
+          {
+            trash_id = profileId;
+            score = 101;
+          }
+        ];
+      }
+      {
+        trash_ids = [ vfq ];
+        assign_scores_to = [
+          {
+            trash_id = profileId;
+            score = -101;
+          }
+        ];
+      }
+    ];
+  radarrFrench = "1fef28c8c919f31cd86283b1baf527d4"; # [French MULTi.VO] UHD Remux (2160p)
+  sonarrFrench = "6fa7364373e8f06206871d9c20a4fb3e"; # [French MULTi.VO] UHD Bluray + WEB (2160p)
   # TRaSH's Plex naming. Only new imports follow it: existing files and
   # folders keep their names until renamed in the app.
   sonarrNaming = {
@@ -55,8 +93,16 @@ let
           standard = "plex-tmdb";
         };
       };
-      # Remux 2160p (Combined)
-      quality_profiles = [ (profile "d1d310673359205736b4b84acd5ea8c8") ];
+      quality_profiles = [
+        # Remux 2160p (Combined)
+        (profile "d1d310673359205736b4b84acd5ea8c8")
+        (profile radarrFrench)
+      ];
+      custom_formats = preferVff radarrFrench {
+        vff = "404c08fd0bd67f39b4d8e5709319094e";
+        vf2 = "29b5f7b1a5f20f64228786c3ab1bdc7d";
+        vfq = "b6ace47331a1d3b77942fc18156f6df6";
+      };
       # Audio Formats (Atmos first), HDR and Unwanted Formats (BR-DISK) are
       # on by default.
       custom_format_groups.add = [
@@ -82,8 +128,59 @@ let
       sonarr = instance "sonarr" 8989 // {
         quality_definition.type = "series";
         media_naming = sonarrNaming;
-        # Remux 2160p (Combined)
-        quality_profiles = [ (profile "911df0e05a395c19d8b3efc76a7467c1") ];
+        quality_profiles = [
+          # Remux 2160p (Combined)
+          (profile "911df0e05a395c19d8b3efc76a7467c1")
+          # The guide has no French remux profile for Sonarr: this is its
+          # Bluray + WEB one with Remux-2160p on top, as Radarr's French UHD
+          # Remux profile does. French Blu-ray editions carry both dubs.
+          (
+            profile sonarrFrench
+            // {
+              upgrade = {
+                allowed = true;
+                until_quality = "Bluray-2160p Remux";
+              };
+              qualities = [
+                { name = "Bluray-2160p Remux"; }
+                {
+                  name = "Bluray|WEB 2160p";
+                  qualities = [
+                    "Bluray-2160p"
+                    "WEBRip-2160p"
+                    "WEBDL-2160p"
+                  ];
+                }
+                {
+                  name = "Bluray|WEB 1080p";
+                  qualities = [
+                    "Bluray-1080p"
+                    "WEBRip-1080p"
+                    "WEBDL-1080p"
+                  ];
+                }
+              ];
+            }
+          )
+        ];
+        custom_formats =
+          preferVff sonarrFrench {
+            vff = "2c29a39a4fdfd6d258799bc4c09731b9";
+            vf2 = "34789ec3caa819f087e23bbf9999daf7";
+            vfq = "7a7f4e4f58bd1058440236d033a90b67";
+          }
+          ++ [
+            {
+              # Rank the remuxes, at the guide's scores: FR Remux Tier 01,
+              # Remux Tier 01, Remux Tier 02.
+              trash_ids = [
+                "b8e91cc8fb2bd96468fab74730c30d18"
+                "9965a052eb87b0d10313b1cea89eb451"
+                "8a1d0c3d7497e741736761a1da866a2e"
+              ];
+              assign_scores_to = [ { trash_id = sonarrFrench; } ];
+            }
+          ];
         custom_format_groups.add = [
           # [Audio] Audio Formats: not a default for Sonarr.
           { trash_id = "e9a1944a254e6f8a9da63083f7ae15cb"; }

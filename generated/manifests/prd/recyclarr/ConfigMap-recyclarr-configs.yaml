@@ -16,6 +16,18 @@ data:
             trash_id: 9337080378236ce4c0b183e35790d2a7
           - select_all: true
             trash_id: f4f1474b963b24cf983455743aa9906c
+        custom_formats:
+        - assign_scores_to:
+          - score: 101
+            trash_id: 1fef28c8c919f31cd86283b1baf527d4
+          trash_ids:
+          - 404c08fd0bd67f39b4d8e5709319094e
+          - 29b5f7b1a5f20f64228786c3ab1bdc7d
+        - assign_scores_to:
+          - score: -101
+            trash_id: 1fef28c8c919f31cd86283b1baf527d4
+          trash_ids:
+          - b6ace47331a1d3b77942fc18156f6df6
         delete_old_custom_formats: true
         media_management:
           propers_and_repacks: do_not_prefer
@@ -30,6 +42,9 @@ data:
         - reset_unmatched_scores:
             enabled: true
           trash_id: d1d310673359205736b4b84acd5ea8c8
+        - reset_unmatched_scores:
+            enabled: true
+          trash_id: 1fef28c8c919f31cd86283b1baf527d4
     sonarr:
       animarr:
         api_key: !env_var ANIMARR_API_KEY
@@ -62,6 +77,24 @@ data:
           - select:
             - ef4963043b0987f8485bc9106f16db38
             trash_id: f4a0410a1df109a66d6e47dcadcce014
+        custom_formats:
+        - assign_scores_to:
+          - score: 101
+            trash_id: 6fa7364373e8f06206871d9c20a4fb3e
+          trash_ids:
+          - 2c29a39a4fdfd6d258799bc4c09731b9
+          - 34789ec3caa819f087e23bbf9999daf7
+        - assign_scores_to:
+          - score: -101
+            trash_id: 6fa7364373e8f06206871d9c20a4fb3e
+          trash_ids:
+          - 7a7f4e4f58bd1058440236d033a90b67
+        - assign_scores_to:
+          - trash_id: 6fa7364373e8f06206871d9c20a4fb3e
+          trash_ids:
+          - b8e91cc8fb2bd96468fab74730c30d18
+          - 9965a052eb87b0d10313b1cea89eb451
+          - 8a1d0c3d7497e741736761a1da866a2e
         delete_old_custom_formats: true
         media_management:
           propers_and_repacks: do_not_prefer
@@ -79,6 +112,24 @@ data:
         - reset_unmatched_scores:
             enabled: true
           trash_id: 911df0e05a395c19d8b3efc76a7467c1
+        - qualities:
+          - name: Bluray-2160p Remux
+          - name: Bluray|WEB 2160p
+            qualities:
+            - Bluray-2160p
+            - WEBRip-2160p
+            - WEBDL-2160p
+          - name: Bluray|WEB 1080p
+            qualities:
+            - Bluray-1080p
+            - WEBRip-1080p
+            - WEBDL-1080p
+          reset_unmatched_scores:
+            enabled: true
+          trash_id: 6fa7364373e8f06206871d9c20a4fb3e
+          upgrade:
+            allowed: true
+            until_quality: Bluray-2160p Remux
 kind: ConfigMap
 metadata:
   labels:
