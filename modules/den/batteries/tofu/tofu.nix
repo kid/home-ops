@@ -390,8 +390,12 @@ in
                 }
                 # Init (under a second: the providers come from the Nix store)
                 # before every other command, so a fresh checkout or a provider
-                # bump never needs a manual one; -upgrade moves the untracked
-                # lock file to bumped pins. Its output only shows if it fails.
+                # bump never needs a manual one. Its output only shows if it fails.
+                # The untracked lock file goes first: tofunix links it into its
+                # temporary copy, and tofu replaces that link rather than writing
+                # through it, so an existing lock never picks up a new or bumped
+                # provider. tofunix copies the fresh one back.
+                rm -f .terraform.lock.hcl
                 if [ "''${1:-}" != init ]; then
                   if ! log=$("$tofu" init -input=false -upgrade 2>&1); then
                     echo "$log" >&2
