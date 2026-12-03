@@ -131,14 +131,56 @@ let
         quality_profiles = [
           # Remux 2160p (Combined)
           (profile "911df0e05a395c19d8b3efc76a7467c1")
-          # No French remux profile for Sonarr in the guide.
-          (profile sonarrFrench)
+          # The guide has no French remux profile for Sonarr: this is its
+          # Bluray + WEB one with Remux-2160p on top, as Radarr's French UHD
+          # Remux profile does. French Blu-ray editions carry both dubs.
+          (
+            profile sonarrFrench
+            // {
+              upgrade = {
+                allowed = true;
+                until_quality = "Bluray-2160p Remux";
+              };
+              qualities = [
+                { name = "Bluray-2160p Remux"; }
+                {
+                  name = "Bluray|WEB 2160p";
+                  qualities = [
+                    "Bluray-2160p"
+                    "WEBRip-2160p"
+                    "WEBDL-2160p"
+                  ];
+                }
+                {
+                  name = "Bluray|WEB 1080p";
+                  qualities = [
+                    "Bluray-1080p"
+                    "WEBRip-1080p"
+                    "WEBDL-1080p"
+                  ];
+                }
+              ];
+            }
+          )
         ];
-        custom_formats = preferVff sonarrFrench {
-          vff = "2c29a39a4fdfd6d258799bc4c09731b9";
-          vf2 = "34789ec3caa819f087e23bbf9999daf7";
-          vfq = "7a7f4e4f58bd1058440236d033a90b67";
-        };
+        custom_formats =
+          preferVff sonarrFrench {
+            vff = "2c29a39a4fdfd6d258799bc4c09731b9";
+            vf2 = "34789ec3caa819f087e23bbf9999daf7";
+            vfq = "7a7f4e4f58bd1058440236d033a90b67";
+          }
+          ++ [
+            {
+              # Rank the remuxes, at the guide's scores: FR Remux Tier 01,
+              # Remux Tier 01, Remux Tier 02.
+              trash_ids = [
+                "b8e91cc8fb2bd96468fab74730c30d18"
+                "9965a052eb87b0d10313b1cea89eb451"
+                "8a1d0c3d7497e741736761a1da866a2e"
+              ];
+              assign_scores_to = [ { trash_id = sonarrFrench; } ];
+            }
+          ];
         custom_format_groups.add = [
           # [Audio] Audio Formats: not a default for Sonarr.
           { trash_id = "e9a1944a254e6f8a9da63083f7ae15cb"; }
