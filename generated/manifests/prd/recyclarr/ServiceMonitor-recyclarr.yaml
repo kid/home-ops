@@ -1,0 +1,16 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    app.kubernetes.io/instance: recyclarr
+    app.kubernetes.io/name: recyclarr
+  name: recyclarr
+  namespace: media
+spec:
+  endpoints:
+    - path: /metrics
+      port: management
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: recyclarr
+      app.kubernetes.io/name: recyclarr

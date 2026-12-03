@@ -146,6 +146,19 @@
       sourceUrl: "https://github.com/pando85/kaniop",
     },
     {
+      // The chart's version is Recyclarr's, and its templates follow the
+      // server's; the image is pinned by digest next to it.
+      matchDatasources: ["docker"],
+      matchDepNames: [
+        "ghcr.io/recyclarr/recyclarr",
+        "ghcr.io/recyclarr/charts/recyclarr",
+      ],
+      groupName: "recyclarr",
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+    },
+    {
       // Moves every input not pinned by rev (nixpkgs, the other flake
       // inputs, transitive ones) together in the weekly lockFileMaintenance
       // PR. Manifests must not change with it, the Renovate image's tag

@@ -62,6 +62,8 @@ let
     ])
     ++ [
       ''delete_key(log.attributes, "@mt")''
+      # Recyclarr's JSON, beside its rendered message.
+      ''delete_key(log.attributes, "message_template") where log.cache["json"] == true''
 
       # klog text (kube-state-metrics, …).
       ''merge_maps(log.cache, ExtractPatterns(log.body, "^(?P<klog_sev>[IWEF])\\d{4} [0-9:.]+ +\\d+ (?P<klog_file>[^ \\]]+):(?P<klog_line>\\d+)\\] (?P<klog_msg>[\\s\\S]*)$"), "upsert") where log.cache["json"] == nil and IsString(log.body)''
@@ -72,11 +74,6 @@ let
       ''set(log.cache["lvl"], "warn") where log.cache["klog_sev"] == "W"''
       ''set(log.cache["lvl"], "error") where log.cache["klog_sev"] == "E"''
       ''set(log.cache["lvl"], "fatal") where log.cache["klog_sev"] == "F"''
-
-      # Recyclarr's "[INF] <instance>: <message>" (Serilog's short levels):
-      # v8 has no JSON output.
-      ''merge_maps(log.cache, ExtractPatterns(log.body, "^\\[(?P<serilog_sev>VRB|DBG|INF|WRN|ERR|FTL)\\] (?P<serilog_msg>[\\s\\S]*)$"), "upsert") where resource.attributes["k8s.container.name"] == "recyclarr" and IsString(log.body)''
-      ''set(log.body, log.cache["serilog_msg"]) where log.cache["serilog_msg"] != nil''
 
       # Rust tracing's default text format, for apps with no JSON output
       # (atuin-server): "<ts> <LEVEL> [span{k=v ...}:...] <target>: <message> k=v ...".
@@ -90,19 +87,6 @@ let
       ''merge_maps(log.attributes, ParseKeyValue(log.cache["tr_kv"], "=", " "), "upsert") where log.cache["tr_kv"] != nil and log.cache["tr_kv"] != ""''
       ''set(log.body, log.cache["tr_rest"]) where log.cache["tr_rest"] != nil''
       ''set(log.body, log.cache["tr_msg"]) where log.cache["tr_msg"] != nil and log.cache["tr_msg"] != ""''
-    ]
-    ++
-      lib.mapAttrsToList
-        (sev: lvl: ''set(log.cache["lvl"], "${lvl}") where log.cache["serilog_sev"] == "${sev}"'')
-        {
-          VRB = "trace";
-          DBG = "debug";
-          INF = "info";
-          WRN = "warn";
-          ERR = "error";
-          FTL = "fatal";
-        }
-    ++ [
 
       # Level → cache["lvl"], lower case. klog JSON has none: derived from v/err.
       ''set(log.cache["lvl"], ToLowerCase(log.attributes["level"])) where log.cache["lvl"] == nil and IsString(log.attributes["level"])''

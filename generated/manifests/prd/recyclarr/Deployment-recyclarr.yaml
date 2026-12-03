@@ -1,0 +1,134 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: recyclarr
+    app.kubernetes.io/name: recyclarr
+  name: recyclarr
+  namespace: media
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: recyclarr
+      app.kubernetes.io/name: recyclarr
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        checksum/config: 9407f688768876e9061c05c3c5288542c64a7943ac712111814cb1a15654b483
+        checksum/secret: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+      labels:
+        app.kubernetes.io/instance: recyclarr
+        app.kubernetes.io/name: recyclarr
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: RECYCLARR_API_KEY
+              value: ""
+            - name: RECYCLARR_API_KEY_FILE
+              value: /secrets/api-key
+            - name: RECYCLARR_DATA_DIR
+              value: /data
+            - name: RECYCLARR_STATE_DIR
+              value: /state
+            - name: ANIMARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: animarr-api-key
+            - name: RADARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: radarr-api-key
+            - name: SONARR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: sonarr-api-key
+          image: ghcr.io/recyclarr/recyclarr:9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: management
+          name: recyclarr
+          ports:
+            - containerPort: 7982
+              name: http
+              protocol: TCP
+            - containerPort: 7983
+              name: management
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: management
+            periodSeconds: 5
+          resources:
+            limits:
+              memory: 512Mi
+            requests:
+              cpu: 50m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 150
+            httpGet:
+              path: /livez
+              port: management
+            periodSeconds: 2
+          volumeMounts:
+            - mountPath: /secrets
+              name: api-key
+              readOnly: true
+            - mountPath: /data
+              name: data
+            - mountPath: /state
+              name: state
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /config/configs
+              name: configs
+              readOnly: true
+            - mountPath: /config/settings.yml
+              name: settings
+              readOnly: true
+              subPath: settings.yml
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: recyclarr
+      volumes:
+        - name: api-key
+          secret:
+            items:
+              - key: api-key
+                path: api-key
+            secretName: recyclarr-api-key
+        - emptyDir: {}
+          name: data
+        - name: state
+          persistentVolumeClaim:
+            claimName: recyclarr
+        - emptyDir: {}
+          name: tmp
+        - configMap:
+            name: recyclarr-configs
+          name: configs
+        - configMap:
+            name: recyclarr-settings
+          name: settings

@@ -589,6 +589,25 @@
         }
       },
       {
+        "generated_recyclarr-api-key": {
+          "category": "secure_note",
+          "section": [
+            {
+              "field": [
+                {
+                  "label": "api-key",
+                  "type": "CONCEALED",
+                  "value": "${random_password.generated_recyclarr-api-key.result}"
+                }
+              ],
+              "label": "credentials"
+            }
+          ],
+          "title": "recyclarr-api-key",
+          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
+        }
+      },
+      {
         "generated_sabnzbd-api-key": {
           "category": "secure_note",
           "section": [
@@ -862,6 +881,28 @@
       },
       {
         "generated_radarr-api-key": {
+          "length": 32,
+          "lifecycle": {
+            "ignore_changes": [
+              "length",
+              "upper",
+              "lower",
+              "numeric",
+              "special",
+              "min_upper",
+              "min_lower",
+              "min_numeric",
+              "min_special",
+              "override_special"
+            ]
+          },
+          "min_numeric": 10,
+          "special": false,
+          "upper": false
+        }
+      },
+      {
+        "generated_recyclarr-api-key": {
           "length": 32,
           "lifecycle": {
             "ignore_changes": [

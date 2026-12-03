@@ -1,15 +1,15 @@
 # Recyclarr: syncs the TRaSH Guides' quality profiles, custom formats and
 # quality sizes into Radarr, Sonarr and animarr every night. It adopts
 # custom formats that already exist by name; profiles it creates under the
-# guide's names, and tracks both by id in its state after that.
+# guide's names, and tracks both by id in its state after that. Since v9 a
+# server on its own schedule, from the official chart; run a sync by hand
+# with `kubectl -n media exec deploy/recyclarr -- recyclarr sync`.
 { lib, ... }:
 let
   name = "recyclarr";
   labels."app.kubernetes.io/name" = name;
-  # The image's own user, which owns /config.
-  uid = 1000;
   # renovate: datasource=docker depName=ghcr.io/recyclarr/recyclarr
-  tag = "8.8.1@sha256:3e9c41b9ec29bbf65fe846864058730d321a21f7695d8c0d9437b73e34d50ad9";
+  tag = "9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7";
 
   # Each instance's API key, from the <instance>-api-key Secret.
   apiKeyEnv = instance: "${lib.toUpper instance}_API_KEY";
@@ -110,25 +110,93 @@ let
   instances = recyclarrConfig.radarr // recyclarrConfig.sonarr |> lib.attrNames;
 in
 {
+  # The server's own API key, which the CLI in the pod sends it. The media
+  # apps' format: the server wants at least 32 characters.
+  den.aspects.kubernetes.media.recyclarr.generated-secrets =
+    { cluster, ... }:
+    [ (cluster.methods.mkMediaApiKey name) ];
+
   den.aspects.kubernetes.media.recyclarr.k8s-manifests =
-    { cluster, pkgs, ... }:
+    {
+      charts,
+      cluster,
+      config,
+      pkgs,
+      ...
+    }:
+    let
+      apiKey = cluster.methods.mkMediaApiKey name;
+      yaml = pkgs.formats.yaml { };
+    in
     {
       applications.recyclarr = {
         namespace = "media";
-        # The apps create the <instance>-api-key Secrets it reads.
-        flux.dependsOn = instances;
+        # The apps create the <instance>-api-key Secrets it reads; the
+        # onepassword store, for its own.
+        flux.dependsOn = instances ++ [ "external-secrets-config" ];
+
+        helm.releases.recyclarr = {
+          chart = charts.recyclarr.recyclarr;
+          # The chart's connection test is a Helm test hook, which it can't
+          # disable.
+          extraOpts = [ "--skip-tests" ];
+          # The chart leaves the ServiceMonitor's namespace unset.
+          transformer =
+            manifests:
+            config.nixidy.defaults.helm.transformer manifests
+            |> map (
+              m: if m.kind == "ServiceMonitor" then lib.recursiveUpdate m { metadata.namespace = "media"; } else m
+            );
+          values = {
+            image.tag = tag;
+            apiKey = {
+              existingSecret = apiKey.item;
+              existingSecretKey = apiKey.field;
+            };
+            configs.files."recyclarr.yml" =
+              yaml.generate "recyclarr.yml" recyclarrConfig
+              |> builtins.readFile
+              |> lib.replaceStrings (map (i: "api_key: ${apiKeyEnv i}") instances) (
+                map (i: "api_key: !env_var ${apiKeyEnv i}") instances
+              );
+            settings.content =
+              yaml.generate "settings.yml" {
+                server = {
+                  # UTC: the image has no TZ.
+                  schedule.cron = "0 5 * * *";
+                  # The console's JSON is collected; data is an emptyDir.
+                  logging.files = false;
+                };
+              }
+              |> builtins.readFile;
+            env =
+              instances
+              |> map (i: {
+                name = apiKeyEnv i;
+                valueFrom.secretKeyRef = {
+                  name = "${i}-api-key";
+                  key = "api-key";
+                };
+              });
+            # The v8 CronJob's volume: the server moves its state/ up to the
+            # root on first start, and warns about the files it leaves.
+            persistence.state.existingClaim = name;
+            serviceMonitor.enabled = true;
+            resources = {
+              requests = {
+                cpu = "50m";
+                memory = "256Mi";
+              };
+              limits.memory = "512Mi";
+            };
+          };
+        };
 
         resources = {
-          configMaps.${name}.data."recyclarr.yml" =
-            (pkgs.formats.yaml { }).generate "recyclarr.yml" recyclarrConfig
-            |> builtins.readFile
-            |> lib.replaceStrings (map (i: "api_key: ${apiKeyEnv i}") instances) (
-              map (i: "api_key: !env_var ${apiKeyEnv i}") instances
-            );
+          externalSecrets.${apiKey.item}.spec = cluster.methods.mkGeneratedSecret apiKey;
 
           # Its state (what it synced, by id), which delete_old_custom_formats
-          # needs, and the guides' clone. Pending, and its Kustomization
-          # unready, until the first Job binds it.
+          # needs.
           persistentVolumeClaims.${name}.spec = {
             storageClassName = cluster.storage.replicatedClass;
             accessModes = [ "ReadWriteOncePod" ];
@@ -138,79 +206,16 @@ in
           ciliumNetworkPolicies.${name} =
             with cluster.methods.netpol;
             mkPolicy labels {
+              ingress = [ (scrapeIngress [ 7983 ]) ];
               egress = [
                 (toPods { } [
                   7878
                   8989
                 ])
-                # The TRaSH Guides and config templates repositories.
+                # The TRaSH Guides repository.
                 (fqdnEgress [ "github.com" ] [ 443 ])
               ];
             };
-
-          cronJobs.${name}.spec = {
-            schedule = "0 5 * * *";
-            concurrencyPolicy = "Forbid";
-            jobTemplate.spec = {
-              # A failed sync waits for the next night, and KubeJobFailed.
-              backoffLimit = 0;
-              template = {
-                metadata = { inherit labels; };
-                spec = {
-                  restartPolicy = "Never";
-                  automountServiceAccountToken = false;
-                  securityContext = {
-                    runAsNonRoot = true;
-                    runAsUser = uid;
-                    runAsGroup = uid;
-                    fsGroup = uid;
-                    fsGroupChangePolicy = "OnRootMismatch";
-                    seccompProfile.type = "RuntimeDefault";
-                  };
-                  containers.${name} = {
-                    image = "ghcr.io/recyclarr/recyclarr:${tag}";
-                    # The entrypoint runs the CLI when given arguments.
-                    args = [ "sync" ];
-                    env =
-                      instances
-                      |> map (
-                        i:
-                        lib.nameValuePair (apiKeyEnv i) {
-                          valueFrom.secretKeyRef = {
-                            name = "${i}-api-key";
-                            key = "api-key";
-                          };
-                        }
-                      )
-                      |> lib.listToAttrs;
-                    securityContext = {
-                      allowPrivilegeEscalation = false;
-                      readOnlyRootFilesystem = true;
-                      capabilities.drop = [ "ALL" ];
-                    };
-                    resources = {
-                      requests = {
-                        cpu = "50m";
-                        memory = "128Mi";
-                      };
-                      limits.memory = "512Mi";
-                    };
-                    volumeMounts = {
-                      "/config".name = "config";
-                      # Recyclarr reads every configs/*.yml.
-                      "/config/configs".name = "configs";
-                      "/tmp".name = "tmp";
-                    };
-                  };
-                  volumes = {
-                    config.persistentVolumeClaim.claimName = name;
-                    configs.configMap.name = name;
-                    tmp.emptyDir = { };
-                  };
-                };
-              };
-            };
-          };
         };
       };
     };

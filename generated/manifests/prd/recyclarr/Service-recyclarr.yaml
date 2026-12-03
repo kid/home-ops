@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/instance: recyclarr
+    app.kubernetes.io/name: recyclarr
+  name: recyclarr
+  namespace: media
+spec:
+  ports:
+    - name: http
+      port: 7982
+      protocol: TCP
+      targetPort: http
+    - name: management
+      port: 7983
+      protocol: TCP
+      targetPort: management
+  selector:
+    app.kubernetes.io/instance: recyclarr
+    app.kubernetes.io/name: recyclarr
+  type: ClusterIP

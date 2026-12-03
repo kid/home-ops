@@ -145,6 +145,7 @@ k_external_secrets_config --> k_radarr
 k_animarr --> k_recyclarr
 k_radarr --> k_recyclarr
 k_sonarr --> k_recyclarr
+k_external_secrets_config --> k_recyclarr
 k_kaniop --> k_renovate
 k_external_secrets_config --> k_renovate
 k_kaniop --> k_sabnzbd
