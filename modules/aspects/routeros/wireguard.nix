@@ -6,6 +6,9 @@
 # Every peer has a preshared key: WireGuard's handshake is X25519 alone, and
 # the PSK mixed into it is what keeps recorded traffic safe from a quantum
 # computer. It lives in a sops file (`wg genpsk`), decrypted at plan time.
+# Its path is repo-relative: `just tofu` starts tofu in the stack's directory,
+# generated/stacks/routeros/<device>, which is path.cwd (tofunix's -chdir into
+# a temporary copy doesn't change it).
 { lib, ... }:
 {
   den.aspects.routeros.wireguard.tofu =
@@ -31,10 +34,10 @@
         list = inputs.interface_list;
       };
 
-      data.sops_external = lib.mapAttrs' (
+      data.sops_file = lib.mapAttrs' (
         name: peer:
         lib.nameValuePair "wireguard_${name}_psk" {
-          source = builtins.readFile peer.preshared_key_file;
+          source_file = "\${path.cwd}/../../../../${peer.preshared_key_file}";
           input_type = "raw";
         }
       ) inputs.peers;
@@ -44,7 +47,7 @@
         lib.nameValuePair "wireguard_${name}" {
           inherit interface;
           inherit (peer) public_key;
-          preshared_key = "\${trimspace(data.sops_external.wireguard_${name}_psk.raw)}";
+          preshared_key = "\${trimspace(data.sops_file.wireguard_${name}_psk.raw)}";
           allowed_address = [ "${peer.address}/32" ];
           comment = name;
           is_responder = true;
