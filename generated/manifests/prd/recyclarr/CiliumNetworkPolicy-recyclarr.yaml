@@ -22,3 +22,12 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: recyclarr
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmagent
+            k8s:io.kubernetes.pod.namespace: monitoring
+      toPorts:
+        - ports:
+            - port: "7983"
+              protocol: TCP

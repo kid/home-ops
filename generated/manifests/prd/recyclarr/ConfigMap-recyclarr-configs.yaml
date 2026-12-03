@@ -81,5 +81,8 @@ data:
           trash_id: 911df0e05a395c19d8b3efc76a7467c1
 kind: ConfigMap
 metadata:
-  name: recyclarr
+  labels:
+    app.kubernetes.io/instance: recyclarr
+    app.kubernetes.io/name: recyclarr
+  name: recyclarr-configs
   namespace: media
