@@ -60,6 +60,8 @@ in
 
     nixos.imports = [
       ./_configuration.nix
+      # Decrypts with secrets/hosts/vulkan/age-key (impermanence sets keyFile).
+      inputs.sops-nix.nixosModules.sops
     ]
     ++ (with inputs.nixos-hardware.nixosModules; [
       common-pc
