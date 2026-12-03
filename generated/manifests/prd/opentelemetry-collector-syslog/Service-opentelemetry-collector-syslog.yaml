@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    lbipam.cilium.io/ips: 10.0.42.3
+  labels:
+    app.kubernetes.io/component: standalone-collector
+    app.kubernetes.io/instance: opentelemetry-collector-syslog
+    app.kubernetes.io/name: opentelemetry-collector
+    app.kubernetes.io/part-of: opentelemetry-collector
+    component: standalone-collector
+  name: opentelemetry-collector-syslog
+  namespace: monitoring
+spec:
+  externalTrafficPolicy: Local
+  internalTrafficPolicy: Cluster
+  ports:
+    - name: syslog-routeros
+      port: 5514
+      protocol: UDP
+      targetPort: 5514
+    - name: syslog-tcp
+      port: 514
+      protocol: TCP
+      targetPort: 5515
+    - name: syslog-udp
+      port: 514
+      protocol: UDP
+      targetPort: 5515
+  selector:
+    app.kubernetes.io/instance: opentelemetry-collector-syslog
+    app.kubernetes.io/name: opentelemetry-collector
+    component: standalone-collector
+  type: LoadBalancer

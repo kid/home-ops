@@ -68,6 +68,9 @@ in
         assignments = {
           kube-api = "10.0.42.1";
           apps-gateway = "10.0.42.2";
+          # The syslog gateway (opentelemetry-collector/syslog.nix): the
+          # RouterOS devices and CoreELEC are configured with it.
+          syslog = "10.0.42.3";
         };
       };
     };
@@ -133,6 +136,7 @@ in
     victoria-metrics
     victoria-metrics-mcp
     opentelemetry-collector
+    opentelemetry-collector-syslog
     mktxp
     grafana-operator
     grafana-oidc

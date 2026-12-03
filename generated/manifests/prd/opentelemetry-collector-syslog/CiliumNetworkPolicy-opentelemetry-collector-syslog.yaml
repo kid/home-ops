@@ -1,0 +1,25 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: opentelemetry-collector-syslog
+  namespace: monitoring
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: opentelemetry-collector-syslog
+  ingress:
+    - fromCIDR:
+        - 10.99.0.2/32
+        - 10.99.0.1/32
+      toPorts:
+        - ports:
+            - port: "5514"
+              protocol: UDP
+    - fromCIDR:
+        - 10.0.51.20/32
+      toPorts:
+        - ports:
+            - port: "5515"
+              protocol: UDP
+            - port: "5515"
+              protocol: TCP

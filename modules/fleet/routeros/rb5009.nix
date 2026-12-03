@@ -56,6 +56,7 @@ in
       den.aspects.routeros.base
       den.aspects.routeros.capsman
       den.aspects.routeros.dns
+      den.aspects.routeros.logging
       den.aspects.routeros.firewall
       den.aspects.routeros.qos
       den.aspects.routeros.wireguard

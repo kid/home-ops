@@ -81,6 +81,7 @@ subgraph ns_monitoring["monitoring"]
   k_grafana_operator["grafana-operator"]
   k_mktxp["mktxp"]
   k_opentelemetry_collector["opentelemetry-collector"]
+  k_opentelemetry_collector_syslog["opentelemetry-collector-syslog"]
   k_prometheus_operator_crds["prometheus-operator-crds"]
   k_victoria_metrics["victoria-metrics"]
 end
@@ -195,6 +196,7 @@ style k_kopiur_config fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
 style k_mktxp fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
 style k_mosquitto fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700
 style k_opentelemetry_collector fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
+style k_opentelemetry_collector_syslog fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
 style k_plex fill:#eaeef2,stroke:#a475f9,stroke-width:2px,color:#a475f9
 style k_prometheus_operator_crds fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
 style k_prowlarr fill:#eaeef2,stroke:#a475f9,stroke-width:2px,color:#a475f9
