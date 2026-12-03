@@ -14,6 +14,13 @@
         }
       }
     ],
+    "onepassword_vault": [
+      {
+        "base_mktxp_prd": {
+          "name": "home-ops-prd"
+        }
+      }
+    ],
     "routeros_interfaces": [
       {
         "base": {}
@@ -51,6 +58,40 @@
     ]
   },
   "resource": {
+    "onepassword_item": [
+      {
+        "base_mktxp_prd": {
+          "category": "secure_note",
+          "section": [
+            {
+              "field": [
+                {
+                  "label": "username",
+                  "type": "STRING",
+                  "value": "${routeros_system_user.base_mktxp_prd.name}"
+                },
+                {
+                  "label": "password",
+                  "type": "CONCEALED",
+                  "value": "${random_password.base_mktxp_prd.result}"
+                }
+              ],
+              "label": "credentials"
+            }
+          ],
+          "title": "mktxp-crs320",
+          "vault": "${data.onepassword_vault.base_mktxp_prd.uuid}"
+        }
+      }
+    ],
+    "random_password": [
+      {
+        "base_mktxp_prd": {
+          "length": 32,
+          "special": false
+        }
+      }
+    ],
     "routeros_interface_bridge": [
       {
         "base": {
@@ -625,6 +666,25 @@
           },
           "name": "kid",
           "password": "${data.onepassword_item.base_user_kid.password}"
+        }
+      },
+      {
+        "base_mktxp_prd": {
+          "address": "10.0.40.0/24",
+          "group": "${routeros_system_user_group.base_mktxp.name}",
+          "name": "mktxp-prd",
+          "password": "${random_password.base_mktxp_prd.result}"
+        }
+      }
+    ],
+    "routeros_system_user_group": [
+      {
+        "base_mktxp": {
+          "name": "mktxp",
+          "policy": [
+            "api",
+            "read"
+          ]
         }
       }
     ],

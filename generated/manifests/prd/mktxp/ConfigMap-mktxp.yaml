@@ -1,0 +1,52 @@
+apiVersion: v1
+data:
+  _mktxp.conf: |
+    [MKTXP]
+    enable_probe = False
+    fetch_routers_in_parallel = True
+    verbose_mode = False
+  mktxp.conf: |
+    [crs320]
+    bgp = False
+    capsman = False
+    capsman_clients = False
+    connections = False
+    credentials_file = /etc/mktxp-credentials/crs320.yaml
+    dhcp = True
+    dhcp_lease = True
+    dns = False
+    firewall = False
+    hostname = 10.99.0.2
+    queue = False
+    wireguard_peers = False
+
+    [default]
+    certificate = True
+    interface_name_format = combined
+    netwatch = False
+    port = 8729
+    public_ip = False
+    routerboard = True
+    ssl_certificate_verify = False
+    switch_port = True
+    use_ssl = True
+    wireless = False
+    wireless_clients = False
+
+    [rb5009]
+    bgp = True
+    capsman = True
+    capsman_clients = True
+    connections = True
+    credentials_file = /etc/mktxp-credentials/rb5009.yaml
+    dhcp = True
+    dhcp_lease = True
+    dns = True
+    firewall = True
+    hostname = 10.99.0.1
+    queue = True
+    wireguard_peers = True
+kind: ConfigMap
+metadata:
+  name: mktxp
+  namespace: monitoring

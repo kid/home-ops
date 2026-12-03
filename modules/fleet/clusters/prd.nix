@@ -11,20 +11,8 @@
 # replaces. Renaming it is real, live RouterOS infrastructure — see
 # generated/stacks/routeros/rb5009/main.tf.json after `write-flake`; requires a
 # human-reviewed `just tofu routeros-rb5009 plan` before apply.
-{
-  den,
-  config,
-  ...
-}:
+{ den, ... }:
 let
-  # host 1 = rb5009's own address on each VLAN (matches rb5009.nix's own
-  # `cidrHostPrefixed net 1` for its Management address) — the
-  # mikrotik-exporter scrape target talks to the router itself, not crs320.
-  # The forward-chain rule below is the only one that actually targets
-  # crs320's address.
-  rb5009MgmtAddr = config.den.fleet.networks.Management.methods.host 1;
-  crs320MgmtAddr = config.den.devices.crs320.address;
-
   # Cilium's LoadBalancer IP pool, BGP-advertised to rb5009 — shared
   # between den.clusters.prd.networks.loadBalancer (read by
   # modules/aspects/kubernetes/cilium/bgp.nix) and the firewall forward-rule
@@ -145,6 +133,7 @@ in
     victoria-metrics
     victoria-metrics-mcp
     opentelemetry-collector
+    mktxp
     grafana-operator
     grafana-oidc
     cloudflared
@@ -167,31 +156,15 @@ in
     atuin
   ];
 
-  # Rules with no single-app owner: mikrotik-exporter isn't its own aspect here, and the LB CIDR rule is cluster-wide.
+  # Rules with no single-app owner: the LB CIDR rule is cluster-wide.
   den.aspects.prd.firewall = { cluster, ... }: [
     {
       inherit (cluster) network;
-      input = [
-        {
-          action = "accept";
-          dst_address = rb5009MgmtAddr;
-          dst_port = 8729;
-          protocol = "tcp";
-          comment = "Allow access to Management from K3s for mikrotik-exporter";
-        }
-      ];
       forward = [
         {
           action = "accept";
           dst_address = lbCidr;
           comment = "Allow Traffic to load balancer ips";
-        }
-        {
-          action = "accept";
-          dst_address = crs320MgmtAddr;
-          dst_port = 8729;
-          protocol = "tcp";
-          comment = "Allow access to crs320 for mikrotik-exporter";
         }
       ];
     }

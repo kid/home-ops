@@ -1,0 +1,26 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mktxp
+  namespace: monitoring
+spec:
+  egress:
+    - toCIDR:
+        - 10.99.0.2/32
+        - 10.99.0.1/32
+      toPorts:
+        - ports:
+            - port: "8729"
+              protocol: TCP
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: mktxp
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmagent
+            k8s:io.kubernetes.pod.namespace: monitoring
+      toPorts:
+        - ports:
+            - port: "49090"
+              protocol: TCP

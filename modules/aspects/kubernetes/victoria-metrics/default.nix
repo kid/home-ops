@@ -233,6 +233,8 @@
           chart = charts.victoriametrics.victoria-metrics-k8s-stack;
           kindFilter = [
             "VMStaticScrape"
+            "VMServiceScrape"
+            "VMRule"
             "VMProbe"
           ];
         })
