@@ -228,14 +228,18 @@ in
                 create_directory = true;
               };
 
-              # RouterOS sends no tag.
+              # RouterOS sends no tag, so the parser takes a message's first
+              # word as one when it holds a colon (a MAC address, an
+              # "interface:"): the message is everything after the hostname.
               processors."transform/routeros" = {
                 error_mode = "ignore";
                 log_statements = [
                   {
                     context = "log";
                     statements = [
-                      ''set(log.attributes["appname"], "routeros") where log.attributes["appname"] == nil''
+                      ''merge_maps(log.cache, ExtractPatterns(log.body, "^<[0-9]{1,3}>[A-Z][a-z]{2} [ 0-9][0-9] [0-9]{2}:[0-9]{2}:[0-9]{2} [^ ]+ (?P<message>[\\s\\S]*)$"), "upsert") where IsString(log.body)''
+                      ''set(log.attributes["message"], log.cache["message"]) where log.cache["message"] != nil''
+                      ''set(log.attributes["appname"], "routeros")''
                     ];
                   }
                 ];
