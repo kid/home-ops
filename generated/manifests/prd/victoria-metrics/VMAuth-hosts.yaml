@@ -1,0 +1,32 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAuth
+metadata:
+  name: hosts
+  namespace: monitoring
+spec:
+  configReloaderExtraArgs:
+    loggerFormat: json
+  logFormat: json
+  port: "8427"
+  resources:
+    limits:
+      memory: 64Mi
+    requests:
+      cpu: 10m
+      memory: 32Mi
+  serviceSpec:
+    metadata:
+      annotations:
+        lbipam.cilium.io/ips: 10.0.42.4
+    spec:
+      externalTrafficPolicy: Local
+      type: LoadBalancer
+    useAsDefault: true
+  unauthorizedUserAccessSpec:
+    targetRefs:
+      - crd:
+          kind: VLSingle
+          name: victoria-metrics
+          namespace: monitoring
+        paths:
+          - /insert/opentelemetry/.*
