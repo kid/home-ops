@@ -95,7 +95,7 @@ n_cluster_prd["cluster prd<br/>Cilium · AS 64513"]
 n_vlan_K3s --- n_cluster_prd
 style n_cluster_prd fill:#a475f9,stroke:#a475f9,color:#1f2328
 n_rb5009 <-->|"BGP · AS 64512 at 10.0.40.1"| n_cluster_prd
-n_pool_prd["LoadBalancer pool · 10.0.42.0/24<br/>apps-gateway 10.0.42.2<br/>kube-api 10.0.42.1"]
+n_pool_prd["LoadBalancer pool · 10.0.42.0/24<br/>apps-gateway 10.0.42.2<br/>kube-api 10.0.42.1<br/>syslog 10.0.42.3"]
 n_cluster_prd -->|advertises| n_pool_prd
 style n_pool_prd fill:#339D9B,stroke:#339D9B,color:#1f2328
 internet -.->|Cloudflare Tunnel| n_cluster_prd
@@ -220,7 +220,7 @@ linkStyle 22 stroke:#2da44e,stroke-width:2px
 
 | Cluster | Network | CIDR | Purpose | Pinned addresses |
 | --- | --- | --- | --- | --- |
-| prd | loadBalancer | 10.0.42.0/24 | Cilium BGP-advertised LoadBalancer IP pool | apps-gateway 10.0.42.2, kube-api 10.0.42.1 |
+| prd | loadBalancer | 10.0.42.0/24 | Cilium BGP-advertised LoadBalancer IP pool | apps-gateway 10.0.42.2, kube-api 10.0.42.1, syslog 10.0.42.3 |
 | prd | pods | 172.40.0.0/16 | k3s pod overlay network | — |
 | prd | services | 172.42.0.0/16 | k3s service overlay network | coredns 172.42.0.10, vlsingle-journald 172.42.0.11 |
 

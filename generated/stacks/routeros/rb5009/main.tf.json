@@ -1484,6 +1484,8 @@
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-000",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-001",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-002",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-003",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-004",
             "routeros_ip_firewall_filter.firewall_forward-IotLocal-000",
             "routeros_ip_firewall_filter.firewall_forward-K3s-000",
             "routeros_ip_firewall_filter.firewall_forward-K3s-001",
@@ -1575,6 +1577,8 @@
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-000",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-001",
             "routeros_ip_firewall_filter.firewall_forward-IotInternet-002",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-003",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-004",
             "routeros_ip_firewall_filter.firewall_forward-IotLocal-000",
             "routeros_ip_firewall_filter.firewall_forward-K3s-000",
             "routeros_ip_firewall_filter.firewall_forward-K3s-001",
@@ -1920,6 +1924,48 @@
         "firewall_forward-IotInternet-001": {
           "action": "accept",
           "chain": "forward-IotInternet",
+          "comment": "Managed by Terraform: Allow coreelec to send syslog to the prd syslog gateway (udp)",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.0.42.3",
+          "dst_port": "514",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "udp",
+          "src_address": "10.0.51.20"
+        }
+      },
+      {
+        "firewall_forward-IotInternet-002": {
+          "action": "accept",
+          "chain": "forward-IotInternet",
+          "comment": "Managed by Terraform: Allow coreelec to send syslog to the prd syslog gateway (tcp)",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.0.42.3",
+          "dst_port": "514",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp",
+          "src_address": "10.0.51.20"
+        }
+      },
+      {
+        "firewall_forward-IotInternet-003": {
+          "action": "accept",
+          "chain": "forward-IotInternet",
           "comment": "Managed by Terraform: Allow coreelec on IotInternet to reach Plex through the apps gateway",
           "depends_on": [
             "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
@@ -1938,7 +1984,7 @@
         }
       },
       {
-        "firewall_forward-IotInternet-002": {
+        "firewall_forward-IotInternet-004": {
           "action": "accept",
           "chain": "forward-IotInternet",
           "comment": "Managed by Terraform: Allow shield on IotInternet to reach Plex through the apps gateway",
@@ -3521,6 +3567,8 @@
             "${routeros_ip_firewall_filter.firewall_forward-IotInternet-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-IotInternet-001.id}",
             "${routeros_ip_firewall_filter.firewall_forward-IotInternet-002.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-003.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-004.id}",
             "${routeros_ip_firewall_filter.firewall_forward-IotLocal-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-K3s-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-K3s-001.id}",
@@ -3705,6 +3753,54 @@
       {
         "base": {
           "name": "rb5009"
+        }
+      }
+    ],
+    "routeros_system_logging": [
+      {
+        "logging_prd_critical": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "critical"
+          ]
+        }
+      },
+      {
+        "logging_prd_error": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "error"
+          ]
+        }
+      },
+      {
+        "logging_prd_info": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "info"
+          ]
+        }
+      },
+      {
+        "logging_prd_warning": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "warning"
+          ]
+        }
+      }
+    ],
+    "routeros_system_logging_action": [
+      {
+        "logging_prd": {
+          "name": "syslog-prd",
+          "remote": "10.0.42.3",
+          "remote_log_format": "syslog",
+          "remote_port": 5514,
+          "remote_protocol": "udp",
+          "src_address": "10.99.0.1",
+          "syslog_time_format": "bsd-syslog",
+          "target": "remote"
         }
       }
     ],

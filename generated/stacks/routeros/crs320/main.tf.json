@@ -626,6 +626,54 @@
         }
       }
     ],
+    "routeros_system_logging": [
+      {
+        "logging_prd_critical": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "critical"
+          ]
+        }
+      },
+      {
+        "logging_prd_error": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "error"
+          ]
+        }
+      },
+      {
+        "logging_prd_info": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "info"
+          ]
+        }
+      },
+      {
+        "logging_prd_warning": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "warning"
+          ]
+        }
+      }
+    ],
+    "routeros_system_logging_action": [
+      {
+        "logging_prd": {
+          "name": "syslog-prd",
+          "remote": "10.0.42.3",
+          "remote_log_format": "syslog",
+          "remote_port": 5514,
+          "remote_protocol": "udp",
+          "src_address": "10.99.0.2",
+          "syslog_time_format": "bsd-syslog",
+          "target": "remote"
+        }
+      }
+    ],
     "routeros_system_ntp_client": [
       {
         "base": {

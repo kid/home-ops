@@ -45,7 +45,10 @@ in
   };
 
   den.aspects.crs320 = {
-    includes = [ den.aspects.routeros.base ];
+    includes = [
+      den.aspects.routeros.base
+      den.aspects.routeros.logging
+    ];
 
     routerosInputs = {
       base = {

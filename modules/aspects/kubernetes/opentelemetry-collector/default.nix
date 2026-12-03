@@ -187,8 +187,9 @@ in
 
         # vlsingle is reached through victoria-metrics' monitoring-internal policy.
         resources.ciliumNetworkPolicies = with cluster.methods.netpol; {
-          # k8s_attributes watches pods.
-          opentelemetry-collector = mkPolicy { "app.kubernetes.io/name" = "opentelemetry-collector"; } {
+          # k8s_attributes watches pods. By release: the syslog gateway
+          # (syslog.nix) shares the chart's name label.
+          opentelemetry-collector = mkPolicy { "app.kubernetes.io/instance" = "opentelemetry-collector"; } {
             egress = [ apiserverEgress ];
           };
         };
