@@ -57,6 +57,7 @@ in
 
   den.aspects.k3s-prd-0.nixos =
     {
+      config,
       pkgs,
       lib,
       app-datasets ? [ ],
@@ -144,6 +145,18 @@ in
           "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
           "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
         ];
+      };
+
+      # Serves this store, CI's builds of every host included, as a binary
+      # cache, signing each path as it serves it. The public half is
+      # secrets/hosts/k3s-prd-0/harmonia-sign-key.pub.
+      sops.secrets.harmonia-sign-key = {
+        sopsFile = ../../../secrets/hosts/k3s-prd-0/harmonia-sign-key.sops;
+        format = "binary";
+      };
+      services.harmonia.cache = {
+        enable = true;
+        signKeyPaths = [ config.sops.secrets.harmonia-sign-key.path ];
       };
 
       # The ARC would otherwise grow to nearly all of the 31 GiB the pods
