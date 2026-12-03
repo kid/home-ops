@@ -28,6 +28,12 @@ in
     };
   };
 
+  # No fixed address (DHCP on Wi-Fi, roams): local-only, `colmena apply-local --sudo` on fw13.
+  fleet.colmena.deployment.fw13 = {
+    targetHost = null;
+    allowLocalDeployment = true;
+  };
+
   den.aspects.fw13 = {
     includes = with den.aspects; [
       den.batteries.hostname

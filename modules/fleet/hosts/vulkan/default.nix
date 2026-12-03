@@ -1,5 +1,6 @@
 # vulkan: kid's AMD gaming desktop, on btrfs with a wiped root.
 {
+  config,
   inputs,
   den,
   lib,
@@ -92,5 +93,11 @@ in
         PROTON_USE_OPTISCALER = "1";
       };
     };
+  };
+
+  # Pushed over SSH from another host; `colmena apply-local --sudo` on vulkan itself.
+  fleet.colmena.deployment.vulkan = {
+    targetHost = config.den.devices.vulkan.address;
+    allowLocalDeployment = true;
   };
 }
