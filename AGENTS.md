@@ -72,7 +72,7 @@ Run `direnv allow` once; `.envrc` runs `use flake .`. The devshell then provides
 ```sh
 nix flake check --print-build-logs           # everything CI gates on
 nix build -L .#checks.x86_64-linux.<name>    # manifests | sops-config | tofu | treefmt | nixos-<host>
-nix fmt                                      # treefmt; also runs as a pre-commit hook
+nix fmt                                      # treefmt
 
 # Regenerate committed outputs (always after changing their Nix sources)
 nix run .#write-flake && nix flake lock      # flake.nix, generated/{manifests,stacks}/, .sops.yaml (flake-file write hooks)
@@ -95,7 +95,7 @@ To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhe
 
 ## Code Conventions & Common Patterns
 
-- **Never hand-edit generated files.** These are `flake.nix`, `generated/**`, `.sops.yaml` and `.pre-commit-config.yaml`. Edit the Nix source, run `nix run .#write-flake` (flake-file write hooks regenerate every one of them), and commit the source change together with its regenerated output. A check fails if they drift.
+- **Never hand-edit generated files.** These are `flake.nix`, `generated/**` and `.sops.yaml`. Edit the Nix source, run `nix run .#write-flake` (flake-file write hooks regenerate every one of them), and commit the source change together with its regenerated output. A check fails if they drift.
 - **Flake inputs** are declared next to the module that uses them, as `flake-file.inputs.<name>` (e.g. `modules/aspects/system/disk/zfs.nix`). Core inputs are in `modules/flake/inputs.nix`.
 - **Module shape.** A module that takes no arguments is written `_: { ... }`. Start each file with a comment explaining why the module exists. Use `lib.`-qualified calls, and `let` bindings for local constants such as pinned tags.
 - **Pipe operator.** Write every data pipeline of two or more stages with `|>`: `x |> f |> g a`, never `g a (f x)`. Single applications, `lib.types.*`, and `mkIf`/`optionals`-style wrappers stay plain calls.
@@ -129,7 +129,7 @@ To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhe
 - `modules/flake/files.nix`: the `write-flake` hook syncing `generated/manifests/`, and `checks.manifests`.
 - `modules/flake/diagrams.nix`: the `write-flake` hook rendering `generated/diagrams/` with den-diagram (one `den.lib.capture.captureFleet`) and from the inventory (the network page: `den.fleet.networks`, `den.devices`, `den.clusters`, RouterOS ports, and the cabling from each port's `peer = { node; interface ? ; }`, declared on one side of each cable, plus the CAPsMAN Wi-Fi: `accessPoint` devices and `wifi` interfaces), and `checks.diagrams`. Each view is data (`source = style: …`), rendered once as mermaid for GitHub and once per site theme as an SVG for the docs site (`diagrams.site`). No per-entity aspect graphs: unreadable at this fleet's size.
 - `modules/flake/docs/`: the MkDocs Material site (`.#docs`, also `checks.docs`, Linux only: mermaid-cli needs nixpkgs' Chromium) over `README.md`, `AGENTS.md`, `charts/README.md` and the diagram views, in gruvbox (the stylix schemes), with `diagrams.js` mounting each SVG under svg-pan-zoom. Preview with `nix run .#docs-serve [port]`. `.github/workflows/docs.yaml` publishes it to GitHub Pages on every push to `main`.
-- `modules/flake/formatter.nix`, `git-hooks.nix`, `devshell.nix`, `charts.nix`, `colmena.nix`, `images.nix`, `integration-tests.nix`, `nixos-checks.nix`, `sops-config.nix`.
+- `modules/flake/formatter.nix`, `devshell.nix`, `charts.nix`, `colmena.nix`, `images.nix`, `integration-tests.nix`, `nixos-checks.nix`, `sops-config.nix`.
 - `modules/den/batteries/tofu/`: the `tofu` class, tofunix and its provider pins (`_providers.nix`, rehashed by `rehash-changed-pins`); defines the `tofu-<key>` apps, `checks.tofu` and the flake-file write hook that makes `write-flake` write each `main.tf.json`, on every flake system (tofunix builds provider schemas at eval time, per system; the rendered root module is the same on each). Inspect an evaluated stack at `tofuStacks.<key>.<system>.config.final` (the root module) or `.config.resource.<type>.<name>`, `<key>` being its dir under `generated/stacks/`, dashed (`clusters-prd`, `routeros-rb5009`, `cloudflare`). A pin fetched outside the OpenTofu registry (`sha256`) needs a hash per platform (`linux_amd64`, `darwin_arm64`).
 - `modules/den/schema/tofuStacks.nix` and `modules/fleet/stacks/*.nix`: named stacks (`den.tofuStacks.<name>`), for resources no cluster or device owns. A stack's `tofu` content comes from `den.aspects.<name>` and its includes.
 - `.renovaterc.json5` and `.renovate/org-inherited-config.json5`: automerge rules, groups, and `postUpgradeTasks`. Renovate runs in-cluster from `modules/aspects/kubernetes/renovate`.
@@ -152,7 +152,7 @@ To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhe
     1. runs `nix flake check`
     2. pushes any missing images with skopeo
     3. posts a closure diff for `k3s-prd-0` as a sticky PR comment (informational only)
-- **Flake checks:** `treefmt`, `manifests`, `diagrams`, `docs`, `tofu`, `sops-config`, `check-flake-file`, `pre-commit`, and `nixos-<host>` (a toplevel build for each host).
+- **Flake checks:** `treefmt`, `manifests`, `diagrams`, `docs`, `tofu`, `sops-config`, `check-flake-file`, and `nixos-<host>` (a toplevel build for each host).
 - **There is no** kubeconform, `terraform validate` or `tofu test`. Manifests are validated only by diffing them against the nixidy build; the tofu stack's resources are type-checked by tofunix's options while it evaluates.
 - **Integration tests** boot real VMs, take minutes, and are **not** part of `flake check`. Run them by hand when you touch k3s, disk or impermanence:
 

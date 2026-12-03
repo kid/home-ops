@@ -4,7 +4,6 @@
 .devenv
 .direnv
 .worktrees
-.pre-commit-config.yaml
 
 # Nix
 result
