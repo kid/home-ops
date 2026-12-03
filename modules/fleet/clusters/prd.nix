@@ -56,8 +56,7 @@ in
         assignments = {
           coredns = "172.42.0.10";
           # VLSingle, for the k3s nodes' journals (logs.nix): the hosts
-          # don't resolve cluster DNS. Not .11: the removed journal-upload
-          # Service holds it until Flux prunes it, after applying this one.
+          # don't resolve cluster DNS.
           vlsingle-hosts = "172.42.0.12";
         };
       };
