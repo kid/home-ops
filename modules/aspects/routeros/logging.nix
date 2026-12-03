@@ -31,7 +31,15 @@ in
       resource.routeros_system_logging_action = lib.mapAttrs' (
         cluster: address:
         lib.nameValuePair "logging_${cluster}" {
-          name = "syslog-${cluster}";
+          # RouterOS takes only letters and digits in an action's name.
+          name =
+            "syslog"
+            + (
+              cluster
+              |> lib.stringToCharacters
+              |> lib.filter (c: builtins.match "[A-Za-z0-9]" c != null)
+              |> lib.concatStrings
+            );
           target = "remote";
           remote = address;
           remote_port = 5514;
