@@ -7,6 +7,7 @@
 # so a reboot or a stretch offline (fw13) resumes instead of losing entries.
 { config, den, ... }:
 let
+  # The module's DynamicUser keeps it in /var/lib/private/opentelemetry-collector.
   stateDir = "/var/lib/opentelemetry-collector";
 
   # journald PRIORITY → OTel severity; emerg/alert/crit are FATAL.
@@ -30,8 +31,16 @@ let
 in
 {
   den.aspects.system.logs = {
-    # DynamicUser state.
-    persist.directories = [ "/var/lib/private/opentelemetry-collector" ];
+    # All of /var/lib/private, which systemd requires at 0700: impermanence
+    # gives the directories it creates the mode of their /persist copy, so
+    # persisting only the collector's would leave the parent at 0755. The
+    # mode applies when the /persist copy is created.
+    persist.directories = [
+      {
+        directory = "/var/lib/private";
+        mode = "0700";
+      }
+    ];
 
     nixos =
       {
