@@ -1,6 +1,12 @@
 # Nix on personal machines: kid's caches and pipe operators, srvos desktop on
-# NixOS, Determinate Nix on the Mac.
-{ inputs, ... }:
+# NixOS, Determinate Nix on the Mac. The NixOS ones also substitute from
+# k3s-prd-0's store (harmonia), where CI builds their toplevels.
+{
+  inputs,
+  lib,
+  den,
+  ...
+}:
 let
   settings = {
     experimental-features = [ "pipe-operators" ];
@@ -67,6 +73,15 @@ in
 
     nix.settings = settings // {
       allowed-users = [ "@wheel" ];
+      # Ahead of cache.nixos.org (40). Plain HTTP on the LAN or fw13's
+      # WireGuard; the paths' signatures carry the integrity.
+      extra-substituters = [ "http://k3s-prd-0.${den.networks.K3s.domain}:5000?priority=30" ];
+      extra-trusted-public-keys = [
+        (lib.trim (builtins.readFile ../../../../secrets/hosts/k3s-prd-0/harmonia-sign-key.pub))
+      ];
+      # Away from home without WireGuard, the cache is unreachable: fail fast,
+      # after which Nix skips it for the rest of the run.
+      connect-timeout = 5;
     };
   };
 }

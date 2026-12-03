@@ -9,6 +9,8 @@
 let
   k3sCidr = config.den.fleet.networks.K3s.cidr;
   trustedCidr = config.den.fleet.networks.Trusted.cidr;
+  # fw13's address on rb5009's WireGuard, away from home.
+  fw13WireguardAddress = config.den.aspects.rb5009.routerosInputs.wireguard.inputs.peers.fw13.address;
 in
 {
   den.hosts.x86_64-linux.k3s-prd-0 = {
@@ -31,8 +33,9 @@ in
     }
   ];
 
-  # NFS for the K3s VLAN (the exports below) and IPP for the Trusted one
-  # (the printer below), through Cilium's host firewall
+  # NFS for the K3s VLAN (the exports below), IPP for the Trusted one (the
+  # printer below) and the binary cache for the workstations (harmonia below),
+  # through Cilium's host firewall
   # (modules/aspects/kubernetes/cilium/host-firewall.nix), which replaces the NixOS
   # one on a k3s node. NFSv4 only: nothing but 2049. Its own pods' mounts
   # come from this host itself and never reach the firewall.
@@ -53,10 +56,21 @@ in
         fromCIDR = [ trustedCidr ];
         cluster = host.settings.k3s.clusterName;
       }
+      {
+        port = 5000;
+        protocol = "TCP";
+        description = "Nix binary cache";
+        fromCIDR = [
+          trustedCidr
+          "${fw13WireguardAddress}/32"
+        ];
+        cluster = host.settings.k3s.clusterName;
+      }
     ];
 
   den.aspects.k3s-prd-0.nixos =
     {
+      config,
       pkgs,
       lib,
       app-datasets ? [ ],
@@ -145,6 +159,24 @@ in
           "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
         ];
       };
+
+      # Serves this store, CI's builds of every host included, as the
+      # workstations' binary cache (modules/aspects/system/workstation/nix.nix),
+      # signing each path as it serves it. Plain HTTP: the paths are built from
+      # public sources and their signatures carry the integrity; fw13 comes in
+      # over WireGuard when away. The key's public half is
+      # secrets/hosts/k3s-prd-0/harmonia-sign-key.pub.
+      sops.secrets.harmonia-sign-key = {
+        sopsFile = ../../../secrets/hosts/k3s-prd-0/harmonia-sign-key.sops;
+        format = "binary";
+      };
+      services.harmonia.cache = {
+        enable = true;
+        signKeyPaths = [ config.sops.secrets.harmonia-sign-key.path ];
+      };
+      # Profile generations only: unrooted paths, CI's outputs included, go
+      # on every weekly run regardless (modules/aspects/system/server.nix).
+      nix.gc.options = lib.mkForce "--delete-older-than 30d";
 
       # The ARC would otherwise grow to nearly all of the 31 GiB the pods
       # share: before the move the two VMs peaked at ~17 GiB used together
