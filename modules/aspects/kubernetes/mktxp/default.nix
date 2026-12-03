@@ -287,10 +287,13 @@ in
               id = 13679;
               revision = 32;
             };
+            # The dashboard refers to datasources by uid, so the input maps to
+            # the uid of the prometheus-type datasource (named "Prometheus"),
+            # whatever the field's name says.
             datasources = [
               {
                 inputName = "DS_PROMETHEUS";
-                datasourceName = "Prometheus";
+                datasourceName = "VictoriaMetrics";
               }
             ];
           };

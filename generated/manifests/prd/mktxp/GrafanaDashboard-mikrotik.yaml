@@ -5,7 +5,7 @@ metadata:
   namespace: monitoring
 spec:
   datasources:
-    - datasourceName: Prometheus
+    - datasourceName: VictoriaMetrics
       inputName: DS_PROMETHEUS
   grafanaCom:
     id: 13679
