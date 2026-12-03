@@ -29,5 +29,14 @@
         extra-substituters = [ "https://kidibox.cachix.org" ];
         extra-trusted-public-keys = [ "kidibox.cachix.org-1:BN875x9JUW61souPxjf7eA5Uh2k3A1OSA1JIb/axGGE=" ];
       };
+
+      # Post-quantum hybrid key exchanges only: a classical one (curve25519,
+      # DH) lets recorded sessions be decrypted later. Clients need
+      # OpenSSH >= 9.0 (sntrup761) or 9.9 (ML-KEM).
+      services.openssh.settings.KexAlgorithms = [
+        "mlkem768x25519-sha256"
+        "sntrup761x25519-sha512"
+        "sntrup761x25519-sha512@openssh.com"
+      ];
     };
 }
