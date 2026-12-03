@@ -17,7 +17,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 9407f688768876e9061c05c3c5288542c64a7943ac712111814cb1a15654b483
+        checksum/config: 25bf19eeaf9de9c7ecf75cbf66a79a3e0c72493a7b89eaf2a84c996102f318c3
         checksum/secret: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
       labels:
         app.kubernetes.io/instance: recyclarr
