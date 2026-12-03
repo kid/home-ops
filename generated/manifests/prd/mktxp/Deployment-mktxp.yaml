@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mktxp
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mktxp
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        checksum/config: 8a0cf462e0d7b4ac0c5aa83b80f978ebb74fad62a4371c97d3092fa4bb1839da
+      labels:
+        app.kubernetes.io/name: mktxp
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - command:
+            - mktxp
+            - --cfg-dir
+            - /etc/mktxp
+            - export
+          image: ghcr.io/akpw/mktxp:2.1.1@sha256:d041c929d704a47ebf58990950516a5fb5984733bbcfb38010315d02edfa7100
+          name: mktxp
+          ports:
+            - containerPort: 49090
+              name: metrics
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 20m
+              memory: 96Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /etc/mktxp
+              name: config-dir
+            - mountPath: /etc/mktxp-credentials
+              name: credentials
+            - mountPath: /tmp
+              name: tmp
+      initContainers:
+        - command:
+            - sh
+            - -c
+            - cp /config/*.conf /etc/mktxp/
+          image: ghcr.io/akpw/mktxp:2.1.1@sha256:d041c929d704a47ebf58990950516a5fb5984733bbcfb38010315d02edfa7100
+          name: config
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /config
+              name: config
+            - mountPath: /etc/mktxp
+              name: config-dir
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - configMap:
+            name: mktxp
+          name: config
+        - emptyDir: {}
+          name: config-dir
+        - name: credentials
+          secret:
+            secretName: mktxp-credentials
+        - emptyDir: {}
+          name: tmp

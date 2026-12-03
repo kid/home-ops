@@ -1,0 +1,19 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: mktxp
+  namespace: flux-system
+spec:
+  dependsOn:
+    - name: external-secrets-config
+    - name: victoria-metrics
+    - name: grafana-operator
+  interval: 10m
+  path: ./generated/manifests/prd/mktxp
+  prune: true
+  retryInterval: 1m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  timeout: 5m
+  wait: true

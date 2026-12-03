@@ -20,6 +20,13 @@
         }
       }
     ],
+    "onepassword_vault": [
+      {
+        "base_mktxp_prd": {
+          "name": "home-ops-prd"
+        }
+      }
+    ],
     "routeros_interfaces": [
       {
         "base": {}
@@ -73,6 +80,40 @@
     ]
   },
   "resource": {
+    "onepassword_item": [
+      {
+        "base_mktxp_prd": {
+          "category": "secure_note",
+          "section": [
+            {
+              "field": [
+                {
+                  "label": "username",
+                  "type": "STRING",
+                  "value": "${routeros_system_user.base_mktxp_prd.name}"
+                },
+                {
+                  "label": "password",
+                  "type": "CONCEALED",
+                  "value": "${random_password.base_mktxp_prd.result}"
+                }
+              ],
+              "label": "credentials"
+            }
+          ],
+          "title": "mktxp-rb5009",
+          "vault": "${data.onepassword_vault.base_mktxp_prd.uuid}"
+        }
+      }
+    ],
+    "random_password": [
+      {
+        "base_mktxp_prd": {
+          "length": 32,
+          "special": false
+        }
+      }
+    ],
     "routeros_interface_bridge": [
       {
         "base": {
@@ -1976,7 +2017,7 @@
         "firewall_forward-K3s-002": {
           "action": "accept",
           "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow access to crs320 for mikrotik-exporter",
+          "comment": "Managed by Terraform: Allow access to crs320 from K3s for mktxp",
           "depends_on": [
             "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
             "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
@@ -2867,26 +2908,6 @@
         "firewall_input-K3s-005": {
           "action": "accept",
           "chain": "input-K3s",
-          "comment": "Managed by Terraform: Allow access to Management from K3s for mikrotik-exporter",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "dst_address": "10.99.0.1",
-          "dst_port": "8729",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_input-K3s-006": {
-          "action": "accept",
-          "chain": "input-K3s",
           "comment": "Managed by Terraform: Allow BGP from k3s nodes to rb5009 for Cilium",
           "depends_on": [
             "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
@@ -2904,7 +2925,7 @@
         }
       },
       {
-        "firewall_input-K3s-007": {
+        "firewall_input-K3s-006": {
           "action": "accept",
           "chain": "input-K3s",
           "comment": "Managed by Terraform: Allow access to Management from K3s for external-dns",
@@ -2916,6 +2937,26 @@
           ],
           "dst_address": "10.99.0.1",
           "dst_port": "443",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_input-K3s-007": {
+          "action": "accept",
+          "chain": "input-K3s",
+          "comment": "Managed by Terraform: Allow access to rb5009 from K3s for mktxp",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.99.0.1",
+          "dst_port": "8729",
           "lifecycle": {
             "create_before_destroy": true
           },
@@ -3707,6 +3748,25 @@
           },
           "name": "kid",
           "password": "${data.onepassword_item.base_user_kid.password}"
+        }
+      },
+      {
+        "base_mktxp_prd": {
+          "address": "10.0.40.0/24",
+          "group": "${routeros_system_user_group.base_mktxp.name}",
+          "name": "mktxp-prd",
+          "password": "${random_password.base_mktxp_prd.result}"
+        }
+      }
+    ],
+    "routeros_system_user_group": [
+      {
+        "base_mktxp": {
+          "name": "mktxp",
+          "policy": [
+            "api",
+            "read"
+          ]
         }
       }
     ],

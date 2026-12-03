@@ -1,0 +1,44 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: mktxp
+  namespace: monitoring
+spec:
+  groups:
+    - name: mktxp
+      rules:
+        - alert: MikrotikDeviceDown
+          annotations:
+            summary: mktxp has had no metrics from crs320 for 5 minutes
+          expr: absent_over_time(mktxp_system_uptime{routerboard_name="crs320"}[5m])
+          labels:
+            routerboard_name: crs320
+            severity: critical
+        - alert: MikrotikDeviceDown
+          annotations:
+            summary: mktxp has had no metrics from rb5009 for 5 minutes
+          expr: absent_over_time(mktxp_system_uptime{routerboard_name="rb5009"}[5m])
+          labels:
+            routerboard_name: rb5009
+            severity: critical
+        - alert: MikrotikHighCpu
+          annotations:
+            summary: '{{ $labels.routerboard_name }}''s CPU has been above 80% for 15 minutes'
+          expr: mktxp_system_cpu_load > 80
+          for: 15m
+          labels:
+            severity: warning
+        - alert: MikrotikHighTemperature
+          annotations:
+            summary: '{{ $labels.routerboard_name }} has been above 75°C for 10 minutes'
+          expr: max by (routerboard_name) ({__name__=~"mktxp_system_(cpu|switch|routerboard|board)_temperature.*"}) > 75
+          for: 10m
+          labels:
+            severity: warning
+        - alert: MikrotikBgpSessionDown
+          annotations:
+            summary: '{{ $labels.routerboard_name }}''s BGP session {{ $labels.name }} is down: the cluster''s LoadBalancer IPs aren''t routed'
+          expr: mktxp_bgp_established == 0
+          for: 5m
+          labels:
+            severity: critical

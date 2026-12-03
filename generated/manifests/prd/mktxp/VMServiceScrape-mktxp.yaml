@@ -1,0 +1,13 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: mktxp
+  namespace: monitoring
+spec:
+  endpoints:
+    - interval: 30s
+      port: metrics
+      scrapeTimeout: 25s
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mktxp

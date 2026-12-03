@@ -79,6 +79,7 @@ subgraph ns_media["media"]
 end
 subgraph ns_monitoring["monitoring"]
   k_grafana_operator["grafana-operator"]
+  k_mktxp["mktxp"]
   k_opentelemetry_collector["opentelemetry-collector"]
   k_prometheus_operator_crds["prometheus-operator-crds"]
   k_victoria_metrics["victoria-metrics"]
@@ -128,6 +129,9 @@ k_cert_manager --> k_kanidm
 k_cert_manager --> k_kaniop
 k_kopiur --> k_kopiur_config
 k_external_secrets_config --> k_kopiur_config
+k_external_secrets_config --> k_mktxp
+k_victoria_metrics --> k_mktxp
+k_grafana_operator --> k_mktxp
 k_cert_manager --> k_mosquitto
 k_external_secrets_config --> k_mosquitto
 k_kopiur_config --> k_plex
@@ -188,6 +192,7 @@ style k_kanidm fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e
 style k_kaniop fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e
 style k_kopiur fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
 style k_kopiur_config fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
+style k_mktxp fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
 style k_mosquitto fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700
 style k_opentelemetry_collector fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
 style k_plex fill:#eaeef2,stroke:#a475f9,stroke-width:2px,color:#a475f9

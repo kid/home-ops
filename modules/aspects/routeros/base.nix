@@ -11,8 +11,11 @@
 # user the device's gates (the fleet's plus its own
 # system-access-groups) admit gets an account, in the one `routeros`-labelled
 # group of its closure; custom group policies come from den.routerosGroups.
+# Also the read-only API user kubernetes/mktxp scrapes the device as, for
+# every cluster that runs it.
 {
   acl,
+  config,
   den,
   lib,
   ...
@@ -170,6 +173,25 @@
           "www-ssl"
         ];
         nonNull = lib.filterAttrs (_: v: v != null);
+
+        # Every cluster running mktxp (kubernetes/mktxp) gets a read-only API
+        # user, allowed from the cluster's network only (pod traffic leaves
+        # masqueraded to its node), with its password in an
+        # mktxp-<device> item in the cluster's vault.
+        mktxpClusters = lib.filterAttrs (
+          _: c: c.includesAspect den.aspects.kubernetes.mktxp
+        ) config.den.clusters;
+        mktxpGroup = lib.optionalAttrs (mktxpClusters != { }) {
+          base_mktxp = {
+            name = "mktxp";
+            policy = [
+              "api"
+              "read"
+            ];
+          };
+        };
+        perMktxpCluster =
+          f: lib.mapAttrs' (name: c: lib.nameValuePair "base_mktxp_${name}" (f name c)) mktxpClusters;
       in
       {
         # true for the first apply against a factory-reset device: the
@@ -179,6 +201,8 @@
           type = "bool";
           default = false;
         };
+
+        data.onepassword_vault = perMktxpCluster (_: c: { name = c.secrets.onepasswordVault; });
 
         # The device's login: whichever fleet user op_item_routeros names.
         data.onepassword_item = {
@@ -459,25 +483,36 @@
             }
           ) staticLeases;
 
-          routeros_system_user_group = lib.mapAttrs' (
-            name: g:
-            lib.nameValuePair "base_${name}" {
-              inherit name;
-              policy = g.policies;
-            }
-          ) routeros_groups;
-          routeros_system_user = lib.mapAttrs' (
-            name: u:
-            lib.nameValuePair "base_${name}" (nonNull {
-              depends_on = refs "routeros_system_user_group" (lib.attrNames routeros_groups);
-              inherit name;
-              # Left unset (and so blank) without a password_item.
-              password =
-                if u.password_item != null then "\${data.onepassword_item.base_user_${name}.password}" else null;
-              inherit (u) group comment disabled;
-              lifecycle.prevent_destroy = true;
-            })
-          ) users;
+          routeros_system_user_group =
+            lib.mapAttrs' (
+              name: g:
+              lib.nameValuePair "base_${name}" {
+                inherit name;
+                policy = g.policies;
+              }
+            ) routeros_groups
+            // mktxpGroup;
+          routeros_system_user =
+            lib.mapAttrs' (
+              name: u:
+              lib.nameValuePair "base_${name}" (nonNull {
+                depends_on = refs "routeros_system_user_group" (lib.attrNames routeros_groups);
+                inherit name;
+                # Left unset (and so blank) without a password_item.
+                password =
+                  if u.password_item != null then "\${data.onepassword_item.base_user_${name}.password}" else null;
+                inherit (u) group comment disabled;
+                lifecycle.prevent_destroy = true;
+              })
+            ) users
+            // perMktxpCluster (
+              name: c: {
+                name = "mktxp-${name}";
+                group = "\${routeros_system_user_group.base_mktxp.name}";
+                password = "\${random_password.base_mktxp_${name}.result}";
+                address = config.den.fleet.networks.${c.network}.cidr;
+              }
+            );
           routeros_system_user_sshkeys = lib.mapAttrs' (
             key: k:
             lib.nameValuePair "base_${key}" {
@@ -485,6 +520,37 @@
               inherit (k) key;
             }
           ) sshKeys;
+
+          random_password = perMktxpCluster (
+            _: _: {
+              length = 32;
+              special = false;
+            }
+          );
+          onepassword_item = perMktxpCluster (
+            name: _: {
+              vault = "\${data.onepassword_vault.base_mktxp_${name}.uuid}";
+              title = "mktxp-${routerosDevice.name}";
+              category = "secure_note";
+              section = [
+                {
+                  label = "credentials";
+                  field = [
+                    {
+                      label = "username";
+                      type = "STRING";
+                      value = "\${routeros_system_user.base_mktxp_${name}.name}";
+                    }
+                    {
+                      label = "password";
+                      type = "CONCEALED";
+                      value = "\${random_password.base_mktxp_${name}.result}";
+                    }
+                  ];
+                }
+              ];
+            }
+          );
         };
       };
   };
