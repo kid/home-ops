@@ -16,8 +16,8 @@
     owner = "1Password";
     repo = "onepassword";
     # renovate: datasource=terraform-provider depName=1Password/onepassword
-    version = "3.4.1";
-    hash = "sha256-XveWsdqRPwpKIVy+WTDDnEzRXYgMFlXaBPSFL/Lxlm4=";
+    version = "3.5.0";
+    hash = "sha256-wlZOQD8tXJdlwZ3nJh+LZrnx4GRi3qcidLwINiGd3kY=";
     # A cgo binary, linked against /lib64/ld-linux-x86-64.so.2.
     patchElf = true;
   };
