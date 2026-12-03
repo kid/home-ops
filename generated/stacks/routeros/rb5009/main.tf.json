@@ -1159,6 +1159,14 @@
           "mac_address": "10:ff:e0:8a:b8:cc",
           "server": "${routeros_ip_dhcp_server.base_dhcp_Trusted.name}"
         }
+      },
+      {
+        "base_dhcp_Trusted_40_d1_33_cd_0a_fa": {
+          "address": "10.0.100.21",
+          "comment": "fw13",
+          "mac_address": "40:d1:33:cd:0a:fa",
+          "server": "${routeros_ip_dhcp_server.base_dhcp_Trusted.name}"
+        }
       }
     ],
     "routeros_ip_dhcp_server_network": [
@@ -1388,6 +1396,14 @@
           "address": "10.0.50.10",
           "disabled": false,
           "name": "doorbell.iot-local.home.kidibox.net",
+          "type": "A"
+        }
+      },
+      {
+        "dns_fw13_lan_home_kidibox_net": {
+          "address": "10.0.100.21",
+          "disabled": false,
+          "name": "fw13.lan.home.kidibox.net",
           "type": "A"
         }
       },

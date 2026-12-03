@@ -75,9 +75,11 @@ style n_Management_node1_ipmi fill:#339D9B,stroke:#339D9B,color:#1f2328
 subgraph n_vlan_Trusted["Trusted · VLAN 100 · 10.0.100.0/24"]
   direction LR
   n_Trusted_vulkan["vulkan<br/>10.0.100.20"]
+  n_Trusted_fw13["fw13<br/>10.0.100.21"]
 end
 style n_vlan_Trusted stroke:#218bff
 style n_Trusted_vulkan fill:#218bff,stroke:#218bff,color:#1f2328
+style n_Trusted_fw13 fill:#218bff,stroke:#218bff,color:#1f2328
 subgraph n_vlan_Guest["Guest · VLAN 101 · 10.0.101.0/24"]
   direction LR
   n_Guest_mbp["mbp<br/>10.0.101.50"]
@@ -146,6 +148,8 @@ c_denon["denon<br/>IotLocal 10.0.50.21"]
 style c_denon fill:#bf8700,stroke:#bf8700,color:#1f2328
 c_dreame_vacuum_r2465a["dreame_vacuum_r2465a<br/>IotInternet 10.0.51.31"]
 style c_dreame_vacuum_r2465a fill:#2da44e,stroke:#2da44e,color:#1f2328
+c_fw13["fw13<br/>Trusted 10.0.100.21"]
+style c_fw13 fill:#218bff,stroke:#218bff,color:#1f2328
 c_litters_camera["litters camera<br/>IotLocal 10.0.50.11"]
 style c_litters_camera fill:#bf8700,stroke:#bf8700,color:#1f2328
 c_mbp["mbp<br/>Guest 10.0.101.50"]
@@ -175,6 +179,7 @@ wifi -.-|IotLocal| c_Somfy_Box
 wifi -.-|IotInternet| c_coreelec
 wifi -.-|IotLocal| c_denon
 wifi -.-|IotInternet| c_dreame_vacuum_r2465a
+wifi -.-|Trusted| c_fw13
 wifi -.-|IotLocal| c_litters_camera
 wifi -.-|Guest| c_mbp
 wifi -.-|IotInternet| c_roborock_vacuum_a38
@@ -198,10 +203,11 @@ linkStyle 15 stroke:#bf8700,stroke-width:2px
 linkStyle 16 stroke:#2da44e,stroke-width:2px
 linkStyle 17 stroke:#bf8700,stroke-width:2px
 linkStyle 18 stroke:#2da44e,stroke-width:2px
-linkStyle 19 stroke:#bf8700,stroke-width:2px
-linkStyle 20 stroke:#a475f9,stroke-width:2px
-linkStyle 21 stroke:#2da44e,stroke-width:2px
+linkStyle 19 stroke:#218bff,stroke-width:2px
+linkStyle 20 stroke:#bf8700,stroke-width:2px
+linkStyle 21 stroke:#a475f9,stroke-width:2px
 linkStyle 22 stroke:#2da44e,stroke-width:2px
+linkStyle 23 stroke:#2da44e,stroke-width:2px
 ```
 
 ## VLANs
