@@ -39,6 +39,9 @@ let
   # interfaces, PoE, routes, ...). API-SSL's certificate isn't verified: each
   # device signs its own with its local-root-cert, as for the tofu provider.
   defaults = {
+    # Unlike its shipped template, mktxp's code defaults a missing
+    # `enabled` to False.
+    enabled = true;
     port = apiPort;
     use_ssl = true;
     ssl_certificate_verify = false;
@@ -254,11 +257,15 @@ in
             };
           };
 
-          services.${name}.spec = {
-            selector = labels;
-            ports.metrics = {
-              inherit port;
-              targetPort = "metrics";
+          # Labelled: the VMServiceScrape selects Services, not pods.
+          services.${name} = {
+            metadata = { inherit labels; };
+            spec = {
+              selector = labels;
+              ports.metrics = {
+                inherit port;
+                targetPort = "metrics";
+              };
             };
           };
 

@@ -22,6 +22,7 @@ data:
 
     [default]
     certificate = True
+    enabled = True
     interface_name_format = combined
     netwatch = False
     port = 8729
