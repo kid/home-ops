@@ -13,7 +13,7 @@ let
   port = 8080;
   uid = 1000;
   # renovate: datasource=docker depName=ghcr.io/koenkk/zigbee2mqtt
-  tag = "2.14.3@sha256:fb4a6b0f6868ad1cd6a9996479802b2420e599c3463b62bbff8c8cd9a908f43a";
+  tag = "2.14.4@sha256:c8148d9f81561af71078b4d74515911748366c32ca6e8a722923b6d2e53ec76a";
   coordinator = config.den.devices.uzg-01.address;
   # The UZG-01's uart_tcp server (esphome/uzg-01.yaml).
   coordinatorPort = 6638;
