@@ -1,6 +1,4 @@
-# git and gh with kid's identity, SSH commit signing and aliases. The
-# allowed signers file, from kid's registry keys, lets git verify those
-# signatures locally (`git log --show-signature`).
+# git and gh with kid's identity, SSH commit signing and aliases.
 { config, ... }:
 {
   den.aspects.apps.git = {
