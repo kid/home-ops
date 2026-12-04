@@ -26,7 +26,22 @@
       {
         imports = [ ./_omp.nix ];
 
-        home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ llmAgents.claude-desktop ];
+        home.packages = [
+          llmAgents.ccusage
+        ]
+        ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ llmAgents.claude-desktop ];
+
+        # ccusage reads Claude Code, Codex and OpenCode logs by default; omp
+        # uses pi's session format, so it is added as a named pi store.
+        home.file.".claude/ccusage.json".text = builtins.toJSON {
+          "$schema" = "https://ccusage.com/config-schema.json";
+          pi.stores = [
+            {
+              name = "omp";
+              path = "~/.omp/agent/sessions";
+            }
+          ];
+        };
 
         programs = lib.mkMerge [
           (lib.genAttrs
