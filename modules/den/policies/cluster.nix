@@ -19,7 +19,7 @@
 }:
 {
   flake-file.inputs.nixidy = {
-    url = "github:arnarg/nixidy/2745f55873909a4ee2cc1ab87594a5909f14da49";
+    url = "github:arnarg/nixidy/f54e74f1e1426f8a28f2377cbe5bb4ba743156cf";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
