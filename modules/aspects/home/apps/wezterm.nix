@@ -34,20 +34,6 @@
               adjust_window_size_when_changing_font_size = os.getenv('XDG_CURRENT_DESKTOP') ~= 'umbriel',
             }
 
-            -- Window title is the active pane's directory (from the shell's OSC 7), with $HOME as ~,
-            -- instead of whatever the running program sets.
-            wezterm.on('format-window-title', function(tab, pane)
-              local cwd = pane.current_working_dir
-              if not cwd then
-                return pane.title
-              end
-              local path, home = cwd.file_path, wezterm.home_dir
-              if path == home or path:sub(1, #home + 1) == home .. '/' then
-                path = '~' .. path:sub(#home + 1)
-              end
-              return path
-            end)
-
             smart_splits.apply_to_config(config, { at_edge = 'split' })
 
             return config
