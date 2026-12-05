@@ -1,0 +1,19 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: actions-runner-controller
+  namespace: arc-system
+spec:
+  podMetricsEndpoints:
+    - honorLabels: true
+      port: metrics
+  podTargetLabels:
+    - actions.github.com/scale-set-name
+    - actions.github.com/scale-set-namespace
+  selector:
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values:
+          - controller-manager
+          - runner-scale-set-listener

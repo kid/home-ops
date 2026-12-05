@@ -37,9 +37,9 @@ spec:
             - --autoscaling-listener-max-concurrent-reconciles=2
             - --ephemeral-runner-set-max-concurrent-reconciles=2
             - --ephemeral-runner-max-concurrent-reconciles=4
-            - --listener-metrics-addr=0
-            - --listener-metrics-endpoint=
-            - --metrics-addr=0
+            - --listener-metrics-addr=:8080
+            - --listener-metrics-endpoint=/metrics
+            - --metrics-addr=:8080
           command:
             - /manager
           env:
@@ -52,6 +52,10 @@ spec:
           image: ghcr.io/actions/gha-runner-scale-set-controller:0.15.1
           imagePullPolicy: IfNotPresent
           name: manager
+          ports:
+            - containerPort: 8080
+              name: metrics
+              protocol: TCP
           resources:
             limits:
               memory: 256Mi

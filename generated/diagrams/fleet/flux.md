@@ -94,6 +94,8 @@ end
 subgraph ns_zfs_localpv["zfs-localpv"]
   k_zfs_localpv["zfs-localpv"]
 end
+k_victoria_metrics --> k_actions_runner_controller
+k_grafana_operator --> k_actions_runner_controller
 k_external_secrets_config --> k_actions_runners
 k_actions_runner_controller --> k_actions_runners
 k_kaniop --> k_animarr
