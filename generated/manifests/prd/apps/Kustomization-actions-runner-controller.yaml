@@ -4,6 +4,9 @@ metadata:
   name: actions-runner-controller
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: victoria-metrics
+    - name: grafana-operator
   interval: 10m
   path: ./generated/manifests/prd/actions-runner-controller
   prune: true

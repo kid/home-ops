@@ -12,6 +12,8 @@
 # The daemon runs fixed-output derivations in the host's network namespace,
 # outside this namespace's policy: only same-repository pull requests may run
 # here (each workflow's job condition or runner choice), never forks.
+# The controller and the listeners export metrics, scraped into the upstream
+# sample Grafana dashboard.
 _:
 let
   controllerNamespace = "arc-system";
@@ -28,6 +30,7 @@ let
   # 1Password item, in the cluster's vault (section `credentials`), holding
   # the GitHub App; the private key is base64, a PEM is multi-line.
   githubItem = "github-arc-app";
+  metricsPort = 8080;
 
   # GitHub and the flake inputs, never the LAN.
   publicHttpsEgress = {
@@ -61,8 +64,33 @@ in
       cluster,
       config,
       lib,
+      pkgs,
       ...
     }:
+    let
+      dashboardSrc = pkgs.fetchFromGitHub {
+        owner = "actions";
+        repo = "actions-runner-controller";
+        # renovate: datasource=github-releases depName=actions/actions-runner-controller versioning=regex:^gha-runner-scale-set-(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
+        rev = "gha-runner-scale-set-0.15.1";
+        hash = "sha256-kkwWr/LpD9ggMGye+aeBgHUWWM9aV2os3fYAVgG/J2Y=";
+      };
+      # The scrape honors the metrics' own namespace label, the scale set's, so
+      # the controller's namespace is read from its controller-runtime metrics.
+      systemNamespaceQuery = "label_values(gha_controller_running_listeners,namespace)";
+      dashboard =
+        let
+          json = builtins.readFile "${dashboardSrc}/docs/gha-runner-scale-set-controller/samples/grafana-dashboard/ARC-Autoscaling-Runner-Set-Monitoring.json";
+        in
+        assert lib.assertMsg (lib.hasInfix systemNamespaceQuery json)
+          "ARC dashboard: the SystemNamespace variable's query changed";
+        builtins.replaceStrings
+          [ systemNamespaceQuery ]
+          [
+            ''label_values(controller_runtime_active_workers{controller=\"autoscalingrunnerset\"},namespace)''
+          ]
+          json;
+    in
     {
       # A runner mounts the node's Nix store and daemon socket.
       podSecurity.namespaces.${runnerNamespace} = "privileged";
@@ -70,14 +98,58 @@ in
       # The controller, and the listener pods it creates for each scale set.
       applications.actions-runner-controller = {
         namespace = controllerNamespace;
+        flux.dependsOn = [
+          # The VMPodScrape CRD.
+          "victoria-metrics"
+          # The GrafanaDashboard CRD.
+          "grafana-operator"
+        ];
 
         resources.ciliumNetworkPolicies = with cluster.methods.netpol; {
           actions-runner-controller = mkPolicy { } {
+            ingress = [ (scrapeIngress [ metricsPort ]) ];
             egress = [
               apiserverEgress
               publicHttpsEgress
             ];
           };
+        };
+
+        # The controller and the listener pods it runs here.
+        resources.vmPodScrapes.actions-runner-controller.spec = {
+          selector.matchExpressions = [
+            {
+              key = "app.kubernetes.io/component";
+              operator = "In";
+              values = [
+                "controller-manager"
+                "runner-scale-set-listener"
+              ];
+            }
+          ];
+          # The dashboard's scale set filters.
+          podTargetLabels = [
+            "actions.github.com/scale-set-name"
+            "actions.github.com/scale-set-namespace"
+          ];
+          podMetricsEndpoints = [
+            {
+              port = "metrics";
+              honorLabels = true;
+            }
+          ];
+        };
+
+        resources.grafanaDashboards.actions-runner-controller.spec = {
+          instanceSelector.matchLabels.dashboards = "grafana";
+          allowCrossNamespaceImport = true;
+          json = dashboard;
+          datasources = [
+            {
+              inputName = "DS_PROMETHEUS";
+              datasourceName = "Prometheus";
+            }
+          ];
         };
 
         helm.releases.actions-runner-controller = {
@@ -87,6 +159,11 @@ in
             flags = {
               logLevel = "info";
               logFormat = "json";
+            };
+            metrics = {
+              controllerManagerAddr = ":${toString metricsPort}";
+              listenerAddr = ":${toString metricsPort}";
+              listenerEndpoint = "/metrics";
             };
             podSecurityContext = {
               # The image's user, 65532.

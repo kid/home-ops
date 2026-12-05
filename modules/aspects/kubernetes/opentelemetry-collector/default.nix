@@ -18,7 +18,7 @@ let
           number = "TRACE";
         }
         {
-          regex = "^(debug|dbg|verbose)";
+          regex = "^(debug|dbg|verb)";
           number = "DEBUG";
         }
         {
@@ -88,11 +88,23 @@ let
       ''set(log.body, log.cache["tr_rest"]) where log.cache["tr_rest"] != nil''
       ''set(log.body, log.cache["tr_msg"]) where log.cache["tr_msg"] != nil and log.cache["tr_msg"] != ""''
 
+      # GitHub Actions runner trace (ARC runner pods):
+      # "[RUNNER|WORKER <ts> INFO|VERB|WARN|ERR|CRIT <component>] <message>".
+      ''merge_maps(log.cache, ExtractPatterns(log.body, "^\\[(?:RUNNER|WORKER) \\d{4}-\\d\\d-\\d\\d [0-9:]+Z (?P<gh_lvl>[A-Z]+) +(?P<gh_src>[^\\]]+)\\] (?P<gh_msg>[\\s\\S]*)$"), "upsert") where log.cache["json"] == nil and IsString(log.body)''
+      ''set(log.cache["lvl"], ToLowerCase(log.cache["gh_lvl"])) where log.cache["gh_lvl"] != nil''
+      ''set(log.attributes["logger.name"], log.cache["gh_src"]) where log.cache["gh_src"] != nil''
+      ''set(log.body, log.cache["gh_msg"]) where log.cache["gh_msg"] != nil''
+      # Its console lines, "<ts>: <message>".
+      ''replace_pattern(log.body, "^\\d{4}-\\d\\d-\\d\\d [0-9:]+Z: ", "") where resource.attributes["k8s.container.name"] == "runner" and log.cache["gh_msg"] == nil and IsString(log.body)''
+
       # Level → cache["lvl"], lower case. klog JSON has none: derived from v/err.
       ''set(log.cache["lvl"], ToLowerCase(log.attributes["level"])) where log.cache["lvl"] == nil and IsString(log.attributes["level"])''
       ''delete_key(log.attributes, "level") where IsString(log.attributes["level"])''
       ''set(log.cache["lvl"], ToLowerCase(log.attributes["@l"])) where log.cache["lvl"] == nil and IsString(log.attributes["@l"])''
       ''delete_key(log.attributes, "@l")''
+      # zap with a "severity" level key (actions-runner-controller).
+      ''set(log.cache["lvl"], ToLowerCase(log.attributes["severity"])) where log.cache["lvl"] == nil and log.cache["json"] == true and IsString(log.attributes["severity"])''
+      ''delete_key(log.attributes, "severity") where IsString(log.attributes["severity"]) and log.cache["lvl"] == ToLowerCase(log.attributes["severity"])''
       ''set(log.cache["lvl"], "info") where log.cache["lvl"] == nil and log.attributes["@t"] != nil''
       ''set(log.cache["lvl"], "error") where log.cache["lvl"] == nil and log.cache["json"] == true and log.attributes["err"] != nil and log.attributes["v"] == nil''
       ''set(log.cache["lvl"], "info") where log.cache["lvl"] == nil and log.cache["json"] == true and log.attributes["v"] != nil''
