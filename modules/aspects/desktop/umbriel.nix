@@ -144,8 +144,10 @@
                 contrast = 0.9;
                 saturation = 1.1;
               };
-              # Only WezTerm has a bar (window_rule below), so it uses the terminal's font.
-              title_bar.font = with config.stylix.fonts; "${monospace.name} Bold ${toString sizes.desktop}";
+              # Only WezTerm has a bar (window_rule below), so it uses the terminal's font family, in its
+              # strictly monospaced Nerd Font variant: in stylix's "Propo" some braille glyphs are narrower,
+              # so spinners in a title (omp) make it jitter.
+              title_bar.font = "JetBrainsMono Nerd Font Mono Bold ${toString config.stylix.fonts.sizes.desktop}";
             };
             # Stylix has no Umbriel target: map the base16 palette manually.
             colors = with config.lib.stylix.colors.withHashtag; {
