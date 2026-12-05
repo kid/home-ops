@@ -1076,17 +1076,17 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796209479,
-        "narHash": "sha256-VbBkqghbARRtavUYfUrYxh/cDrGc5v2QRF+mBG4wzBg=",
+        "lastModified": 1796471845,
+        "narHash": "sha256-K1j5PUP1UhwqZwVVg0FiAIUF+twITP7JibHYsUjMH/k=",
         "owner": "kid",
         "repo": "neovim",
-        "rev": "7db21e28dc744f3b88501308e00dfada18600fae",
+        "rev": "43787977845472b97747baf2aeb1016114a4b774",
         "type": "github"
       },
       "original": {
         "owner": "kid",
         "repo": "neovim",
-        "rev": "7db21e28dc744f3b88501308e00dfada18600fae",
+        "rev": "43787977845472b97747baf2aeb1016114a4b774",
         "type": "github"
       }
     },
