@@ -72,6 +72,8 @@ _: {
       {
         programs.atuin = {
           enable = true;
+          # Up arrow stays zsh's own history; Atuin is on Ctrl-R only.
+          flags = [ "--disable-up-arrow" ];
           settings.auto_sync = lib.mkDefault false;
         };
       }
