@@ -9,8 +9,8 @@
     owner = "cloudflare";
     repo = "cloudflare";
     # renovate: datasource=terraform-provider depName=cloudflare/cloudflare
-    version = "5.29.0";
-    hash = "sha256-8HVnJ+r105auPyrw/N03vkvnL+vU1P/Rz3wR+UMBCek=";
+    version = "5.30.0";
+    hash = "sha256-2xCU5WAZP4d3CdFaOR0j0gp57vAYo7YFTkfNnxXcRlY=";
   };
   onepassword = {
     owner = "1Password";
