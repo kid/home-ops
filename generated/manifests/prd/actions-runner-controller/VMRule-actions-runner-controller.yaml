@@ -1,0 +1,16 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: actions-runner-controller
+  namespace: arc-system
+spec:
+  groups:
+    - name: actions-runner-controller
+      rules:
+        - alert: ArcJobsNotStarting
+          annotations:
+            summary: Scale set {{ $labels.name }} has had jobs assigned and none running for 15 minutes
+          expr: gha_assigned_jobs > 0 and gha_running_jobs == 0
+          for: 15m
+          labels:
+            severity: warning

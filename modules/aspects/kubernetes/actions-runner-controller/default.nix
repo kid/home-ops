@@ -13,7 +13,8 @@
 # outside this namespace's policy: only same-repository pull requests may run
 # here (each workflow's job condition or runner choice), never forks.
 # The controller and the listeners export metrics, scraped into the upstream
-# sample Grafana dashboard.
+# sample Grafana dashboard, and alerted on when a scale set's jobs wait while
+# none runs.
 _:
 let
   controllerNamespace = "arc-system";
@@ -31,6 +32,14 @@ let
   # the GitHub App; the private key is base64, a PEM is multi-line.
   githubItem = "github-arc-app";
   metricsPort = 8080;
+  # A runner can hang for good on the request that fetches the job it just
+  # acknowledged: the runner sets no timeout on its body read
+  # (actions/runner#4703, fix in actions/runner#4734). It never starts a
+  # worker, GitHub fails the job after 10 minutes, and the pod keeps the scale
+  # set's only slot. So once a request is acknowledged, a worker must have
+  # started within this many seconds, or the listener is killed: run.sh then
+  # exits, and the controller deletes the runner, releasing its registration.
+  workerStartTimeout = 120;
 
   # GitHub and the flake inputs, never the LAN.
   publicHttpsEgress = {
@@ -114,6 +123,23 @@ in
             ];
           };
         };
+
+        # The watchdog above frees a hung runner's slot; this catches whatever
+        # else keeps a scale set's jobs from starting.
+        resources.vmRules.actions-runner-controller.spec.groups = [
+          {
+            name = "actions-runner-controller";
+            rules = [
+              {
+                alert = "ArcJobsNotStarting";
+                expr = "gha_assigned_jobs > 0 and gha_running_jobs == 0";
+                for = "15m";
+                labels.severity = "warning";
+                annotations.summary = "Scale set {{ $labels.name }} has had jobs assigned and none running for 15 minutes";
+              }
+            ];
+          }
+        ];
 
         # The controller and the listener pods it runs here.
         resources.vmPodScrapes.actions-runner-controller.spec = {
@@ -268,7 +294,21 @@ in
                 {
                   name = "runner";
                   image = "ghcr.io/actions/actions-runner:${runnerTag}";
-                  command = [ "/home/runner/run.sh" ];
+                  command = [
+                    "/bin/bash"
+                    "-c"
+                    ''
+                      (
+                        until grep -qs 'Acknowledging runner request' /home/runner/_diag/Runner_*.log; do sleep 5; done
+                        sleep ${toString workerStartTimeout}
+                        if ! compgen -G '/home/runner/_diag/Worker_*.log' >/dev/null; then
+                          echo "No Runner.Worker ${toString workerStartTimeout}s after acknowledging a job request (actions/runner#4703): killing the listener"
+                          pkill -KILL -x Runner.Listener
+                        fi
+                      ) &
+                      exec /home/runner/run.sh
+                    ''
+                  ];
                   env = [
                     {
                       name = "PATH";
