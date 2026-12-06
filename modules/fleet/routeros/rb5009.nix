@@ -163,6 +163,21 @@ in
               {
                 interface = "ether8";
                 use_peer_dns = false;
+                # The cable modem's own DHCP server answers with a
+                # 192.168.100.x lease until it has synced with the ISP (after
+                # a power outage the router boots first), and nothing renews
+                # it once the modem is online: drop such a lease until the
+                # ISP's server answers.
+                script = ''
+                  :if ($bound = 1) do={
+                    :local addr [:toip $"lease-address"]
+                    :if ($addr in 192.168.100.0/24) do={
+                      :log warning "ether8: modem bootstrap lease $addr, releasing in 30s"
+                      :delay 30s
+                      /ip dhcp-client release [find interface="ether8"]
+                    }
+                  }
+                '';
               }
             ];
 

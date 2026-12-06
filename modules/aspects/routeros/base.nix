@@ -426,12 +426,13 @@
             inputs.dhcp_clients or [ ]
             |> map (
               c:
-              lib.nameValuePair "base_${c.interface}" {
+              lib.nameValuePair "base_${c.interface}" (nonNull {
                 depends_on = ethernetRefs ++ [ "routeros_interface_bridge.base" ];
                 inherit (c) interface;
                 use_peer_dns = c.use_peer_dns or true;
                 use_peer_ntp = c.use_peer_ntp or true;
-              }
+                script = c.script or null;
+              })
             )
             |> lib.listToAttrs;
 
