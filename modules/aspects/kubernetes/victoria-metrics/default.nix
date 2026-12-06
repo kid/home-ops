@@ -234,6 +234,7 @@
           kindFilter = [
             "VMStaticScrape"
             "VMServiceScrape"
+            "VMPodScrape"
             "VMRule"
             "VMProbe"
           ];
