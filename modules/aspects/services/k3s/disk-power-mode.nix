@@ -1,8 +1,10 @@
 # Exports each SCSI/SATA rotational disk's ATA power mode as
 # node_disk_ata_power_mode{device} through the in-cluster node-exporter's
 # textfile collector (kubernetes/victoria-metrics), which reads this
-# directory through its host-root mount. `smartctl -n standby` never wakes a
-# drive. Values: 0 standby, 0x80-0x83 idle, 0xff active or idle.
+# directory through its host-root mount. `smartctl -d sat -n standby` sends
+# CHECK POWER MODE first; without `-d sat` its device-type probe sends an
+# IDENTIFY to the sleeping drive before it. Values: 0 standby, 0x80-0x83
+# idle, 0xff active or idle.
 { config, den, ... }:
 let
   dir = "/run/node-exporter";
@@ -41,7 +43,7 @@ in
               [ "$(cat "$sys/queue/rotational")" = 1 ] || continue
               dev=''${sys#/sys/block/}
               # Exit status 2 is "in standby", with power_mode still reported.
-              { smartctl -n standby -j -i "/dev/$dev" || true; } \
+              { smartctl -d sat -n standby -j -i "/dev/$dev" || true; } \
                 | jq -r --arg dev "$dev" \
                   '.power_mode.ata_value // empty | "node_disk_ata_power_mode{device=\"\($dev)\"} \(.)"'
             done

@@ -192,6 +192,82 @@ in
         # missed ~4% of received packets, capping Usenet downloads at ~10 MB/s.
       '';
 
+      # Logs every command sent to the SCSI disks except data reads, writes
+      # and flushes, and disk-power-mode's own standby check, to find what
+      # spins the tank disks up with no I/O: `journalctl -u disk-command-trace`.
+      # A wake with no line before it came from the drive or HBA firmware.
+      systemd.services.disk-command-trace = {
+        description = "Log non-data commands sent to the SCSI disks";
+        wantedBy = [ "multi-user.target" ];
+        path = [ pkgs.bpftrace ];
+        serviceConfig.Restart = "on-failure";
+        script = ''
+          # The trace names disks by host:channel:target:lun.
+          for d in /sys/class/scsi_disk/*; do echo "''${d##*/} = $(ls "$d/device/block")"; done
+          exec bpftrace -q -B line -e '
+            tracepoint:scsi:scsi_dispatch_cmd_start
+            / args.opcode != 0x08 && args.opcode != 0x0a && args.opcode != 0x28 && args.opcode != 0x2a
+              && args.opcode != 0x88 && args.opcode != 0x8a && args.opcode != 0x35 && args.opcode != 0x91 /
+            {
+              $c = (uint8 *)args.cmnd;
+              // The ATA command inside an ATA PASS-THROUGH (16 or 12).
+              $ata = args.opcode == 0x85 ? $c[14] : (args.opcode == 0xa1 ? $c[9] : (uint8)0);
+              if (!(curtask->real_parent->comm == "disk-power-mode" && ($ata == 0xe5 || $ata == 0xec))) {
+                printf("%d:%d:%d:%d scsi=%02x ata=%02x %s[%d] parent=%s[%d]\n",
+                  args.host_no, args.channel, args.id, args.lun, args.opcode, $ata,
+                  comm, pid, curtask->real_parent->comm, curtask->real_parent->tgid);
+              }
+            }'
+        '';
+      };
+
+      # The library's undo, in place of the media apps' recycle bins: their
+      # health checks write a test file into the bin every 6 hours, which
+      # spun the disks up. Every 5 minutes, only while the tank disks are
+      # already spinning (disk-power-mode's file, which never wakes them),
+      # snapshot tank/library if anything changed since the last one. A
+      # file is deleted or replaced only while they spin, so the last
+      # snapshot before that holds it. A snapshot goes 30 days after the
+      # next one, so whatever it alone holds stays restorable for at least
+      # 30 days after it was deleted: `ls /tank/library/<x>/.zfs/snapshot`.
+      systemd.services.library-snapshot = {
+        description = "Snapshot tank/library while its disks are spinning";
+        startAt = "*:0/5";
+        path = [
+          config.boot.zfs.package
+          pkgs.gawk
+        ];
+        serviceConfig.Type = "oneshot";
+        script = ''
+          ds=tank/library
+          prom=/run/node-exporter/disk-power-mode.prom
+          # Rewritten every minute: an older file says nothing about the disks.
+          if [ ! -e "$prom" ] || [ $(($(date +%s) - $(stat -c %Y "$prom"))) -gt 180 ]; then
+            echo "$prom is missing or stale"
+            exit 1
+          fi
+          if grep -q '} 0$' "$prom"; then exit 0; fi
+
+          last=$(zfs list -H -t snapshot -o name -s creation -d 1 "$ds" | grep '@library-' | tail -n 1)
+          # The datasets only: each snapshot's own `written` is what it holds.
+          written=$(zfs get -H -p -r -t filesystem -o value written "$ds" | awk '{ s += $1 } END { print s }')
+          if [ -z "$last" ] || [ "$written" -gt 0 ]; then
+            name="$ds@library-$(date -u +%Y%m%d-%H%M%S)"
+            zfs snapshot -r "$name"
+            echo "took $name: $written bytes written since $last"
+          fi
+
+          # Destroy each snapshot whose successor is over 30 days old.
+          zfs list -H -p -t snapshot -o name,creation -s creation -d 1 "$ds" \
+            | awk -v cutoff=$(($(date +%s) - 30 * 86400)) \
+              '$1 ~ /@library-/ { if (prev != "" && $2 < cutoff) print prev; prev = $1 }' \
+            | while read -r snap; do
+              zfs destroy -r "$snap"
+              echo "destroyed $snap"
+            done
+        '';
+      };
+
       # The data pool, moved from the TrueNAS VM. Never change its properties
       # or `zpool upgrade` it: TrueNAS 25.10 must still import it as the
       # rollback.
