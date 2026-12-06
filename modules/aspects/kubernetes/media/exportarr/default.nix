@@ -140,15 +140,19 @@ in
                 ];
               };
 
+              # Grafana runs in monitoring: a dashboard in another namespace
+              # only matches its instance with allowCrossNamespaceImport.
               grafanaDashboards = {
                 # Sonarr, Radarr, Prowlarr and SABnzbd; its datasource
                 # variable picks the Prometheus-typed datasource.
                 exportarr-media.spec = {
                   instanceSelector.matchLabels.dashboards = "grafana";
+                  allowCrossNamespaceImport = true;
                   json = builtins.readFile "${src}/examples/grafana/dashboard2.json";
                 };
                 exportarr-radarr.spec = {
                   instanceSelector.matchLabels.dashboards = "grafana";
+                  allowCrossNamespaceImport = true;
                   json = builtins.readFile "${src}/examples/grafana/dashboard.json";
                   datasources = [
                     {

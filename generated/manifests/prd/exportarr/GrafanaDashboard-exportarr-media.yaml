@@ -4,6 +4,7 @@ metadata:
   name: exportarr-media
   namespace: media
 spec:
+  allowCrossNamespaceImport: true
   instanceSelector:
     matchLabels:
       dashboards: grafana
