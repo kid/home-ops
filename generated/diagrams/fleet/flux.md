@@ -69,6 +69,7 @@ subgraph ns_kube_system["kube-system"]
 end
 subgraph ns_media["media"]
   k_animarr["animarr"]
+  k_exportarr["exportarr"]
   k_plex["plex"]
   k_prowlarr["prowlarr"]
   k_radarr["radarr"]
@@ -110,6 +111,8 @@ k_cert_manager --> k_cilium
 k_external_secrets_config --> k_cloudflare_tunnel_gateway
 k_cert_manager --> k_envoy_gateway
 k_external_secrets --> k_envoy_gateway
+k_victoria_metrics --> k_exportarr
+k_grafana_operator --> k_exportarr
 k_external_secrets_config --> k_external_dns
 k_external_secrets_config --> k_external_dns_cloudflare
 k_external_secrets --> k_external_secrets_config
@@ -179,6 +182,7 @@ style k_cilium fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
 style k_cloudflare_tunnel_gateway fill:#339D9B,stroke:#339D9B,color:#1f2328
 style k_coredns fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
 style k_envoy_gateway fill:#a475f9,stroke:#a475f9,color:#1f2328
+style k_exportarr fill:#eaeef2,stroke:#a475f9,stroke-width:2px,color:#a475f9
 style k_external_dns fill:#e85aad,stroke:#e85aad,color:#1f2328
 style k_external_dns_cloudflare fill:#e85aad,stroke:#e85aad,color:#1f2328
 style k_external_secrets fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549

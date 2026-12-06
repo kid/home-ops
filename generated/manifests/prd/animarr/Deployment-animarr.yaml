@@ -85,6 +85,47 @@ spec:
               name: tmp
             - mountPath: /var/lib/sabnzbd/Downloads
               name: downloads
+        - args:
+            - sonarr
+          env:
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: animarr-api-key
+            - name: GOMEMLIMIT
+              value: 100MiB
+            - name: LOG_FORMAT
+              value: json
+            - name: PORT
+              value: "9707"
+            - name: URL
+              value: http://localhost:8989
+          image: ghcr.io/kid/home-ops-exportarr:jdibgs66jsj3kzffqv6apjrc0j6qxqzj
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          name: exportarr
+          ports:
+            - containerPort: 9707
+              name: metrics
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
       securityContext:
         fsGroup: 100350
         fsGroupChangePolicy: OnRootMismatch
