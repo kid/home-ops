@@ -83,13 +83,7 @@
     lact
   ];
 
-  hardware = {
-    amdgpu.overdrive.enable = true;
-    logitech.wireless = {
-      enable = true;
-      enableGraphical = true;
-    };
-  };
+  hardware.amdgpu.overdrive.enable = true;
 
   virtualisation = {
     docker.enable = true;
