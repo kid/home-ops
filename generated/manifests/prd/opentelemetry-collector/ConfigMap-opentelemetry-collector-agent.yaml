@@ -132,6 +132,19 @@ data:
         - set(log.body, log.cache["tr_rest"]) where log.cache["tr_rest"] != nil
         - set(log.body, log.cache["tr_msg"]) where log.cache["tr_msg"] != nil and log.cache["tr_msg"]
           != ""
+        - merge_maps(log.cache, ExtractPatterns(log.body, "^(?P<kanidm_id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})
+          (?P<kanidm_lvl>[A-Z]+) "), "upsert") where resource.attributes["k8s.container.name"]
+          == "kanidm" and IsString(log.body)
+        - set(log.cache["lvl"], ToLowerCase(log.cache["kanidm_lvl"])) where log.cache["kanidm_lvl"]
+          != nil
+        - set(log.cache["lvl"], "warn") where log.cache["kanidm_lvl"] != nil and log.cache["lvl"]
+          != "error" and IsMatch(log.body, "(?m)^\\S+ WARN ")
+        - set(log.cache["lvl"], "error") where log.cache["kanidm_lvl"] != nil and IsMatch(log.body,
+          "(?m)^\\S+ ERROR ")
+        - set(log.trace_id.string, Concat(Split(log.cache["kanidm_id"], "-"), "")) where
+          log.cache["kanidm_id"] != nil and log.cache["kanidm_id"] != "00000000-0000-0000-0000-000000000000"
+        - replace_pattern(log.body, "(?m)^[0-9a-f-]{36} [A-Z ]{8} ", "") where log.cache["kanidm_id"]
+          != nil
         - merge_maps(log.cache, ExtractPatterns(log.body, "^\\[(?:RUNNER|WORKER) \\d{4}-\\d\\d-\\d\\d
           [0-9:]+Z (?P<gh_lvl>[A-Z]+) +(?P<gh_src>[^\\]]+)\\] (?P<gh_msg>[\\s\\S]*)$"),
           "upsert") where log.cache["json"] == nil and IsString(log.body)
@@ -264,6 +277,11 @@ data:
         - id: container-parser
           max_log_size: 102400
           type: container
+        - combine_field: body
+          id: kanidm-recombine
+          if: resource["k8s.container.name"] == "kanidm"
+          is_first_entry: body not matches "^[0-9a-f-]{36} [A-Z ]{8} [ ┝┕│]"
+          type: recombine
         retry_on_failure:
           enabled: true
         start_at: end
