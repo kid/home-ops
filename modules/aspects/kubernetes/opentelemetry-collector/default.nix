@@ -88,6 +88,17 @@ let
       ''set(log.body, log.cache["tr_rest"]) where log.cache["tr_rest"] != nil''
       ''set(log.body, log.cache["tr_msg"]) where log.cache["tr_msg"] != nil and log.cache["tr_msg"] != ""''
 
+      # Kanidm's tracing-forest trees, one record per request (recombined by
+      # the file_log receiver below). Every line is "<request UUID> <LEVEL,
+      # padded to 8> <tree>"; the nil UUID marks events outside a request.
+      # Severity is the tree's worst level.
+      ''merge_maps(log.cache, ExtractPatterns(log.body, "^(?P<kanidm_id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}) (?P<kanidm_lvl>[A-Z]+) "), "upsert") where resource.attributes["k8s.container.name"] == "kanidm" and IsString(log.body)''
+      ''set(log.cache["lvl"], ToLowerCase(log.cache["kanidm_lvl"])) where log.cache["kanidm_lvl"] != nil''
+      ''set(log.cache["lvl"], "warn") where log.cache["kanidm_lvl"] != nil and log.cache["lvl"] != "error" and IsMatch(log.body, "(?m)^\\S+ WARN ")''
+      ''set(log.cache["lvl"], "error") where log.cache["kanidm_lvl"] != nil and IsMatch(log.body, "(?m)^\\S+ ERROR ")''
+      ''set(log.trace_id.string, Concat(Split(log.cache["kanidm_id"], "-"), "")) where log.cache["kanidm_id"] != nil and log.cache["kanidm_id"] != "00000000-0000-0000-0000-000000000000"''
+      ''replace_pattern(log.body, "(?m)^[0-9a-f-]{36} [A-Z ]{8} ", "") where log.cache["kanidm_id"] != nil''
+
       # GitHub Actions runner trace (ARC runner pods):
       # "[RUNNER|WORKER <ts> INFO|VERB|WARN|ERR|CRIT <component>] <message>".
       ''merge_maps(log.cache, ExtractPatterns(log.body, "^\\[(?:RUNNER|WORKER) \\d{4}-\\d\\d-\\d\\d [0-9:]+Z (?P<gh_lvl>[A-Z]+) +(?P<gh_src>[^\\]]+)\\] (?P<gh_msg>[\\s\\S]*)$"), "upsert") where log.cache["json"] == nil and IsString(log.body)''
@@ -231,6 +242,23 @@ in
                 jaeger = null;
                 zipkin = null;
                 prometheus = null;
+                # Replaces the preset's list, so it repeats its container parser.
+                file_log.operators = [
+                  {
+                    id = "container-parser";
+                    type = "container";
+                    max_log_size = 102400;
+                  }
+                  # Kanidm prints a request's tree in one write; a root line
+                  # starts with a span or event, children with tree glyphs.
+                  {
+                    id = "kanidm-recombine";
+                    type = "recombine";
+                    "if" = ''resource["k8s.container.name"] == "kanidm"'';
+                    combine_field = "body";
+                    is_first_entry = ''body not matches "^[0-9a-f-]{36} [A-Z ]{8} [ ┝┕│]"'';
+                  }
+                ];
               };
               exporters.debug = null;
 
