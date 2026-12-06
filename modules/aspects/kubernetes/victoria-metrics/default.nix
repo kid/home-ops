@@ -677,6 +677,168 @@
             jsonData.timeInterval = "30s";
           };
         };
+
+        # node_disk_ata_power_mode (nixos/services/k3s/disk-power-mode.nix) over
+        # time: each disk's state, its share of time spun down and its spin-ups.
+        resources.grafanaDashboards.disk-power-mode.spec = {
+          instanceSelector.matchLabels.dashboards = "grafana";
+          json =
+            let
+              datasource = {
+                type = "victoriametrics-metrics-datasource";
+                uid = "vm-metrics";
+              };
+              selector = ''node_disk_ata_power_mode{instance=~"$instance"}'';
+              legendFormat = "{{device}} ({{instance}})";
+              # 0 standby, 0x80-0x83 idle, 0xff active or idle.
+              stateMappings = [
+                {
+                  type = "value";
+                  options = {
+                    "0" = {
+                      text = "Standby";
+                      color = "blue";
+                      index = 0;
+                    };
+                    "255" = {
+                      text = "Active or idle";
+                      color = "orange";
+                      index = 2;
+                    };
+                  }
+                  // lib.genAttrs [ "128" "129" "130" "131" ] (_: {
+                    text = "Idle";
+                    color = "yellow";
+                    index = 1;
+                  });
+                }
+              ];
+              barGauge =
+                {
+                  id,
+                  title,
+                  expr,
+                  x,
+                  defaults,
+                }:
+                {
+                  inherit id title datasource;
+                  type = "bargauge";
+                  gridPos = {
+                    inherit x;
+                    y = 10;
+                    w = 12;
+                    h = 8;
+                  };
+                  targets = [
+                    {
+                      inherit datasource expr legendFormat;
+                      refId = "A";
+                      instant = true;
+                    }
+                  ];
+                  options = {
+                    orientation = "horizontal";
+                    displayMode = "basic";
+                    reduceOptions.calcs = [ "lastNotNull" ];
+                  };
+                  fieldConfig = {
+                    inherit defaults;
+                    overrides = [ ];
+                  };
+                };
+            in
+            builtins.toJSON {
+              uid = "disk-power-mode";
+              title = "Disk power mode";
+              tags = [ "node-exporter" ];
+              schemaVersion = 39;
+              time = {
+                from = "now-24h";
+                to = "now";
+              };
+              templating.list = [
+                {
+                  name = "instance";
+                  label = "Instance";
+                  type = "query";
+                  inherit datasource;
+                  query = "label_values(node_disk_ata_power_mode, instance)";
+                  refresh = 2;
+                  multi = true;
+                  includeAll = true;
+                  current = {
+                    text = "All";
+                    value = "$__all";
+                  };
+                }
+              ];
+              panels = [
+                {
+                  id = 1;
+                  title = "Power mode";
+                  type = "state-timeline";
+                  inherit datasource;
+                  gridPos = {
+                    x = 0;
+                    y = 0;
+                    w = 24;
+                    h = 10;
+                  };
+                  targets = [
+                    {
+                      inherit datasource legendFormat;
+                      refId = "A";
+                      expr = selector;
+                    }
+                  ];
+                  options = {
+                    mergeValues = true;
+                    showValue = "never";
+                    rowHeight = 0.8;
+                  };
+                  fieldConfig = {
+                    defaults = {
+                      # Not "thresholds": with mergeValues, Grafana then merges
+                      # by threshold step and ignores the mappings.
+                      color = {
+                        mode = "fixed";
+                        fixedColor = "text";
+                      };
+                      mappings = stateMappings;
+                    };
+                    overrides = [ ];
+                  };
+                }
+                (barGauge {
+                  id = 2;
+                  title = "Time in standby";
+                  expr = "avg_over_time((${selector} == bool 0)[$__range:1m])";
+                  x = 0;
+                  defaults = {
+                    unit = "percentunit";
+                    min = 0;
+                    max = 1;
+                    color.mode = "fixed";
+                    color.fixedColor = "blue";
+                  };
+                })
+                (barGauge {
+                  id = 3;
+                  title = "Spin-ups";
+                  # Standby to anything else.
+                  expr = "increases_over_time((${selector} != bool 0)[$__range:1m])";
+                  x = 12;
+                  defaults = {
+                    unit = "short";
+                    decimals = 0;
+                    color.mode = "fixed";
+                    color.fixedColor = "orange";
+                  };
+                })
+              ];
+            };
+        };
       };
     };
 }

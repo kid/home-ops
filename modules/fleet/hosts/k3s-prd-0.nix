@@ -312,6 +312,11 @@ in
       services.sanoid = lib.mkIf (snapshotted != [ ]) {
         enable = true;
         datasets = snapshotted |> map (e: lib.nameValuePair e.dataset e.sanoid) |> lib.listToAttrs;
+        # Every run lists every pool's snapshots (`zfs get -r` with no dataset),
+        # tank's included, which woke its disks hourly. Only dailies are kept,
+        # so one run suffices: just before syncoid, which wakes them anyway
+        # and then copies the fresh daily.
+        interval = "*-*-* 20:55:00 Europe/Brussels";
       };
       # Copies those snapshots to tank daily, off the NVMe pool: only sanoid's
       # (no sync snapshot of its own), and the copy keeps the same ones. The
