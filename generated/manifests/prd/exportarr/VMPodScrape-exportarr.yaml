@@ -1,0 +1,27 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: exportarr
+  namespace: media
+spec:
+  podMetricsEndpoints:
+    - interval: 2m
+      port: metrics
+      relabelConfigs:
+        - sourceLabels:
+            - __meta_kubernetes_pod_label_app_kubernetes_io_name
+          targetLabel: job
+        - sourceLabels:
+            - __meta_kubernetes_pod_label_app_kubernetes_io_name
+          targetLabel: instance
+      scrapeTimeout: 90s
+  selector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          - animarr
+          - prowlarr
+          - radarr
+          - sabnzbd
+          - sonarr

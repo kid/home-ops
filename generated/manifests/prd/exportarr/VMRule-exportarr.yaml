@@ -1,0 +1,20 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: exportarr
+  namespace: media
+spec:
+  groups:
+    - name: exportarr
+      rules:
+        - alert: ArrDownloadStuck
+          annotations:
+            summary: '{{ $labels.instance }} has had {{ $value }} download(s) stuck in its queue for an hour'
+          expr: |
+            sum by (instance) (
+              {__name__=~"(sonarr|radarr)_queue_total", download_state=~"importBlocked|importPending|failedPending"}
+              or {__name__=~"(sonarr|radarr)_queue_total", download_status=~"warning|error"}
+            ) > 0
+          for: 1h
+          labels:
+            severity: warning

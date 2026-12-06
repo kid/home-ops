@@ -160,6 +160,7 @@ in
     media.plex
     media.unpackerr
     media.recyclarr
+    media.exportarr
     actions-runner-controller
     renovate
     atuin
