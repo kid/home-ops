@@ -5,7 +5,7 @@ metadata:
     actions.github.com/cleanup-manager-role-binding: neovim-gha-rs-manager
     actions.github.com/cleanup-manager-role-name: neovim-gha-rs-manager
     actions.github.com/cleanup-no-permission-service-account-name: neovim-gha-rs-no-permission
-    actions.github.com/values-hash: 392624080aa82383e062d5ac6ab2837ba66a77981b86b43baa36f33bd0ce671
+    actions.github.com/values-hash: f06036d87a9f09319397eaced7e76895ce536e4f8488bf9713690c1a25495ca
   labels:
     actions.github.com/scale-set-name: neovim
     actions.github.com/scale-set-namespace: arc-runners
@@ -45,7 +45,18 @@ spec:
     spec:
       containers:
         - command:
-            - /home/runner/run.sh
+            - /bin/bash
+            - -c
+            - |
+              (
+                until grep -qs 'Acknowledging runner request' /home/runner/_diag/Runner_*.log; do sleep 5; done
+                sleep 120
+                if ! compgen -G '/home/runner/_diag/Worker_*.log' >/dev/null; then
+                  echo "No Runner.Worker 120s after acknowledging a job request (actions/runner#4703): killing the listener"
+                  pkill -KILL -x Runner.Listener
+                fi
+              ) &
+              exec /home/runner/run.sh
           env:
             - name: PATH
               value: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/nix/var/nix/profiles/system/sw/bin
