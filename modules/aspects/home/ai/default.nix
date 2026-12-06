@@ -128,9 +128,27 @@
                   dark = "dark-gruvbox";
                   light = "light-gruvbox";
                 };
+                # Session name (already the terminal title) and PR dropped to fit;
+                # subscription usage only on the Linux desktops (fw13, vulkan),
+                # not on the mbp.
+                statusLine = {
+                  preset = "custom";
+                  leftSegments = [
+                    "vim"
+                    "model"
+                    "mode"
+                    "path"
+                    "git"
+                  ];
+                  rightSegments = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ "usage" ] ++ [
+                    "token_total"
+                    "cost"
+                    "context_pct"
+                  ];
+                };
                 tui = {
                   vimMode = true;
-                  vimModeDisplay = "text";
+                  vimModeDisplay = "icon";
                 };
               };
 
