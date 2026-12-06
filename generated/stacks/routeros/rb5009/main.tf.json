@@ -809,6 +809,7 @@
             "routeros_interface_bridge.base"
           ],
           "interface": "ether8",
+          "script": ":if ($bound = 1) do={\n  :local addr [:toip $\"lease-address\"]\n  :if ($addr in 192.168.100.0/24) do={\n    :log warning \"ether8: modem bootstrap lease $addr, releasing in 30s\"\n    :delay 30s\n    /ip dhcp-client release [find interface=\"ether8\"]\n  }\n}\n",
           "use_peer_dns": false,
           "use_peer_ntp": true
         }
