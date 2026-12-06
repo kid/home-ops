@@ -129,8 +129,38 @@ let
         quality_definition.type = "series";
         media_naming = sonarrNaming;
         quality_profiles = [
-          # Remux 2160p (Combined)
-          (profile "911df0e05a395c19d8b3efc76a7467c1")
+          # Remux 2160p (Combined), with Bluray-2160p encodes in the WEB
+          # 2160p group. The guide leaves them out, and a file in a quality
+          # the profile doesn't allow is replaced by any release it does,
+          # WEB 1080p included: that took Friends from UHD Blu-ray to 1080p.
+          (
+            profile "911df0e05a395c19d8b3efc76a7467c1"
+            // {
+              upgrade = {
+                allowed = true;
+                until_quality = "Bluray-2160p Remux";
+              };
+              qualities = [
+                { name = "Bluray-2160p Remux"; }
+                {
+                  name = "Bluray|WEB 2160p";
+                  qualities = [
+                    "Bluray-2160p"
+                    "WEBRip-2160p"
+                    "WEBDL-2160p"
+                  ];
+                }
+                { name = "Bluray-1080p Remux"; }
+                {
+                  name = "WEB 1080p";
+                  qualities = [
+                    "WEBRip-1080p"
+                    "WEBDL-1080p"
+                  ];
+                }
+              ];
+            }
+          )
           # The guide has no French remux profile for Sonarr: this is its
           # Bluray + WEB one with Remux-2160p on top, as Radarr's French UHD
           # Remux profile does. French Blu-ray editions carry both dubs.
