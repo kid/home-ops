@@ -4,6 +4,7 @@ metadata:
   name: exportarr-radarr
   namespace: media
 spec:
+  allowCrossNamespaceImport: true
   datasources:
     - datasourceName: Prometheus
       inputName: DS_PROMETHEUS
