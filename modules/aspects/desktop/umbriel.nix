@@ -144,6 +144,10 @@
                 contrast = 0.9;
                 saturation = 1.1;
               };
+              # Only WezTerm has a bar (window_rule below), so it uses the terminal's font family, in its
+              # strictly monospaced Nerd Font variant: in stylix's "Propo" some braille glyphs are narrower,
+              # so spinners in a title (omp) make it jitter.
+              title_bar.font = "JetBrainsMono Nerd Font Mono Bold ${toString config.stylix.fonts.sizes.desktop}";
             };
             # Stylix has no Umbriel target: map the base16 palette manually.
             colors = with config.lib.stylix.colors.withHashtag; {
@@ -170,6 +174,22 @@
                 active_unfocused_text = base05;
                 urgent = base08;
                 urgent_text = base00;
+              };
+              title_bar = {
+                background = base01;
+                background_unfocused = base00;
+                # base0C is the aqua omp's dark-gruvbox theme uses for the status line path.
+                text = base0C;
+                text_unfocused = base04;
+                close = base08;
+                close_glyph = base00;
+                close_glyph_hover = base00;
+                maximize = base0D;
+                maximize_glyph = base00;
+                maximize_glyph_hover = base00;
+                minimize = base0A;
+                minimize_glyph = base00;
+                minimize_glyph_hover = base00;
               };
             };
             # Naming any scratchpad drops the implicit "default" one, hence "scratch".
@@ -200,6 +220,11 @@
                   width = 1020;
                   height = 900;
                 };
+              }
+              {
+                # Server-side title bar on the terminal only; appearance.title_bar.mode stays "off".
+                match.app_id = "^org\\.wezfurlong\\.wezterm$";
+                title_bar = "on";
               }
               {
                 match.app_id = [

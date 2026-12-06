@@ -42,8 +42,9 @@
             zle -N _zsh_cli_fg
             bindkey '^Z' _zsh_cli_fg
 
+            # At each prompt the title is the directory with $HOME as ~; programs set their own while they run.
             function set_win_title(){
-              echo -ne "\033]0; $(basename "$PWD") \007"
+              print -Pn "\e]0;%~\a"
             }
 
             precmd_functions+=(set_win_title)
