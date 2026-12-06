@@ -72,9 +72,6 @@ in
 
         system.stateVersion = "22.11";
 
-        # Incus' UI (dev.incus listens on [::]:8443).
-        networking.firewall.allowedTCPPorts = [ 8443 ];
-
         programs.gamescope.args = lib.mkAfter [
           "-W"
           "3840"
