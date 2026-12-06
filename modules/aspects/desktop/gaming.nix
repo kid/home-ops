@@ -84,6 +84,13 @@
 
         services.pipewire.lowLatency.enable = true;
 
+        # sched_ext's latency-oriented scheduler, on a fully preemptible kernel.
+        services.scx-loader = {
+          enable = true;
+          config.default_sched = "scx_lavd";
+        };
+        boot.kernelParams = [ "preempt=full" ];
+
         environment.sessionVariables = {
           MESA_VK_WSI_PRESENT_MODE = "immediate";
           PROTON_USE_NTSYNC = 1;

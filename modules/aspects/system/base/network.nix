@@ -26,6 +26,8 @@
         }
       ];
 
+      networking.useNetworkd = true;
+
       systemd.network.netdevs = lib.mkIf (interfaces != [ ]) (
         tagged
         |> map (

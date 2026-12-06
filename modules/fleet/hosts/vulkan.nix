@@ -48,28 +48,58 @@ in
       system.logs
       base.network
       dev.libvirt
+      dev.docker
       hardware.razer
+      hardware.openrgb
       games.helldivers2
       shell.atuin.sync
     ];
 
-    persist.directories = [
-      "/var/lib/docker"
-      "/var/lib/OpenRGB"
-    ];
+    nixos =
+      { config, ... }:
+      {
+        imports = [
+          # Decrypts with secrets/hosts/vulkan/age-key (impermanence sets keyFile).
+          inputs.sops-nix.nixosModules.sops
+        ]
+        ++ (with inputs.nixos-hardware.nixosModules; [
+          common-pc
+          common-pc-ssd
+          common-cpu-amd
+          common-cpu-amd-pstate
+          common-gpu-amd
+        ]);
 
-    nixos.imports = [
-      ./_configuration.nix
-      # Decrypts with secrets/hosts/vulkan/age-key (impermanence sets keyFile).
-      inputs.sops-nix.nixosModules.sops
-    ]
-    ++ (with inputs.nixos-hardware.nixosModules; [
-      common-pc
-      common-pc-ssd
-      common-cpu-amd
-      common-cpu-amd-pstate
-      common-gpu-amd
-    ]);
+        system.stateVersion = "22.11";
+
+        programs.gamescope.args = lib.mkAfter [
+          "-W"
+          "3840"
+          "-H"
+          "2160"
+          "-r"
+          "138"
+          "-f"
+          "--adaptive-sync"
+          "--force-grab-cursor"
+          "--hdr-enabled"
+          "--mango"
+        ];
+
+        services.smartd.enable = true;
+
+        boot = {
+          kernelParams = lib.mkAfter (
+            [ "boot.shell_on_fail" ]
+            # HDMI 2.1 FRL ships disabled before 7.4 (DC_FRL_MASK, 0x400); 7.4 defaults to 0x402.
+            ++ lib.optional (lib.versionOlder (lib.versions.majorMinor config.boot.kernelPackages.kernel.version) "7.4") "amdgpu.dcfeaturemask=0x402"
+          );
+
+          binfmt.emulatedSystems = [ "aarch64-linux" ];
+
+          loader.systemd-boot.windows."11".efiDeviceHandle = "HD0b";
+        };
+      };
 
     homeManager = {
       # programs.umbriel.settings.layout.mode = "master";

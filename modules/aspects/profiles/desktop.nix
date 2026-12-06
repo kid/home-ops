@@ -18,6 +18,5 @@
     ai
     games.kitten-space-agency
     dev.arduino
-    dev.incus
   ];
 }

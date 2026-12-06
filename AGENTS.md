@@ -43,7 +43,7 @@ flowchart LR
 | `modules/flake/` | Flake outputs: devshell, formatter, checks, charts loader, flake-file write hooks, `provision-*` apps, colmena, images, integration-test wiring |
 | `modules/den/` | den schema, policies, quirks, `lib/` (cidr arithmetic), and the `batteries/` for kubernetes (nixidy) and tofu |
 | `modules/inventory/` | Plain data: `fleet`, `networks`, `devices`, `accessGroups`, `routerosGroups` |
-| `modules/fleet/hosts/<host>.nix` | One file per host (a folder when it has helpers, e.g. `vulkan/`). `node1.nix` is the minimal server example; `test-vm.nix` is a local VM |
+| `modules/fleet/hosts/<host>.nix` | One file per host (a folder when it has helpers). `node1.nix` is the minimal server example; `test-vm.nix` is a local VM |
 | `modules/fleet/clusters/prd.nix` | Cluster definition. `den.aspects.prd.includes` lists the apps that are enabled |
 | `modules/fleet/routeros/*.nix` | One file per RouterOS device, with `routerosInputs.<stack>` |
 | `modules/fleet/users/*.nix` | `den.users.registry` entries and each user's own aspect |
