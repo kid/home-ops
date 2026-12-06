@@ -13,7 +13,7 @@ _: {
                 BTN_TASK-BTN_LEFT = "m";
                 BTN_TASK-XLeftScroll = "y";
                 BTN_TASK-XDownScroll = "j";
-                BTN_TASK-XUpScroll = "k";
+                BTN_TASK-XUpScroll = "i";
                 BTN_TASK-XRightScroll = "o";
               };
             }
