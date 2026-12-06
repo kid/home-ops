@@ -255,7 +255,7 @@
                   "^steam_app_"
                 ];
                 # Workspace "0" is the last entry of the fixed per-output lists
-                # (modules/fleet/hosts/vulkan/default.nix, modules/fleet/hosts/fw13.nix).
+                # (modules/fleet/hosts/vulkan.nix, modules/fleet/hosts/fw13.nix).
                 default_workspace = "0";
               }
             ];

@@ -3,6 +3,8 @@ _: {
   den.aspects.dev.docker = {
     # TODO: add user to docker group
 
+    persist.directories = [ "/var/lib/docker" ];
+
     nixos = {
       virtualisation.docker.enable = true;
     };
