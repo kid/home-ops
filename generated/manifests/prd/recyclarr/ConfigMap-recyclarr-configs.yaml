@@ -109,9 +109,24 @@ data:
         quality_definition:
           type: series
         quality_profiles:
-        - reset_unmatched_scores:
+        - qualities:
+          - name: Bluray-2160p Remux
+          - name: Bluray|WEB 2160p
+            qualities:
+            - Bluray-2160p
+            - WEBRip-2160p
+            - WEBDL-2160p
+          - name: Bluray-1080p Remux
+          - name: WEB 1080p
+            qualities:
+            - WEBRip-1080p
+            - WEBDL-1080p
+          reset_unmatched_scores:
             enabled: true
           trash_id: 911df0e05a395c19d8b3efc76a7467c1
+          upgrade:
+            allowed: true
+            until_quality: Bluray-2160p Remux
         - qualities:
           - name: Bluray-2160p Remux
           - name: Bluray|WEB 2160p
