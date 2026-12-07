@@ -4,8 +4,8 @@
 # read-only files: its skill (a stub deferring to `rex __internal skill`, so it
 # follows the installed Rex version) in ~/.claude/skills and in the shared
 # ~/.agents/skills that Codex and omp read, and its SessionStart hook, which
-# gives the agent its Rex context, in Claude Code and Codex (Rex has none for
-# omp).
+# gives the agent its Rex context, in Claude Code and Codex, and in omp through
+# an extension running the same command (Rex has no hook for omp).
 _: {
   den.aspects.rex = {
     darwin.homebrew.casks = [ "rex-app" ];
@@ -17,7 +17,7 @@ _: {
         # recognizes it as its own.
         hook = agent: {
           type = "command";
-          command = "/bin/sh -c 'rex __internal session-start --agent ${agent} --feature-session-naming=false 2>/dev/null || true'";
+          command = "/bin/sh -c 'rex __internal session-start --agent ${agent} 2>/dev/null || true'";
           timeout = 5;
         };
         codexHook = hook "codex" // {
@@ -25,7 +25,10 @@ _: {
         };
       in
       {
-        home.file.".agents/skills/rex".source = ./skill;
+        home.file = {
+          ".agents/skills/rex".source = ./skill;
+          ".omp/agent/extensions/rex.ts".source = ./omp-extension.ts;
+        };
 
         programs = {
           claude-code = {
