@@ -178,11 +178,46 @@ in
       # on every weekly run regardless (modules/aspects/system/server.nix).
       nix.gc.options = lib.mkForce "--delete-older-than 30d";
 
-      # The ARC would otherwise grow to nearly all of the 31 GiB the pods
-      # share: before the move the two VMs peaked at ~17 GiB used together
-      # (guest kernels and k3s included), the pods' working sets at ~11 GiB,
-      # so 8 GiB of ARC still leaves them room.
-      boot.extraModprobeConfig = "options zfs zfs_arc_max=${toString (8 * 1024 * 1024 * 1024)}";
+      # Pods use up to ~21 GiB of the 31 (once, during a night of CI and
+      # backups; under 18 otherwise), so the ARC may grow to 12 GiB but
+      # shrinks to keep 2 GiB free. Metadata is weighted over data: when
+      # tank's metadata leaves the ARC, the next poll that needs it spins its
+      # disks up (zfs_arc_meta_balance, default 500).
+      boot.extraModprobeConfig = ''
+        options zfs zfs_arc_max=${toString (12 * 1024 * 1024 * 1024)} zfs_arc_sys_free=${
+          toString (2 * 1024 * 1024 * 1024)
+        } zfs_arc_meta_balance=2000
+      '';
+
+      # The kubelet's cAdvisor runs `zfs list -Hp -o used,available,usedbydataset`
+      # for every mounted dataset every 10 s, which reads the pool's metadata:
+      # when the ARC has dropped tank's, that spins its disks up. tank's
+      # datasets get statfs instead, which the mounted dataset answers from
+      # memory (their `used` is then what the dataset itself references);
+      # everything else, zroot's nodefs and imagefs included, the real zfs.
+      systemd.services.k3s.path = lib.mkBefore [
+        (pkgs.writeShellScriptBin "zfs" ''
+          if [ "$#" = 5 ] && [ "$1 $2 $3 $4" = "list -Hp -o used,available,usedbydataset" ]; then
+            ds=$5
+            case "$ds" in
+              tank | tank/*)
+                mnt=
+                while IFS= read -r line; do
+                  case "$line" in *" - zfs $ds "*) set -- $line; mnt=$5; break ;; esac
+                done < /proc/self/mountinfo
+                if [ -n "$mnt" ]; then
+                  set -- $(${pkgs.coreutils}/bin/stat -f -c '%b %f %a %S' "$mnt")
+                  used=$((($1 - $2) * $4))
+                  printf '%s\t%s\t%s\n' "$used" "$(($3 * $4))" "$used"
+                  exit 0
+                fi
+                set -- list -Hp -o used,available,usedbydataset "$ds"
+                ;;
+            esac
+          fi
+          exec ${config.boot.zfs.package}/bin/zfs "$@"
+        '')
+      ];
 
       services.udev.extraRules = ''
         # Spin the tank disks down after 30 minutes idle. On these Exos drives
@@ -192,19 +227,22 @@ in
         # missed ~4% of received packets, capping Usenet downloads at ~10 MB/s.
       '';
 
-      # Logs every command sent to the SCSI disks except data reads, writes
-      # and flushes, and disk-power-mode's own standby check, to find what
-      # spins the tank disks up with no I/O: `journalctl -u disk-command-trace`.
-      # A wake with no line before it came from the drive or HBA firmware.
+      # Logs what spins the tank disks up: `journalctl -u disk-command-trace`.
+      # Every command sent to the SCSI disks except data reads, writes and
+      # flushes and disk-power-mode's own standby check; and, for the first
+      # read or write after 5 minutes without one, which processes read
+      # tank's blocks or wrote to its files in the 30 s before. ZFS issues
+      # the disk I/O from its own threads, so the block layer alone can't
+      # name them. A wake with neither came from the drive or HBA firmware.
       systemd.services.disk-command-trace = {
-        description = "Log non-data commands sent to the SCSI disks";
+        description = "Log what spins the tank disks up";
         wantedBy = [ "multi-user.target" ];
         path = [ pkgs.bpftrace ];
         serviceConfig.Restart = "on-failure";
         script = ''
           # The trace names disks by host:channel:target:lun.
           for d in /sys/class/scsi_disk/*; do echo "''${d##*/} = $(ls "$d/device/block")"; done
-          exec bpftrace -q -B line -e '
+          exec bpftrace -q --no-warnings -B line -e '
             tracepoint:scsi:scsi_dispatch_cmd_start
             / args.opcode != 0x08 && args.opcode != 0x0a && args.opcode != 0x28 && args.opcode != 0x2a
               && args.opcode != 0x88 && args.opcode != 0x8a && args.opcode != 0x35 && args.opcode != 0x91 /
@@ -217,30 +255,63 @@ in
                   args.host_no, args.channel, args.id, args.lun, args.opcode, $ata,
                   comm, pid, curtask->real_parent->comm, curtask->real_parent->tgid);
               }
+            }
+
+            // A block read that misses the ARC, in the reading process.
+            kprobe:zio_read / str(((spa_t *)arg1)->spa_name) == "tank" / {
+              @recent[comm, curtask->real_parent->comm, cgroup_path(cgroup), "read"] = count();
+            }
+            kprobe:zfs_write {
+              $vfs = (struct zfsvfs *)((struct znode *)arg0)->z_inode.i_sb->s_fs_info;
+              if (str($vfs->z_os->os_spa->spa_name) == "tank") {
+                @recent[comm, curtask->real_parent->comm, cgroup_path(cgroup), "write"] = count();
+              }
+            }
+            interval:s:30 { clear(@recent); }
+
+            // sd* (major 8): the tank disks.
+            tracepoint:block:block_rq_issue
+            / (args.dev >> 20) == 8 && (args.rwbs[0] == 82 || args.rwbs[0] == 87) /
+            {
+              $idle = (nsecs - (uint64)@lastio) / 1000000000;
+              if ($idle > 300) {
+                printf("first disk %s after %ds; tank callers in the last 30 s:\n", args.rwbs, $idle);
+                print(@recent);
+              }
+              @lastio = nsecs;
             }'
         '';
       };
 
       # The library's undo, in place of the media apps' recycle bins: their
       # health checks write a test file into the bin every 6 hours, which
-      # spun the disks up. Every 5 minutes, only while the tank disks are
+      # spun the disks up. Once a day, the first time the tank disks are
       # already spinning (disk-power-mode's file, which never wakes them),
-      # snapshot tank/library if anything changed since the last one. A
-      # file is deleted or replaced only while they spin, so the last
-      # snapshot before that holds it. A snapshot goes 30 days after the
-      # next one, so whatever it alone holds stays restorable for at least
-      # 30 days after it was deleted: `ls /tank/library/<x>/.zfs/snapshot`.
+      # snapshot tank/library if anything changed since the last one. A file
+      # replaced or deleted is in the last snapshot taken before that unless
+      # it arrived the same day. A snapshot goes 30 days after the next one,
+      # so whatever it alone holds stays restorable for at least 30 days
+      # after it was deleted: `ls /tank/library/<x>/.zfs/snapshot`. Done for
+      # the day is kept in /run: each check reads tank's metadata, which
+      # restarts the disks' idle timer if the ARC has dropped it.
       systemd.services.library-snapshot = {
-        description = "Snapshot tank/library while its disks are spinning";
+        description = "Snapshot tank/library daily while its disks are spinning";
         startAt = "*:0/5";
         path = [
           config.boot.zfs.package
           pkgs.gawk
         ];
-        serviceConfig.Type = "oneshot";
+        serviceConfig = {
+          Type = "oneshot";
+          RuntimeDirectory = "library-snapshot";
+          RuntimeDirectoryPreserve = true;
+        };
         script = ''
           ds=tank/library
           prom=/run/node-exporter/disk-power-mode.prom
+          done=/run/library-snapshot/done
+          today=$(date -u +%F)
+          [ "$(cat "$done" 2>/dev/null)" != "$today" ] || exit 0
           # Rewritten every minute: an older file says nothing about the disks.
           if [ ! -e "$prom" ] || [ $(($(date +%s) - $(stat -c %Y "$prom"))) -gt 180 ]; then
             echo "$prom is missing or stale"
@@ -248,23 +319,25 @@ in
           fi
           if grep -q '} 0$' "$prom"; then exit 0; fi
 
-          last=$(zfs list -H -t snapshot -o name -s creation -d 1 "$ds" | grep '@library-' | tail -n 1)
+          snapshots=$(zfs list -H -p -t snapshot -o name,creation -s creation -d 1 "$ds" | grep '@library-' || true)
           # The datasets only: each snapshot's own `written` is what it holds.
           written=$(zfs get -H -p -r -t filesystem -o value written "$ds" | awk '{ s += $1 } END { print s }')
-          if [ -z "$last" ] || [ "$written" -gt 0 ]; then
+          if [ -z "$snapshots" ] || [ "$written" -gt 0 ]; then
             name="$ds@library-$(date -u +%Y%m%d-%H%M%S)"
             zfs snapshot -r "$name"
-            echo "took $name: $written bytes written since $last"
+            echo "took $name: $written bytes written since the last one"
+            snapshots=$(printf '%s\n%s\t%s\n' "$snapshots" "$name" "$(date +%s)")
           fi
 
           # Destroy each snapshot whose successor is over 30 days old.
-          zfs list -H -p -t snapshot -o name,creation -s creation -d 1 "$ds" \
+          printf '%s\n' "$snapshots" \
             | awk -v cutoff=$(($(date +%s) - 30 * 86400)) \
               '$1 ~ /@library-/ { if (prev != "" && $2 < cutoff) print prev; prev = $1 }' \
             | while read -r snap; do
               zfs destroy -r "$snap"
               echo "destroyed $snap"
             done
+          echo "$today" > "$done"
         '';
       };
 
