@@ -1,6 +1,4 @@
-// Mounts each `.diagram` div's SVG for the site's colour scheme
-// (`data-dark`/`data-light`, written by modules/flake/diagrams.nix) in an
-// <object>, under svg-pan-zoom: wheel or pinch to zoom, drag to pan.
+// Mounts each `.diagram` div's SVG for the site's colour scheme under svg-pan-zoom.
 (() => {
   const variant = () =>
     document.body.getAttribute("data-md-color-scheme") === "slate" ? "dark" : "light";
@@ -15,8 +13,7 @@
     object.data = src;
     object.addEventListener("load", () => {
       const svg = object.contentDocument.documentElement;
-      // mermaid caps the SVG at its natural width; let it fill the frame,
-      // and size the frame to the graph (clamped in CSS).
+      // mermaid caps the SVG at its natural width.
       svg.style.maxWidth = "none";
       const { width, height } = svg.viewBox.baseVal;
       object.style.aspectRatio = `${width} / ${height}`;
@@ -29,8 +26,7 @@
           maxZoom: 50,
           zoomScaleSensitivity: 0.3,
         });
-        // svg-pan-zoom draws its controls black on white; use the site's
-        // colours (the SVG document doesn't inherit the page's CSS).
+        // The SVG document doesn't inherit the page's CSS.
         const page = getComputedStyle(document.body);
         const style = svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "style");
         style.textContent = `

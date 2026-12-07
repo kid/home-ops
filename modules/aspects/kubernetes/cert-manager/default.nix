@@ -1,15 +1,5 @@
-# cert-manager. Installed so Cilium can issue Hubble's mTLS certs through it
-# instead of Helm's own genCA/genSignedCert, which re-randomizes on every
-# render and made manifests/prd/cilium's certs non-idempotent.
-#
-# ClusterIssuer/Certificate aren't core Kubernetes types, so nixidy has no
-# built-in typed options for them — generators.fromChartCRDModule (a module
-# arg nixidy's mkEnv auto-injects) generates them live from the chart's own
-# CRDs, no committed file needed, so the issuers and certificates below are real Nix,
-# not embedded YAML. extraOpts is required: the
-# chart gates its CRDs behind crds.enabled (default false, same as the
-# Helm release's own values below), and kindFilter matches nothing if the
-# chart is templated without it.
+# cert-manager, so Hubble's mTLS certs don't re-randomize on every render. The
+# issuer types come from the chart's CRDs (generators.fromChartCRDModule).
 _: {
   den.aspects.kubernetes.cert-manager.k8s-manifests =
     {
@@ -91,8 +81,7 @@ _: {
           values = {
             crds.enabled = true;
             replicaCount = 1;
-            # One replica each, no leader election (lease renewals were most of
-            # etcd's writes). Recreate keeps an update from running two at once.
+            # No leader election: lease renewals were most of etcd's writes.
             extraArgs = [
               "--leader-elect=false"
               "--logging-format=json"
@@ -134,9 +123,7 @@ _: {
         };
       };
 
-      # Separate from the controller so a certificate that can't be issued
-      # only holds up this Kustomization, never the ones depending on
-      # cert-manager's webhook.
+      # Separate so an unissuable certificate never holds up cert-manager's dependents.
       applications.cert-manager-config = {
         namespace = "cert-manager";
         flux.dependsOn = [
@@ -144,13 +131,8 @@ _: {
           "external-secrets-config"
         ];
 
-        # The cluster-ca ClusterIssuer signs every in-cluster certificate
-        # (Hubble mTLS via modules/aspects/kubernetes/cilium/default.nix, backend TLS
-        # for Envoy) off the cluster-ca Secret, which isn't cert-manager's: the
-        # k3s node seeds it from secrets/clusters/<cluster>/cluster-ca.sops
-        # (modules/aspects/services/k3s/cluster-ca.nix), so a rebuilt cluster
-        # keeps the CA its clients pin. trust-manager publishes it as the
-        # cluster-ca ConfigMap.
+        # Off the cluster-ca Secret the k3s node seeds, so a rebuilt cluster keeps
+        # the CA its clients pin.
         resources.clusterIssuers.cluster-ca.spec.ca.secretName = "cluster-ca";
 
         resources.clusterIssuers.${issuerName}.spec.acme = {
@@ -167,8 +149,7 @@ _: {
           ];
         };
 
-        # In envoy-gateway's namespace: a Gateway reads its certificateRefs
-        # from its own namespace unless a ReferenceGrant allows otherwise.
+        # A Gateway reads certificateRefs from its own namespace.
         resources.certificates.wildcard = {
           metadata.namespace = "envoy-gateway-system";
           spec = {

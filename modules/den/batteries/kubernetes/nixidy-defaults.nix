@@ -1,8 +1,4 @@
 # Shared nixidy defaults, injected into every cluster's k8s-manifests scope.
-# Not a collector itself — modules/den/policies/cluster.nix's
-# cluster-to-nixidy policy assembles this aspect's content together with
-# each app aspect's (modules/aspects/kubernetes/*/default.nix) into the real
-# nixidy environment.
 _:
 let
   nixidyDefaultsAspect = {
@@ -17,22 +13,13 @@ let
         ...
       }:
       let
-        # The app holding every Namespace and every other app's Flux
-        # Kustomization, applied by the FluxInstance's root sync
-        # (modules/aspects/kubernetes/flux/default.nix).
         appsName = config.nixidy.appOfApps.name;
         childApps = lib.filter (name: name != appsName) config.nixidy.publicApps;
-        # kube-system/default are pre-existing, cluster-critical namespaces —
-        # never let the apps Kustomization own them.
         systemNamespaces = [
           "kube-system"
           "default"
         ];
-        # Every app's own namespace is created here instead of in its own
-        # manifest set, so two apps sharing a namespace (e.g. cert-manager +
-        # trust-manager) don't both own the same object. Apps don't set
-        # createNamespace themselves — this replaces nixidy's own per-app
-        # handling of it.
+        # Created here so apps sharing a namespace don't both own it.
         namespacesToCreate =
           config.applications
           |> lib.attrValues
@@ -40,8 +27,7 @@ let
           |> lib.filter (ns: !(builtins.elem ns systemNamespaces))
           |> lib.unique;
 
-        # Pod Security Standards, least restrictive last: a namespace with
-        # several definitions gets the loosest one its pods need.
+        # Least restrictive last: a namespace gets the loosest level defined.
         podSecurityLevels = [
           "restricted"
           "baseline"
@@ -91,11 +77,8 @@ let
           else
             stripped;
 
-        # Flux applies a Helm hook like any other object, so a delete, test or
-        # rollback hook would run on the next sync: those must be disabled in
-        # the chart's values. Install/upgrade hooks become plain objects. A
-        # Job's template is immutable, so Flux recreates it when that changes;
-        # with no TTL it stays Complete instead of being recreated every sync.
+        # Flux applies Helm hooks like any object, so only install/upgrade hooks are allowed.
+        # Without a TTL a Job stays Complete instead of being recreated every sync.
         hookAnnotations = [
           "helm.sh/hook"
           "helm.sh/hook-weight"
@@ -130,8 +113,6 @@ let
             plain;
       in
       {
-        # den's collision-validator writes to config.warnings; nixidy's own
-        # module system doesn't declare that NixOS-ism by default.
         options.warnings = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
@@ -151,7 +132,6 @@ let
 
         config.applications.${appsName} = {
           resources = {
-            # nixidy always renders an Argo CD Application per app here.
             applications = lib.mkForce { };
 
             namespaces = lib.genAttrs namespacesToCreate (
@@ -161,7 +141,6 @@ let
               in
               {
                 metadata.annotations."kustomize.toolkit.fluxcd.io/prune" = "disabled";
-                # A looser namespace still warns on whatever restricted would refuse.
                 metadata.labels = {
                   "pod-security.kubernetes.io/enforce" = level;
                 }
@@ -179,7 +158,6 @@ let
               {
                 spec = {
                   path = "./${config.nixidy.target.rootPath}/${app.output.path}";
-                  # The FluxInstance's sync names its GitRepository after its namespace.
                   sourceRef = {
                     kind = "GitRepository";
                     name = "flux-system";

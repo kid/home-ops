@@ -1,18 +1,4 @@
-# A RouterOS device's base configuration (interfaces, VLANs, addresses, DHCP,
-# certificates, services, users), from the device's routerosInputs.base,
-# precomputed on its own self-aspect (see modules/fleet/routeros/rb5009.nix)
-# since they need cidrLib, which den's aspect content functions can't see.
-# Also the stack's routeros provider, which every RouterOS aspect's resources
-# go through. Two values come from the device itself, through data sources:
-# its ports' MACs and max L2 MTUs, and its list of IP services.
-#
-# routeros_users/routeros_groups are merged in here instead, derived from
-# the access-control model (modules/den/policies/users.nix): every registry
-# user the device's gates (the fleet's plus its own
-# system-access-groups) admit gets an account, in the one `routeros`-labelled
-# group of its closure; custom group policies come from den.routerosGroups.
-# Also the read-only API user kubernetes/mktxp scrapes the device as, for
-# every cluster that runs it.
+# A RouterOS device's base configuration and the stack's routeros provider.
 {
   acl,
   config,
@@ -45,9 +31,7 @@
           |> lib.mapAttrs (username: u: u // { routerosGroup = groupOf username u; });
 
         routeros_users = {
-          # No password_item: op_item_routeros now names whichever fleet
-          # user the provider connects as, not admin, so admin's password
-          # must stay unmanaged rather than reuse that item.
+          # Unmanaged: op_item_routeros holds the provider's fleet user, not admin.
           admin.disabled = true;
         }
         // lib.mapAttrs (
@@ -59,16 +43,12 @@
           // lib.optionalAttrs (u.sshKeys != [ ]) { ssh_keys = u.sshKeys; }
         ) registryUsers;
 
-        # Only the custom groups some user on this device is in: built-in
-        # groups have no den.routerosGroups entry, and a device with no user
-        # in a group shouldn't get that group either.
         referencedGroups = registryUsers |> lib.mapAttrsToList (_: u: u.routerosGroup) |> lib.unique;
         routeros_groups =
           den.routerosGroups
           |> lib.filterAttrs (name: _: lib.elem name referencedGroups)
           |> lib.mapAttrs (_: g: { inherit (g) policies; });
 
-        # ros-base's variable defaults, applied to the device's inputs.
         ethernets =
           (inputs.ethernet_interfaces or { })
           |> lib.mapAttrs (
@@ -113,7 +93,6 @@
 
         bridge = "\${routeros_interface_bridge.base.name}";
 
-        # Every VLAN an ethernet port carries, as ros-base collected them.
         vlanIds =
           ethernets
           |> lib.attrValues
@@ -174,10 +153,7 @@
         ];
         nonNull = lib.filterAttrs (_: v: v != null);
 
-        # Every cluster running mktxp (kubernetes/mktxp) gets a read-only API
-        # user, allowed from the cluster's network only (pod traffic leaves
-        # masqueraded to its node), with its password in an
-        # mktxp-<device> item in the cluster's vault.
+        # mktxp's read-only API user per cluster; pod traffic is masqueraded to its node.
         mktxpClusters = lib.filterAttrs (
           _: c: c.includesAspect den.aspects.kubernetes.mktxp
         ) config.den.clusters;
@@ -194,9 +170,7 @@
           f: lib.mapAttrs' (name: c: lib.nameValuePair "base_mktxp_${name}" (f name c)) mktxpClusters;
       in
       {
-        # true for the first apply against a factory-reset device: the
-        # provider then connects as admin with no password over plain HTTP
-        # (`just tofu routeros-<device> apply -var bootstrap=true`).
+        # For the first apply against a factory-reset device: admin, no password, plain HTTP.
         variable.bootstrap = {
           type = "bool";
           default = false;
@@ -204,7 +178,6 @@
 
         data.onepassword_vault = perMktxpCluster (_: c: { name = c.secrets.onepasswordVault; });
 
-        # The device's login: whichever fleet user op_item_routeros names.
         data.onepassword_item = {
           routeros = {
             vault = inputs.op_vault;
@@ -223,7 +196,6 @@
           )
         );
 
-        # The stack's routeros provider.
         provider.routeros.default = {
           hosturl = "\${var.bootstrap ? \"http://${routerosDevice.routerosEndpoint}\" : data.onepassword_item.routeros.url}";
           username = "\${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}";
@@ -233,8 +205,7 @@
           suppress_syso_del_warn = true;
         };
 
-        # The device's built-in admin user (routeros_users.admin above)
-        # already exists. A no-op once it's in state.
+        # The built-in admin user already exists.
         import = [
           {
             to = "routeros_system_user.base_admin";
@@ -292,8 +263,7 @@
               trusted = true;
               sign = [ { } ];
             };
-            # Named after its creation time, then kept: a new name would
-            # replace the certificate the services use.
+            # Name fixed at creation: a new one would replace the certificate the services use.
             base_webfig = {
               name = "webfig-\${timestamp()}";
               common_name = "webfig";
@@ -317,9 +287,6 @@
             };
           };
 
-          # Every non-dynamic service the device has (but reverse-proxy):
-          # only the encrypted ones and SSH/Winbox enabled, over webfig's
-          # certificate.
           routeros_ip_service.base_services = {
             for_each = "\${{ for svc in data.routeros_ip_services.base.services : svc.name => svc if svc.name != \"reverse-proxy\" }}";
             numbers = "\${each.key}";
@@ -436,8 +403,6 @@
             )
             |> lib.listToAttrs;
 
-          # One DHCP server per dhcp_servers entry, on the interface it's
-          # keyed by, with that network's static leases.
           routeros_ip_pool = lib.mapAttrs' (
             server: s:
             lib.nameValuePair "base_dhcp_${server}" {

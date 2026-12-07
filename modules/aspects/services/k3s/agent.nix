@@ -1,5 +1,4 @@
-# k3s agent (worker) aspect. Joins the server named by its
-# `settings.k3s.agent.serverHost`, with the cluster token from k3s.token.
+# k3s agent (worker) aspect.
 {
   config,
   den,

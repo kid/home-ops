@@ -1,10 +1,5 @@
-# Gates an app behind Kanidm with Envoy Gateway's native OIDC: one Kanidm client
-# per app, only granted to `group`, and a SecurityPolicy on the app's HTTPRoute,
-# or only on its rule `sectionName` when the route has rules that must stay open.
-# Returns an application module, for that application's `imports`.
-#
-# The endpoints are explicit: otherwise Envoy Gateway fetches discovery on every
-# config recompute and serves a 500 when Kanidm is unreachable.
+# Gates an app behind Kanidm with Envoy Gateway's native OIDC.
+# Explicit endpoints: with discovery, Envoy serves 500s whenever Kanidm is down.
 { lib, ... }:
 let
   mkOidcAuth =
@@ -25,7 +20,6 @@ let
       ];
     in
     {
-      # kaniop's webhook admits the client.
       flux.dependsOn = [ "kaniop" ];
 
       resources.kanidmOAuth2Clients.${name}.spec = {
@@ -35,13 +29,8 @@ let
         redirectUrl = [ "${origin}/oauth2/callback" ];
         scopeMap = [ { inherit group scopes; } ];
         disableConsentPrompt = true;
-        # Kanidm's 16h default ends a login after a night without a request, and
-        # Envoy then redirects to Kanidm. 7 days matches idm_all_accounts'
-        # auth-expiry (kanidm/default.nix), which still ends every OAuth2 session
-        # with the browser session it came from, until Kanidm supports
-        # offline_access (https://github.com/kanidm/kanidm/issues/4034).
+        # Kanidm has no offline_access yet: https://github.com/kanidm/kanidm/issues/4034
         refreshTokenExpiry = 7 * 24 * 3600;
-        # The key Envoy Gateway reads the client secret from.
         secretKeyAliases.clientSecret = [ "client-secret" ];
       };
 
@@ -68,12 +57,7 @@ let
           redirectURL = "${origin}/oauth2/callback";
           # Only clears Envoy's cookies: Kanidm has no end-session endpoint.
           logoutPath = "/oauth2/logout";
-          # Only a page navigation can follow the redirect to Kanidm. Every
-          # redirect sets two per-flow cookies that live 10 minutes, so a
-          # polling SPA with an expired session (renovate) piled them past
-          # Firefox's 180-cookie limit for kidibox.net, which then evicted
-          # Kanidm's session cookie and other apps' OIDC cookies. A fetch,
-          # subresource or websocket gets a 401 instead.
+          # Only navigations: polling SPAs would pile redirect cookies past the browser's limit.
           denyRedirect.headers = [
             {
               name = "Sec-Fetch-Mode";

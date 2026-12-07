@@ -1,12 +1,6 @@
-# Envoy Gateway (https://gateway.envoyproxy.io/): the controller (replacing
-# Cilium's own, see cilium/default.nix's envoy.enabled = false) and the
-# shared "apps" Gateway cluster.domain apps attach HTTPRoutes to — one
-# aspect, since neither is useful without the other in this repo.
+# Envoy Gateway controller and the shared "apps" Gateway.
 _:
 let
-  # The Secret Envoy Gateway reads its OIDC filters' HMAC key from (certgen's
-  # name and key). The format of the External Secrets Password generator
-  # that made it first: 32 characters, 8 of them digits and 8 symbols.
   hmacSecret = {
     item = "envoy-oidc-hmac";
     field = "hmac-secret";
@@ -32,9 +26,7 @@ in
     }:
     let
       namespace = "envoy-gateway-system";
-      # Signed by the control plane's own CA, not the cluster-ca: the xDS
-      # server trusts any client certificate from the CA in ca.crt, and the
-      # config it serves carries the Gateways' private keys.
+      # Own CA, not cluster-ca: the xDS server trusts any client cert from it and serves private keys.
       caIssuerRef = {
         name = "envoy-gateway-ca";
         kind = "Issuer";
@@ -45,8 +37,7 @@ in
         size = 256;
       };
 
-      # Access log fields under OTel semantic-convention names. No time key:
-      # the collector uses the CRI timestamp.
+      # OTel semantic-convention names; no time key, the collector uses the CRI timestamp.
       accessLogJson = {
         msg = "%REQ(:METHOD)% %REQ(:AUTHORITY)%%REQ_WITHOUT_QUERY(X-ENVOY-ORIGINAL-PATH?:PATH)% %RESPONSE_CODE%";
         "http.request.method" = "%REQ(:METHOD)%";
@@ -65,7 +56,7 @@ in
         "envoy.response.flags" = "%RESPONSE_FLAGS%";
         "envoy.duration_ms" = "%DURATION%";
       };
-      # Envoy's own process logs as JSON; JSON is valid YAML for the merge.
+      # JSON is valid YAML for the merge.
       envoyAppLogBootstrap = builtins.toJSON {
         application_log_config.log_format.json_format = {
           level = "%l";
@@ -76,10 +67,7 @@ in
         };
       };
 
-      # The apps Gateway's pinned LoadBalancer IP, if any. Envoy Gateway turns
-      # Gateway spec.addresses into externalIPs, not a LoadBalancer IP, but
-      # copies spec.infrastructure.annotations onto the resources it generates,
-      # its Service included (the others ignore the annotation).
+      # Envoy Gateway turns spec.addresses into externalIPs, but copies these annotations onto its Service.
       appsInfrastructureAnnotations = cluster.methods.lbIpamAnnotations "apps-gateway";
     in
     {
@@ -97,9 +85,7 @@ in
 
       applications.envoy-gateway = {
         inherit namespace;
-        # The control plane's certificates, and the ExternalSecret CRD for the
-        # OIDC HMAC. Not the onepassword store: the Gateway shouldn't wait on
-        # 1Password, only the OIDC routes need that Secret.
+        # Not the onepassword store: only the OIDC routes need that Secret.
         flux.dependsOn = [
           "cert-manager"
           "external-secrets"
@@ -128,8 +114,7 @@ in
                   fromEntities = [ "world" ];
                   toPorts = tcpUdp [ 10443 ];
                 }
-                # In-cluster clients of an app's hostname: the Gateway already
-                # takes any LAN client, and each pod still needs netpol.gatewayEgress.
+                # In-cluster clients of an app's hostname.
                 {
                   fromEntities = [ "cluster" ];
                   toPorts = tcpUdp [ 10443 ];
@@ -145,11 +130,9 @@ in
             crds.enabled = true;
             # cainjector fills in the caBundle certgen used to patch in.
             topologyInjector.annotations."cert-manager.io/inject-ca-from" = "${namespace}/envoy-gateway";
-            # One replica, no leader election (lease renewals were most of
-            # etcd's writes). Recreate keeps an update from running two at once.
+            # One replica, no leader election, to cut etcd writes.
             config.envoyGateway.provider.kubernetes.leaderElection.disable = true;
             config.envoyGateway.logging.encoder = "JSON";
-            # The default EnvoyProxy spec, for every proxy.
             config.envoyGateway.envoyProxy = {
               telemetry.accessLog.settings = [
                 {
@@ -177,23 +160,17 @@ in
             };
           };
 
-          # The chart can't disable certgen, which would generate the control
-          # plane certs and the OIDC HMAC secret below once, at install, and
-          # never renew them.
+          # certgen can't be disabled, and it never renews what it generates.
           transformer =
             manifests:
             config.nixidy.defaults.helm.transformer manifests
             |> builtins.filter (m: !lib.hasPrefix "envoy-gateway-gateway-helm-certgen" m.metadata.name);
         };
 
-        # The control plane's mTLS: the controller serves xDS (and the topology
-        # injector webhook) with the envoy-gateway Secret, proxies connect with
-        # the envoy one, each trusting the other through its ca.crt. Both pick
-        # up a renewed certificate without a restart.
+        # Control plane mTLS; both sides pick up a renewed certificate without a restart.
         resources.issuers.envoy-gateway-selfsigned.spec.selfSigned = { };
 
-        # Long-lived, and rotationPolicy Never keeps the key on renewal, so
-        # leaves signed before it still verify.
+        # rotationPolicy Never keeps the key, so leaves signed before still verify.
         resources.certificates.envoy-gateway-ca.spec = {
           isCA = true;
           commonName = "envoy-gateway-ca";
@@ -231,9 +208,7 @@ in
           issuerRef = caIssuerRef;
         };
 
-        # The key SecurityPolicy's OIDC filters sign their cookies with, from
-        # the generated-secrets stack. Kept across rebuilds: a new one would
-        # log every user out.
+        # OIDC cookie key; a new one would log every user out.
         resources.externalSecrets.${hmacSecret.item}.spec = cluster.methods.mkGeneratedSecret hmacSecret;
 
         resources.gatewayClasses.envoy.spec.controllerName =
@@ -248,10 +223,7 @@ in
             }
           ];
           clientIPDetection.xForwardedFor.numTrustedHops = 1;
-          # QUIC on UDP 443 next to TCP. Cloudflare's HTTPS DNS record for a
-          # tunnelled hostname advertises h3, and the LAN resolver returns that
-          # record next to its own A record for the Gateway: without HTTP/3
-          # here, a client that tries QUIC first waits for it to time out.
+          # HTTP/3: Cloudflare's HTTPS record advertises h3, so QUIC-first clients would time out.
           http3 = { };
         };
 
@@ -272,7 +244,6 @@ in
                   {
                     group = "";
                     kind = "Secret";
-                    # Issued by cert-manager's own app, see cert-manager/default.nix.
                     name = "wildcard-tls";
                   }
                 ];

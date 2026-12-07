@@ -1,26 +1,11 @@
-# Network client-device registry — a Proxmox host, a camera, a vacuum robot,
-# ... anything with one or more known MAC/host-number/VLAN interfaces,
-# used to derive
-# `dhcp_static_leases` dynamically (modules/aspects/routeros/_lib.nix's
-# `staticLeasesByNetwork`, wired in modules/fleet/routeros/rb5009.nix).
-#
-# Deliberately flat/non-entity — no isEntity, no resolve.to/scope-tree walk
-# — same reasoning already established for den.users.registry (see
-# AGENTS.md's "Users" section): a single registry, read directly by a single
-# consumer, no "many decoupled producers" problem to solve.
-#
-# Not to be confused with `den.routerosDevices` (modules/den/schema/
-# routerosDevices.nix) — the RouterOS boxes (rb5009, crs320) themselves,
-# a real scope-tree entity kind with its own tofu stack.
+# Network client-device registry (MAC/IP/VLAN), feeding DHCP static leases.
 {
   lib,
   config,
   ...
 }:
 let
-  # `config` inside the submodule below is that device's own resolved config
-  # (shadowing this one) — capture the flake-root config here so `address`'s
-  # `default` can still reach den.fleet.networks.
+  # Flake-root config, shadowed by the submodule's own `config`.
   rootConfig = config;
 in
 {
@@ -36,7 +21,7 @@ in
               description = "Device name";
             };
 
-            # Ordered: the first interface is the device's primary address.
+            # The first interface is the device's primary address.
             interfaces = lib.mkOption {
               type = lib.types.nonEmptyListOf (
                 lib.types.submodule (
@@ -96,9 +81,6 @@ in
               description = "A CAPsMAN access point, radiating the Wi-Fi its RouterOS controller provisions (routerosInputs.capsman)";
             };
 
-            # Resolved directly here (not left to every consumer to redo
-            # network.methods.host themselves) — consumers just read
-            # config.den.devices.<name>.address.
             address = lib.mkOption {
               type = lib.types.str;
               default = (builtins.head config.interfaces).address;

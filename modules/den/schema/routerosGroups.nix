@@ -1,10 +1,4 @@
-# RouterOS group registry — data-only, no isEntity, consumed directly by
-# modules/aspects/routeros/base.nix.
-#
-# Holds the policies of *custom* RouterOS groups, keyed by the name of the
-# `routeros`-labelled den.accessGroups group users reach it through.
-# Built-in groups (full, write, read) already exist on every router and need
-# no entry here.
+# Custom RouterOS group policies, keyed by the `routeros`-labelled access group.
 { lib, ... }:
 {
   options.den.routerosGroups = lib.mkOption {

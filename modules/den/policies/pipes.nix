@@ -4,21 +4,10 @@ let
   inherit (den.lib.policy) pipe;
 in
 {
-  # Collects the `firewall` quirk (den.quirks.firewall — rule fragments
-  # emitted by network/cluster/etc. aspects, see modules/den/quirks/
-  # firewall.nix) onto every RouterOS device, exposed as the `firewall` list
-  # arg to any RouterOS `tofu` content that names it (currently only
-  # modules/aspects/routeros/firewall.nix, on rb5009).
   den.policies.routeros-device-collect-firewall = _: [
     (pipe.from "firewall" [
-      # Predicate arg names double as the entity-kind filter (den's
-      # findMatchingAll requires a predicate's declared entity-kind args to
-      # exactly cover a candidate scope's own kind, or it's rejected) — a
-      # bare `_: true` matches nothing, it names no entity kind at all. The
-      # `!= null` (always true — these args are never actually null) is
-      # just there so the binding isn't "unused" and treefmt's deadnix pass
-      # doesn't strip the name back down to `_`, silently breaking this
-      # again.
+      # Predicate arg names are the entity-kind filter: a bare `_: true` matches
+      # nothing, and `!= null` keeps deadnix from renaming the arg to `_`.
       (pipe.collectAll ({ network, ... }: network != null))
       (pipe.collectAll ({ cluster, ... }: cluster != null))
     ])
@@ -28,15 +17,7 @@ in
     den.policies.routeros-device-collect-firewall
   ];
 
-  # Collects the `k3s-nodes` quirk onto the cluster the host belongs to,
-  # exposed as the `k3s-nodes` list arg to its k8s-manifests and tofu content
-  # (modules/aspects/kubernetes/cilium/{host-firewall,bgp}.nix,
-  # modules/aspects/kubernetes/victoria-metrics/default.nix). `host` is the entity
-  # kind — a bare `_: true` predicate would match nothing, see
-  # routeros-device-collect-firewall above. The cluster match is a filter on
-  # the collected values rather than in the predicate: a host's
-  # settings.k3s.clusterName has no default, so reading it on a non-k3s host
-  # throws.
+  # Filtered after collecting: settings.k3s.clusterName throws on a non-k3s host.
   den.policies.cluster-collect-k3s-nodes =
     { cluster, ... }:
     [
@@ -46,17 +27,10 @@ in
       ])
     ];
 
-  # Collects the `app-datasets` quirk (modules/den/quirks/app-datasets.nix,
-  # emitted by cluster-scoped app aspects) onto every host, exposed as the
-  # `app-datasets` list arg to NixOS content; only k3s-prd-0 reads it. `cluster` is the
-  # entity kind, see routeros-device-collect-firewall above.
   den.policies.host-collect-app-datasets = _: [
     (pipe.from "app-datasets" [ (pipe.collectAll ({ cluster, ... }: cluster != null)) ])
   ];
 
-  # Same for the `k3s-nodes` quirk: k3s-prd-0 exports a cluster's writable
-  # datasets (an app-datasets fragment's `writer`) read-write only to that
-  # cluster's nodes. `host` is the entity kind, as above.
   den.policies.host-collect-k3s-nodes = _: [
     (pipe.from "k3s-nodes" [ (pipe.collectAll ({ host, ... }: host != null)) ])
   ];

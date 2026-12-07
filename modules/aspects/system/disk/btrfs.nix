@@ -1,10 +1,4 @@
-# Single-disk btrfs layout: an ESP and one btrfs partition whose subvolumes
-# provide the same mount points as den.aspects.disk.zfs (/, /nix, /home,
-# /persist, /cache), so nothing above the disk layer knows which layout a
-# host uses. den.aspects.impermanence.rollback-btrfs recreates the root
-# subvolume on boot. Imports disko itself, so a host only includes this aspect
-# and sets `settings.disk.btrfs.device`; the other settings reproduce existing
-# disks' partition and subvolume names without a reformat.
+# Single-disk btrfs layout with the same mount points as den.aspects.disk.zfs.
 { inputs, lib, ... }:
 {
   den.aspects.disk.btrfs = {
@@ -117,9 +111,7 @@
         fileSystems."/persist".neededForBoot = true;
         fileSystems."/cache".neededForBoot = true;
 
-        # system.build.vmWithDisko rebuilds fileSystems from scratch under
-        # virtualisation.fileSystems: re-state impermanence's neededForBoot
-        # requirement there, as disk.zfs does.
+        # vmWithDisko rebuilds fileSystems: re-state impermanence's neededForBoot.
         virtualisation.vmVariantWithDisko.virtualisation.fileSystems = {
           "/persist".neededForBoot = true;
           "/cache".neededForBoot = true;

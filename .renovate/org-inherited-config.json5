@@ -1,13 +1,9 @@
-// Inherited by every repo the in-cluster renovate-operator runs
-// (modules/aspects/kubernetes/renovate), ahead of the repo's own config: repos only
-// add what is specific to them.
+// Inherited by every repo the in-cluster renovate-operator runs.
 {
-  // Renovate validates the inherited config without migrating it, so
-  // `description` must be an array here, unlike in a repo's own config.
+  // Inherited config isn't migrated: `description` must be an array here.
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
-    // 12.0.0+ sets dependencyDashboard as an object, which the image's
-    // Renovate (nixpkgs' renovate, 44.151.2) still reads as a boolean.
+    // 12.0.0+ sets dependencyDashboard as an object, which nixpkgs' Renovate reads as a boolean.
     "github>home-operations/renovate-presets#11.0.0",
     ":semanticCommits",
     ":timezone(Europe/Brussels)",
@@ -15,27 +11,20 @@
   dependencyDashboard: {
     // Keeps each repo's existing dashboard issue; the presets rename it.
     title: "Dependency Dashboard",
-    // Ticking this box makes the repo's GitHub webhook schedule a run on the
-    // operator.
+    // Ticking it makes the repo's webhook schedule a run on the operator.
     footer: "- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository",
   },
   suppressNotifications: [
     "prEditedNotification",
     "prIgnoreNotification",
   ],
-  // Adopt the PRs the hosted Renovate GitHub App opened before a repo moved
-  // to self-hosted Renovate: without this it reads the App's commits as
-  // manual edits and never updates them. Its other half, ignorePrAuthor, is
-  // global-only (the operator's global config, renovate/default.nix). Keep
-  // both while any of those PRs is still open.
+  // Adopts PRs the hosted Renovate App opened (with the global ignorePrAuthor).
   gitIgnoredAuthors: ["29139614+renovate[bot]@users.noreply.github.com"],
   customManagers: [
     {
       customType: "regex",
       managerFilePatterns: ["/.*\\.nix$/"],
-      // A docker tag pinned by digest (`tag@sha256:…`) splits into
-      // currentValue and currentDigest: docker versioning rejects the
-      // combined string, which silently skips the dependency.
+      // Docker versioning rejects `tag@sha256:…`, which silently skips the dependency.
       matchStrings: [
         "# renovate: datasource=(?<datasource>[a-z.-]+?)(?: depName=(?<depName>\\S+?))?(?: versioning=(?<versioning>\\S+?))?\\s+\\S+\\s*=\\s*\"(?<currentValue>[^\"@]+)(?:@(?<currentDigest>sha256:[0-9a-f]+))?\";",
       ],
@@ -48,8 +37,7 @@
     enabled: true,
     schedule: ["before 4am on monday"],
   },
-  // addLabels, not labels: the update-type rules below set `labels`, which
-  // would replace a top-level `labels` value.
+  // addLabels: the update-type rules below set `labels`.
   addLabels: ["dependencies"],
   packageRules: [
     {
@@ -59,10 +47,7 @@
       changelogUrl: "{{sourceUrl}}/compare/{{currentDigest}}..{{newDigest}}",
     },
     {
-      // Flake-input digest bumps (git-refs custom.regex, no currentValue)
-      // never get a sourceUrl attached, since Renovate only resolves one
-      // through a release lookup that pure digest tracking never runs.
-      // packageNameTemplate already resolves to the GitHub URL though.
+      // Digest-only tracking never resolves a sourceUrl.
       description: ["Link to the upstream commit range for flake-input digest updates"],
       matchManagers: ["custom.regex"],
       matchDatasources: ["git-refs"],
@@ -139,9 +124,7 @@
       commitMessageExtra: "to {{prettyNewMajor}}",
     },
     {
-      // Every `# renovate:` pin in Nix has a content hash next to its
-      // version, which Renovate cannot recompute. refresh-nix-hash is on the
-      // Renovate image's PATH (modules/aspects/kubernetes/renovate/_image.nix).
+      // Renovate can't recompute the content hash next to each pin.
       matchManagers: ["custom.regex"],
       matchFileNames: ["**/*.nix"],
       matchDatasources: ["github-releases", "github-tags", "/^custom\\./"],

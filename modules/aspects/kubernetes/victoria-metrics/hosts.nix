@@ -1,14 +1,9 @@
-# Where the hosts' collectors (modules/aspects/system/logs.nix) send their
-# journals, as OTLP to VLSingle:
-# - k3s nodes: VLSingle itself, at the fixed vlsingle-hosts ClusterIP (hosts
-#   don't resolve cluster DNS);
-# - other hosts: an insert-only VMAuth at the `logs` LoadBalancer address,
-#   open to Trusted and the WireGuard peers, so the LAN can't read or delete.
+# Where the hosts' journal collectors send OTLP: k3s nodes straight to VLSingle
+# (fixed ClusterIP, no cluster DNS), other hosts to an insert-only VMAuth.
 { config, lib, ... }:
 let
   otlpPath = "/insert/opentelemetry/.*";
   vmauthPort = 8427;
-  # The WireGuard peers (fw13 away from home), by address.
   wireguardPeers =
     config.den.routerosDevices
     |> lib.attrValues
@@ -19,8 +14,7 @@ in
   den.aspects.kubernetes.victoria-metrics-hosts.k8s-manifests =
     { cluster, ... }:
     {
-      # Untyped: importing the VMAuth type would re-merge the chart's own
-      # VMAuth, and its targetRefs list loses entries.
+      # Untyped: the VMAuth type would re-merge the chart's VMAuth and lose targetRefs entries.
       applications.victoria-metrics.yamls = [
         (builtins.toJSON {
           apiVersion = "operator.victoriametrics.com/v1beta1";

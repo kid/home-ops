@@ -1,13 +1,10 @@
-# Throwaway QEMU host, not real hardware. Smoke-tests the k3s / system
-# containerd / zfs snapshotter wiring end-to-end:
-# `nix build .#nixosConfigurations.test-vm.config.system.build.vmWithDisko`
+# Throwaway QEMU host: `nix build .#nixosConfigurations.test-vm.config.system.build.vmWithDisko`
 { den, ... }:
 {
   den.hosts.x86_64-linux.test-vm = {
     settings = {
       k3s.clusterName = "prd";
-      # Irrelevant under disko's testMode: vmWithDisko substitutes its own
-      # qcow2 images regardless of the configured device.
+      # Ignored by vmWithDisko.
       disk.zfs.device = "/dev/vda";
     };
   };
@@ -21,7 +18,6 @@
       networking.hostName = "test-vm";
       networking.useDHCP = lib.mkDefault true;
 
-      # Throwaway box, console-only: fixed known password for smoke-testing.
       users.users.root.initialPassword = "root";
     };
 

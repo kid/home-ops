@@ -1,6 +1,5 @@
-# VictoriaMetrics and VictoriaLogs MCP servers, behind cluster.methods.mcp's
-# Kanidm JWT check (kanidm/mcp-auth.nix). Owns the cluster's one public `mcp`
-# Kanidm client, which every MCP server's tokens come from.
+# VictoriaMetrics and VictoriaLogs MCP servers, and the cluster's public `mcp`
+# Kanidm client every MCP server's tokens come from.
 _: {
   den.aspects.kubernetes.victoria-metrics-mcp.k8s-manifests =
     {
@@ -21,7 +20,7 @@ _: {
           env = {
             VM_INSTANCE_ENTRYPOINT = "http://vmsingle-victoria-metrics.monitoring.svc:8428";
             VM_INSTANCE_TYPE = "single";
-            # Upstream's defaults plus documentation, whose in-memory docs index needs ~512 MiB.
+            # Upstream's defaults plus documentation, whose index needs ~512 MiB.
             MCP_DISABLED_TOOLS = "export,flags,metric_relabel_debug,downsampling_filters_debug,retention_filters_debug,test_rules,documentation";
           };
           backend = {
@@ -35,8 +34,7 @@ _: {
           tag = "v1.11.0@sha256:0b3acd058159adc196ace66b2168895d4fbe6cb2ed75bbad49799863ac4dc56e";
           env = {
             VL_INSTANCE_ENTRYPOINT = "http://vlsingle-victoria-metrics.monitoring.svc:9428";
-            # No default list upstream. Also skips the docs resources, whose
-            # in-memory index outgrows the 128Mi limit.
+            # Skips the docs resources, whose index outgrows the 128Mi limit.
             MCP_DISABLED_TOOLS = "documentation";
           };
           backend = {
@@ -51,9 +49,7 @@ _: {
       perServer = f: lib.concatMapAttrs f servers;
     in
     {
-      # Public through the tunnel, for the MCP servers off the LAN: the whole
-      # host goes, its UI still behind the Envoy OIDC (default.nix) and /mcp
-      # behind the JWT check.
+      # Public through the tunnel; the UI stays behind OIDC and /mcp behind the JWT check.
       applications.envoy-gateway.resources.httpRoutes = perServer (
         _: server: {
           "${server.host}-public" = cluster.methods.mkGatewayTunnelRoute (
@@ -63,7 +59,6 @@ _: {
       );
 
       applications.victoria-metrics = {
-        # kaniop's webhook admits the MCP client.
         flux.dependsOn = [ "kaniop" ];
         imports = [
           (
@@ -72,7 +67,6 @@ _: {
               _: server: {
                 hostname = cluster.methods.mkAppHostname server.host;
                 inherit port;
-                # Declared in default.nix.
                 route = "${server.backend.name}-victoria-metrics";
               }
             )
@@ -164,9 +158,7 @@ _: {
             allowLocalhostRedirect = true;
             origin = "http://localhost:${toString mcp.callbackPort}";
             redirectUrl = [ "http://localhost:${toString mcp.callbackPort}/callback" ];
-            # Kanidm's 16h default ends a login after a night without a client
-            # refresh. Logins still end when the browser session they hang off
-            # does: 7 days, idm_all_accounts' auth-expiry (kanidm/default.nix).
+            # Kanidm's 16h default ends a login after a night without a refresh.
             refreshTokenExpiry = 7 * 24 * 3600;
             scopeMap = [
               {

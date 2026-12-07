@@ -1,11 +1,7 @@
-# The R2 bucket every tofu stack keeps its state in (see the backend in
-# modules/den/batteries/tofu/tofu.nix), its access token, and the
-# "Cloudflare - tofu state" 1Password item secretspec.toml reads the backend's
-# credentials from. This stack's own state lives in the bucket too, so it
-# can't be destroyed from here.
+# The R2 bucket holding every tofu stack's state, and its access token. This
+# stack's own state lives there too, so it can't be destroyed from here.
 _:
 let
-  # Also den.clusters.prd.cloudflare.accountId.
   accountId = "fadfc390b1e5fb0ce019b9f7a8917d42";
   bucket = "terragrunt";
   jurisdiction = "eu";

@@ -1,14 +1,10 @@
-# GitHub push webhook for Flux's root GitRepository: a notification-controller
-# Receiver behind the public Cloudflare Tunnel Gateway, and the GitHub webhook
-# plus its 1Password-held HMAC token, this aspect's tofu resources. The Receiver serves
-# /hook/sha256(token + name + namespace), so tofu computes the URL from the
-# token it generates; nothing flows back from the cluster.
+# GitHub push webhook for Flux's root GitRepository. The Receiver serves
+# /hook/sha256(token + name + namespace), so tofu computes the URL itself.
 _:
 let
   receiverName = "github";
   namespace = "flux-system";
   tokenSecret = "github-webhook-token";
-  # Its tofu onepassword_item's title.
   tokenItem = "flux-github-webhook";
   hostname = cluster: cluster.methods.mkAppHostname "flux-webhook";
 in
@@ -37,8 +33,7 @@ in
           })
         ];
 
-        # Separate from flux-operator: the Receiver CRD only exists once the
-        # FluxInstance (Ready gates flux-operator) has installed notification-controller.
+        # The Receiver CRD only exists once the FluxInstance installed notification-controller.
         applications.flux-webhook = {
           inherit namespace;
           flux.dependsOn = [
@@ -91,7 +86,6 @@ in
               hostnames = [ (hostname cluster) ];
               rules = [
                 {
-                  # Only the receiver paths are public.
                   matches = [
                     {
                       path = {

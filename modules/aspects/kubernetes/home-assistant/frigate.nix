@@ -1,10 +1,4 @@
-# Frigate, the NVR for the two Reolink cameras: decodes on k3s-prd-0's iGPU
-# (VA-API) and detects with OpenVINO on it, sharing it with Plex.
-# Recordings and snapshots go to a k3s-prd-0 NVMe dataset (the app-datasets
-# quirk), mounted from the host; its database and config sit on the
-# kopiur-backed volume.
-# The ConfigMap's config.yml is copied over /config/config.yml on every start,
-# so edits made in the UI don't survive a restart: change them here.
+# Frigate NVR. config.yml is overwritten on every start: edit it here, not in the UI.
 { config, lib, ... }:
 let
   name = "frigate";
@@ -17,24 +11,18 @@ let
   # renovate: datasource=docker depName=ghcr.io/blakeblackshear/frigate
   tag = "0.18.4@sha256:8fb6d291e58e6ace8bf597a88090b54a4227f01f52573f3c7aec421e3de9821b";
 
-  # Frigate camera name → address. Each camera's stream login is the
-  # reolink-<name> 1Password item in home-ops (its tofu resources below copy it).
   cameras = {
     doorbell = config.den.devices.doorbell.address;
     litters = config.den.devices."litters camera".address;
   };
-  # http-flv (80), Frigate's recommended stream for Reolinks up to 5MP, and
-  # RTSP (554), the fallback.
   cameraPorts = [
     80
     554
   ];
 
-  # A camera's login env vars, from its own item (the frigate-cameras Secret).
   credEnv = cam: field: "FRIGATE_${lib.toUpper cam}_${field}";
 
-  # Reolink's http-flv stream. Frigate fills the {FRIGATE_*} placeholders
-  # with str.format, so the URL holds no other braces.
+  # Frigate fills {FRIGATE_*} with str.format, so the URL holds no other braces.
   flv =
     cam: stream:
     "ffmpeg:http://${cameras.${cam}}/flv?port=1935&app=bcs&stream=channel0_${stream}.bcs&user={${credEnv cam "USER"}}&password={${credEnv cam "PASSWORD"}}";
@@ -51,7 +39,6 @@ let
       type = "openvino";
       device = "GPU";
     };
-    # The bundled SSDLite MobileNet v2 IR model.
     model = {
       width = 300;
       height = 300;
@@ -60,10 +47,8 @@ let
       path = "/openvino-model/ssdlite_mobilenet_v2.xml";
       labelmap_path = "/openvino-model/coco_91cl_bkgr.txt";
     };
-    # Off by default since Frigate 0.14.
     detect.enabled = true;
     ffmpeg.hwaccel_args = "preset-vaapi";
-    # GPU stats: intel_gpu_top on the render node, the one the pod gets.
     telemetry.stats.intel_gpu_device = "/dev/dri/renderD128";
     record = {
       enabled = true;
@@ -112,21 +97,7 @@ let
                 "person"
                 "car"
               ];
-              # Relative coordinates. A car is in `lane` (the track behind the
-              # carport, not the parked cars' bays) only after stopping there
-              # for loitering_time, so passing cars stay detections and a car
-              # that stops is an alert. `street` is the same area without the
-              # wait: requiring it for detections keeps the parked cars, which
-              # Frigate keeps re-detecting, out of review. `everywhere` keeps
-              # person alerts and detections frame-wide, since required_zones
-              # applies to every label. `delivery` covers the mailbox and the
-              # carport opening where parcels are left; `house` is where
-              # someone from the house walks in, so a mailbox visit right
-              # after it is a pickup, not a delivery (the HA automation).
-              # `mailbox` is where a postman who pulls up in front stands at
-              # the box, for a second or two and half behind the van's door;
-              # walkers come out from behind the wall there too, so the
-              # automation counts it only right after a car reached `street`.
+              # `house` and `mailbox` feed the delivery automation.
               zones = {
                 everywhere = {
                   coordinates = "0,0,1,0,1,1,0,1";
@@ -142,9 +113,7 @@ let
                   objects = [ "car" ];
                 };
                 delivery = {
-                  # Ends at x 0.25: people walking left on the lane vanish
-                  # behind the wall just right of it, and Frigate keeps them
-                  # at their last position for max_disappeared (~5 s).
+                  # Ends at x 0.25: walkers vanish behind the wall right of it.
                   coordinates = "0.06,0.48,0.25,0.48,0.25,0.76,0.06,0.76";
                   objects = [ "person" ];
                   loitering_time = 3;
@@ -184,9 +153,6 @@ let
         };
   };
 
-  # The doorbell's delivery notification, an HA package (see alertmanager.nix
-  # for how packages are loaded). Frigate's HA integration names the zone
-  # sensors binary_sensor.<zone>_<label>_occupancy.
   occupancy = zone: label: "binary_sensor.${zone}_${label}_occupancy";
   deliveryMessage = "📦 Someone is at the mailbox / carport";
   doorbellPackage = {
@@ -278,11 +244,9 @@ let
       }
     ];
   };
-  # JSON is YAML.
   doorbellYaml = builtins.toJSON doorbellPackage;
 in
 {
-  # RouterOS access this app needs — see modules/den/quirks/firewall.nix.
   den.aspects.kubernetes.home-assistant.frigate.firewall = { cluster, ... }: [
     {
       inherit (cluster) network;
@@ -302,11 +266,7 @@ in
     }
   ];
 
-  # Its recordings and snapshots: a k3s-prd-0 dataset, mounted from the host
-  # (not exported over NFS: nothing else reads it).
-  # sanoid's dailies are what k3s-prd-0's syncoid copies to tank; Frigate keeps
-  # its own 14 days, so three are enough for an incremental base (they count
-  # against the quota, at ~0.3G of churn a day).
+  # Three dailies are enough for an incremental base; Frigate keeps its own 14 days.
   den.aspects.kubernetes.home-assistant.frigate.app-datasets = { cluster, ... }: [
     (
       cluster.methods.appDataset name
@@ -327,9 +287,6 @@ in
     )
   ];
 
-  # Copies each camera's stream login (only the one go2rtc uses, not the
-  # camera's admin console login) from home-ops into the cluster's vault,
-  # where the frigate-cameras ExternalSecret reads it.
   den.aspects.kubernetes.home-assistant.frigate.tofu =
     { cluster, ... }:
     {
@@ -375,25 +332,21 @@ in
     { cluster, pkgs, ... }:
     let
       hostname = cluster.methods.mkAppHostname name;
-      # Block-style YAML, as the upstream chart's is: Frigate's go2rtc config
-      # writer keeps the source's style, and in flow style (JSON) go2rtc
-      # misparses the unquoted stream URLs it writes back.
+      # Block style: in flow style go2rtc misparses the stream URLs it writes back.
       configYaml = builtins.readFile (
         (pkgs.formats.yaml { }).generate "frigate-config.yml" frigateConfig
       );
     in
     {
-      # The recordings' hostPath volume and PERFMON.
       podSecurity.namespaces.${namespace} = "privileged";
 
-      # Public through the tunnel, still behind the Envoy OIDC below.
+      # Still behind the Envoy OIDC below.
       applications.envoy-gateway.resources.httpRoutes."${name}-public" =
         cluster.methods.mkGatewayTunnelRoute hostname;
 
       applications.home-assistant.resources = {
         configMaps.frigate-homeassistant.data."doorbell.yaml" = doorbellYaml;
         deployments.home-assistant.spec.template = {
-          # HA reads the package only when it starts.
           metadata.annotations."checksum/doorbell-package" = builtins.hashString "sha256" doorbellYaml;
           spec = {
             containers.home-assistant.volumeMounts."/config/packages" = {
@@ -408,11 +361,8 @@ in
       applications.frigate = {
         inherit namespace;
         flux.dependsOn = [
-          # The kopiur webhook admits the backup objects.
           "kopiur-config"
-          # Its MQTT password Secret.
           "mosquitto"
-          # The onepassword store, for the cameras' logins.
           "external-secrets-config"
         ];
 
@@ -483,17 +433,13 @@ in
               template = {
                 metadata = {
                   inherit labels;
-                  # The rendered file, not just the config: a change of format
-                  # alone must restart it too.
                   annotations."checksum/config" = builtins.hashString "sha256" configYaml;
                 };
                 spec = {
                   automountServiceAccountToken = false;
-                  # No runAsNonRoot or read-only root: the image's s6-overlay
-                  # and nginx run as root.
+                  # The image's s6-overlay and nginx run as root.
                   securityContext.seccompProfile.type = "RuntimeDefault";
-                  # Frigate migrates and rewrites its config file, so it
-                  # can't be the read-only ConfigMap mount itself.
+                  # Frigate rewrites its config, so it can't be the read-only ConfigMap mount.
                   initContainers.config = {
                     image = "ghcr.io/blakeblackshear/frigate:${tag}";
                     command = [
@@ -541,9 +487,7 @@ in
                       path = "/api/version";
                       port = "http";
                     };
-                    # intel_gpu_top reads the i915 PMU through perf_event_open,
-                    # which the default seccomp profile and perf_event_paranoid
-                    # allow only with it.
+                    # intel_gpu_top's perf_event_open needs it.
                     securityContext.capabilities.add = [ "PERFMON" ];
                     resources = {
                       requests = {
@@ -576,8 +520,6 @@ in
                       medium = "Memory";
                       sizeLimit = "256Mi";
                     };
-                    # Recording segments are staged here before they move to
-                    # /media/frigate, as Frigate's docs advise.
                     cache.emptyDir = {
                       medium = "Memory";
                       sizeLimit = "1Gi";
@@ -615,8 +557,7 @@ in
               rules = [
                 {
                   backendRefs = [ { inherit name port; } ];
-                  # Live view (MSE over WebSocket) and exports outlast
-                  # Envoy's 15s default.
+                  # Live view and exports outlast Envoy's 15s default.
                   timeouts.request = "0s";
                 }
               ];

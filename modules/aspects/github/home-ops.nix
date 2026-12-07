@@ -1,14 +1,10 @@
-# kid/home-ops on GitHub, in the `github` tofu stack
-# (modules/fleet/stacks/github.nix): repository settings, GitHub Pages for
-# the docs site (published by .github/workflows/docs.yaml) and the default
-# branch's ruleset. The token comes from `gh auth token` on the machine
-# running tofu.
+# kid/home-ops on GitHub: repository settings, Pages and the default branch's
+# ruleset. The token comes from `gh auth token`.
 _:
 let
   owner = "kid";
   repository = "home-ops";
-  # The `checks` job of .github/workflows/nix-flake-check.yaml, reported by
-  # the GitHub Actions app.
+  # Reports the `checks` job.
   githubActionsAppId = 15368;
   # The built-in repository admin role.
   adminRoleId = 5;
@@ -36,7 +32,6 @@ in
       allow_auto_merge = true;
     };
 
-    # Published by the Actions workflow, not from a branch.
     resource.github_repository_pages.home_ops = {
       repository = "\${github_repository.home_ops.name}";
       build_type = "workflow";

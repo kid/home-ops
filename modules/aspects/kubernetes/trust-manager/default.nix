@@ -1,6 +1,4 @@
-# Publishes the cluster CA (modules/aspects/kubernetes/cert-manager/default.nix)
-# as the cluster-ca ConfigMap in every namespace, so BackendTLSPolicy (which
-# can't read Secrets) and workloads can trust in-cluster certificates.
+# Publishes the cluster CA as the cluster-ca ConfigMap in every namespace.
 _: {
   den.aspects.kubernetes.trust-manager.k8s-manifests =
     {
@@ -41,8 +39,7 @@ _: {
           values = {
             crds.enabled = true;
             app.metrics.service.servicemonitor.enabled = true;
-            # One replica, no leader election (lease renewals were most of
-            # etcd's writes); Recreate below keeps an update from running two.
+            # Single replica; Recreate keeps an update from running two.
             app.leaderElection.enabled = false;
             app.logFormat = "json";
             defaultPackage.resources.requests = {

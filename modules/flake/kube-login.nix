@@ -1,15 +1,4 @@
-# kube-login <cluster> — adds a kubectl context for a den.clusters entry that logs in through
-# Kanidm with kubelogin (public client, PKCE), using the server name, issuer and client ID from
-# the cluster's methods.kubeLogin (modules/aspects/kubernetes/apiserver/default.nix). The
-# API server CA comes from the cluster's first node over SSH. Only clusters that include
-# den.aspects.kubernetes.apiserver are offered.
-#
-# - The context runs `kubectl oidc-login` at use time: needs `kubectl-oidc_login` (package
-#   kubelogin-oidc, in the devshell) on PATH.
-# - `groups_name` makes Kanidm put plain group names in the `groups` claim; `groups` would
-#   send SPNs (`<group>@<domain>`), which match no RoleBinding.
-# - The username is `<issuer>#<Kanidm UUID>`.
-# - If Kanidm is down, use the admin kubeconfig on the node: /etc/rancher/k3s/k3s.yaml.
+# kube-login <cluster>: adds a kubectl context logging in through Kanidm with kubelogin.
 {
   config,
   den,
@@ -23,7 +12,6 @@ let
 
   allHosts = lib.foldl' (acc: system: acc // (config.den.hosts.${system} or { })) { } config.systems;
 
-  # The first k3s node of the cluster, at its address on the cluster network.
   nodeAddress =
     name:
     let

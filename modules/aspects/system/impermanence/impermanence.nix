@@ -1,8 +1,5 @@
-# Impermanent root: every boot starts from an empty root, rolled back by the
-# host's disk layout (rollback-zfs.nix for disk.zfs, rollback-btrfs.nix for
-# disk.btrfs), and only what aspects declare through the `persist` and
-# `cache` quirks (collect.nix) is bind-mounted back from /persist or /cache.
-# /home is its own dataset or subvolume and is kept.
+# Impermanent root: only what aspects declare through the `persist` and
+# `cache` quirks survives a boot, bind-mounted from /persist or /cache.
 {
   den,
   inputs,
@@ -19,8 +16,6 @@
       den.aspects.impermanence.rollback-btrfs
     ];
 
-    # sshd's host key — without this, wipeRootOnBoot regenerates it every
-    # boot, changing the host's SSH identity on each reboot.
     persist.files = [
       "/etc/ssh/ssh_host_ed25519_key"
       "/etc/ssh/ssh_host_ed25519_key.pub"
@@ -40,9 +35,7 @@
       {
         imports = [
           inputs.impermanence.nixosModules.impermanence
-          # sops-nix decrypts with the host's post-quantum age key
-          # (modules/flake/provision-host-key.nix), not one derived from its
-          # SSH host key, read straight from /persist: no bind mount needed.
+          # The host's age key is read straight from /persist, not derived from its SSH host key.
           (
             { options, ... }:
             {
@@ -56,7 +49,6 @@
           )
         ];
 
-        # ed25519 only — no RSA host key.
         services.openssh.hostKeys = lib.mkForce [
           {
             path = "/etc/ssh/ssh_host_ed25519_key";
@@ -80,17 +72,12 @@
           hideMounts = true;
           files = [
             "/etc/machine-id"
-            # The host key of LoadCredentialEncrypted credentials.
             credentialSecret
           ];
           directories = [ ];
         };
 
-        # impermanence symlinks a persisted file that doesn't exist yet, and
-        # systemd refuses to read or create its host key through a symlink
-        # (ELOOP), failing every LoadCredentialEncrypted unit. Create the key in
-        # /persist first, and drop a symlink left by an earlier activation, so
-        # persist-files bind-mounts it.
+        # systemd refuses to use its credential key through impermanence's symlink (ELOOP).
         system.activationScripts.credential-secret = {
           deps = [ "createPersistentStorageDirs" ];
           text = ''

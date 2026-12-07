@@ -17,7 +17,6 @@ _: {
         # instead, so list every identity it can resolve to.
         serials = [ "PM2552H33301086" ] ++ map (n: "UNKNOWN_153200CD_000${toString n}") (lib.range 0 3);
 
-        # Same keys as the NixOS module's razer.conf, plus Device sections.
         razerConf = pkgs.writeText "razer.conf" ''
           [General]
           verbose_logging = ${toPyBool cfg.verboseLogging}
@@ -51,16 +50,8 @@ _: {
           razer-cli
         ];
 
-        # Basilisk V3 Pro: force driver mode so the clutch/sniper button
-        # (BTN_TASK) is forwarded as an input event instead of being
-        # handled by firmware, so input-remapper (or anything else) can
-        # see it. This also stops the firmware handling DPI up/down and
-        # tilt-wheel scroll.
-        #
-        # The daemon applies driver_mode from its config at startup and again
-        # on resume, because suspend resets the mouse. The NixOS module
-        # hardcodes its own razer.conf without Device sections, so replace
-        # the unit's ExecStart to use ours.
+        # Driver mode forwards the clutch button (BTN_TASK) as an input event.
+        # The NixOS module's razer.conf has no Device sections, so use ours.
         systemd.user.services.openrazer-daemon.serviceConfig.ExecStart =
           lib.mkForce "${cfg.packages.daemon}/bin/openrazer-daemon --config ${razerConf} --foreground";
       };

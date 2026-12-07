@@ -1,10 +1,4 @@
-# Zigbee2MQTT, replacing HAOS's add-on: drives the UZG-01's coordinator over
-# TCP and publishes to Mosquitto over TLS. Its data (configuration.yaml with
-# the network key, database.db, coordinator_backup.json, state.json) was
-# imported once into the kopiur-backed volume. The env vars override what the
-# imported configuration.yaml says about MQTT, the serial port and the
-# frontend. Never run two: a second Zigbee2MQTT driving the coordinator, or one
-# whose network settings don't match it, drops every device.
+# Zigbee2MQTT over the UZG-01's TCP coordinator. Never run two: the second drops every device.
 { config, lib, ... }:
 let
   name = "zigbee2mqtt";
@@ -15,13 +9,12 @@ let
   # renovate: datasource=docker depName=ghcr.io/koenkk/zigbee2mqtt
   tag = "2.14.4@sha256:c8148d9f81561af71078b4d74515911748366c32ca6e8a722923b6d2e53ec76a";
   coordinator = config.den.devices.uzg-01.address;
-  # The UZG-01's uart_tcp server (esphome/uzg-01.yaml).
+  # esphome/uzg-01.yaml's uart_tcp port.
   coordinatorPort = 6638;
   mqttPort = 8883;
   caDir = "/etc/cluster-ca";
 in
 {
-  # RouterOS access this app needs — see modules/den/quirks/firewall.nix.
   den.aspects.kubernetes.home-assistant.zigbee2mqtt.firewall = { cluster, ... }: [
     {
       inherit (cluster) network;
@@ -46,9 +39,7 @@ in
       applications.zigbee2mqtt = {
         inherit namespace;
         flux.dependsOn = [
-          # The kopiur webhook admits the backup objects.
           "kopiur-config"
-          # Its MQTT password Secret.
           "mosquitto"
         ];
 
@@ -75,7 +66,6 @@ in
                     toCIDR = [ "${coordinator}/32" ];
                     toPorts = tcp [ coordinatorPort ];
                   }
-                  # The OTA index and firmware images.
                   (worldEgress [ 443 ])
                 ];
               };
@@ -106,10 +96,8 @@ in
                         ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER = "zstack";
                         ZIGBEE2MQTT_CONFIG_FRONTEND_ENABLED = "true";
                         ZIGBEE2MQTT_CONFIG_FRONTEND_PORT = toString port;
-                        # The device links Home Assistant shows.
                         ZIGBEE2MQTT_CONFIG_FRONTEND_URL = "https://${hostname}";
                         ZIGBEE2MQTT_CONFIG_HOMEASSISTANT_ENABLED = "true";
-                        # stdout only, as JSON: no log files on the volume.
                         ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_OUTPUT = ''["console"]'';
                         ZIGBEE2MQTT_CONFIG_ADVANCED_LOG_CONSOLE_JSON = "true";
                       }
@@ -120,8 +108,7 @@ in
                         };
                       };
                     ports.http.containerPort = port;
-                    # The frontend only serves once the coordinator and MQTT
-                    # are connected.
+                    # The frontend serves only once the coordinator and MQTT are up.
                     startupProbe = {
                       httpGet = {
                         path = "/";
@@ -140,8 +127,7 @@ in
                     };
                     resources = {
                       requests = {
-                        # Also its CPU share when the node is contended: at
-                        # 20m it lost to Frigate and failed its liveness probe.
+                        # Below 250m it loses to Frigate and fails its liveness probe.
                         cpu = "250m";
                         memory = "192Mi";
                       };

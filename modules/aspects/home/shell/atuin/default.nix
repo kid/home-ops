@@ -1,9 +1,5 @@
-# Atuin's shell history for every user (profiles.cli), kept local: auto_sync
-# is off unless shell.atuin.sync turns it on. With the coding agents of the
-# `ai` aspect, its daemon also captures their sessions as threads, they get
-# `atuin mcp` to search both, and their hooks record the commands they run
-# into the history, tagged with the agent: declared here, since
-# `atuin hook install` can't write home-manager's read-only settings files.
+# Atuin shell history, local unless shell.atuin.sync. For the coding agents, also
+# thread capture, MCP and command hooks (`atuin hook install` can't write them).
 _: {
   den.aspects.shell.atuin.homeManager =
     {
@@ -13,19 +9,14 @@ _: {
       ...
     }:
     let
-      # Daemon, threads, MCP, hooks and the threads picker are for the coding
-      # agents; elsewhere (servers) Atuin only keeps the shell history. Keyed
-      # on the agents the `ai` aspect enables rather than on hasAspect: `ai`
-      # is user-included on the Mac, and reading the user entity there trips
-      # over its `_module.args.user` being defined twice
-      # (modules/den/schema/users.nix).
+      # Keyed on the agents, not hasAspect: reading the user entity on the Mac
+      # trips over `_module.args.user` being defined twice.
       withAgents =
         config.programs.claude-code.enable
         || config.programs.codex.enable
         || config.programs.omp.enable or false;
       atuin = config.programs.atuin.package;
       hookCommand = agent: "${lib.getExe atuin} hook ${agent}";
-      # What `atuin hook install` adds for Claude Code and Codex.
       bashHook = agent: [
         {
           matcher = "^Bash$";
@@ -37,9 +28,7 @@ _: {
           ];
         }
       ];
-      # Codex runs a hook from hooks.json only once trusted in config.toml, by
-      # the hash atuin computes for it
-      # (crates/atuin-common/src/harnesstools/codex/hook_trust.rs).
+      # Codex runs a hooks.json hook only once trusted by its hash in config.toml.
       codexTrust =
         event:
         lib.nameValuePair "${config.home.homeDirectory}/.codex/hooks.json:${event}:0:0" {
@@ -59,9 +48,7 @@ _: {
             |> builtins.hashString "sha256"
             |> (hash: "sha256:${hash}");
         };
-      # The extension `atuin hook install` writes for omp, which loads one
-      # instead of running a hook command. omp parses it at its resolved store
-      # path and enables TypeScript by extension, so the name ends in .ts.
+      # omp loads an extension instead of a hook command; it needs the .ts name.
       ompExtension = pkgs.runCommand "atuin-omp-extension.ts" { nativeBuildInputs = [ atuin ]; } ''
         export HOME=$TMPDIR
         atuin hook install omp
@@ -82,21 +69,15 @@ _: {
           # Thread capture needs it.
           daemon.enable = true;
           settings = {
-            # nixpkgs' 18.24 reads `capture`; 18.25 renamed it `enabled` and
-            # still reads `capture`.
             threads = {
               capture = true;
-              # Enter resumes the thread in its own agent; Ctrl-X still opens
-              # the chooser, with the fork selected.
+              # Enter resumes in the thread's own agent; Ctrl-X still opens the chooser.
               resume_chooser = false;
             };
           };
         };
 
-        # Ctrl-T opens the threads picker (`atuin threads resume`); shell.fzf
-        # moves fzf's file widget to Ctrl-F. 18.24's `--bind-ai-resume` binds
-        # Ctrl-] instead, so bind the widgets that `atuin init` defines, after
-        # fzf's key-bindings.zsh has bound Ctrl-T.
+        # Ctrl-T opens the threads picker; bound after fzf's key-bindings.zsh binds Ctrl-T.
         programs.zsh.initContent = lib.mkAfter ''
           if [[ $options[zle] = on ]]; then
             bindkey -M emacs '^T' atuin-ai-resume

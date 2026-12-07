@@ -1,21 +1,12 @@
-# Public routes take one of two paths. An HTTPRoute on the cloudflare-tunnel
-# Gateway can go straight to an app's Service (home-assistant), which then
-# bypasses the apps Gateway. mkGatewayTunnelRoute's route instead hands the
-# request to the apps Gateway's Envoy, which serves it through the app's own
-# route there: its SecurityPolicies (envoy-oidc.nix, mcp-auth.nix), timeouts
-# and filters apply from outside too.
+# Cloudflare Tunnel. mkGatewayTunnelRoute goes through the apps Gateway so its
+# SecurityPolicies apply; HTTPRoutes straight to a Service bypass them.
 _:
 let
   gatewayNamespace = "envoy-gateway-system";
   gatewayService = "apps-tunnel";
-  # Let's Encrypt's roots, which sign wildcard-tls. The tunnel proxy only takes
-  # explicit CA references, no system roots, and the controller copies the
-  # bundle into every route's config, which its proxies cap at 1 MiB: the
-  # system bundle stopped fitting at 11 routes.
+  # Let's Encrypt roots only: the tunnel proxy caps each route's config at 1 MiB.
   caRoots = "letsencrypt-roots";
-  # The SNI the tunnel proxy sends to Envoy. The apps Gateway has a single
-  # listener and certificate, so Envoy routes by Host whatever the SNI, as long
-  # as wildcard-tls covers it.
+  # Envoy routes by Host whatever the SNI, as long as wildcard-tls covers it.
   sni = cluster: cluster.methods.mkAppHostname "apps-gateway";
 in
 {
@@ -68,7 +59,6 @@ in
               cloudflareCredentialsSecretRef.name = "cloudflare-tunnel-api-token";
             };
             proxy.tunnelTokenSecretRef.name = "cloudflare-tunnel-connector-token";
-            # limits.cpu = null drops the chart's default CPU limit.
             resources = {
               requests = {
                 cpu = "10m";
@@ -163,10 +153,7 @@ in
         };
       };
 
-      # mkGatewayTunnelRoute's backend: the apps Gateway's Envoy pods, on a
-      # ClusterIP Service of its own (Envoy Gateway names its LoadBalancer
-      # after a hash). The wss appProtocol makes the tunnel proxy pass
-      # WebSocket upgrades, over TLS.
+      # The apps Gateway's Envoy pods; wss makes the tunnel pass WebSocket upgrades.
       applications.envoy-gateway.resources = {
         services.${gatewayService}.spec = {
           selector = {

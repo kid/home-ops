@@ -1,16 +1,9 @@
-# Ships the host's journal to VictoriaLogs: an OTel collector reads it with
-# the host's own journalctl, maps it to the names the pod and syslog logs use
-# (host.name, service.name, severity) and sends OTLP to the cluster's
-# victoria-metrics-hosts endpoint (kubernetes/victoria-metrics/hosts.nix):
-# VLSingle's ClusterIP from a k3s node, its insert-only VMAuth from the others.
-# The journal cursor and the export queue are kept in the state directory,
-# so a reboot or a stretch offline (fw13) resumes instead of losing entries.
+# Ships the host's journal to VictoriaLogs through an OTel collector.
 { config, den, ... }:
 let
-  # The module's DynamicUser keeps it in /var/lib/private/opentelemetry-collector.
+  # DynamicUser keeps it in /var/lib/private/opentelemetry-collector.
   stateDir = "/var/lib/opentelemetry-collector";
 
-  # journald PRIORITY → OTel severity; emerg/alert/crit are FATAL.
   priorities = {
     "0" = "FATAL";
     "1" = "FATAL";
@@ -31,10 +24,8 @@ let
 in
 {
   den.aspects.system.logs = {
-    # All of /var/lib/private, which systemd requires at 0700: impermanence
-    # gives the directories it creates the mode of their /persist copy, so
-    # persisting only the collector's would leave the parent at 0755. The
-    # mode applies when the /persist copy is created.
+    # All of /var/lib/private: systemd requires it at 0700, and impermanence
+    # copies the mode of the /persist copy.
     persist.directories = [
       {
         directory = "/var/lib/private";
@@ -98,15 +89,13 @@ in
           enable = true;
           package = pkgs.opentelemetry-collector-contrib;
           settings = {
-            # StateDirectory makes it at runtime; create_directory skips the
-            # existence check `otelcol validate` runs in the build sandbox.
+            # create_directory skips the existence check `otelcol validate` runs in the sandbox.
             extensions.file_storage = {
               directory = stateDir;
               create_directory = true;
             };
 
             receivers.journald = {
-              # Only new entries the first time; the cursor after that.
               start_at = "end";
               journalctl_path = "${pkgs.systemd}/bin/journalctl";
               convert_message_bytes = true;
@@ -129,8 +118,7 @@ in
             exporters."otlphttp/victorialogs" = {
               logs_endpoint = "${endpoint}/insert/opentelemetry/v1/logs";
               headers."VL-Stream-Fields" = "host.name,service.name";
-              # Kept until VictoriaLogs is reachable again, however long: the
-              # receiver's cursor only moves on while the queue has room.
+              # The receiver's cursor only moves on while the queue has room.
               sending_queue = {
                 storage = "file_storage";
                 block_on_overflow = true;
@@ -148,7 +136,6 @@ in
                 ];
                 exporters = [ "otlphttp/victorialogs" ];
               };
-              # Its own logs go to the journal it reads.
               telemetry.logs.encoding = "json";
             };
           };

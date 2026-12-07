@@ -1,7 +1,4 @@
-# Exposes Helm chart derivations built from local pins under ../../charts
-# (repo/chart/version/chartHash per charts/<org>/<chart>/default.nix) as a
-# flake output, so k8s-manifests aspects can reference `charts.<repo>.<chart>`
-# without depending on any of these inputs directly.
+# Helm chart derivations from the pins under charts/, as `charts.<org>.<chart>`.
 {
   inputs,
   config,
@@ -16,19 +13,14 @@
       url = "github:nix-community/haumea/v0.2.2";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Chart derivations no longer come from nixhelm's own index — kept only
-    # for its helmupdater CLI (modules/flake/devshell.nix), used to add/bump
-    # entries under ../../charts. Not pinned by rev: nothing rendered depends
-    # on it, so it moves with the weekly flake.lock maintenance PR.
+    # Only for its helmupdater CLI; charts come from the local pins.
     nixhelm = {
       url = "github:farcaller/nixhelm";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  # nixhelm's own cache — without it, helmupdater's Python venv (built via
-  # uv2nix) builds from source on every cold machine, since nothing in it
-  # comes from cache.nixos.org. https://github.com/farcaller/nixhelm#using-the-cache
+  # Without it, helmupdater's uv2nix venv builds from source.
   flake-file.nixConfig = {
     extra-substituters = [ "https://nixhelm.cachix.org" ];
     extra-trusted-public-keys = [
@@ -36,9 +28,6 @@
     ];
   };
 
-  # Plain repo/chart/version/chartHash data, no fetching — helmupdater
-  # reads this via `nix eval .#chartsMetadata.<org>.<chart>` to know what's
-  # currently pinned.
   flake.chartsMetadata = inputs.haumea.lib.load {
     src = ../../charts;
     transformer = inputs.haumea.lib.transformers.liftDefault;

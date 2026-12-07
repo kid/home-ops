@@ -1,9 +1,5 @@
-# nix run .#provision-cluster-ca <cluster> — generates a self-signed 10-year
-# ECDSA P-256 CA (CN cluster-ca) and sops-encrypts it into
-# secrets/clusters/<cluster>/cluster-ca.sops as tls.crt/tls.key/ca.crt, for
-# den.aspects.k3s.cluster-ca. The key only ever goes through pipes, never a
-# plaintext file. Replacing an existing CA breaks every client that pins it,
-# so this skips a cluster that already has one.
+# nix run .#provision-cluster-ca <cluster>: generates and sops-encrypts the cluster CA.
+# Skips a cluster that already has one: replacing it breaks every client that pins it.
 {
   perSystem =
     { pkgs, ... }:

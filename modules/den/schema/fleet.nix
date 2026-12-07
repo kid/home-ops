@@ -1,12 +1,4 @@
-# Fleet entity schema: the single entity every network, RouterOS device,
-# cluster, host and named tofu stack resolves under
-# (modules/den/policies/fleet.nix). `cidrBase` is the supernet every
-# network's own /prefix is carved out of (see modules/den/lib/cidr.nix
-# cidrsubnet).
-#
-# `networks` resolves every den.networks entry and computes its cidr from
-# cidrBase/vlanId/prefix. Aspects read `den.fleet.networks.<name>` for
-# vlan/cidr data.
+# Fleet entity schema: the root scope; `networks` carves each network's CIDR from `cidrBase`.
 {
   lib,
   den,
@@ -15,9 +7,7 @@
   ...
 }:
 let
-  # `config` inside the submodule below is the fleet's own resolved config
-  # (shadowing this one) — capture the flake-root config here so `default`
-  # can still reach config.den.networks.
+  # Flake-root config, shadowed by the submodule's own `config`.
   rootConfig = config;
 in
 {

@@ -1,6 +1,4 @@
-# Empties the root on every boot: rolls zroot/local/root back to the @empty
-# snapshot den.aspects.disk.zfs takes at install, after the initrd imports the
-# pool and before it mounts /sysroot.
+# Empties the root on every boot: rolls zroot/local/root back to @empty.
 { den, ... }:
 {
   den.aspects.impermanence.rollback-zfs.nixos =

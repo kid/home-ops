@@ -1,12 +1,8 @@
-# Prometheus metrics for the media apps: an exportarr sidecar in each one's
-# pod (./_image.nix), reaching the app on localhost with its own API key,
-# scraped by vmagent into upstream's Grafana dashboards, and an alert for
-# downloads stuck in Sonarr's or Radarr's queue.
+# Prometheus metrics for the media apps via exportarr sidecars, and an alert
+# for downloads stuck in Sonarr's or Radarr's queue.
 { den, lib, ... }:
 let
   port = 9707;
-  # The apps exportarr covers, by the exportarr command each takes: animarr
-  # is a second sonarr.
   commands = {
     sonarr = "sonarr";
     animarr = "sonarr";
@@ -14,9 +10,6 @@ let
     prowlarr = "prowlarr";
     sabnzbd = "sabnzbd";
   };
-  # The queue states that need a hand: an import Sonarr or Radarr refuses
-  # (importBlocked), keeps retrying (importPending) or a failed download
-  # waiting to be handled (failedPending).
   stuckStates = "importBlocked|importPending|failedPending";
 in
 {
@@ -53,14 +46,13 @@ in
           args = [ command ];
           env = {
             PORT.value = toString port;
-            # Host filtering always admits localhost.
             URL.value = "http://localhost:${toString appPort}";
             API_KEY.valueFrom.secretKeyRef = {
               name = apiKey.item;
               key = apiKey.field;
             };
             LOG_FORMAT.value = "json";
-            # Below the limit, so the GC keeps up with a large response.
+            # Below the limit, so the GC keeps up with large responses.
             GOMEMLIMIT.value = "100MiB";
           };
           ports.metrics.containerPort = port;
@@ -91,14 +83,12 @@ in
           exportarr = {
             namespace = "media";
             flux.dependsOn = [
-              # The VMPodScrape and VMRule CRDs.
               "victoria-metrics"
-              # The GrafanaDashboard CRD.
               "grafana-operator"
             ];
 
             resources = {
-              # Alongside each app's own policy, which doesn't admit vmagent.
+              # Each app's own policy doesn't admit vmagent.
               ciliumNetworkPolicies.exportarr-scrape.spec = {
                 endpointSelector.matchExpressions = [
                   {
@@ -110,8 +100,7 @@ in
                 ingress = [ (cluster.methods.netpol.scrapeIngress [ port ]) ];
               };
 
-              # Each app as its own job and instance, which the dashboards
-              # select by.
+              # The dashboards select by job and instance.
               vmPodScrapes.exportarr.spec = {
                 selector.matchExpressions = [
                   {
@@ -123,7 +112,6 @@ in
                 podMetricsEndpoints = [
                   {
                     port = "metrics";
-                    # Sonarr's scrape walks every series: a few seconds.
                     interval = "2m";
                     scrapeTimeout = "90s";
                     relabelConfigs =
@@ -140,11 +128,8 @@ in
                 ];
               };
 
-              # Grafana runs in monitoring: a dashboard in another namespace
-              # only matches its instance with allowCrossNamespaceImport.
               grafanaDashboards = {
-                # Sonarr, Radarr, Prowlarr and SABnzbd; its datasource
-                # variable picks the Prometheus-typed datasource.
+                # Its datasource variable picks the Prometheus-typed datasource.
                 exportarr-media.spec = {
                   instanceSelector.matchLabels.dashboards = "grafana";
                   allowCrossNamespaceImport = true;
@@ -169,8 +154,7 @@ in
                   rules = [
                     {
                       alert = "ArrDownloadStuck";
-                      # A warning or error on the download itself counts too,
-                      # whatever its state.
+                      # A warning or error on the download counts whatever its state.
                       expr = ''
                         sum by (instance) (
                           {__name__=~"(sonarr|radarr)_queue_total", download_state=~"${stuckStates}"}

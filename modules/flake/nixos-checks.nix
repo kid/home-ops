@@ -1,7 +1,4 @@
-# checks.nixos-<host>: build every host's toplevel. `nix flake check` on its
-# own only checks that nixosConfigurations.<host> is a derivation, without
-# instantiating it, so a package marked broken or a failing build in a host's
-# closure got through CI.
+# checks.nixos-<host>: builds every host's toplevel; flake check alone doesn't instantiate them.
 { config, lib, ... }:
 {
   perSystem =

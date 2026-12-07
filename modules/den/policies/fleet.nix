@@ -1,9 +1,4 @@
-# Fleet topology policies.
-#
-# Wires the scope tree: flake -> fleet -> {network, routerosDevice, cluster,
-# host, tofuStack}. Adapted from nix-config's modules/den/policies/fleet.nix;
-# hosts follow den's "Access Control & Environments" guide, resolved under
-# the fleet instead of den's default flake-system walk.
+# Fleet topology policies: flake -> fleet -> {network, routerosDevice, cluster, host, tofuStack}.
 {
   lib,
   den,
@@ -14,15 +9,12 @@ let
   inherit (den.lib.policy) resolve;
 in
 {
-  # flake -> fleet: the single fleet entity (modules/den/schema/fleet.nix),
-  # bound to den.aspects.fleet so fleet-level aspects contribute content.
   den.policies.to-fleet = _: [
     (resolve.to "fleet" {
       fleet = config.den.fleet;
     })
   ];
 
-  # fleet -> named tofu stacks (modules/den/schema/tofuStacks.nix).
   den.policies.fleet-to-tofu-stacks =
     _:
     den.tofuStacks
@@ -41,9 +33,7 @@ in
   den.policies.fleet-to-clusters =
     _: den.clusters |> builtins.attrValues |> map (cluster: resolve.to "cluster" { inherit cluster; });
 
-  # fleet -> hosts: resolve and instantiate (nixosConfigurations) every
-  # den.hosts entry. Replaces den's system-to-os-outputs, so host scopes see
-  # `fleet`. Test-only hosts (intoAttr = [ ]) are skipped.
+  # Replaces den's system-to-os-outputs, so host scopes see `fleet`.
   den.policies.fleet-to-hosts =
     _:
     den.hosts

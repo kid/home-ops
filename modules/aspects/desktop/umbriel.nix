@@ -1,4 +1,4 @@
-# Umbriel compositor session with the Noctalia shell, the Luciole file manager, keybinds and stylix-mapped colours.
+# Umbriel compositor session with the Noctalia shell.
 { inputs, den, ... }:
 {
   # Track the cachix branches without following nixpkgs, otherwise the binary caches miss.
@@ -70,15 +70,13 @@
           inputs.luciole.homeModules.default
         ];
 
-        # Theme comes from stylix's noctalia target; started by umbriel's autostart, not systemd,
-        # so it does not show up inside Plasma.
+        # Started by umbriel's autostart, not systemd, so it doesn't show up inside Plasma.
         programs.noctalia = {
           enable = true;
           settings = {
-            # Umbriel has no polkit agent of its own; without one, 1Password system unlock fails instantly.
+            # Umbriel has no polkit agent; without one, 1Password system unlock fails.
             shell.polkit_agent = true;
             wallpaper.enabled = true;
-            # Writes ~/.config/luciole/colors.toml from the stylix palette; Luciole reloads it live.
             theme.templates = {
               enable_builtin_templates = true;
               builtin_ids = [ "luciole" ];
@@ -93,7 +91,7 @@
                 action = "screen_off";
               };
             };
-            # Telegram plays its own notification sound; skip Noctalia's freedesktop chime on top.
+            # Telegram plays its own notification sound.
             notification.filter.telegram = {
               enabled = true;
               match = "telegram";
@@ -108,17 +106,14 @@
           enable = true;
           settings = {
             include.optional.files = [ "~/.config/umbriel/local.toml" ];
-            # Telegram starts through XDG autostart (den.aspects.desktop.xdg); ZapZap starts here because
-            # its first-run setup deletes its XDG autostart entry. Both land hidden in their scratchpad.
-            # 1Password autostarts --silent to the tray and floats when it shows a window.
+            # ZapZap's first-run setup deletes its XDG autostart entry.
             general.autostart = [
               "noctalia"
               "zapzap"
               # Hands the login password from pam_kwallet to ksecretd so kdewallet opens.
               "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init"
             ];
-            # Notification clicks: Telegram and Firefox activate with their own seatless token,
-            # which Umbriel only marks urgent unless this is on.
+            # Otherwise Umbriel only marks seatless-token activations urgent.
             general.focus_on_activate = true;
             layout = {
               mode = lib.mkDefault "scrolling";
@@ -144,9 +139,7 @@
                 contrast = 0.9;
                 saturation = 1.1;
               };
-              # Only WezTerm has a bar (window_rule below), so it uses the terminal's font family, in its
-              # strictly monospaced Nerd Font variant: in stylix's "Propo" some braille glyphs are narrower,
-              # so spinners in a title (omp) make it jitter.
+              # Strictly monospaced variant: stylix's "Propo" makes title spinners jitter.
               title_bar.font = "JetBrainsMono Nerd Font Mono Bold ${toString config.stylix.fonts.sizes.desktop}";
             };
             # Stylix has no Umbriel target: map the base16 palette manually.
@@ -178,7 +171,6 @@
               title_bar = {
                 background = base01;
                 background_unfocused = base00;
-                # base0C is the aqua omp's dark-gruvbox theme uses for the status line path.
                 text = base0C;
                 text_unfocused = base04;
                 close = base08;
@@ -192,13 +184,11 @@
                 minimize_glyph_hover = base00;
               };
             };
-            # Naming any scratchpad drops the implicit "default" one, hence "scratch".
+            # Naming any scratchpad drops the implicit "default" one.
             scratchpad = [
               { name = "scratch"; }
               {
                 name = "chat";
-                # Tiled so its apps sit side by side; the centred strip of two 0.4 columns leaves a 10%
-                # margin on each side, and the struts leave a matching vertical margin.
                 layout = {
                   mode = "scrolling";
                   struts = {
@@ -222,7 +212,7 @@
                 };
               }
               {
-                # Server-side title bar on the terminal only; appearance.title_bar.mode stays "off".
+                # appearance.title_bar.mode stays "off".
                 match.app_id = "^org\\.wezfurlong\\.wezterm$";
                 title_bar = "on";
               }
@@ -241,8 +231,7 @@
                   title = "^(?!Quick Access)";
                 };
                 default_floating = true;
-                # Open/activation (e.g. an `op` authorization prompt) must surface the window,
-                # including above a fullscreen game.
+                # Must surface on open/activation, even above a fullscreen game.
                 default_focused = true;
                 default_floating_size = {
                   width = 0.8;
@@ -254,8 +243,7 @@
                   "^steam$"
                   "^steam_app_"
                 ];
-                # Workspace "0" is the last entry of the fixed per-output lists
-                # (modules/fleet/hosts/vulkan.nix, modules/fleet/hosts/fw13.nix).
+                # The last entry of the per-output workspace lists.
                 default_workspace = "0";
               }
             ];
@@ -267,7 +255,6 @@
                 blur_optimized = false;
               }
             ];
-            # Mirrors the neovim layout one layer up: C-hjkl focus, C-w hjkl swap, A-hjkl resize.
             # No bare "Mod" bind: it would fire when xremap swallows Super+Return/B.
             keybinds =
               let
@@ -297,11 +284,10 @@
               // {
                 "Mod+0" = "workspace-switch --name 0";
                 "Mod+Shift+0" = "window-move-to-workspace --name 0";
-                # Apps: same keys as xremap, fallback when xremap is not running
+                # Fallback when xremap is not running.
                 "Mod+Return" = once "spawn wezterm";
                 "Mod+B" = once "spawn firefox";
                 "Mod+Shift+B" = once "spawn firefox --private-window";
-                # Shell
                 "Mod+Space" = once (noctalia "panel-toggle launcher");
                 "Mod+V" = once (noctalia "panel-toggle clipboard");
                 "Mod+N" = once (noctalia "panel-toggle control-center");
@@ -317,7 +303,6 @@
                 "Alt+Shift+Tab" = noctalia "window-switcher hold reverse";
                 "Print" = once (noctalia "screenshot-region");
                 "Shift+Print" = once (noctalia "screenshot-fullscreen");
-                # Media keys via Noctalia OSD
                 "XF86AudioRaiseVolume" = locked (noctalia "volume-up");
                 "XF86AudioLowerVolume" = locked (noctalia "volume-down");
                 "XF86AudioMute" = (locked (noctalia "volume-mute")) // {
@@ -331,30 +316,25 @@
                 "XF86MonBrightnessUp" = locked (noctalia "brightness-up");
                 "XF86MonBrightnessDown" = locked (noctalia "brightness-down");
                 "Mod+Q" = once "window-close";
-                # Focus
                 "Mod+H" = "window-focus-or-output-left";
                 "Mod+J" = "window-focus-or-workspace-down";
                 "Mod+K" = "window-focus-or-workspace-up";
                 "Mod+L" = "window-focus-or-output-right";
                 "Mod+Tab" = "window-focus-last";
-                # Move
                 "Mod+Shift+H" = "window-move-or-output-left";
                 "Mod+Shift+J" = "window-move-or-workspace-down";
                 "Mod+Shift+K" = "window-move-or-workspace-up";
                 "Mod+Shift+L" = "window-move-or-output-right";
-                # Swap
                 "Mod+Ctrl+H" = "window-swap-left";
                 "Mod+Ctrl+J" = "window-swap-down";
                 "Mod+Ctrl+K" = "window-swap-up";
                 "Mod+Ctrl+L" = "window-swap-right";
-                # Resize
                 "Mod+Alt+H" = "window-modify-primary-extent -0.05";
                 "Mod+Alt+L" = "window-modify-primary-extent 0.05";
                 "Mod+Alt+J" = "window-modify-secondary-extent 0.05";
                 "Mod+Alt+K" = "window-modify-secondary-extent -0.05";
                 "Mod+R" = "window-cycle-primary-extent";
                 "Mod+Shift+R" = "window-cycle-primary-extent-back";
-                # Window state
                 "Mod+F" = once "window-toggle-fullscreen";
                 "Mod+M" = once "window-toggle-maximize";
                 "Mod+Ctrl+M" = once "window-toggle-maximize-to-edges";
@@ -362,7 +342,6 @@
                 "Mod+Alt+F" = once "window-focus-switch-floating";
                 "Mod+Shift+P" = once "window-toggle-pinned";
                 "Mod+C" = "column-center";
-                # Columns / tabs
                 "Mod+Comma" = "window-consume-or-expel-left";
                 "Mod+Period" = "window-consume-or-expel-right";
                 "Mod+Ctrl+Comma" = "window-consume-from-left";
@@ -370,15 +349,12 @@
                 "Mod+W" = once "column-toggle-tabbed";
                 "Mod+BracketRight" = "column-focus-tab-next";
                 "Mod+BracketLeft" = "column-focus-tab-previous";
-                # Master layout
                 "Mod+I" = "layout-master-count-increase";
                 "Mod+D" = "layout-master-count-decrease";
                 "Mod+Alt+Space" = once "spawn ${lib.getExe layoutToggle}";
-                # Overview, pointer
                 "Mod+O" = once "overview-toggle";
                 "Mod+WheelUp" = "window-focus-left";
                 "Mod+WheelDown" = "window-focus-right";
-                # Scratchpad
                 "Mod+Grave" = once "scratchpad-toggle scratch";
                 "Mod+Shift+Grave" = once "window-move-to-scratchpad scratch";
                 "Mod+Ctrl+Grave" = once "window-restore-from-scratchpad scratch";

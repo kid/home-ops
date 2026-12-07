@@ -1,11 +1,8 @@
-# Account-wide Cloudflare DNS records no cluster owns, in the `cloudflare`
-# tofu stack (modules/fleet/stacks/cloudflare.nix).
+# Cloudflare DNS records no cluster owns.
 { config, lib, ... }:
 let
-  # The kidibox.net zone (also den.clusters.prd.cloudflare.zoneId).
   zoneId = "dba2b63221015f1957d718defbf6b871";
-  # rb5009's IP Cloud DDNS name, hand-copied from the rb5009 stack's
-  # ip_cloud_dns_name output, like den.clusters.prd.cloudflare.tunnelId.
+  # rb5009's IP Cloud DDNS name, hand-copied from the rb5009 stack's output.
   rb5009DnsName = "hcy083ckp76.sn.mynetname.net";
   homeDomain = config.den.fleet.domain;
 

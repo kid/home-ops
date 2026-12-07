@@ -1,12 +1,10 @@
 { config, ... }:
 let
   routerosEndpoint = config.den.routerosDevices.rb5009.routerosEndpoint;
-  # host 1 = rb5009's own address on each VLAN (matches rb5009.nix's own
-  # `cidrHostPrefixed net 1` for its Management address).
+  # host 1 = rb5009's address on each VLAN.
   rb5009MgmtAddr = config.den.fleet.networks.Management.methods.host 1;
 in
 {
-  # RouterOS access this app needs — see modules/den/quirks/firewall.nix.
   den.aspects.kubernetes.external-dns.firewall = { cluster, ... }: [
     {
       inherit (cluster) network;

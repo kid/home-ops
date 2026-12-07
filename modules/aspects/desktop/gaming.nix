@@ -101,8 +101,7 @@
         );
       };
 
-    # hasAspect in the class bodies, not a policy.when include: host-aspects
-    # projects this aspect at the user scope, where den's guard gets no host.
+    # hasAspect, not policy.when: at the user scope den's guard gets no host.
     homeManager =
       { host, lib, ... }:
       {

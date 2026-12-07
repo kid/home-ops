@@ -1,12 +1,5 @@
-# kubectl reaches the API server on its own LoadBalancer IP, BGP-advertised by Cilium. k3s runs the
-# API server in its own process, with no pod a Service could select: a hostNetwork DaemonSet on the
-# control-plane nodes stands in for it. Its pod IP is the node's, so the Service sends 6443 to that
-# node's API server, and its readiness probe asks that API server's /readyz. With
-# externalTrafficPolicy Local, only nodes whose probe passes advertise the IP. A node whose k3s
-# stops also stops its kubelet and probes: it drops out once the node controller marks it NotReady.
-# external-dns names it through the Service annotation. The kubernetes Service itself can't be a
-# LoadBalancer: the API server reconciles it back. The login side is
-# modules/aspects/services/k3s/oidc.nix.
+# The API server on its own BGP-advertised LoadBalancer IP. k3s runs it in-process, so a
+# hostNetwork DaemonSet on the control-plane nodes stands in, ready when its /readyz is.
 _:
 let
   clientId = "kube_login";
@@ -16,8 +9,6 @@ let
   tag = "8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93";
 in
 {
-  # Shared by the Kanidm client below, the k3s API server flags and modules/flake/kube-login.nix.
-  # Every cluster has it: the last two check cluster.includesAspect for this aspect first.
   den.clusterMethods.kubeLogin =
     { methods, ... }:
     {
@@ -34,13 +25,10 @@ in
     in
     {
       applications.apiserver = {
-        # Next to the kubernetes Service it stands in for.
         namespace = "default";
-        # kaniop's webhook admits the kube-login client.
         flux.dependsOn = [ "kaniop" ];
 
         resources.services.${name} = {
-          # external-dns 0.23 dropped the legacy external-dns.alpha.kubernetes.io/ prefix.
           metadata.annotations = {
             "external-dns.kubernetes.io/hostname" = hostname;
           }
@@ -69,8 +57,7 @@ in
               nodeSelector."node-role.kubernetes.io/control-plane" = "true";
               tolerations = [ { operator = "Exists"; } ];
               priorityClassName = "system-node-critical";
-              # The default ServiceAccount's token: /readyz is open to any authenticated
-              # user (system:public-info-viewer); k3s refuses anonymous requests.
+              # /readyz needs an authenticated user; k3s refuses anonymous requests.
               automountServiceAccountToken = true;
               securityContext = {
                 runAsNonRoot = true;
@@ -112,8 +99,7 @@ in
           };
         };
 
-        # Public: kubelogin runs locally and redirects to localhost. kanidmName because
-        # Kubernetes names can't hold an underscore.
+        # Public: kubelogin redirects to localhost. kanidmName: Kubernetes names can't hold an underscore.
         resources.kanidmOAuth2Clients.kube-login.spec = {
           kanidmRef = cluster.methods.kanidm.ref;
           kanidmName = cluster.methods.kubeLogin.clientId;
@@ -125,7 +111,7 @@ in
             "http://localhost:8000"
             "http://localhost:18000"
           ];
-          # preferred_username is the short name (kube-apiserver's username claim, services/k3s/oidc.nix).
+          # preferred_username is the short name.
           preferShortUsername = true;
           scopeMap = [
             {

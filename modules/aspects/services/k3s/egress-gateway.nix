@@ -1,12 +1,5 @@
-# The cluster's egress IPs (den.clusters.<name>.egressGateways) that this node
-# carries, added to its primary NIC's .network (modules/aspects/system/base/network.nix)
-# next to the node's static address. /32: a second address in the VLAN's /24
-# that came up before the node's own would become the subnet's primary
-# address and with it the node's source address; a /32 adds no subnet route.
-#
-# Every node needs one per app: the app's pods leave from the node they run
-# on, and on a node without one they would leave with its own IP, which the
-# RouterOS rules don't admit.
+# The cluster's egress IPs this node carries, on its primary NIC.
+# /32: an address in the VLAN's /24 could become the node's source address.
 { config, den, ... }:
 let
   clusters = config.den.clusters or { };

@@ -1,5 +1,4 @@
-# The RouterOS user/group and the "mikrotik-credentials" 1Password item
-# external-dns's webhook provider reads (see default.nix).
+# The RouterOS user and credentials item external-dns's webhook provider reads.
 _: {
   den.aspects.kubernetes.external-dns.tofu =
     { cluster, ... }:
@@ -7,9 +6,6 @@ _: {
       data.onepassword_vault.home_ops.name = "home-ops";
       data.onepassword_vault.home_ops_prd.name = cluster.secrets.onepasswordVault;
 
-      # The routeros provider connects as whichever fleet user op_item_routeros
-      # names for rb5009 (see modules/fleet/routeros/rb5009.nix), as the
-      # RouterOS stacks do.
       data.onepassword_item.routeros_admin = {
         vault = "\${data.onepassword_vault.home_ops.uuid}";
         title = "RB5009 - user - kid";

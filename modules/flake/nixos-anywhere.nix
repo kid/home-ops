@@ -1,24 +1,5 @@
-# nix run .#nixos-anywhere-install <host> <ip> [--dry-run] — kexec-based
-# remote NixOS install over SSH, directly onto real hardware. The only
-# "apply this to real infrastructure" surface this repo's NixOS/cluster work
-# introduces; does nothing until run by hand.
-#
-# Auto-provisions the host's SSH and age keys if they aren't committed yet
-# (see modules/flake/provision-host-key.nix), then injects them via
-# --extra-files so the host has its real, final identity from first boot.
-# The payload lands under persist/, not etc/ssh/ — nix-community/impermanence
-# (modules/aspects/system/impermanence/collect.nix) bind-mounts
-# /etc/ssh/ssh_host_ed25519_key FROM /persist/etc/ssh/ssh_host_ed25519_key,
-# so that's the real storage location extra-files needs to land on;
-# /etc/ssh/... itself is just the bind-mount target, reset on every boot.
-# sops-nix reads the age key straight from /persist/var/lib/sops-nix/key.txt
-# (modules/aspects/system/impermanence/impermanence.nix).
-#
-# Only the host's own keys are a one-shot install-time concern — everything
-# else the host needs to decrypt (e.g. the 1Password service account token,
-# modules/aspects/services/k3s/external-secrets.nix) is sops-nix's job,
-# declaratively decrypted from committed ciphertext on every activation
-# using that age key, not injected once here.
+# nix run .#nixos-anywhere-install <host> <ip> [--dry-run]: remote NixOS install with the host's committed keys.
+# Keys land under persist/: impermanence bind-mounts them into place.
 {
   inputs,
   ...
@@ -36,11 +17,7 @@
     {
       packages.nixos-anywhere-install = pkgs.writeShellApplication {
         name = "nixos-anywhere-install";
-        # util-linux: nixos-anywhere's own closure has no `setsid` at
-        # all (confirmed: absent from its wrapped PATH) — it shells out
-        # to whatever `setsid --wait`-capable binary is ambient, and
-        # errors ("no setsid command respecting --wait found") if none
-        # is on PATH.
+        # nixos-anywhere needs an ambient `setsid --wait`.
         runtimeInputs = [
           inputs.nixos-anywhere.packages.${system}.default
           pkgs.util-linux

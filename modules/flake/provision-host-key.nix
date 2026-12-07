@@ -1,21 +1,6 @@
-# nix run .#provision-host-key <host> — generates the host's two keys
-# locally, encrypts each private half with sops (binary mode — the payload is
-# raw bytes, not YAML/JSON structured data), and commits the ciphertexts and
-# the public halves to secrets/hosts/<host>/:
-#   - ssh_host_ed25519_key: its SSH host key;
-#   - age-key: its post-quantum age identity (`age-keygen -pq`), the one
-#     sops-nix decrypts the host's secrets with (sops.age.keyFile). The SSH
-#     key can't do that: sops-nix would derive a classical X25519 key from it.
-# Uses this repo's existing sops recipients (.sops.yaml) — encryption only
-# needs their public halves, so this needs no key material of its own.
-#
-# Each key is generated only if missing; a committed .pub without its .sops
-# is a host that made its own SSH key (fw13), left alone.
-#
-# modules/flake/nixos-anywhere.nix consumes the committed keys at install
-# time, injecting them via nixos-anywhere --extra-files so the host has its
-# real, final identity from first boot — no first-boot keygen, no post-boot
-# ssh-keyscan capture step.
+# nix run .#provision-host-key <host>: generates and sops-encrypts the host's SSH key and post-quantum age key.
+# The SSH key can't be the sops-nix identity: it would derive a classical X25519 key.
+# A committed .pub without its .sops is a host that made its own SSH key, left alone.
 {
   perSystem =
     { pkgs, ... }:
