@@ -138,6 +138,8 @@
                 # not on the mbp.
                 statusLine = {
                   preset = "custom";
+                  # The level as a ` · <level>` suffix, not on the model's icon.
+                  compactThinkingLevel = false;
                   leftSegments = [
                     "vim"
                     "model"
