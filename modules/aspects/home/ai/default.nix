@@ -116,6 +116,10 @@
             omp = {
               settings = {
                 advisor.enabled = true;
+                astGrep.enabled = true;
+                completion.notify = "off";
+                composer.shape = "borderless";
+                dev.autoqaConsent = "denied";
                 github.enabled = true;
                 memory.backend = "mnemopi";
                 mnemopi.scoping = "global";
@@ -128,6 +132,7 @@
                   dark = "dark-gruvbox";
                   light = "light-gruvbox";
                 };
+                symbolPreset = "nerd";
                 # Session name (already the terminal title) and PR dropped to fit;
                 # subscription usage only on the Linux desktops (fw13, vulkan),
                 # not on the mbp.
