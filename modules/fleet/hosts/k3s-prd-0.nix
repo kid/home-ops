@@ -283,64 +283,6 @@ in
         '';
       };
 
-      # The library's undo, in place of the media apps' recycle bins: their
-      # health checks write a test file into the bin every 6 hours, which
-      # spun the disks up. Once a day, the first time the tank disks are
-      # already spinning (disk-power-mode's file, which never wakes them),
-      # snapshot tank/library if anything changed since the last one. A file
-      # replaced or deleted is in the last snapshot taken before that unless
-      # it arrived the same day. A snapshot goes 30 days after the next one,
-      # so whatever it alone holds stays restorable for at least 30 days
-      # after it was deleted: `ls /tank/library/<x>/.zfs/snapshot`. Done for
-      # the day is kept in /run: each check reads tank's metadata, which
-      # restarts the disks' idle timer if the ARC has dropped it.
-      systemd.services.library-snapshot = {
-        description = "Snapshot tank/library daily while its disks are spinning";
-        startAt = "*:0/5";
-        path = [
-          config.boot.zfs.package
-          pkgs.gawk
-        ];
-        serviceConfig = {
-          Type = "oneshot";
-          RuntimeDirectory = "library-snapshot";
-          RuntimeDirectoryPreserve = true;
-        };
-        script = ''
-          ds=tank/library
-          prom=/run/node-exporter/disk-power-mode.prom
-          done=/run/library-snapshot/done
-          today=$(date -u +%F)
-          [ "$(cat "$done" 2>/dev/null)" != "$today" ] || exit 0
-          # Rewritten every minute: an older file says nothing about the disks.
-          if [ ! -e "$prom" ] || [ $(($(date +%s) - $(stat -c %Y "$prom"))) -gt 180 ]; then
-            echo "$prom is missing or stale"
-            exit 1
-          fi
-          if grep -q '} 0$' "$prom"; then exit 0; fi
-
-          snapshots=$(zfs list -H -p -t snapshot -o name,creation -s creation -d 1 "$ds" | grep '@library-' || true)
-          # The datasets only: each snapshot's own `written` is what it holds.
-          written=$(zfs get -H -p -r -t filesystem -o value written "$ds" | awk '{ s += $1 } END { print s }')
-          if [ -z "$snapshots" ] || [ "$written" -gt 0 ]; then
-            name="$ds@library-$(date -u +%Y%m%d-%H%M%S)"
-            zfs snapshot -r "$name"
-            echo "took $name: $written bytes written since the last one"
-            snapshots=$(printf '%s\n%s\t%s\n' "$snapshots" "$name" "$(date +%s)")
-          fi
-
-          # Destroy each snapshot whose successor is over 30 days old.
-          printf '%s\n' "$snapshots" \
-            | awk -v cutoff=$(($(date +%s) - 30 * 86400)) \
-              '$1 ~ /@library-/ { if (prev != "" && $2 < cutoff) print prev; prev = $1 }' \
-            | while read -r snap; do
-              zfs destroy -r "$snap"
-              echo "destroyed $snap"
-            done
-          echo "$today" > "$done"
-        '';
-      };
-
       # The data pool, moved from the TrueNAS VM. Never change its properties
       # or `zpool upgrade` it: TrueNAS 25.10 must still import it as the
       # rollback.
@@ -456,11 +398,26 @@ in
           |> lib.concatStrings
         )
       );
-      # Snapshots only the app datasets that ask for them (their `sanoid` entry), so
-      # autoSnapshot stays off for tank. sanoid's cache needs no persistence.
+      # Snapshots the app datasets that ask for it (their `sanoid` entry) and
+      # tank/library; autoSnapshot stays off for tank. sanoid's cache needs no
+      # persistence.
       services.sanoid = lib.mkIf (snapshotted != [ ]) {
         enable = true;
-        datasets = snapshotted |> map (e: lib.nameValuePair e.dataset e.sanoid) |> lib.listToAttrs;
+        datasets = (snapshotted |> map (e: lib.nameValuePair e.dataset e.sanoid) |> lib.listToAttrs) // {
+          # The library's undo, in place of the media apps' recycle bins
+          # (their health checks wrote a test file into it every 6 hours,
+          # which spun the disks up): `ls /tank/library/<x>/.zfs/snapshot`.
+          # A file that arrives and is replaced between two dailies is in none.
+          "tank/library" = {
+            recursive = "zfs";
+            autosnap = true;
+            autoprune = true;
+            hourly = 0;
+            daily = 30;
+            monthly = 0;
+            yearly = 0;
+          };
+        };
         # Every run lists every pool's snapshots (`zfs get -r` with no dataset),
         # tank's included, which woke its disks hourly. Only dailies are kept,
         # so one run suffices: just before syncoid, which wakes them anyway
