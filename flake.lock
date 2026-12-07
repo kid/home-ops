@@ -241,11 +241,11 @@
     "dang": {
       "flake": false,
       "locked": {
-        "lastModified": 1796156671,
-        "narHash": "sha256-r8jth2t72oV1r05EW4gu4aLHtuc2T8UwpeSnOiDK/xA=",
+        "lastModified": 1796594791,
+        "narHash": "sha256-RkRYTe3nhrxsH6mxqoJ7HhlRO7Tu2gCwgqvReHq+5OI=",
         "owner": "vito",
         "repo": "dang",
-        "rev": "399d9411df0349cf02d712d106e18f925e1c9218",
+        "rev": "f6b58c96915c2be67186e2e181c610249f6983cf",
         "type": "github"
       },
       "original": {
@@ -1075,17 +1075,17 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796471845,
-        "narHash": "sha256-K1j5PUP1UhwqZwVVg0FiAIUF+twITP7JibHYsUjMH/k=",
+        "lastModified": 1796632293,
+        "narHash": "sha256-is0Ln09ZCehmhDgQxxLokBpDfYJlzNyTr+wsmgV9zeM=",
         "owner": "kid",
         "repo": "neovim",
-        "rev": "43787977845472b97747baf2aeb1016114a4b774",
+        "rev": "3811406fd6cad0967266b594285ef034d7da6ed4",
         "type": "github"
       },
       "original": {
         "owner": "kid",
         "repo": "neovim",
-        "rev": "43787977845472b97747baf2aeb1016114a4b774",
+        "rev": "3811406fd6cad0967266b594285ef034d7da6ed4",
         "type": "github"
       }
     },
@@ -1099,11 +1099,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796169782,
-        "narHash": "sha256-vxs2Ih40gDoqq/0kgKFxY9X4uYP4kKPX1gRae3K5Lpo=",
+        "lastModified": 1796515271,
+        "narHash": "sha256-hxB9N/UBeK9MpvYa/WLI2yem4Iuk5m6Pcn9nc2HN+Ys=",
         "owner": "nix-community",
         "repo": "neovim-nightly-overlay",
-        "rev": "fe67d2f1f603112183c40236509405ca0068f0b9",
+        "rev": "180ffbf58147118b4dd206b53ad9f0fbb1f1cc8d",
         "type": "github"
       },
       "original": {
@@ -1115,11 +1115,11 @@
     "neovim-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796092616,
-        "narHash": "sha256-sQRaw7EzWf9KhkBuJ9RSkdQwhE2NTFR2K9q+aqvFSqs=",
+        "lastModified": 1796390450,
+        "narHash": "sha256-WmYTBL9ZgqlaNK+VI1h3bC702Y3g0Z3lOWWR4U2qU5U=",
         "owner": "neovim",
         "repo": "neovim",
-        "rev": "3811b84409ca643c8a0dc2a32951ce096a88179f",
+        "rev": "9ac77ca7017c81c54ef9107e55445da912d210ff",
         "type": "github"
       },
       "original": {
@@ -2133,11 +2133,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795894162,
-        "narHash": "sha256-gd/ELBtxxNGVD6f4pGBsQw3E/Yd6u0qfbZHT2E7NGvQ=",
+        "lastModified": 1796276933,
+        "narHash": "sha256-E2C564piKu5af5zZVZh2xQjz/eH45Dj8o8xRGfzT5L0=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "36bb2486e0426bb2b4bee60f62378aa45f8a74e2",
+        "rev": "6a8b297e5511e51b6da5b6c72de8ff85aba1dcaf",
         "type": "github"
       },
       "original": {
