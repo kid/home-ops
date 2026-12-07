@@ -22,6 +22,10 @@ spec:
               value: https://plex.kidibox.net:443
             - name: PLEX_PREFERENCE_1
               value: LanNetworksBandwidth=172.40.0.0/16,10.0.0.0/9
+            - name: PLEX_PREFERENCE_10
+              value: ButlerStartHour=19
+            - name: PLEX_PREFERENCE_11
+              value: ButlerEndHour=23
             - name: PLEX_PREFERENCE_2
               value: TranscoderTempDirectory=/tmp
             - name: PLEX_PREFERENCE_3

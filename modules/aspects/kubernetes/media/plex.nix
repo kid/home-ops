@@ -68,6 +68,12 @@ in
         # The CT's iGPU at its own PCI address; empty picks the one at
         # /dev/dri.
         PLEX_PREFERENCE_9 = "HardwareDevicePath=";
+        # Scheduled tasks (media analysis, chapter thumbnails, intro and
+        # credits detection) read the library: by default 02:00-05:00, when
+        # tank's disks are asleep. Server time is UTC; most watching ends
+        # 19:00-23:00 UTC, when they're spinning anyway.
+        PLEX_PREFERENCE_10 = "ButlerStartHour=19";
+        PLEX_PREFERENCE_11 = "ButlerEndHour=23";
       };
       # The CT's uid 490 behind the unprivileged-CT offset, which owns its
       # imported files.

@@ -7,7 +7,7 @@ data:
     elif [ -x /host/usr/sbin/zfs ]; then
       chroot /host /usr/sbin/zfs "$@"
     else
-      chroot /host "/run/current-system/sw/bin/zfs" "$@"
+      chroot /host "/etc/zfs-localpv/zfs" "$@"
     fi
 kind: ConfigMap
 metadata:

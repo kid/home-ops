@@ -5,9 +5,9 @@
 #
 # The node plugin runs `zfs` through the chart's openebs-zfspv-bin wrapper:
 # `chroot /host <zfs.bin>` after trying /sbin/zfs and /usr/sbin/zfs, neither
-# of which exists on NixOS. zfs.bin points it at the system profile's zfs
-# (boot.supportedFilesystems puts it there), the userland built for the
-# node's own ZFS kernel module.
+# of which exists on NixOS. zfs.bin is the node's own wrapper around the
+# system's zfs, the userland built for its ZFS kernel module, which lists
+# only zroot as a pool (modules/aspects/services/k3s/zfs-localpv.nix).
 _:
 let
   # The parent dataset den.aspects.k3s.zfs-localpv-node creates on every node.
@@ -46,7 +46,7 @@ in
         helm.releases.zfs-localpv = {
           chart = charts.openebs.zfs-localpv;
           values = {
-            zfs.bin = "/run/current-system/sw/bin/zfs";
+            zfs.bin = "/etc/zfs-localpv/zfs";
             analytics.enabled = false;
             # den.aspects.kubernetes.snapshot-controller installs the
             # VolumeSnapshot CRDs and the one snapshot-controller.
