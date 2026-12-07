@@ -171,6 +171,9 @@ rules:
       - vmdistributed
       - vmdistributed/finalizers
       - vmdistributed/status
+      - vmestimators
+      - vmestimators/finalizers
+      - vmestimators/status
       - vmnodescrapes
       - vmnodescrapes/finalizers
       - vmnodescrapes/status

@@ -34,7 +34,7 @@ spec:
             - name: VM_LOGS_VERSION
               value: v1.55.0
             - name: VM_METRICS_VERSION
-              value: v1.157.0
+              value: v1.158.0
             - name: VM_TRACES_VERSION
               value: v0.13.0
             - name: VM_VMALERTMANAGER_ALERTMANAGERVERSION
@@ -47,7 +47,7 @@ spec:
               value: victoria-metrics-operator
             - name: VM_ENABLEDPROMETHEUSCONVERTEROWNERREFERENCES
               value: "false"
-          image: victoriametrics/operator:v0.75.2
+          image: victoriametrics/operator:v0.76.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -96,6 +96,8 @@ spec:
         fsGroup: 2000
         runAsNonRoot: true
         runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
       serviceAccountName: victoria-metrics-victoria-metrics-operator
       terminationGracePeriodSeconds: 30
       volumes:
