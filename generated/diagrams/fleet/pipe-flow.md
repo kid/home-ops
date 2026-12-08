@@ -64,6 +64,7 @@ s_fleet_fleet__host_fw13["host: fw13"]
 s_fleet_fleet__host_node1["host: node1"]
 s_fleet_fleet__host_vulkan["host: vulkan"]
 s_fleet_fleet__routerosDevice_capxr0["routerosDevice: capxr0"]
+s_fleet_fleet__routerosDevice_capxr1["routerosDevice: capxr1"]
 s_fleet_fleet__routerosDevice_crs320["routerosDevice: crs320"]
 s_fleet_fleet__routerosDevice_rb5009["routerosDevice: rb5009"]
 a_cluster_prd__fleet_fleet__prd --> p_firewall
@@ -102,6 +103,7 @@ p_k3s_nodes --> s_fleet_fleet__host_test_vm
 p_app_datasets --> s_fleet_fleet__host_vulkan
 p_k3s_nodes --> s_fleet_fleet__host_vulkan
 p_firewall --> s_fleet_fleet__routerosDevice_capxr0
+p_firewall --> s_fleet_fleet__routerosDevice_capxr1
 p_firewall --> s_fleet_fleet__routerosDevice_crs320
 p_firewall --> s_fleet_fleet__routerosDevice_rb5009
 style p_firewall_ports fill:#339D9B,stroke:#339D9B,color:#1f2328
@@ -134,6 +136,7 @@ style s_fleet_fleet__host_fw13 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__host_node1 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__host_vulkan fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__routerosDevice_capxr0 fill:#fa4549,stroke:#fa4549,color:#1f2328
+style s_fleet_fleet__routerosDevice_capxr1 fill:#fa4549,stroke:#fa4549,color:#1f2328
 style s_fleet_fleet__routerosDevice_crs320 fill:#fa4549,stroke:#fa4549,color:#1f2328
 style s_fleet_fleet__routerosDevice_rb5009 fill:#fa4549,stroke:#fa4549,color:#1f2328
 ```
