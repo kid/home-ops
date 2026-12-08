@@ -65,6 +65,356 @@
     "capsman_wifi_fields": "${{ for field in flatten([for section in data.onepassword_item.capsman_wifi.section : section.field]) : field.label => field.value }}",
     "capsman_wifi_ssid": "${local.capsman_wifi_fields[\"ssid\"]}"
   },
+  "moved": [
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-000",
+      "to": "routeros_ip_firewall_filter.firewall_forward-e68fb186"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-001",
+      "to": "routeros_ip_firewall_filter.firewall_forward-e26ad3c6"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-002",
+      "to": "routeros_ip_firewall_filter.firewall_forward-5a4dff2d"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-003",
+      "to": "routeros_ip_firewall_filter.firewall_forward-435150ef"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-004",
+      "to": "routeros_ip_firewall_filter.firewall_forward-4fb6e6ea"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-005",
+      "to": "routeros_ip_firewall_filter.firewall_forward-d40596c0"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-006",
+      "to": "routeros_ip_firewall_filter.firewall_forward-1ffbefa4"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-007",
+      "to": "routeros_ip_firewall_filter.firewall_forward-4b03744a"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-008",
+      "to": "routeros_ip_firewall_filter.firewall_forward-9466637e"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-009",
+      "to": "routeros_ip_firewall_filter.firewall_forward-074d64b7"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-010",
+      "to": "routeros_ip_firewall_filter.firewall_forward-3dacfd97"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-011",
+      "to": "routeros_ip_firewall_filter.firewall_forward-f60ca4d0"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-Guest-000",
+      "to": "routeros_ip_firewall_filter.firewall_forward-Guest-b0d0a2f6"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-IotInternet-000",
+      "to": "routeros_ip_firewall_filter.firewall_forward-IotInternet-fc46a0fe"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-IotInternet-001",
+      "to": "routeros_ip_firewall_filter.firewall_forward-IotInternet-f0ec8e2f"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-IotInternet-002",
+      "to": "routeros_ip_firewall_filter.firewall_forward-IotInternet-071c1b60"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-IotInternet-003",
+      "to": "routeros_ip_firewall_filter.firewall_forward-IotInternet-f5568273"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-IotInternet-004",
+      "to": "routeros_ip_firewall_filter.firewall_forward-IotInternet-4016bfbb"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-IotLocal-000",
+      "to": "routeros_ip_firewall_filter.firewall_forward-IotLocal-557f21d5"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-000",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-9880a809"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-001",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-77186346"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-002",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-3574d3f3"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-003",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-9dc89ef7"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-004",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-d67b3bd1"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-005",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-dedf9990"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-006",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-6f7449c4"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-007",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-15a13f06"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-008",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-d9da95ba"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-009",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-5af3223f"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-010",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-64af5bcf"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-011",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-9833f611"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-012",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-56ef3bc6"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-K3s-013",
+      "to": "routeros_ip_firewall_filter.firewall_forward-K3s-7e22b0ae"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-Management-000",
+      "to": "routeros_ip_firewall_filter.firewall_forward-Management-5be5ce5c"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-Servers-000",
+      "to": "routeros_ip_firewall_filter.firewall_forward-Servers-69a43ec8"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-Trusted-000",
+      "to": "routeros_ip_firewall_filter.firewall_forward-Trusted-a52daa78"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-Trusted-001",
+      "to": "routeros_ip_firewall_filter.firewall_forward-Trusted-2f118411"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_forward-Trusted-002",
+      "to": "routeros_ip_firewall_filter.firewall_forward-Trusted-ab9cf3db"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-000",
+      "to": "routeros_ip_firewall_filter.firewall_input-c181e40b"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-001",
+      "to": "routeros_ip_firewall_filter.firewall_input-53d68794"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-002",
+      "to": "routeros_ip_firewall_filter.firewall_input-4416c70f"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-003",
+      "to": "routeros_ip_firewall_filter.firewall_input-306c2916"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-004",
+      "to": "routeros_ip_firewall_filter.firewall_input-c8f0f145"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-005",
+      "to": "routeros_ip_firewall_filter.firewall_input-1efd65ab"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-006",
+      "to": "routeros_ip_firewall_filter.firewall_input-abbb1aa0"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-007",
+      "to": "routeros_ip_firewall_filter.firewall_input-47b8d972"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-008",
+      "to": "routeros_ip_firewall_filter.firewall_input-30708257"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-009",
+      "to": "routeros_ip_firewall_filter.firewall_input-00b60e9a"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Guest-000",
+      "to": "routeros_ip_firewall_filter.firewall_input-Guest-60cd7812"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Guest-001",
+      "to": "routeros_ip_firewall_filter.firewall_input-Guest-81359639"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Guest-002",
+      "to": "routeros_ip_firewall_filter.firewall_input-Guest-bdf0dfdd"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Guest-003",
+      "to": "routeros_ip_firewall_filter.firewall_input-Guest-ee2e7115"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Guest-004",
+      "to": "routeros_ip_firewall_filter.firewall_input-Guest-ec74ba45"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-IotInternet-000",
+      "to": "routeros_ip_firewall_filter.firewall_input-IotInternet-01f46560"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-IotInternet-001",
+      "to": "routeros_ip_firewall_filter.firewall_input-IotInternet-a2b44d3f"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-IotInternet-002",
+      "to": "routeros_ip_firewall_filter.firewall_input-IotInternet-9e4ce405"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-IotInternet-003",
+      "to": "routeros_ip_firewall_filter.firewall_input-IotInternet-e5062272"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-IotInternet-004",
+      "to": "routeros_ip_firewall_filter.firewall_input-IotInternet-e92628dc"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-IotLocal-000",
+      "to": "routeros_ip_firewall_filter.firewall_input-IotLocal-6436b96c"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-IotLocal-001",
+      "to": "routeros_ip_firewall_filter.firewall_input-IotLocal-b14fb05c"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-IotLocal-002",
+      "to": "routeros_ip_firewall_filter.firewall_input-IotLocal-93396675"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-IotLocal-003",
+      "to": "routeros_ip_firewall_filter.firewall_input-IotLocal-cd84e67a"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-IotLocal-004",
+      "to": "routeros_ip_firewall_filter.firewall_input-IotLocal-cfa2a2d3"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-K3s-000",
+      "to": "routeros_ip_firewall_filter.firewall_input-K3s-632d692a"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-K3s-001",
+      "to": "routeros_ip_firewall_filter.firewall_input-K3s-b934c31d"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-K3s-002",
+      "to": "routeros_ip_firewall_filter.firewall_input-K3s-ba3b2a60"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-K3s-003",
+      "to": "routeros_ip_firewall_filter.firewall_input-K3s-82a1fdf5"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-K3s-004",
+      "to": "routeros_ip_firewall_filter.firewall_input-K3s-dc1fa398"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-K3s-005",
+      "to": "routeros_ip_firewall_filter.firewall_input-K3s-de53bbb0"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-K3s-006",
+      "to": "routeros_ip_firewall_filter.firewall_input-K3s-efda1951"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-K3s-007",
+      "to": "routeros_ip_firewall_filter.firewall_input-K3s-0e9b6233"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Management-000",
+      "to": "routeros_ip_firewall_filter.firewall_input-Management-b5f20dd8"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Management-001",
+      "to": "routeros_ip_firewall_filter.firewall_input-Management-e4c2b46d"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Management-002",
+      "to": "routeros_ip_firewall_filter.firewall_input-Management-e7d36ea7"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Management-003",
+      "to": "routeros_ip_firewall_filter.firewall_input-Management-62864f20"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Management-004",
+      "to": "routeros_ip_firewall_filter.firewall_input-Management-f9e108b4"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Servers-000",
+      "to": "routeros_ip_firewall_filter.firewall_input-Servers-4f6ac40a"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Servers-001",
+      "to": "routeros_ip_firewall_filter.firewall_input-Servers-da149cf7"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Servers-002",
+      "to": "routeros_ip_firewall_filter.firewall_input-Servers-99f3cd40"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Servers-003",
+      "to": "routeros_ip_firewall_filter.firewall_input-Servers-e586a077"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Servers-004",
+      "to": "routeros_ip_firewall_filter.firewall_input-Servers-0d3490d3"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Trusted-000",
+      "to": "routeros_ip_firewall_filter.firewall_input-Trusted-cbaab458"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Trusted-001",
+      "to": "routeros_ip_firewall_filter.firewall_input-Trusted-bacbcd46"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Trusted-002",
+      "to": "routeros_ip_firewall_filter.firewall_input-Trusted-f0d849b6"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Trusted-003",
+      "to": "routeros_ip_firewall_filter.firewall_input-Trusted-db6e366d"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Trusted-004",
+      "to": "routeros_ip_firewall_filter.firewall_input-Trusted-bd19eec5"
+    },
+    {
+      "from": "routeros_ip_firewall_filter.firewall_input-Trusted-005",
+      "to": "routeros_ip_firewall_filter.firewall_input-Trusted-c04ea531"
+    }
+  ],
   "output": {
     "ip_cloud_dns_name": {
       "precondition": [
@@ -1490,93 +1840,93 @@
           "action": "drop",
           "chain": "forward",
           "depends_on": [
-            "routeros_ip_firewall_filter.firewall_forward-000",
-            "routeros_ip_firewall_filter.firewall_forward-001",
-            "routeros_ip_firewall_filter.firewall_forward-002",
-            "routeros_ip_firewall_filter.firewall_forward-003",
-            "routeros_ip_firewall_filter.firewall_forward-004",
-            "routeros_ip_firewall_filter.firewall_forward-005",
-            "routeros_ip_firewall_filter.firewall_forward-006",
-            "routeros_ip_firewall_filter.firewall_forward-007",
-            "routeros_ip_firewall_filter.firewall_forward-008",
-            "routeros_ip_firewall_filter.firewall_forward-009",
-            "routeros_ip_firewall_filter.firewall_forward-010",
-            "routeros_ip_firewall_filter.firewall_forward-011",
-            "routeros_ip_firewall_filter.firewall_forward-Guest-000",
-            "routeros_ip_firewall_filter.firewall_forward-IotInternet-000",
-            "routeros_ip_firewall_filter.firewall_forward-IotInternet-001",
-            "routeros_ip_firewall_filter.firewall_forward-IotInternet-002",
-            "routeros_ip_firewall_filter.firewall_forward-IotInternet-003",
-            "routeros_ip_firewall_filter.firewall_forward-IotInternet-004",
-            "routeros_ip_firewall_filter.firewall_forward-IotLocal-000",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-000",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-001",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-002",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-003",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-004",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-005",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-006",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-007",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-008",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-009",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-010",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-011",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-012",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-013",
-            "routeros_ip_firewall_filter.firewall_forward-Management-000",
-            "routeros_ip_firewall_filter.firewall_forward-Servers-000",
-            "routeros_ip_firewall_filter.firewall_forward-Trusted-000",
-            "routeros_ip_firewall_filter.firewall_forward-Trusted-001",
-            "routeros_ip_firewall_filter.firewall_forward-Trusted-002",
-            "routeros_ip_firewall_filter.firewall_input-000",
-            "routeros_ip_firewall_filter.firewall_input-001",
-            "routeros_ip_firewall_filter.firewall_input-002",
-            "routeros_ip_firewall_filter.firewall_input-003",
-            "routeros_ip_firewall_filter.firewall_input-004",
-            "routeros_ip_firewall_filter.firewall_input-005",
-            "routeros_ip_firewall_filter.firewall_input-006",
-            "routeros_ip_firewall_filter.firewall_input-007",
-            "routeros_ip_firewall_filter.firewall_input-008",
-            "routeros_ip_firewall_filter.firewall_input-009",
-            "routeros_ip_firewall_filter.firewall_input-Guest-000",
-            "routeros_ip_firewall_filter.firewall_input-Guest-001",
-            "routeros_ip_firewall_filter.firewall_input-Guest-002",
-            "routeros_ip_firewall_filter.firewall_input-Guest-003",
-            "routeros_ip_firewall_filter.firewall_input-Guest-004",
-            "routeros_ip_firewall_filter.firewall_input-IotInternet-000",
-            "routeros_ip_firewall_filter.firewall_input-IotInternet-001",
-            "routeros_ip_firewall_filter.firewall_input-IotInternet-002",
-            "routeros_ip_firewall_filter.firewall_input-IotInternet-003",
-            "routeros_ip_firewall_filter.firewall_input-IotInternet-004",
-            "routeros_ip_firewall_filter.firewall_input-IotLocal-000",
-            "routeros_ip_firewall_filter.firewall_input-IotLocal-001",
-            "routeros_ip_firewall_filter.firewall_input-IotLocal-002",
-            "routeros_ip_firewall_filter.firewall_input-IotLocal-003",
-            "routeros_ip_firewall_filter.firewall_input-IotLocal-004",
-            "routeros_ip_firewall_filter.firewall_input-K3s-000",
-            "routeros_ip_firewall_filter.firewall_input-K3s-001",
-            "routeros_ip_firewall_filter.firewall_input-K3s-002",
-            "routeros_ip_firewall_filter.firewall_input-K3s-003",
-            "routeros_ip_firewall_filter.firewall_input-K3s-004",
-            "routeros_ip_firewall_filter.firewall_input-K3s-005",
-            "routeros_ip_firewall_filter.firewall_input-K3s-006",
-            "routeros_ip_firewall_filter.firewall_input-K3s-007",
-            "routeros_ip_firewall_filter.firewall_input-Management-000",
-            "routeros_ip_firewall_filter.firewall_input-Management-001",
-            "routeros_ip_firewall_filter.firewall_input-Management-002",
-            "routeros_ip_firewall_filter.firewall_input-Management-003",
-            "routeros_ip_firewall_filter.firewall_input-Management-004",
-            "routeros_ip_firewall_filter.firewall_input-Servers-000",
-            "routeros_ip_firewall_filter.firewall_input-Servers-001",
-            "routeros_ip_firewall_filter.firewall_input-Servers-002",
-            "routeros_ip_firewall_filter.firewall_input-Servers-003",
-            "routeros_ip_firewall_filter.firewall_input-Servers-004",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-000",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-001",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-002",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-003",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-004",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-005"
+            "routeros_ip_firewall_filter.firewall_forward-074d64b7",
+            "routeros_ip_firewall_filter.firewall_forward-1ffbefa4",
+            "routeros_ip_firewall_filter.firewall_forward-3dacfd97",
+            "routeros_ip_firewall_filter.firewall_forward-435150ef",
+            "routeros_ip_firewall_filter.firewall_forward-4b03744a",
+            "routeros_ip_firewall_filter.firewall_forward-4fb6e6ea",
+            "routeros_ip_firewall_filter.firewall_forward-5a4dff2d",
+            "routeros_ip_firewall_filter.firewall_forward-9466637e",
+            "routeros_ip_firewall_filter.firewall_forward-Guest-b0d0a2f6",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-071c1b60",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-4016bfbb",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-f0ec8e2f",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-f5568273",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-fc46a0fe",
+            "routeros_ip_firewall_filter.firewall_forward-IotLocal-557f21d5",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-15a13f06",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-3574d3f3",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-56ef3bc6",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-5af3223f",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-64af5bcf",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-6f7449c4",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-77186346",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-7e22b0ae",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-9833f611",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-9880a809",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-9dc89ef7",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-d67b3bd1",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-d9da95ba",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-dedf9990",
+            "routeros_ip_firewall_filter.firewall_forward-Management-5be5ce5c",
+            "routeros_ip_firewall_filter.firewall_forward-Servers-69a43ec8",
+            "routeros_ip_firewall_filter.firewall_forward-Trusted-2f118411",
+            "routeros_ip_firewall_filter.firewall_forward-Trusted-a52daa78",
+            "routeros_ip_firewall_filter.firewall_forward-Trusted-ab9cf3db",
+            "routeros_ip_firewall_filter.firewall_forward-d40596c0",
+            "routeros_ip_firewall_filter.firewall_forward-e26ad3c6",
+            "routeros_ip_firewall_filter.firewall_forward-e68fb186",
+            "routeros_ip_firewall_filter.firewall_forward-f60ca4d0",
+            "routeros_ip_firewall_filter.firewall_input-00b60e9a",
+            "routeros_ip_firewall_filter.firewall_input-1efd65ab",
+            "routeros_ip_firewall_filter.firewall_input-306c2916",
+            "routeros_ip_firewall_filter.firewall_input-30708257",
+            "routeros_ip_firewall_filter.firewall_input-4416c70f",
+            "routeros_ip_firewall_filter.firewall_input-47b8d972",
+            "routeros_ip_firewall_filter.firewall_input-53d68794",
+            "routeros_ip_firewall_filter.firewall_input-Guest-60cd7812",
+            "routeros_ip_firewall_filter.firewall_input-Guest-81359639",
+            "routeros_ip_firewall_filter.firewall_input-Guest-bdf0dfdd",
+            "routeros_ip_firewall_filter.firewall_input-Guest-ec74ba45",
+            "routeros_ip_firewall_filter.firewall_input-Guest-ee2e7115",
+            "routeros_ip_firewall_filter.firewall_input-IotInternet-01f46560",
+            "routeros_ip_firewall_filter.firewall_input-IotInternet-9e4ce405",
+            "routeros_ip_firewall_filter.firewall_input-IotInternet-a2b44d3f",
+            "routeros_ip_firewall_filter.firewall_input-IotInternet-e5062272",
+            "routeros_ip_firewall_filter.firewall_input-IotInternet-e92628dc",
+            "routeros_ip_firewall_filter.firewall_input-IotLocal-6436b96c",
+            "routeros_ip_firewall_filter.firewall_input-IotLocal-93396675",
+            "routeros_ip_firewall_filter.firewall_input-IotLocal-b14fb05c",
+            "routeros_ip_firewall_filter.firewall_input-IotLocal-cd84e67a",
+            "routeros_ip_firewall_filter.firewall_input-IotLocal-cfa2a2d3",
+            "routeros_ip_firewall_filter.firewall_input-K3s-0e9b6233",
+            "routeros_ip_firewall_filter.firewall_input-K3s-632d692a",
+            "routeros_ip_firewall_filter.firewall_input-K3s-82a1fdf5",
+            "routeros_ip_firewall_filter.firewall_input-K3s-b934c31d",
+            "routeros_ip_firewall_filter.firewall_input-K3s-ba3b2a60",
+            "routeros_ip_firewall_filter.firewall_input-K3s-dc1fa398",
+            "routeros_ip_firewall_filter.firewall_input-K3s-de53bbb0",
+            "routeros_ip_firewall_filter.firewall_input-K3s-efda1951",
+            "routeros_ip_firewall_filter.firewall_input-Management-62864f20",
+            "routeros_ip_firewall_filter.firewall_input-Management-b5f20dd8",
+            "routeros_ip_firewall_filter.firewall_input-Management-e4c2b46d",
+            "routeros_ip_firewall_filter.firewall_input-Management-e7d36ea7",
+            "routeros_ip_firewall_filter.firewall_input-Management-f9e108b4",
+            "routeros_ip_firewall_filter.firewall_input-Servers-0d3490d3",
+            "routeros_ip_firewall_filter.firewall_input-Servers-4f6ac40a",
+            "routeros_ip_firewall_filter.firewall_input-Servers-99f3cd40",
+            "routeros_ip_firewall_filter.firewall_input-Servers-da149cf7",
+            "routeros_ip_firewall_filter.firewall_input-Servers-e586a077",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-bacbcd46",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-bd19eec5",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-c04ea531",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-cbaab458",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-db6e366d",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-f0d849b6",
+            "routeros_ip_firewall_filter.firewall_input-abbb1aa0",
+            "routeros_ip_firewall_filter.firewall_input-c181e40b",
+            "routeros_ip_firewall_filter.firewall_input-c8f0f145"
           ]
         }
       },
@@ -1585,274 +1935,98 @@
           "action": "drop",
           "chain": "input",
           "depends_on": [
-            "routeros_ip_firewall_filter.firewall_forward-000",
-            "routeros_ip_firewall_filter.firewall_forward-001",
-            "routeros_ip_firewall_filter.firewall_forward-002",
-            "routeros_ip_firewall_filter.firewall_forward-003",
-            "routeros_ip_firewall_filter.firewall_forward-004",
-            "routeros_ip_firewall_filter.firewall_forward-005",
-            "routeros_ip_firewall_filter.firewall_forward-006",
-            "routeros_ip_firewall_filter.firewall_forward-007",
-            "routeros_ip_firewall_filter.firewall_forward-008",
-            "routeros_ip_firewall_filter.firewall_forward-009",
-            "routeros_ip_firewall_filter.firewall_forward-010",
-            "routeros_ip_firewall_filter.firewall_forward-011",
-            "routeros_ip_firewall_filter.firewall_forward-Guest-000",
-            "routeros_ip_firewall_filter.firewall_forward-IotInternet-000",
-            "routeros_ip_firewall_filter.firewall_forward-IotInternet-001",
-            "routeros_ip_firewall_filter.firewall_forward-IotInternet-002",
-            "routeros_ip_firewall_filter.firewall_forward-IotInternet-003",
-            "routeros_ip_firewall_filter.firewall_forward-IotInternet-004",
-            "routeros_ip_firewall_filter.firewall_forward-IotLocal-000",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-000",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-001",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-002",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-003",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-004",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-005",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-006",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-007",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-008",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-009",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-010",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-011",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-012",
-            "routeros_ip_firewall_filter.firewall_forward-K3s-013",
-            "routeros_ip_firewall_filter.firewall_forward-Management-000",
-            "routeros_ip_firewall_filter.firewall_forward-Servers-000",
-            "routeros_ip_firewall_filter.firewall_forward-Trusted-000",
-            "routeros_ip_firewall_filter.firewall_forward-Trusted-001",
-            "routeros_ip_firewall_filter.firewall_forward-Trusted-002",
-            "routeros_ip_firewall_filter.firewall_input-000",
-            "routeros_ip_firewall_filter.firewall_input-001",
-            "routeros_ip_firewall_filter.firewall_input-002",
-            "routeros_ip_firewall_filter.firewall_input-003",
-            "routeros_ip_firewall_filter.firewall_input-004",
-            "routeros_ip_firewall_filter.firewall_input-005",
-            "routeros_ip_firewall_filter.firewall_input-006",
-            "routeros_ip_firewall_filter.firewall_input-007",
-            "routeros_ip_firewall_filter.firewall_input-008",
-            "routeros_ip_firewall_filter.firewall_input-009",
-            "routeros_ip_firewall_filter.firewall_input-Guest-000",
-            "routeros_ip_firewall_filter.firewall_input-Guest-001",
-            "routeros_ip_firewall_filter.firewall_input-Guest-002",
-            "routeros_ip_firewall_filter.firewall_input-Guest-003",
-            "routeros_ip_firewall_filter.firewall_input-Guest-004",
-            "routeros_ip_firewall_filter.firewall_input-IotInternet-000",
-            "routeros_ip_firewall_filter.firewall_input-IotInternet-001",
-            "routeros_ip_firewall_filter.firewall_input-IotInternet-002",
-            "routeros_ip_firewall_filter.firewall_input-IotInternet-003",
-            "routeros_ip_firewall_filter.firewall_input-IotInternet-004",
-            "routeros_ip_firewall_filter.firewall_input-IotLocal-000",
-            "routeros_ip_firewall_filter.firewall_input-IotLocal-001",
-            "routeros_ip_firewall_filter.firewall_input-IotLocal-002",
-            "routeros_ip_firewall_filter.firewall_input-IotLocal-003",
-            "routeros_ip_firewall_filter.firewall_input-IotLocal-004",
-            "routeros_ip_firewall_filter.firewall_input-K3s-000",
-            "routeros_ip_firewall_filter.firewall_input-K3s-001",
-            "routeros_ip_firewall_filter.firewall_input-K3s-002",
-            "routeros_ip_firewall_filter.firewall_input-K3s-003",
-            "routeros_ip_firewall_filter.firewall_input-K3s-004",
-            "routeros_ip_firewall_filter.firewall_input-K3s-005",
-            "routeros_ip_firewall_filter.firewall_input-K3s-006",
-            "routeros_ip_firewall_filter.firewall_input-K3s-007",
-            "routeros_ip_firewall_filter.firewall_input-Management-000",
-            "routeros_ip_firewall_filter.firewall_input-Management-001",
-            "routeros_ip_firewall_filter.firewall_input-Management-002",
-            "routeros_ip_firewall_filter.firewall_input-Management-003",
-            "routeros_ip_firewall_filter.firewall_input-Management-004",
-            "routeros_ip_firewall_filter.firewall_input-Servers-000",
-            "routeros_ip_firewall_filter.firewall_input-Servers-001",
-            "routeros_ip_firewall_filter.firewall_input-Servers-002",
-            "routeros_ip_firewall_filter.firewall_input-Servers-003",
-            "routeros_ip_firewall_filter.firewall_input-Servers-004",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-000",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-001",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-002",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-003",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-004",
-            "routeros_ip_firewall_filter.firewall_input-Trusted-005"
+            "routeros_ip_firewall_filter.firewall_forward-074d64b7",
+            "routeros_ip_firewall_filter.firewall_forward-1ffbefa4",
+            "routeros_ip_firewall_filter.firewall_forward-3dacfd97",
+            "routeros_ip_firewall_filter.firewall_forward-435150ef",
+            "routeros_ip_firewall_filter.firewall_forward-4b03744a",
+            "routeros_ip_firewall_filter.firewall_forward-4fb6e6ea",
+            "routeros_ip_firewall_filter.firewall_forward-5a4dff2d",
+            "routeros_ip_firewall_filter.firewall_forward-9466637e",
+            "routeros_ip_firewall_filter.firewall_forward-Guest-b0d0a2f6",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-071c1b60",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-4016bfbb",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-f0ec8e2f",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-f5568273",
+            "routeros_ip_firewall_filter.firewall_forward-IotInternet-fc46a0fe",
+            "routeros_ip_firewall_filter.firewall_forward-IotLocal-557f21d5",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-15a13f06",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-3574d3f3",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-56ef3bc6",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-5af3223f",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-64af5bcf",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-6f7449c4",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-77186346",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-7e22b0ae",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-9833f611",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-9880a809",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-9dc89ef7",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-d67b3bd1",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-d9da95ba",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-dedf9990",
+            "routeros_ip_firewall_filter.firewall_forward-Management-5be5ce5c",
+            "routeros_ip_firewall_filter.firewall_forward-Servers-69a43ec8",
+            "routeros_ip_firewall_filter.firewall_forward-Trusted-2f118411",
+            "routeros_ip_firewall_filter.firewall_forward-Trusted-a52daa78",
+            "routeros_ip_firewall_filter.firewall_forward-Trusted-ab9cf3db",
+            "routeros_ip_firewall_filter.firewall_forward-d40596c0",
+            "routeros_ip_firewall_filter.firewall_forward-e26ad3c6",
+            "routeros_ip_firewall_filter.firewall_forward-e68fb186",
+            "routeros_ip_firewall_filter.firewall_forward-f60ca4d0",
+            "routeros_ip_firewall_filter.firewall_input-00b60e9a",
+            "routeros_ip_firewall_filter.firewall_input-1efd65ab",
+            "routeros_ip_firewall_filter.firewall_input-306c2916",
+            "routeros_ip_firewall_filter.firewall_input-30708257",
+            "routeros_ip_firewall_filter.firewall_input-4416c70f",
+            "routeros_ip_firewall_filter.firewall_input-47b8d972",
+            "routeros_ip_firewall_filter.firewall_input-53d68794",
+            "routeros_ip_firewall_filter.firewall_input-Guest-60cd7812",
+            "routeros_ip_firewall_filter.firewall_input-Guest-81359639",
+            "routeros_ip_firewall_filter.firewall_input-Guest-bdf0dfdd",
+            "routeros_ip_firewall_filter.firewall_input-Guest-ec74ba45",
+            "routeros_ip_firewall_filter.firewall_input-Guest-ee2e7115",
+            "routeros_ip_firewall_filter.firewall_input-IotInternet-01f46560",
+            "routeros_ip_firewall_filter.firewall_input-IotInternet-9e4ce405",
+            "routeros_ip_firewall_filter.firewall_input-IotInternet-a2b44d3f",
+            "routeros_ip_firewall_filter.firewall_input-IotInternet-e5062272",
+            "routeros_ip_firewall_filter.firewall_input-IotInternet-e92628dc",
+            "routeros_ip_firewall_filter.firewall_input-IotLocal-6436b96c",
+            "routeros_ip_firewall_filter.firewall_input-IotLocal-93396675",
+            "routeros_ip_firewall_filter.firewall_input-IotLocal-b14fb05c",
+            "routeros_ip_firewall_filter.firewall_input-IotLocal-cd84e67a",
+            "routeros_ip_firewall_filter.firewall_input-IotLocal-cfa2a2d3",
+            "routeros_ip_firewall_filter.firewall_input-K3s-0e9b6233",
+            "routeros_ip_firewall_filter.firewall_input-K3s-632d692a",
+            "routeros_ip_firewall_filter.firewall_input-K3s-82a1fdf5",
+            "routeros_ip_firewall_filter.firewall_input-K3s-b934c31d",
+            "routeros_ip_firewall_filter.firewall_input-K3s-ba3b2a60",
+            "routeros_ip_firewall_filter.firewall_input-K3s-dc1fa398",
+            "routeros_ip_firewall_filter.firewall_input-K3s-de53bbb0",
+            "routeros_ip_firewall_filter.firewall_input-K3s-efda1951",
+            "routeros_ip_firewall_filter.firewall_input-Management-62864f20",
+            "routeros_ip_firewall_filter.firewall_input-Management-b5f20dd8",
+            "routeros_ip_firewall_filter.firewall_input-Management-e4c2b46d",
+            "routeros_ip_firewall_filter.firewall_input-Management-e7d36ea7",
+            "routeros_ip_firewall_filter.firewall_input-Management-f9e108b4",
+            "routeros_ip_firewall_filter.firewall_input-Servers-0d3490d3",
+            "routeros_ip_firewall_filter.firewall_input-Servers-4f6ac40a",
+            "routeros_ip_firewall_filter.firewall_input-Servers-99f3cd40",
+            "routeros_ip_firewall_filter.firewall_input-Servers-da149cf7",
+            "routeros_ip_firewall_filter.firewall_input-Servers-e586a077",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-bacbcd46",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-bd19eec5",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-c04ea531",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-cbaab458",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-db6e366d",
+            "routeros_ip_firewall_filter.firewall_input-Trusted-f0d849b6",
+            "routeros_ip_firewall_filter.firewall_input-abbb1aa0",
+            "routeros_ip_firewall_filter.firewall_input-c181e40b",
+            "routeros_ip_firewall_filter.firewall_input-c8f0f145"
           ]
         }
       },
       {
-        "firewall_forward-000": {
-          "action": "fasttrack-connection",
-          "chain": "forward",
-          "comment": "Managed by Terraform",
-          "connection_state": "established,related",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-001": {
-          "action": "accept",
-          "chain": "forward",
-          "comment": "Managed by Terraform",
-          "connection_state": "established,related",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-002": {
-          "action": "drop",
-          "chain": "forward",
-          "comment": "Managed by Terraform",
-          "connection_state": "invalid",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-003": {
-          "action": "accept",
-          "chain": "forward",
-          "comment": "Managed by Terraform: Allow everything on management interfaces",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "in_interface_list": "MANAGEMENT",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-004": {
-          "action": "jump",
-          "chain": "forward",
-          "comment": "Managed by Terraform",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "in_interface": "Guest",
-          "jump_target": "forward-Guest",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-005": {
-          "action": "jump",
-          "chain": "forward",
-          "comment": "Managed by Terraform",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "in_interface": "IotInternet",
-          "jump_target": "forward-IotInternet",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-006": {
-          "action": "jump",
-          "chain": "forward",
-          "comment": "Managed by Terraform",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "in_interface": "IotLocal",
-          "jump_target": "forward-IotLocal",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-007": {
-          "action": "jump",
-          "chain": "forward",
-          "comment": "Managed by Terraform",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "in_interface": "K3s",
-          "jump_target": "forward-K3s",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-008": {
-          "action": "jump",
-          "chain": "forward",
-          "comment": "Managed by Terraform",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "in_interface": "Management",
-          "jump_target": "forward-Management",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-009": {
+        "firewall_forward-074d64b7": {
           "action": "jump",
           "chain": "forward",
           "comment": "Managed by Terraform",
@@ -1872,7 +2046,27 @@
         }
       },
       {
-        "firewall_forward-010": {
+        "firewall_forward-1ffbefa4": {
+          "action": "jump",
+          "chain": "forward",
+          "comment": "Managed by Terraform",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "in_interface": "IotLocal",
+          "jump_target": "forward-IotLocal",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_forward-3dacfd97": {
           "action": "jump",
           "chain": "forward",
           "comment": "Managed by Terraform",
@@ -1892,10 +2086,70 @@
         }
       },
       {
-        "firewall_forward-011": {
+        "firewall_forward-435150ef": {
+          "action": "accept",
+          "chain": "forward",
+          "comment": "Managed by Terraform: Allow everything on management interfaces",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "in_interface_list": "MANAGEMENT",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_forward-4b03744a": {
+          "action": "jump",
+          "chain": "forward",
+          "comment": "Managed by Terraform",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "in_interface": "K3s",
+          "jump_target": "forward-K3s",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_forward-4fb6e6ea": {
+          "action": "jump",
+          "chain": "forward",
+          "comment": "Managed by Terraform",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "in_interface": "Guest",
+          "jump_target": "forward-Guest",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_forward-5a4dff2d": {
           "action": "drop",
           "chain": "forward",
-          "comment": "Managed by Terraform: Drop bad forward IPs",
+          "comment": "Managed by Terraform",
+          "connection_state": "invalid",
           "depends_on": [
             "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
             "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
@@ -1906,12 +2160,31 @@
           "lifecycle": {
             "create_before_destroy": true
           },
-          "log": false,
-          "src_address_list": "no_forward_ipv4"
+          "log": false
         }
       },
       {
-        "firewall_forward-Guest-000": {
+        "firewall_forward-9466637e": {
+          "action": "jump",
+          "chain": "forward",
+          "comment": "Managed by Terraform",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "in_interface": "Management",
+          "jump_target": "forward-Management",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_forward-Guest-b0d0a2f6": {
           "action": "accept",
           "chain": "forward-Guest",
           "comment": "Managed by Terraform: Allow WAN",
@@ -1929,46 +2202,7 @@
         }
       },
       {
-        "firewall_forward-IotInternet-000": {
-          "action": "accept",
-          "chain": "forward-IotInternet",
-          "comment": "Managed by Terraform: Allow WAN",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "out_interface_list": "WAN"
-        }
-      },
-      {
-        "firewall_forward-IotInternet-001": {
-          "action": "accept",
-          "chain": "forward-IotInternet",
-          "comment": "Managed by Terraform: Allow coreelec to send syslog to the prd syslog gateway (udp)",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "dst_address": "10.0.42.3",
-          "dst_port": "514",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp",
-          "src_address": "10.0.51.20"
-        }
-      },
-      {
-        "firewall_forward-IotInternet-002": {
+        "firewall_forward-IotInternet-071c1b60": {
           "action": "accept",
           "chain": "forward-IotInternet",
           "comment": "Managed by Terraform: Allow coreelec to send syslog to the prd syslog gateway (tcp)",
@@ -1989,28 +2223,7 @@
         }
       },
       {
-        "firewall_forward-IotInternet-003": {
-          "action": "accept",
-          "chain": "forward-IotInternet",
-          "comment": "Managed by Terraform: Allow coreelec on IotInternet to reach Plex through the apps gateway",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "dst_address": "10.0.42.2",
-          "dst_port": "443",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp",
-          "src_address": "10.0.51.20"
-        }
-      },
-      {
-        "firewall_forward-IotInternet-004": {
+        "firewall_forward-IotInternet-4016bfbb": {
           "action": "accept",
           "chain": "forward-IotInternet",
           "comment": "Managed by Terraform: Allow shield on IotInternet to reach Plex through the apps gateway",
@@ -2031,7 +2244,67 @@
         }
       },
       {
-        "firewall_forward-IotLocal-000": {
+        "firewall_forward-IotInternet-f0ec8e2f": {
+          "action": "accept",
+          "chain": "forward-IotInternet",
+          "comment": "Managed by Terraform: Allow coreelec to send syslog to the prd syslog gateway (udp)",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.0.42.3",
+          "dst_port": "514",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "udp",
+          "src_address": "10.0.51.20"
+        }
+      },
+      {
+        "firewall_forward-IotInternet-f5568273": {
+          "action": "accept",
+          "chain": "forward-IotInternet",
+          "comment": "Managed by Terraform: Allow coreelec on IotInternet to reach Plex through the apps gateway",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.0.42.2",
+          "dst_port": "443",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp",
+          "src_address": "10.0.51.20"
+        }
+      },
+      {
+        "firewall_forward-IotInternet-fc46a0fe": {
+          "action": "accept",
+          "chain": "forward-IotInternet",
+          "comment": "Managed by Terraform: Allow WAN",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "out_interface_list": "WAN"
+        }
+      },
+      {
+        "firewall_forward-IotLocal-557f21d5": {
           "action": "accept",
           "chain": "forward-IotLocal",
           "comment": "Managed by Terraform: Allow WAN",
@@ -2050,10 +2323,10 @@
         }
       },
       {
-        "firewall_forward-K3s-000": {
+        "firewall_forward-K3s-15a13f06": {
           "action": "accept",
           "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow WAN",
+          "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on Trusted",
           "depends_on": [
             "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
             "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
@@ -2064,29 +2337,12 @@
             "create_before_destroy": true
           },
           "log": false,
-          "out_interface_list": "WAN"
+          "out_interface": "Trusted",
+          "src_address": "10.0.40.41"
         }
       },
       {
-        "firewall_forward-K3s-001": {
-          "action": "accept",
-          "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow Traffic to load balancer ips",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "dst_address": "10.0.42.0/24",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_forward-K3s-002": {
+        "firewall_forward-K3s-3574d3f3": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow access to capxr0 from K3s for mktxp",
@@ -2106,183 +2362,7 @@
         }
       },
       {
-        "firewall_forward-K3s-003": {
-          "action": "accept",
-          "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow access to capxr1 from K3s for mktxp",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "dst_address": "10.99.0.11",
-          "dst_port": "8729",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_forward-K3s-004": {
-          "action": "accept",
-          "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow access to crs320 from K3s for mktxp",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "dst_address": "10.99.0.2",
-          "dst_port": "8729",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_forward-K3s-005": {
-          "action": "accept",
-          "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on IotLocal",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "out_interface": "IotLocal",
-          "src_address": "10.0.40.41"
-        }
-      },
-      {
-        "firewall_forward-K3s-006": {
-          "action": "accept",
-          "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on IotInternet",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "out_interface": "IotInternet",
-          "src_address": "10.0.40.41"
-        }
-      },
-      {
-        "firewall_forward-K3s-007": {
-          "action": "accept",
-          "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on Trusted",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "out_interface": "Trusted",
-          "src_address": "10.0.40.41"
-        }
-      },
-      {
-        "firewall_forward-K3s-008": {
-          "action": "accept",
-          "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on Guest",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "out_interface": "Guest",
-          "src_address": "10.0.40.41"
-        }
-      },
-      {
-        "firewall_forward-K3s-009": {
-          "action": "accept",
-          "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow Zigbee2MQTT on K3s to reach the UZG-01 coordinator",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "dst_address": "10.0.50.40",
-          "dst_port": "6638",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_forward-K3s-010": {
-          "action": "accept",
-          "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow Frigate on K3s to reach the doorbell camera on 80",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "dst_address": "10.0.50.10",
-          "dst_port": "80",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_forward-K3s-011": {
-          "action": "accept",
-          "chain": "forward-K3s",
-          "comment": "Managed by Terraform: Allow Frigate on K3s to reach the doorbell camera on 554",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "dst_address": "10.0.50.10",
-          "dst_port": "554",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_forward-K3s-012": {
+        "firewall_forward-K3s-56ef3bc6": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow Frigate on K3s to reach the litters camera on 80",
@@ -2302,7 +2382,84 @@
         }
       },
       {
-        "firewall_forward-K3s-013": {
+        "firewall_forward-K3s-5af3223f": {
+          "action": "accept",
+          "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow Zigbee2MQTT on K3s to reach the UZG-01 coordinator",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.0.50.40",
+          "dst_port": "6638",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_forward-K3s-64af5bcf": {
+          "action": "accept",
+          "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow Frigate on K3s to reach the doorbell camera on 80",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.0.50.10",
+          "dst_port": "80",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_forward-K3s-6f7449c4": {
+          "action": "accept",
+          "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on IotInternet",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "out_interface": "IotInternet",
+          "src_address": "10.0.40.41"
+        }
+      },
+      {
+        "firewall_forward-K3s-77186346": {
+          "action": "accept",
+          "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow Traffic to load balancer ips",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.0.42.0/24",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_forward-K3s-7e22b0ae": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow Frigate on K3s to reach the litters camera on 554",
@@ -2322,7 +2479,123 @@
         }
       },
       {
-        "firewall_forward-Management-000": {
+        "firewall_forward-K3s-9833f611": {
+          "action": "accept",
+          "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow Frigate on K3s to reach the doorbell camera on 554",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.0.50.10",
+          "dst_port": "554",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_forward-K3s-9880a809": {
+          "action": "accept",
+          "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow WAN",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "out_interface_list": "WAN"
+        }
+      },
+      {
+        "firewall_forward-K3s-9dc89ef7": {
+          "action": "accept",
+          "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow access to capxr1 from K3s for mktxp",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.99.0.11",
+          "dst_port": "8729",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_forward-K3s-d67b3bd1": {
+          "action": "accept",
+          "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow access to crs320 from K3s for mktxp",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.99.0.2",
+          "dst_port": "8729",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_forward-K3s-d9da95ba": {
+          "action": "accept",
+          "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on Guest",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "out_interface": "Guest",
+          "src_address": "10.0.40.41"
+        }
+      },
+      {
+        "firewall_forward-K3s-dedf9990": {
+          "action": "accept",
+          "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on IotLocal",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "out_interface": "IotLocal",
+          "src_address": "10.0.40.41"
+        }
+      },
+      {
+        "firewall_forward-Management-5be5ce5c": {
           "action": "accept",
           "chain": "forward-Management",
           "comment": "Managed by Terraform: Allow WAN",
@@ -2340,7 +2613,7 @@
         }
       },
       {
-        "firewall_forward-Servers-000": {
+        "firewall_forward-Servers-69a43ec8": {
           "action": "accept",
           "chain": "forward-Servers",
           "comment": "Managed by Terraform: Allow WAN",
@@ -2358,25 +2631,7 @@
         }
       },
       {
-        "firewall_forward-Trusted-000": {
-          "action": "accept",
-          "chain": "forward-Trusted",
-          "comment": "Managed by Terraform: Allow WAN",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "out_interface_list": "WAN"
-        }
-      },
-      {
-        "firewall_forward-Trusted-001": {
+        "firewall_forward-Trusted-2f118411": {
           "action": "accept",
           "chain": "forward-Trusted",
           "comment": "Managed by Terraform: Allow access to Management",
@@ -2394,7 +2649,25 @@
         }
       },
       {
-        "firewall_forward-Trusted-002": {
+        "firewall_forward-Trusted-a52daa78": {
+          "action": "accept",
+          "chain": "forward-Trusted",
+          "comment": "Managed by Terraform: Allow WAN",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "out_interface_list": "WAN"
+        }
+      },
+      {
+        "firewall_forward-Trusted-ab9cf3db": {
           "action": "accept",
           "chain": "forward-Trusted",
           "comment": "Managed by Terraform: Allow access to all vlans",
@@ -2412,67 +2685,9 @@
         }
       },
       {
-        "firewall_input-000": {
-          "action": "accept",
-          "chain": "input",
-          "comment": "Managed by Terraform",
-          "connection_state": "established,related,untracked",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_input-001": {
-          "action": "accept",
-          "chain": "input",
-          "comment": "Managed by Terraform: Allow everything on management interfaces",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "in_interface_list": "MANAGEMENT",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_input-002": {
+        "firewall_forward-d40596c0": {
           "action": "jump",
-          "chain": "input",
-          "comment": "Managed by Terraform",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "in_interface": "Guest",
-          "jump_target": "input-Guest",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_input-003": {
-          "action": "jump",
-          "chain": "input",
+          "chain": "forward",
           "comment": "Managed by Terraform",
           "depends_on": [
             "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
@@ -2482,7 +2697,7 @@
           ],
           "disabled": false,
           "in_interface": "IotInternet",
-          "jump_target": "input-IotInternet",
+          "jump_target": "forward-IotInternet",
           "lifecycle": {
             "create_before_destroy": true
           },
@@ -2490,10 +2705,11 @@
         }
       },
       {
-        "firewall_input-004": {
-          "action": "jump",
-          "chain": "input",
+        "firewall_forward-e26ad3c6": {
+          "action": "accept",
+          "chain": "forward",
           "comment": "Managed by Terraform",
+          "connection_state": "established,related",
           "depends_on": [
             "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
             "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
@@ -2501,8 +2717,6 @@
             "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
           ],
           "disabled": false,
-          "in_interface": "IotLocal",
-          "jump_target": "input-IotLocal",
           "lifecycle": {
             "create_before_destroy": true
           },
@@ -2510,7 +2724,64 @@
         }
       },
       {
-        "firewall_input-005": {
+        "firewall_forward-e68fb186": {
+          "action": "fasttrack-connection",
+          "chain": "forward",
+          "comment": "Managed by Terraform",
+          "connection_state": "established,related",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_forward-f60ca4d0": {
+          "action": "drop",
+          "chain": "forward",
+          "comment": "Managed by Terraform: Drop bad forward IPs",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "src_address_list": "no_forward_ipv4"
+        }
+      },
+      {
+        "firewall_input-00b60e9a": {
+          "action": "accept",
+          "chain": "input",
+          "comment": "Managed by Terraform: Allow WireGuard",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_port": "51820",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "udp"
+        }
+      },
+      {
+        "firewall_input-1efd65ab": {
           "action": "jump",
           "chain": "input",
           "comment": "Managed by Terraform",
@@ -2530,7 +2801,7 @@
         }
       },
       {
-        "firewall_input-006": {
+        "firewall_input-306c2916": {
           "action": "jump",
           "chain": "input",
           "comment": "Managed by Terraform",
@@ -2541,8 +2812,8 @@
             "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
           ],
           "disabled": false,
-          "in_interface": "Management",
-          "jump_target": "input-Management",
+          "in_interface": "IotInternet",
+          "jump_target": "input-IotInternet",
           "lifecycle": {
             "create_before_destroy": true
           },
@@ -2550,27 +2821,7 @@
         }
       },
       {
-        "firewall_input-007": {
-          "action": "jump",
-          "chain": "input",
-          "comment": "Managed by Terraform",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "in_interface": "Servers",
-          "jump_target": "input-Servers",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false
-        }
-      },
-      {
-        "firewall_input-008": {
+        "firewall_input-30708257": {
           "action": "jump",
           "chain": "input",
           "comment": "Managed by Terraform",
@@ -2590,26 +2841,66 @@
         }
       },
       {
-        "firewall_input-009": {
-          "action": "accept",
+        "firewall_input-4416c70f": {
+          "action": "jump",
           "chain": "input",
-          "comment": "Managed by Terraform: Allow WireGuard",
+          "comment": "Managed by Terraform",
           "depends_on": [
             "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
             "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
             "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
             "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
           ],
-          "dst_port": "51820",
+          "disabled": false,
+          "in_interface": "Guest",
+          "jump_target": "input-Guest",
           "lifecycle": {
             "create_before_destroy": true
           },
-          "log": false,
-          "protocol": "udp"
+          "log": false
         }
       },
       {
-        "firewall_input-Guest-000": {
+        "firewall_input-47b8d972": {
+          "action": "jump",
+          "chain": "input",
+          "comment": "Managed by Terraform",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "in_interface": "Servers",
+          "jump_target": "input-Servers",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_input-53d68794": {
+          "action": "accept",
+          "chain": "input",
+          "comment": "Managed by Terraform: Allow everything on management interfaces",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "in_interface_list": "MANAGEMENT",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_input-Guest-60cd7812": {
           "action": "accept",
           "chain": "input-Guest",
           "comment": "Managed by Terraform: Allow ICMP from Guest",
@@ -2629,7 +2920,7 @@
         }
       },
       {
-        "firewall_input-Guest-001": {
+        "firewall_input-Guest-81359639": {
           "action": "accept",
           "chain": "input-Guest",
           "comment": "Managed by Terraform: Allow DNS over TCP from Guest",
@@ -2649,7 +2940,7 @@
         }
       },
       {
-        "firewall_input-Guest-002": {
+        "firewall_input-Guest-bdf0dfdd": {
           "action": "accept",
           "chain": "input-Guest",
           "comment": "Managed by Terraform: Allow DNS over UDP from Guest",
@@ -2669,28 +2960,7 @@
         }
       },
       {
-        "firewall_input-Guest-003": {
-          "action": "accept",
-          "chain": "input-Guest",
-          "comment": "Managed by Terraform: Allow DHCP on Guest",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.101.1",
-          "dst_port": "67",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp"
-        }
-      },
-      {
-        "firewall_input-Guest-004": {
+        "firewall_input-Guest-ec74ba45": {
           "action": "accept",
           "chain": "input-Guest",
           "comment": "Managed by Terraform: Allow NTP on Guest",
@@ -2711,7 +2981,28 @@
         }
       },
       {
-        "firewall_input-IotInternet-000": {
+        "firewall_input-Guest-ee2e7115": {
+          "action": "accept",
+          "chain": "input-Guest",
+          "comment": "Managed by Terraform: Allow DHCP on Guest",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.101.1",
+          "dst_port": "67",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "udp"
+        }
+      },
+      {
+        "firewall_input-IotInternet-01f46560": {
           "action": "accept",
           "chain": "input-IotInternet",
           "comment": "Managed by Terraform: Allow ICMP from IotInternet",
@@ -2731,27 +3022,7 @@
         }
       },
       {
-        "firewall_input-IotInternet-001": {
-          "action": "accept",
-          "chain": "input-IotInternet",
-          "comment": "Managed by Terraform: Allow DNS over TCP from IotInternet",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.51.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_input-IotInternet-002": {
+        "firewall_input-IotInternet-9e4ce405": {
           "action": "accept",
           "chain": "input-IotInternet",
           "comment": "Managed by Terraform: Allow DNS over UDP from IotInternet",
@@ -2771,7 +3042,27 @@
         }
       },
       {
-        "firewall_input-IotInternet-003": {
+        "firewall_input-IotInternet-a2b44d3f": {
+          "action": "accept",
+          "chain": "input-IotInternet",
+          "comment": "Managed by Terraform: Allow DNS over TCP from IotInternet",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.51.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_input-IotInternet-e5062272": {
           "action": "accept",
           "chain": "input-IotInternet",
           "comment": "Managed by Terraform: Allow DHCP on IotInternet",
@@ -2792,7 +3083,7 @@
         }
       },
       {
-        "firewall_input-IotInternet-004": {
+        "firewall_input-IotInternet-e92628dc": {
           "action": "accept",
           "chain": "input-IotInternet",
           "comment": "Managed by Terraform: Allow NTP on IotInternet",
@@ -2813,7 +3104,7 @@
         }
       },
       {
-        "firewall_input-IotLocal-000": {
+        "firewall_input-IotLocal-6436b96c": {
           "action": "accept",
           "chain": "input-IotLocal",
           "comment": "Managed by Terraform: Allow ICMP from IotLocal",
@@ -2833,27 +3124,7 @@
         }
       },
       {
-        "firewall_input-IotLocal-001": {
-          "action": "accept",
-          "chain": "input-IotLocal",
-          "comment": "Managed by Terraform: Allow DNS over TCP from IotLocal",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.50.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_input-IotLocal-002": {
+        "firewall_input-IotLocal-93396675": {
           "action": "accept",
           "chain": "input-IotLocal",
           "comment": "Managed by Terraform: Allow DNS over UDP from IotLocal",
@@ -2873,7 +3144,27 @@
         }
       },
       {
-        "firewall_input-IotLocal-003": {
+        "firewall_input-IotLocal-b14fb05c": {
+          "action": "accept",
+          "chain": "input-IotLocal",
+          "comment": "Managed by Terraform: Allow DNS over TCP from IotLocal",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.50.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_input-IotLocal-cd84e67a": {
           "action": "accept",
           "chain": "input-IotLocal",
           "comment": "Managed by Terraform: Allow DHCP on IotLocal",
@@ -2894,7 +3185,7 @@
         }
       },
       {
-        "firewall_input-IotLocal-004": {
+        "firewall_input-IotLocal-cfa2a2d3": {
           "action": "accept",
           "chain": "input-IotLocal",
           "comment": "Managed by Terraform: Allow NTP on IotLocal",
@@ -2915,7 +3206,27 @@
         }
       },
       {
-        "firewall_input-K3s-000": {
+        "firewall_input-K3s-0e9b6233": {
+          "action": "accept",
+          "chain": "input-K3s",
+          "comment": "Managed by Terraform: Allow access to rb5009 from K3s for mktxp",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.99.0.1",
+          "dst_port": "8729",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_input-K3s-632d692a": {
           "action": "accept",
           "chain": "input-K3s",
           "comment": "Managed by Terraform: Allow ICMP from K3s",
@@ -2935,47 +3246,7 @@
         }
       },
       {
-        "firewall_input-K3s-001": {
-          "action": "accept",
-          "chain": "input-K3s",
-          "comment": "Managed by Terraform: Allow DNS over TCP from K3s",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.40.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_input-K3s-002": {
-          "action": "accept",
-          "chain": "input-K3s",
-          "comment": "Managed by Terraform: Allow DNS over UDP from K3s",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.40.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp"
-        }
-      },
-      {
-        "firewall_input-K3s-003": {
+        "firewall_input-K3s-82a1fdf5": {
           "action": "accept",
           "chain": "input-K3s",
           "comment": "Managed by Terraform: Allow DHCP on K3s",
@@ -2996,7 +3267,47 @@
         }
       },
       {
-        "firewall_input-K3s-004": {
+        "firewall_input-K3s-b934c31d": {
+          "action": "accept",
+          "chain": "input-K3s",
+          "comment": "Managed by Terraform: Allow DNS over TCP from K3s",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.40.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_input-K3s-ba3b2a60": {
+          "action": "accept",
+          "chain": "input-K3s",
+          "comment": "Managed by Terraform: Allow DNS over UDP from K3s",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.40.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "udp"
+        }
+      },
+      {
+        "firewall_input-K3s-dc1fa398": {
           "action": "accept",
           "chain": "input-K3s",
           "comment": "Managed by Terraform: Allow NTP on K3s",
@@ -3017,7 +3328,7 @@
         }
       },
       {
-        "firewall_input-K3s-005": {
+        "firewall_input-K3s-de53bbb0": {
           "action": "accept",
           "chain": "input-K3s",
           "comment": "Managed by Terraform: Allow BGP from k3s nodes to rb5009 for Cilium",
@@ -3037,7 +3348,7 @@
         }
       },
       {
-        "firewall_input-K3s-006": {
+        "firewall_input-K3s-efda1951": {
           "action": "accept",
           "chain": "input-K3s",
           "comment": "Managed by Terraform: Allow access to Management from K3s for external-dns",
@@ -3057,87 +3368,7 @@
         }
       },
       {
-        "firewall_input-K3s-007": {
-          "action": "accept",
-          "chain": "input-K3s",
-          "comment": "Managed by Terraform: Allow access to rb5009 from K3s for mktxp",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "dst_address": "10.99.0.1",
-          "dst_port": "8729",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_input-Management-000": {
-          "action": "accept",
-          "chain": "input-Management",
-          "comment": "Managed by Terraform: Allow ICMP from Management",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.99.0.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "icmp"
-        }
-      },
-      {
-        "firewall_input-Management-001": {
-          "action": "accept",
-          "chain": "input-Management",
-          "comment": "Managed by Terraform: Allow DNS over TCP from Management",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.99.0.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_input-Management-002": {
-          "action": "accept",
-          "chain": "input-Management",
-          "comment": "Managed by Terraform: Allow DNS over UDP from Management",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.99.0.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp"
-        }
-      },
-      {
-        "firewall_input-Management-003": {
+        "firewall_input-Management-62864f20": {
           "action": "accept",
           "chain": "input-Management",
           "comment": "Managed by Terraform: Allow DHCP on Management",
@@ -3158,7 +3389,67 @@
         }
       },
       {
-        "firewall_input-Management-004": {
+        "firewall_input-Management-b5f20dd8": {
+          "action": "accept",
+          "chain": "input-Management",
+          "comment": "Managed by Terraform: Allow ICMP from Management",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.99.0.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "icmp"
+        }
+      },
+      {
+        "firewall_input-Management-e4c2b46d": {
+          "action": "accept",
+          "chain": "input-Management",
+          "comment": "Managed by Terraform: Allow DNS over TCP from Management",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.99.0.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_input-Management-e7d36ea7": {
+          "action": "accept",
+          "chain": "input-Management",
+          "comment": "Managed by Terraform: Allow DNS over UDP from Management",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.99.0.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "udp"
+        }
+      },
+      {
+        "firewall_input-Management-f9e108b4": {
           "action": "accept",
           "chain": "input-Management",
           "comment": "Managed by Terraform: Allow NTP on Management",
@@ -3179,88 +3470,7 @@
         }
       },
       {
-        "firewall_input-Servers-000": {
-          "action": "accept",
-          "chain": "input-Servers",
-          "comment": "Managed by Terraform: Allow ICMP from Servers",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.10.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "icmp"
-        }
-      },
-      {
-        "firewall_input-Servers-001": {
-          "action": "accept",
-          "chain": "input-Servers",
-          "comment": "Managed by Terraform: Allow DNS over TCP from Servers",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.10.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "tcp"
-        }
-      },
-      {
-        "firewall_input-Servers-002": {
-          "action": "accept",
-          "chain": "input-Servers",
-          "comment": "Managed by Terraform: Allow DNS over UDP from Servers",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.10.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp"
-        }
-      },
-      {
-        "firewall_input-Servers-003": {
-          "action": "accept",
-          "chain": "input-Servers",
-          "comment": "Managed by Terraform: Allow DHCP on Servers",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.10.1",
-          "dst_port": "67",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp"
-        }
-      },
-      {
-        "firewall_input-Servers-004": {
+        "firewall_input-Servers-0d3490d3": {
           "action": "accept",
           "chain": "input-Servers",
           "comment": "Managed by Terraform: Allow NTP on Servers",
@@ -3281,10 +3491,10 @@
         }
       },
       {
-        "firewall_input-Trusted-000": {
+        "firewall_input-Servers-4f6ac40a": {
           "action": "accept",
-          "chain": "input-Trusted",
-          "comment": "Managed by Terraform: Allow ICMP from Trusted",
+          "chain": "input-Servers",
+          "comment": "Managed by Terraform: Allow ICMP from Servers",
           "depends_on": [
             "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
             "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
@@ -3292,7 +3502,7 @@
             "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
           ],
           "disabled": false,
-          "dst_address": "10.0.100.1",
+          "dst_address": "10.0.10.1",
           "lifecycle": {
             "create_before_destroy": true
           },
@@ -3301,7 +3511,68 @@
         }
       },
       {
-        "firewall_input-Trusted-001": {
+        "firewall_input-Servers-99f3cd40": {
+          "action": "accept",
+          "chain": "input-Servers",
+          "comment": "Managed by Terraform: Allow DNS over UDP from Servers",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.10.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "udp"
+        }
+      },
+      {
+        "firewall_input-Servers-da149cf7": {
+          "action": "accept",
+          "chain": "input-Servers",
+          "comment": "Managed by Terraform: Allow DNS over TCP from Servers",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.10.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_input-Servers-e586a077": {
+          "action": "accept",
+          "chain": "input-Servers",
+          "comment": "Managed by Terraform: Allow DHCP on Servers",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.10.1",
+          "dst_port": "67",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "udp"
+        }
+      },
+      {
+        "firewall_input-Trusted-bacbcd46": {
           "action": "accept",
           "chain": "input-Trusted",
           "comment": "Managed by Terraform: Allow DNS over TCP from Trusted",
@@ -3321,48 +3592,7 @@
         }
       },
       {
-        "firewall_input-Trusted-002": {
-          "action": "accept",
-          "chain": "input-Trusted",
-          "comment": "Managed by Terraform: Allow DNS over UDP from Trusted",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.100.1",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp"
-        }
-      },
-      {
-        "firewall_input-Trusted-003": {
-          "action": "accept",
-          "chain": "input-Trusted",
-          "comment": "Managed by Terraform: Allow DHCP on Trusted",
-          "depends_on": [
-            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
-            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
-          ],
-          "disabled": false,
-          "dst_address": "10.0.100.1",
-          "dst_port": "67",
-          "lifecycle": {
-            "create_before_destroy": true
-          },
-          "log": false,
-          "protocol": "udp"
-        }
-      },
-      {
-        "firewall_input-Trusted-004": {
+        "firewall_input-Trusted-bd19eec5": {
           "action": "accept",
           "chain": "input-Trusted",
           "comment": "Managed by Terraform: Allow NTP on Trusted",
@@ -3383,7 +3613,7 @@
         }
       },
       {
-        "firewall_input-Trusted-005": {
+        "firewall_input-Trusted-c04ea531": {
           "action": "accept",
           "chain": "input-Trusted",
           "comment": "Managed by Terraform: Allow access to Management from Trusted",
@@ -3394,6 +3624,126 @@
             "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
           ],
           "dst_address": "10.99.0.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_input-Trusted-cbaab458": {
+          "action": "accept",
+          "chain": "input-Trusted",
+          "comment": "Managed by Terraform: Allow ICMP from Trusted",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.100.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "icmp"
+        }
+      },
+      {
+        "firewall_input-Trusted-db6e366d": {
+          "action": "accept",
+          "chain": "input-Trusted",
+          "comment": "Managed by Terraform: Allow DHCP on Trusted",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.100.1",
+          "dst_port": "67",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "udp"
+        }
+      },
+      {
+        "firewall_input-Trusted-f0d849b6": {
+          "action": "accept",
+          "chain": "input-Trusted",
+          "comment": "Managed by Terraform: Allow DNS over UDP from Trusted",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "dst_address": "10.0.100.1",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "udp"
+        }
+      },
+      {
+        "firewall_input-abbb1aa0": {
+          "action": "jump",
+          "chain": "input",
+          "comment": "Managed by Terraform",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "in_interface": "Management",
+          "jump_target": "input-Management",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_input-c181e40b": {
+          "action": "accept",
+          "chain": "input",
+          "comment": "Managed by Terraform",
+          "connection_state": "established,related,untracked",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false
+        }
+      },
+      {
+        "firewall_input-c8f0f145": {
+          "action": "jump",
+          "chain": "input",
+          "comment": "Managed by Terraform",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "disabled": false,
+          "in_interface": "IotLocal",
+          "jump_target": "input-IotLocal",
           "lifecycle": {
             "create_before_destroy": true
           },
@@ -3617,93 +3967,93 @@
         "firewall": {
           "resource_path": "/ip/firewall/filter",
           "sequence": [
-            "${routeros_ip_firewall_filter.firewall_forward-000.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-001.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-002.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-003.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-004.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-005.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-006.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-007.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-008.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-009.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-010.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-011.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-Guest-000.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-000.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-001.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-002.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-003.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-004.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-IotLocal-000.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-000.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-001.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-002.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-003.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-004.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-005.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-006.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-007.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-008.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-009.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-010.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-011.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-012.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-K3s-013.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-Management-000.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-Servers-000.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-Trusted-000.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-Trusted-001.id}",
-            "${routeros_ip_firewall_filter.firewall_forward-Trusted-002.id}",
-            "${routeros_ip_firewall_filter.firewall_input-000.id}",
-            "${routeros_ip_firewall_filter.firewall_input-001.id}",
-            "${routeros_ip_firewall_filter.firewall_input-002.id}",
-            "${routeros_ip_firewall_filter.firewall_input-003.id}",
-            "${routeros_ip_firewall_filter.firewall_input-004.id}",
-            "${routeros_ip_firewall_filter.firewall_input-005.id}",
-            "${routeros_ip_firewall_filter.firewall_input-006.id}",
-            "${routeros_ip_firewall_filter.firewall_input-007.id}",
-            "${routeros_ip_firewall_filter.firewall_input-008.id}",
-            "${routeros_ip_firewall_filter.firewall_input-009.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Guest-000.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Guest-001.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Guest-002.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Guest-003.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Guest-004.id}",
-            "${routeros_ip_firewall_filter.firewall_input-IotInternet-000.id}",
-            "${routeros_ip_firewall_filter.firewall_input-IotInternet-001.id}",
-            "${routeros_ip_firewall_filter.firewall_input-IotInternet-002.id}",
-            "${routeros_ip_firewall_filter.firewall_input-IotInternet-003.id}",
-            "${routeros_ip_firewall_filter.firewall_input-IotInternet-004.id}",
-            "${routeros_ip_firewall_filter.firewall_input-IotLocal-000.id}",
-            "${routeros_ip_firewall_filter.firewall_input-IotLocal-001.id}",
-            "${routeros_ip_firewall_filter.firewall_input-IotLocal-002.id}",
-            "${routeros_ip_firewall_filter.firewall_input-IotLocal-003.id}",
-            "${routeros_ip_firewall_filter.firewall_input-IotLocal-004.id}",
-            "${routeros_ip_firewall_filter.firewall_input-K3s-000.id}",
-            "${routeros_ip_firewall_filter.firewall_input-K3s-001.id}",
-            "${routeros_ip_firewall_filter.firewall_input-K3s-002.id}",
-            "${routeros_ip_firewall_filter.firewall_input-K3s-003.id}",
-            "${routeros_ip_firewall_filter.firewall_input-K3s-004.id}",
-            "${routeros_ip_firewall_filter.firewall_input-K3s-005.id}",
-            "${routeros_ip_firewall_filter.firewall_input-K3s-006.id}",
-            "${routeros_ip_firewall_filter.firewall_input-K3s-007.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Management-000.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Management-001.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Management-002.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Management-003.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Management-004.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Servers-000.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Servers-001.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Servers-002.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Servers-003.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Servers-004.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Trusted-000.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Trusted-001.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Trusted-002.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Trusted-003.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Trusted-004.id}",
-            "${routeros_ip_firewall_filter.firewall_input-Trusted-005.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-e68fb186.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-e26ad3c6.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-5a4dff2d.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-435150ef.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-4fb6e6ea.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-d40596c0.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-1ffbefa4.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-4b03744a.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-9466637e.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-074d64b7.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-3dacfd97.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-f60ca4d0.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-Guest-b0d0a2f6.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-fc46a0fe.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-f0ec8e2f.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-071c1b60.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-f5568273.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-IotInternet-4016bfbb.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-IotLocal-557f21d5.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-9880a809.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-77186346.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-3574d3f3.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-9dc89ef7.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-d67b3bd1.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-dedf9990.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-6f7449c4.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-15a13f06.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-d9da95ba.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-5af3223f.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-64af5bcf.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-9833f611.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-56ef3bc6.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-7e22b0ae.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-Management-5be5ce5c.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-Servers-69a43ec8.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-Trusted-a52daa78.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-Trusted-2f118411.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-Trusted-ab9cf3db.id}",
+            "${routeros_ip_firewall_filter.firewall_input-c181e40b.id}",
+            "${routeros_ip_firewall_filter.firewall_input-53d68794.id}",
+            "${routeros_ip_firewall_filter.firewall_input-4416c70f.id}",
+            "${routeros_ip_firewall_filter.firewall_input-306c2916.id}",
+            "${routeros_ip_firewall_filter.firewall_input-c8f0f145.id}",
+            "${routeros_ip_firewall_filter.firewall_input-1efd65ab.id}",
+            "${routeros_ip_firewall_filter.firewall_input-abbb1aa0.id}",
+            "${routeros_ip_firewall_filter.firewall_input-47b8d972.id}",
+            "${routeros_ip_firewall_filter.firewall_input-30708257.id}",
+            "${routeros_ip_firewall_filter.firewall_input-00b60e9a.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Guest-60cd7812.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Guest-81359639.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Guest-bdf0dfdd.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Guest-ee2e7115.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Guest-ec74ba45.id}",
+            "${routeros_ip_firewall_filter.firewall_input-IotInternet-01f46560.id}",
+            "${routeros_ip_firewall_filter.firewall_input-IotInternet-a2b44d3f.id}",
+            "${routeros_ip_firewall_filter.firewall_input-IotInternet-9e4ce405.id}",
+            "${routeros_ip_firewall_filter.firewall_input-IotInternet-e5062272.id}",
+            "${routeros_ip_firewall_filter.firewall_input-IotInternet-e92628dc.id}",
+            "${routeros_ip_firewall_filter.firewall_input-IotLocal-6436b96c.id}",
+            "${routeros_ip_firewall_filter.firewall_input-IotLocal-b14fb05c.id}",
+            "${routeros_ip_firewall_filter.firewall_input-IotLocal-93396675.id}",
+            "${routeros_ip_firewall_filter.firewall_input-IotLocal-cd84e67a.id}",
+            "${routeros_ip_firewall_filter.firewall_input-IotLocal-cfa2a2d3.id}",
+            "${routeros_ip_firewall_filter.firewall_input-K3s-632d692a.id}",
+            "${routeros_ip_firewall_filter.firewall_input-K3s-b934c31d.id}",
+            "${routeros_ip_firewall_filter.firewall_input-K3s-ba3b2a60.id}",
+            "${routeros_ip_firewall_filter.firewall_input-K3s-82a1fdf5.id}",
+            "${routeros_ip_firewall_filter.firewall_input-K3s-dc1fa398.id}",
+            "${routeros_ip_firewall_filter.firewall_input-K3s-de53bbb0.id}",
+            "${routeros_ip_firewall_filter.firewall_input-K3s-efda1951.id}",
+            "${routeros_ip_firewall_filter.firewall_input-K3s-0e9b6233.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Management-b5f20dd8.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Management-e4c2b46d.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Management-e7d36ea7.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Management-62864f20.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Management-f9e108b4.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Servers-4f6ac40a.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Servers-da149cf7.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Servers-99f3cd40.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Servers-e586a077.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Servers-0d3490d3.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Trusted-cbaab458.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Trusted-bacbcd46.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Trusted-f0d849b6.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Trusted-db6e366d.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Trusted-bd19eec5.id}",
+            "${routeros_ip_firewall_filter.firewall_input-Trusted-c04ea531.id}",
             "${routeros_ip_firewall_filter.firewall_drop_forward.id}",
             "${routeros_ip_firewall_filter.firewall_drop_input.id}"
           ]

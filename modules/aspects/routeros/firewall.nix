@@ -1,5 +1,6 @@
 # A RouterOS device's firewall: its routerosInputs.firewall plus the `firewall` quirk.
-# Rules are keyed "<chain>-<NNN>" by position: inserting one recreates every later rule of its chain.
+# Rules are keyed "<chain>-<hash of the rule>": adding or removing one leaves the others
+# alone, and routeros_move_items puts them in order.
 { lib, ... }:
 let
   vlanRuleFields = [
@@ -217,19 +218,49 @@ in
           ++ map (r: r // { chain = "forward"; }) forwardRules
           ++ lib.concatMap vlanRules vlans;
 
-        keyed =
+        # Within a chain, rules keep their order; chains in name order, as before.
+        ordered =
           rules
           |> lib.groupBy (r: r.chain)
-          |> lib.concatMapAttrs (
+          |> lib.mapAttrsToList (
             chain: chainRules:
-            lib.imap0 (i: r: lib.nameValuePair "${chain}-${lib.fixedWidthNumber 3 i}" r) chainRules
-            |> lib.listToAttrs
-          );
+            lib.imap0 (i: rule: {
+              inherit rule;
+              key = "${chain}-${
+                removeAttrs rule [ "fromInputs" ]
+                |> builtins.toJSON
+                |> builtins.hashString "sha256"
+                |> lib.substring 0 8
+              }";
+              # The key a rule had when keys were positions.
+              positionKey = "${chain}-${lib.fixedWidthNumber 3 i}";
+            }) chainRules
+          )
+          |> lib.concatLists;
+
+        keyed =
+          let
+            duplicates =
+              ordered
+              |> map (r: r.key)
+              |> lib.groupBy lib.id
+              |> lib.filterAttrs (_: ks: lib.length ks > 1);
+          in
+          if duplicates != { } then
+            throw "RouterOS device ${routerosDevice.name}: identical firewall rules ${lib.concatStringsSep ", " (lib.attrNames duplicates)}"
+          else
+            ordered |> map (r: lib.nameValuePair r.key r.rule) |> lib.listToAttrs;
 
         ruleName = key: "firewall_${key}";
         ruleRef = key: "routeros_ip_firewall_filter.${ruleName key}";
       in
       {
+        # From the position keys; can go once every device's stack is applied.
+        moved = map (r: {
+          from = ruleRef r.positionKey;
+          to = ruleRef r.key;
+        }) ordered;
+
         resource.routeros_ip_firewall_addr_list = lib.listToAttrs (
           map (
             entry:
@@ -278,7 +309,7 @@ in
 
         resource.routeros_move_items.firewall = {
           resource_path = "/ip/firewall/filter";
-          sequence = map (key: "\${${ruleRef key}.id}") (lib.attrNames keyed) ++ [
+          sequence = map (r: "\${${ruleRef r.key}.id}") ordered ++ [
             "\${routeros_ip_firewall_filter.firewall_drop_forward.id}"
             "\${routeros_ip_firewall_filter.firewall_drop_input.id}"
           ];
