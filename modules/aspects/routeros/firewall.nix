@@ -267,12 +267,6 @@ in
       {
         locals.firewall_rules = keyed;
 
-        # From the per-rule resources; can go once every device's stack is applied.
-        moved = map (r: {
-          from = "routeros_ip_firewall_filter.firewall_${r.key}";
-          to = ruleRef r.key;
-        }) ordered;
-
         resource.routeros_ip_firewall_addr_list = lib.listToAttrs (
           map (
             entry:
