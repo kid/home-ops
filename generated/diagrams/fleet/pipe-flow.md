@@ -13,7 +13,7 @@ arrow means the pipe reaches the scope, not that a value survives
 the filter.
 
 ```mermaid
-graph TD
+graph LR
 p_firewall_ports(("firewall-ports"))
 p_k3s_nodes(("k3s-nodes"))
 p_app_datasets(("app-datasets"))
@@ -136,6 +136,150 @@ style s_fleet_fleet__host_fw13 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__host_node1 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__host_vulkan fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__routerosDevice_capxr0 fill:#fa4549,stroke:#fa4549,color:#1f2328
+style s_fleet_fleet__routerosDevice_capxr1 fill:#fa4549,stroke:#fa4549,color:#1f2328
+style s_fleet_fleet__routerosDevice_crs320 fill:#fa4549,stroke:#fa4549,color:#1f2328
+style s_fleet_fleet__routerosDevice_rb5009 fill:#fa4549,stroke:#fa4549,color:#1f2328
+```
+
+## Who feeds whom
+
+The same pipes from scope to scope: an arrow from A to B means a
+`pipe.collect` at B matches A, and A emits into that pipe (the
+emitting aspects are in the view above). A scope's own
+emissions into a pipe it collects draw no arrow. Collect
+predicates are evaluated here; later stages such as
+`pipe.filter` are not, so a value may still be dropped at the
+scope an arrow reaches.
+
+```mermaid
+graph LR
+s_fleet_fleet__host_k3s_prd_0["host: k3s-prd-0"]
+s_cluster_prd__fleet_fleet["cluster: prd"]
+s_fleet_fleet__host_test_vm["host: test-vm"]
+s_fleet_fleet__host_fw13["host: fw13"]
+s_fleet_fleet__host_node1["host: node1"]
+s_fleet_fleet__host_vulkan["host: vulkan"]
+s_fleet_fleet__network_Guest["network: Guest"]
+s_fleet_fleet__routerosDevice_capxr0["routerosDevice: capxr0"]
+s_fleet_fleet__network_IotInternet["network: IotInternet"]
+s_fleet_fleet__network_IotLocal["network: IotLocal"]
+s_fleet_fleet__network_K3s["network: K3s"]
+s_fleet_fleet__network_Management["network: Management"]
+s_fleet_fleet__network_Servers["network: Servers"]
+s_fleet_fleet__network_Trusted["network: Trusted"]
+s_fleet_fleet__routerosDevice_capxr1["routerosDevice: capxr1"]
+s_fleet_fleet__routerosDevice_crs320["routerosDevice: crs320"]
+s_fleet_fleet__routerosDevice_rb5009["routerosDevice: rb5009"]
+s_fleet_fleet__host_k3s_prd_0 -->|firewall-ports| s_cluster_prd__fleet_fleet
+s_fleet_fleet__host_k3s_prd_0 -->|k3s-nodes| s_cluster_prd__fleet_fleet
+s_fleet_fleet__host_test_vm -->|k3s-nodes| s_cluster_prd__fleet_fleet
+s_fleet_fleet__host_k3s_prd_0 -->|k3s-nodes| s_fleet_fleet__host_fw13
+s_fleet_fleet__host_test_vm -->|k3s-nodes| s_fleet_fleet__host_fw13
+s_fleet_fleet__host_test_vm -->|k3s-nodes| s_fleet_fleet__host_k3s_prd_0
+s_fleet_fleet__host_k3s_prd_0 -->|k3s-nodes| s_fleet_fleet__host_node1
+s_fleet_fleet__host_test_vm -->|k3s-nodes| s_fleet_fleet__host_node1
+s_fleet_fleet__host_k3s_prd_0 -->|k3s-nodes| s_fleet_fleet__host_test_vm
+s_fleet_fleet__host_k3s_prd_0 -->|k3s-nodes| s_fleet_fleet__host_vulkan
+s_fleet_fleet__host_test_vm -->|k3s-nodes| s_fleet_fleet__host_vulkan
+s_cluster_prd__fleet_fleet -->|app-datasets| s_fleet_fleet__host_fw13
+s_cluster_prd__fleet_fleet -->|app-datasets| s_fleet_fleet__host_k3s_prd_0
+s_cluster_prd__fleet_fleet -->|app-datasets| s_fleet_fleet__host_node1
+s_cluster_prd__fleet_fleet -->|app-datasets| s_fleet_fleet__host_test_vm
+s_cluster_prd__fleet_fleet -->|app-datasets| s_fleet_fleet__host_vulkan
+s_fleet_fleet__network_Guest -->|firewall| s_fleet_fleet__routerosDevice_capxr0
+s_fleet_fleet__network_IotInternet -->|firewall| s_fleet_fleet__routerosDevice_capxr0
+s_fleet_fleet__network_IotLocal -->|firewall| s_fleet_fleet__routerosDevice_capxr0
+s_fleet_fleet__network_K3s -->|firewall| s_fleet_fleet__routerosDevice_capxr0
+s_fleet_fleet__network_Management -->|firewall| s_fleet_fleet__routerosDevice_capxr0
+s_fleet_fleet__network_Servers -->|firewall| s_fleet_fleet__routerosDevice_capxr0
+s_fleet_fleet__network_Trusted -->|firewall| s_fleet_fleet__routerosDevice_capxr0
+s_cluster_prd__fleet_fleet -->|firewall| s_fleet_fleet__routerosDevice_capxr0
+s_fleet_fleet__network_Guest -->|firewall| s_fleet_fleet__routerosDevice_capxr1
+s_fleet_fleet__network_IotInternet -->|firewall| s_fleet_fleet__routerosDevice_capxr1
+s_fleet_fleet__network_IotLocal -->|firewall| s_fleet_fleet__routerosDevice_capxr1
+s_fleet_fleet__network_K3s -->|firewall| s_fleet_fleet__routerosDevice_capxr1
+s_fleet_fleet__network_Management -->|firewall| s_fleet_fleet__routerosDevice_capxr1
+s_fleet_fleet__network_Servers -->|firewall| s_fleet_fleet__routerosDevice_capxr1
+s_fleet_fleet__network_Trusted -->|firewall| s_fleet_fleet__routerosDevice_capxr1
+s_cluster_prd__fleet_fleet -->|firewall| s_fleet_fleet__routerosDevice_capxr1
+s_fleet_fleet__network_Guest -->|firewall| s_fleet_fleet__routerosDevice_crs320
+s_fleet_fleet__network_IotInternet -->|firewall| s_fleet_fleet__routerosDevice_crs320
+s_fleet_fleet__network_IotLocal -->|firewall| s_fleet_fleet__routerosDevice_crs320
+s_fleet_fleet__network_K3s -->|firewall| s_fleet_fleet__routerosDevice_crs320
+s_fleet_fleet__network_Management -->|firewall| s_fleet_fleet__routerosDevice_crs320
+s_fleet_fleet__network_Servers -->|firewall| s_fleet_fleet__routerosDevice_crs320
+s_fleet_fleet__network_Trusted -->|firewall| s_fleet_fleet__routerosDevice_crs320
+s_cluster_prd__fleet_fleet -->|firewall| s_fleet_fleet__routerosDevice_crs320
+s_fleet_fleet__network_Guest -->|firewall| s_fleet_fleet__routerosDevice_rb5009
+s_fleet_fleet__network_IotInternet -->|firewall| s_fleet_fleet__routerosDevice_rb5009
+s_fleet_fleet__network_IotLocal -->|firewall| s_fleet_fleet__routerosDevice_rb5009
+s_fleet_fleet__network_K3s -->|firewall| s_fleet_fleet__routerosDevice_rb5009
+s_fleet_fleet__network_Management -->|firewall| s_fleet_fleet__routerosDevice_rb5009
+s_fleet_fleet__network_Servers -->|firewall| s_fleet_fleet__routerosDevice_rb5009
+s_fleet_fleet__network_Trusted -->|firewall| s_fleet_fleet__routerosDevice_rb5009
+s_cluster_prd__fleet_fleet -->|firewall| s_fleet_fleet__routerosDevice_rb5009
+linkStyle 0 stroke:#fa4549,stroke-width:2px
+linkStyle 1 stroke:#2da44e,stroke-width:2px
+linkStyle 2 stroke:#2da44e,stroke-width:2px
+linkStyle 3 stroke:#2da44e,stroke-width:2px
+linkStyle 4 stroke:#2da44e,stroke-width:2px
+linkStyle 5 stroke:#2da44e,stroke-width:2px
+linkStyle 6 stroke:#2da44e,stroke-width:2px
+linkStyle 7 stroke:#2da44e,stroke-width:2px
+linkStyle 8 stroke:#2da44e,stroke-width:2px
+linkStyle 9 stroke:#2da44e,stroke-width:2px
+linkStyle 10 stroke:#2da44e,stroke-width:2px
+linkStyle 11 stroke:#a475f9,stroke-width:2px
+linkStyle 12 stroke:#a475f9,stroke-width:2px
+linkStyle 13 stroke:#a475f9,stroke-width:2px
+linkStyle 14 stroke:#a475f9,stroke-width:2px
+linkStyle 15 stroke:#a475f9,stroke-width:2px
+linkStyle 16 stroke:#e16f24,stroke-width:2px
+linkStyle 17 stroke:#e16f24,stroke-width:2px
+linkStyle 18 stroke:#e16f24,stroke-width:2px
+linkStyle 19 stroke:#e16f24,stroke-width:2px
+linkStyle 20 stroke:#e16f24,stroke-width:2px
+linkStyle 21 stroke:#e16f24,stroke-width:2px
+linkStyle 22 stroke:#e16f24,stroke-width:2px
+linkStyle 23 stroke:#e16f24,stroke-width:2px
+linkStyle 24 stroke:#e16f24,stroke-width:2px
+linkStyle 25 stroke:#e16f24,stroke-width:2px
+linkStyle 26 stroke:#e16f24,stroke-width:2px
+linkStyle 27 stroke:#e16f24,stroke-width:2px
+linkStyle 28 stroke:#e16f24,stroke-width:2px
+linkStyle 29 stroke:#e16f24,stroke-width:2px
+linkStyle 30 stroke:#e16f24,stroke-width:2px
+linkStyle 31 stroke:#e16f24,stroke-width:2px
+linkStyle 32 stroke:#e16f24,stroke-width:2px
+linkStyle 33 stroke:#e16f24,stroke-width:2px
+linkStyle 34 stroke:#e16f24,stroke-width:2px
+linkStyle 35 stroke:#e16f24,stroke-width:2px
+linkStyle 36 stroke:#e16f24,stroke-width:2px
+linkStyle 37 stroke:#e16f24,stroke-width:2px
+linkStyle 38 stroke:#e16f24,stroke-width:2px
+linkStyle 39 stroke:#e16f24,stroke-width:2px
+linkStyle 40 stroke:#e16f24,stroke-width:2px
+linkStyle 41 stroke:#e16f24,stroke-width:2px
+linkStyle 42 stroke:#e16f24,stroke-width:2px
+linkStyle 43 stroke:#e16f24,stroke-width:2px
+linkStyle 44 stroke:#e16f24,stroke-width:2px
+linkStyle 45 stroke:#e16f24,stroke-width:2px
+linkStyle 46 stroke:#e16f24,stroke-width:2px
+linkStyle 47 stroke:#e16f24,stroke-width:2px
+style s_fleet_fleet__host_k3s_prd_0 fill:#2da44e,stroke:#2da44e,color:#1f2328
+style s_cluster_prd__fleet_fleet fill:#a475f9,stroke:#a475f9,color:#1f2328
+style s_fleet_fleet__host_test_vm fill:#2da44e,stroke:#2da44e,color:#1f2328
+style s_fleet_fleet__host_fw13 fill:#2da44e,stroke:#2da44e,color:#1f2328
+style s_fleet_fleet__host_node1 fill:#2da44e,stroke:#2da44e,color:#1f2328
+style s_fleet_fleet__host_vulkan fill:#2da44e,stroke:#2da44e,color:#1f2328
+style s_fleet_fleet__network_Guest fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__routerosDevice_capxr0 fill:#fa4549,stroke:#fa4549,color:#1f2328
+style s_fleet_fleet__network_IotInternet fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_IotLocal fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_K3s fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_Management fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_Servers fill:#bf8700,stroke:#bf8700,color:#1f2328
+style s_fleet_fleet__network_Trusted fill:#bf8700,stroke:#bf8700,color:#1f2328
 style s_fleet_fleet__routerosDevice_capxr1 fill:#fa4549,stroke:#fa4549,color:#1f2328
 style s_fleet_fleet__routerosDevice_crs320 fill:#fa4549,stroke:#fa4549,color:#1f2328
 style s_fleet_fleet__routerosDevice_rb5009 fill:#fa4549,stroke:#fa4549,color:#1f2328

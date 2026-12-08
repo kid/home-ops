@@ -58,6 +58,11 @@ let
 in
 {
   _module.args.cidrLib = {
-    inherit cidrsubnet cidrhost prefixLength;
+    inherit
+      ipToInt
+      cidrsubnet
+      cidrhost
+      prefixLength
+      ;
   };
 }

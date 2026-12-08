@@ -3,6 +3,7 @@
   den,
   lib,
   inputs,
+  cidrLib,
   self,
   ...
 }:
@@ -74,12 +75,23 @@ let
     |> builtins.filter (l: !(lib.hasPrefix "%%{init:" l))
     |> lib.concatStringsSep "\n";
 
+  # den-diagram's scope topology and policy resolution renderers hardcode TD.
+  leftToRight = lib.replaceStrings [ "\ngraph TD\n" ] [ "\ngraph LR\n" ];
+
   scopeName =
     kind: scope:
     scope
     |> lib.splitString ","
     |> lib.findFirst (lib.hasPrefix "${kind}=") "${kind}=${scope}"
     |> lib.removePrefix "${kind}=";
+  scopeLabel =
+    scope:
+    let
+      kind = fleetCapture.scopeEntityKind.${scope};
+    in
+    "${kind}: ${scopeName kind scope}";
+  sanitize = lib.replaceStrings [ "=" "," "-" "/" ] [ "_" "__" "_" "_" ];
+  scopeId = scope: "s_" + sanitize scope;
 
   # den-diagram's toPipeFlowMermaid only draws pipes between hosts.
   pipeFlow =
@@ -122,8 +134,6 @@ let
         |> builtins.filter (e: builtins.elem e.pipe piped)
         |> lib.unique;
 
-      sanitize = lib.replaceStrings [ "=" "," "-" "/" ] [ "_" "__" "_" "_" ];
-      scopeId = scope: "s_" + sanitize scope;
       pipeId = pipe: "p_" + sanitize pipe;
       aspectId = e: "a_" + sanitize "${e.scope}__${e.aspect}";
       kindOf = scope: scopeEntityKind.${scope};
@@ -146,14 +156,12 @@ let
 
       scopeDecls =
         map (scope: ''
-          subgraph ${scopeId scope}["${kindOf scope}: ${scopeName (kindOf scope) scope}"]
+          subgraph ${scopeId scope}["${scopeLabel scope}"]
           ${aspectsOf scope |> map (e: "  ${aspectId e}[\"${e.aspect}\"]") |> lib.concatStringsSep "\n"}
           end'') emittingScopes
-        ++ map (
-          scope: "${scopeId scope}[\"${kindOf scope}: ${scopeName (kindOf scope) scope}\"]"
-        ) collectingOnly;
+        ++ map (scope: "${scopeId scope}[\"${scopeLabel scope}\"]") collectingOnly;
     in
-    [ "graph TD" ]
+    [ "graph LR" ]
     ++ map (pipe: "${pipeId pipe}((\"${pipe}\"))") piped
     ++ scopeDecls
     ++ map (e: "${aspectId e} --> ${pipeId e.pipe}") emitters
@@ -163,6 +171,100 @@ let
       scope: map (e: "style ${aspectId e} ${kindFill scope}") (aspectsOf scope)
     ) emittingScopes
     ++ map (scope: "style ${scopeId scope} ${kindFill scope}") collectingOnly
+    |> lib.concatStringsSep "\n";
+
+  # den-diagram's toPipeFlowMermaid only draws pipes between hosts of an environment.
+  pipeFeeds =
+    style:
+    let
+      inherit (fleetCapture)
+        scopeContexts
+        scopeParent
+        scopeEntityKind
+        scopedClassImports
+        scopedPipeEffects
+        ;
+      scopes = builtins.attrNames scopeContexts;
+
+      # den's findMatchingSiblings/findMatchingAll (assemble-pipes.nix), which den doesn't export.
+      matches =
+        stage: collector: source:
+        let
+          ctx = scopeContexts.${source};
+          args = builtins.functionArgs stage.fn;
+          required = args |> lib.filterAttrs (_: optional: !optional) |> builtins.attrNames;
+          ownKinds =
+            if scopeEntityKind.${source} or null != null then
+              [ scopeEntityKind.${source} ]
+            else
+              builtins.filter (k: ctx ? ${k}) den.lib.schemaUtil.schemaEntityKinds;
+        in
+        source != collector
+        && (
+          stage.__pipeStage == "collectAll"
+          || scopeParent.${source} or null == scopeParent.${collector} or null
+        )
+        && builtins.all (k: ctx ? ${k}) required
+        && builtins.all (k: builtins.elem k required) ownKinds
+        && stage.fn ctx;
+
+      emits = pipe: scope: (scopedClassImports.${scope} or { }).${pipe} or [ ] != [ ];
+
+      feeds =
+        scopedPipeEffects
+        |> lib.mapAttrsToList (
+          collector: effects:
+          lib.concatMap (
+            e:
+            (e.stages or [ ])
+            |> builtins.filter (
+              s:
+              builtins.elem (s.__pipeStage or null) [
+                "collect"
+                "collectAll"
+              ]
+            )
+            |> lib.concatMap (
+              stage:
+              scopes
+              |> builtins.filter (source: emits e.pipeName source && matches stage collector source)
+              |> map (from: {
+                inherit from;
+                to = collector;
+                pipe = e.pipeName;
+              })
+            )
+          ) effects
+        )
+        |> lib.concatLists
+        |> lib.unique;
+
+      pipes = feeds |> map (f: f.pipe) |> lib.unique;
+      # Edges grouped by pipe, so linkStyle indices follow pipe order.
+      edges = lib.concatMap (pipe: builtins.filter (f: f.pipe == pipe) feeds) pipes;
+      pipeColour =
+        pipe:
+        builtins.elemAt style.theme.accentPool (
+          lib.mod (3 * lib.lists.findFirstIndex (p: p == pipe) 0 pipes) (
+            builtins.length style.theme.accentPool
+          )
+        );
+
+      nodes =
+        edges
+        |> lib.concatMap (f: [
+          f.from
+          f.to
+        ])
+        |> lib.unique;
+    in
+    [ "graph LR" ]
+    ++ map (scope: "${scopeId scope}[\"${scopeLabel scope}\"]") nodes
+    ++ map (f: "${scopeId f.from} -->|${f.pipe}| ${scopeId f.to}") edges
+    ++ lib.imap0 (i: f: "linkStyle ${toString i} stroke:${pipeColour f.pipe},stroke-width:2px") edges
+    ++ map (
+      scope: "style ${scopeId scope} ${accentFill style kindAccent.${scopeEntityKind.${scope}}}"
+    ) nodes
     |> lib.concatStringsSep "\n";
 
   vlans = den.fleet.networks |> builtins.attrValues |> lib.sort (a: b: a.vlanId < b.vlanId);
@@ -212,7 +314,7 @@ let
           memberId = d: nodeId "${net.name}-${d.name}";
         in
         [ "subgraph ${vlanId net}[\"${net.name} · VLAN ${toString net.vlanId} · ${net.cidr}\"]" ]
-        ++ [ "  direction LR" ]
+        ++ [ "  direction TB" ]
         ++ (
           if members == [ ] then
             [ "  ${nodeId "${net.name}-dhcp"}[\"DHCP clients only\"]" ]
@@ -230,6 +332,15 @@ let
           id = nodeId "cluster-${cluster.name}";
           pool = cluster.networks.loadBalancer or null;
           poolId = nodeId "pool-${cluster.name}";
+          addresses =
+            pool.assignments
+            |> lib.mapAttrsToList (
+              name: ip: {
+                inherit name ip;
+                id = nodeId "pool-${cluster.name}-${name}";
+              }
+            )
+            |> lib.sort (a: b: cidrLib.ipToInt a.ip < cidrLib.ipToInt b.ip);
         in
         [
           "${id}[\"cluster ${cluster.name}<br/>Cilium · AS ${toString cluster.bgp.localAsn}\"]"
@@ -239,19 +350,25 @@ let
         ++ map (
           peer: "${nodeId peer.name} <-->|\"BGP · AS ${toString peer.asn} at ${peer.ip}\"| ${id}"
         ) cluster.bgp.peers
-        ++ lib.optionals (pool != null) [
-          "${poolId}[\"LoadBalancer pool · ${pool.cidr}<br/>${
-            pool.assignments |> lib.mapAttrsToList (name: ip: "${name} ${ip}") |> lib.concatStringsSep "<br/>"
-          }\"]"
-          "${id} -->|advertises| ${poolId}"
-          "style ${poolId} ${accentFill style pipeAccent}"
-        ]
+        ++ lib.optionals (pool != null) (
+          [
+            "subgraph ${poolId}[\"LoadBalancer pool · ${pool.cidr}\"]"
+            "  direction TB"
+          ]
+          ++ map (a: "  ${a.id}[\"${a.name}<br/>${a.ip}\"]") addresses
+          ++ [
+            "end"
+            "${id} -->|advertises| ${poolId}"
+            "style ${poolId} stroke:${builtins.elemAt style.theme.accentPool pipeAccent}"
+          ]
+          ++ map (a: "style ${a.id} ${accentFill style pipeAccent}") addresses
+        )
         ++ lib.optional (
           (cluster.cloudflare.tunnelId or null) != null
         ) "internet -.->|Cloudflare Tunnel| ${id}";
     in
     [
-      "graph TD"
+      "graph LR"
       "internet((Internet))"
     ]
     ++ lib.concatMap (router: [
@@ -553,7 +670,8 @@ let
       The scopes den creates for this flake: flake → fleet → {network,
       routerosDevice, cluster, host, tofuStack}, with a user scope under
       each host that grants one (`modules/den/policies/fleet.nix`).'';
-    source = style: style.render.toScopeTopologyMermaid fleetCapture |> colourKinds style;
+    source =
+      style: style.render.toScopeTopologyMermaid fleetCapture |> leftToRight |> colourKinds style;
   };
 
   pages = {
@@ -572,7 +690,8 @@ let
           description = ''
             The scope tree with, on each edge, the policy that created the
             scope it points to.'';
-          source = style: style.render.toPolicyResolutionMapMermaid fleetCapture |> colourKinds style;
+          source =
+            style: style.render.toPolicyResolutionMapMermaid fleetCapture |> leftToRight |> colourKinds style;
         }
       ];
     };
@@ -594,6 +713,19 @@ let
             arrow means the pipe reaches the scope, not that a value survives
             the filter.'';
           source = style: lib.optionalString (style.init != "") "${style.init}\n" + pipeFlow style;
+        }
+        {
+          id = "feeds";
+          heading = "Who feeds whom";
+          description = ''
+            The same pipes from scope to scope: an arrow from A to B means a
+            `pipe.collect` at B matches A, and A emits into that pipe (the
+            emitting aspects are in the view above). A scope's own
+            emissions into a pipe it collects draw no arrow. Collect
+            predicates are evaluated here; later stages such as
+            `pipe.filter` are not, so a value may still be dropped at the
+            scope an arrow reaches.'';
+          source = style: lib.optionalString (style.init != "") "${style.init}\n" + pipeFeeds style;
         }
       ];
     };

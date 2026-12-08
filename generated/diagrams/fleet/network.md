@@ -9,25 +9,25 @@ its nodes' VLAN, its BGP session with the router and the
 LoadBalancer pool it advertises (`modules/fleet/clusters/`).
 
 ```mermaid
-graph TD
+graph LR
 internet((Internet))
 n_rb5009["rb5009 · router"]
 internet ---|WAN| n_rb5009
 style n_rb5009 fill:#424a53,stroke:#424a53,color:#1f2328
 subgraph n_vlan_Servers["Servers · VLAN 10 · 10.0.10.0/24"]
-  direction LR
+  direction TB
   n_Servers_node1["node1<br/>10.0.10.11"]
 end
 style n_vlan_Servers stroke:#fa4549
 style n_Servers_node1 fill:#fa4549,stroke:#fa4549,color:#1f2328
 subgraph n_vlan_K3s["K3s · VLAN 40 · 10.0.40.0/24"]
-  direction LR
+  direction TB
   n_K3s_k3s_prd_0["k3s-prd-0<br/>10.0.40.40"]
 end
 style n_vlan_K3s stroke:#e16f24
 style n_K3s_k3s_prd_0 fill:#e16f24,stroke:#e16f24,color:#1f2328
 subgraph n_vlan_IotLocal["IotLocal · VLAN 50 · 10.0.50.0/24"]
-  direction LR
+  direction TB
   n_IotLocal_doorbell["doorbell<br/>10.0.50.10"]
   n_IotLocal_litters_camera["litters camera<br/>10.0.50.11"]
   n_IotLocal_LGwebOSTV["LGwebOSTV<br/>10.0.50.20"]
@@ -45,7 +45,7 @@ style n_IotLocal_Somfy_Box fill:#bf8700,stroke:#bf8700,color:#1f2328
 style n_IotLocal_uzg_01 fill:#bf8700,stroke:#bf8700,color:#1f2328
 style n_IotLocal_sma_inverter fill:#bf8700,stroke:#bf8700,color:#1f2328
 subgraph n_vlan_IotInternet["IotInternet · VLAN 51 · 10.0.51.0/24"]
-  direction LR
+  direction TB
   n_IotInternet_coreelec["coreelec<br/>10.0.51.20"]
   n_IotInternet_shield["shield<br/>10.0.51.21"]
   n_IotInternet_roborock_vacuum_a38["roborock-vacuum-a38<br/>10.0.51.30"]
@@ -57,7 +57,7 @@ style n_IotInternet_shield fill:#2da44e,stroke:#2da44e,color:#1f2328
 style n_IotInternet_roborock_vacuum_a38 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style n_IotInternet_dreame_vacuum_r2465a fill:#2da44e,stroke:#2da44e,color:#1f2328
 subgraph n_vlan_Management["Management · VLAN 99 · 10.99.0.0/16"]
-  direction LR
+  direction TB
   n_Management_crs320["crs320<br/>10.99.0.2"]
   n_Management_capxr0["capxr0<br/>10.99.0.10"]
   n_Management_capxr1["capxr1<br/>10.99.0.11"]
@@ -73,7 +73,7 @@ style n_Management_vulkan fill:#339D9B,stroke:#339D9B,color:#1f2328
 style n_Management_pikvm fill:#339D9B,stroke:#339D9B,color:#1f2328
 style n_Management_node1_ipmi fill:#339D9B,stroke:#339D9B,color:#1f2328
 subgraph n_vlan_Trusted["Trusted · VLAN 100 · 10.0.100.0/24"]
-  direction LR
+  direction TB
   n_Trusted_vulkan["vulkan<br/>10.0.100.20"]
   n_Trusted_fw13["fw13<br/>10.0.100.21"]
 end
@@ -81,7 +81,7 @@ style n_vlan_Trusted stroke:#218bff
 style n_Trusted_vulkan fill:#218bff,stroke:#218bff,color:#1f2328
 style n_Trusted_fw13 fill:#218bff,stroke:#218bff,color:#1f2328
 subgraph n_vlan_Guest["Guest · VLAN 101 · 10.0.101.0/24"]
-  direction LR
+  direction TB
   n_Guest_mbp["mbp<br/>10.0.101.50"]
 end
 style n_vlan_Guest stroke:#a475f9
@@ -97,9 +97,19 @@ n_cluster_prd["cluster prd<br/>Cilium · AS 64513"]
 n_vlan_K3s --- n_cluster_prd
 style n_cluster_prd fill:#a475f9,stroke:#a475f9,color:#1f2328
 n_rb5009 <-->|"BGP · AS 64512 at 10.0.40.1"| n_cluster_prd
-n_pool_prd["LoadBalancer pool · 10.0.42.0/24<br/>apps-gateway 10.0.42.2<br/>kube-api 10.0.42.1<br/>logs 10.0.42.4<br/>syslog 10.0.42.3"]
+subgraph n_pool_prd["LoadBalancer pool · 10.0.42.0/24"]
+  direction TB
+  n_pool_prd_kube_api["kube-api<br/>10.0.42.1"]
+  n_pool_prd_apps_gateway["apps-gateway<br/>10.0.42.2"]
+  n_pool_prd_syslog["syslog<br/>10.0.42.3"]
+  n_pool_prd_logs["logs<br/>10.0.42.4"]
+end
 n_cluster_prd -->|advertises| n_pool_prd
-style n_pool_prd fill:#339D9B,stroke:#339D9B,color:#1f2328
+style n_pool_prd stroke:#339D9B
+style n_pool_prd_kube_api fill:#339D9B,stroke:#339D9B,color:#1f2328
+style n_pool_prd_apps_gateway fill:#339D9B,stroke:#339D9B,color:#1f2328
+style n_pool_prd_syslog fill:#339D9B,stroke:#339D9B,color:#1f2328
+style n_pool_prd_logs fill:#339D9B,stroke:#339D9B,color:#1f2328
 internet -.->|Cloudflare Tunnel| n_cluster_prd
 ```
 
