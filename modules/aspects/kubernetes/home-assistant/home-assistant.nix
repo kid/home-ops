@@ -14,7 +14,7 @@ let
   # The image's nobody user; the imported /config is chowned to it.
   uid = 65534;
   # renovate: datasource=docker depName=ghcr.io/home-operations/home-assistant
-  tag = "2026.12.0@sha256:e637c3bf473647e851fbd6e59bb8600e80db2ebf09cc00769f5f789fa093020b";
+  tag = "2026.12.1@sha256:36c8e684994cbb657d9c263336a3b67c994fe7b995e2084aba00e75f3c1be00c";
   # Where its integrations' devices live (ESPHome, Overkiz, HEOS, the charger's
   # Modbus, TVs, cameras, the vacuums' local APIs).
   deviceNetworkNames = [
