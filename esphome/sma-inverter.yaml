@@ -1,9 +1,6 @@
 ---
-# Olimex ESP32-POE(-ISO) reading the SMA SB 5000TL-21 over Bluetooth Classic,
-# replacing the HAOS-SBFspot add-on. The inverter accepts one Bluetooth
-# connection at a time: stop SBFspot while this is connected.
-# "Energy daily" (energy_production_day) takes over sensor.sma_energy_daily's
-# long-term statistics: kWh, total_increasing, reset by the inverter each night.
+# Olimex ESP32-POE(-ISO) reading the SMA SB 5000TL-21 over Bluetooth Classic.
+# The inverter accepts one Bluetooth connection at a time.
 esphome:
   name: sma-inverter
   friendly_name: SMA inverter
@@ -24,8 +21,7 @@ esp32:
       CONFIG_BT_BLE_ENABLED: "n"
 
 external_components:
-  # Fork of keerekeerweere/esphome_smabluetooth bb0658df with fix/energy-records:
-  # EToday was never read, and energy sensors published 0 before the first read.
+  # Fork with fix/energy-records: EToday was never read.
   - source:
       type: git
       url: https://github.com/kid/esphome_smabluetooth
@@ -41,7 +37,7 @@ ethernet:
     pin: GPIO17
   phy_addr: 0
   power_pin: GPIO12
-  # rb5009 static record (modules/fleet/routeros/rb5009.nix); mDNS doesn't cross VLANs.
+  # mDNS doesn't cross VLANs.
   use_address: sma-inverter.iot-local.home.kidibox.net
 
 api:
@@ -54,12 +50,10 @@ logger:
   level: INFO
 
 ota:
-  # Inherits the api encryption key.
   - platform: esphome
     encryption: {}
 
-# The component writes this clock to the inverter (at most every 12 h) and
-# derives its night mode from it.
+# The component writes this clock to the inverter and derives night mode from it.
 time:
   - platform: sntp
     timezone: Europe/Brussels

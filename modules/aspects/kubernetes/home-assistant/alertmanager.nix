@@ -1,17 +1,6 @@
-# Alertmanager → Home Assistant webhooks: HA automations turn critical and
-# warning alerts into phone notifications, and Watchdog's heartbeat restarts
-# an HA timer that notifies when it stops. Both run on the same cluster, so
-# the timer misses an outage that takes HA down too.
-#
-# The timer and automations are an HA package, mounted at /config/packages
-# next to a secrets.yaml with the webhook IDs, which its !secret tags read.
-# HA loads it through `homeassistant: packages: !include_dir_named packages`
-# in its configuration.yaml (in the volume, added by hand once). Read-only in
-# HA's UI.
+# Alertmanager webhooks into Home Assistant, loaded as an HA package.
 { lib, ... }:
 let
-  # The webhook IDs, generated once by the generated-secrets stack: the
-  # Secrets' key -> its fragment.
   webhooks = lib.genAttrs [ "alerts" "watchdog" ] (key: {
     item = "alertmanager-ha-${key}-webhook";
     field = "webhook-id";
@@ -22,23 +11,18 @@ let
   secretName = key: "alertmanager_${key}_webhook";
   secretTag = key: "!secret ${secretName key}";
 
-  # Only to the phone of the person who runs the cluster.
   notify = "notify.mobile_app_arnauds_iphone";
   timer = "timer.alertmanager_watchdog";
   webhookTrigger = key: {
     trigger = "webhook";
     webhook_id = secretTag key;
     allowed_methods = [ "POST" ];
-    # HA's "local" is RFC 1918 and the pod CIDR (172.40.0.0/16) is outside it,
-    # so local_only would reject Alertmanager. The random 32-character ID is
-    # the webhook's only guard (HA is public through the tunnel).
+    # HA's local_only rejects the pod CIDR; the random ID is the only guard.
     local_only = false;
   };
-  # One notification per alert group; the resolved one replaces the firing
-  # one (Android's tag, iOS's collapse id).
+  # The resolved notification replaces the firing one.
   groupTag = "{{ (trigger.json.commonLabels.alertname ~ '-' ~ (trigger.json.commonLabels.namespace | default(''))) [:64] }}";
 
-  # Tapping a notification opens `url` (iOS) or `clickAction` (Android).
   openUrl = url: {
     inherit url;
     clickAction = url;
@@ -102,7 +86,6 @@ let
             data = {
               title = "[{{ trigger.json.status | upper }}] {{ trigger.json.commonLabels.alertname }} ({{ trigger.json.alerts | length }})";
               message = "{{ trigger.json.commonAnnotations.summary | default(trigger.json.commonAnnotations.description, true) | default(trigger.json.commonLabels.namespace, true) | default('', true) }}";
-              # The first alert's Grafana Explore link (vmalert's alert source).
               data = {
                 tag = groupTag;
                 apns_headers.apns-collapse-id = groupTag;
@@ -136,7 +119,6 @@ in
       haLabels."app.kubernetes.io/name" = "home-assistant";
       alertmanagerLabels."app.kubernetes.io/name" = "vmalertmanager";
 
-      # Both webhook IDs into a Secret named `secret`, templated per key.
       generated = lib.mapAttrs (_: cluster.methods.mkGeneratedSecret) webhooks;
       mkExternalSecret = templateData: {
         inherit (generated.alerts) secretStoreRef;
@@ -150,7 +132,6 @@ in
     in
     {
       applications.home-assistant = {
-        # The external-secrets webhook admits the ExternalSecret.
         flux.dependsOn = [ "external-secrets-config" ];
 
         resources = {
@@ -164,7 +145,6 @@ in
           };
 
           deployments.home-assistant.spec.template = {
-            # HA reads the package only when it starts.
             metadata.annotations."checksum/alertmanager-package" = builtins.hashString "sha256" package;
             spec = {
               containers.home-assistant.volumeMounts."/config/packages" = {
@@ -198,7 +178,6 @@ in
       };
 
       applications.victoria-metrics = {
-        # The external-secrets webhook admits the ExternalSecret.
         flux.dependsOn = [ "external-secrets-config" ];
 
         resources.ciliumNetworkPolicies.vmalertmanager-home-assistant =
@@ -218,7 +197,6 @@ in
             ];
           };
 
-        # The webhook URLs Alertmanager reads.
         resources.externalSecrets.${secret}.spec = mkExternalSecret (
           lib.genAttrs webhookKeys (
             key: "http://home-assistant.home-assistant.svc:${toString port}/api/webhook/{{ .${key} }}"

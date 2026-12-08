@@ -1,12 +1,5 @@
-# The cluster CA (the cert-manager `cluster-ca` ClusterIssuer, distributed by
-# trust-manager as the `cluster-ca` ConfigMap), from
-# secrets/clusters/<cluster>/cluster-ca.sops (`nix run .#provision-cluster-ca
-# <cluster>`). Seeded as the cert-manager/cluster-ca Secret on every boot, so
-# a rebuilt cluster keeps the CA its clients pin (Home Assistant's MQTT entry,
-# zigbee2mqtt, Frigate) instead of cert-manager self-signing a new one.
-#
-# Part of the bootstrap: its cert-manager step waits for the cluster-ca
-# ClusterIssuer, which Cilium's Hubble certificates need.
+# Seeds the cluster CA Secret from sops on every boot, so a rebuilt cluster
+# keeps the CA its clients pin.
 { inputs, den, ... }:
 {
   den.aspects.k3s.cluster-ca.nixos =

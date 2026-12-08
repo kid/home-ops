@@ -1,7 +1,5 @@
-# Sends a RouterOS device's log to the syslog gateway of every cluster that
-# runs one (kubernetes/opentelemetry-collector/syslog.nix): BSD syslog over
-# UDP, from the device's management address. The memory and echo rules stay.
-# BSD syslog over TCP has no delimiter between entries, hence UDP.
+# Sends a RouterOS device's log to each cluster's syslog gateway.
+# UDP: BSD syslog over TCP has no delimiter between entries.
 {
   config,
   den,

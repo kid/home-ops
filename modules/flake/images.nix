@@ -1,11 +1,4 @@
-# Container images built by Nix: `perSystem.images.<name>` takes a
-# dockerTools.streamLayeredImage. CI (.github/workflows/nix-flake-check.yaml)
-# pushes each to `ghcr.io/kid/home-ops-<name>`, tagged with the image's Nix
-# hash, so a pushed tag never changes. k8s-manifests aspects get the full
-# reference as `images.<name>` (modules/den/policies/cluster.nix).
-#
-#   nix build .#images.<name>    # the stream script; run it for the tarball
-#   nix eval --json .#imageRefs  # <name> -> reference
+# Nix-built container images, pushed by CI to ghcr.io/kid/home-ops-<name> tagged by Nix hash.
 { flake-parts-lib, lib, ... }:
 {
   options.perSystem = flake-parts-lib.mkPerSystemOption {

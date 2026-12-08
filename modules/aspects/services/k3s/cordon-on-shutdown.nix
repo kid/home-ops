@@ -1,16 +1,6 @@
-# Cordons the node as soon as logind announces a shutdown (PrepareForShutdown,
-# the signal the kubelet's graceful node shutdown also waits on), and
-# uncordons it at boot. Without it, the scheduler sends a pod the kubelet
-# stopped during the shutdown straight back to the node when the pod
-# tolerates node.kubernetes.io/not-ready (cilium-operator does), the kubelet
-# rejects it with NodeShutdown, and the ReplicaSet makes another, a few per
-# second, until k3s stops (kubernetes/kubernetes#139246). Cordoned, the node
-# gets node.kubernetes.io/unschedulable, which those pods don't tolerate.
-#
-# The kubelet's own credentials: NodeRestriction lets a node set its own
-# spec.unschedulable and annotations (not its taints). The annotation marks
-# a cordon this unit made, so boot never undoes a manual one. A cancelled
-# shutdown leaves the node cordoned until the next boot.
+# Cordons the node when logind announces a shutdown, and uncordons it at boot.
+# Otherwise pods tolerating not-ready are rescheduled onto it in a loop
+# (kubernetes/kubernetes#139246). The annotation keeps boot from undoing a manual cordon.
 _: {
   den.aspects.k3s.cordon-on-shutdown.nixos =
     {

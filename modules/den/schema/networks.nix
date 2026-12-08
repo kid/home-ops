@@ -1,13 +1,4 @@
-# Network entity schema and instance registry.
-#
-# One entry per VLAN. A network is declared like a device
-# (den.networks.<name> = { vlanId = ...; }) and fanned into the fleet's scope
-# by den.policies.fleet-to-networks (modules/den/policies/fleet.nix). Any
-# module can declare one (modules/fleet/clusters/prd.nix declares its own).
-#
-# This registry only holds the *declared* fields — cidr computation from
-# den.fleet.cidrBase happens in den.fleet.networks
-# (modules/den/schema/fleet.nix).
+# Network registry, one entry per VLAN; CIDRs are computed in den.fleet.networks.
 { lib, den, ... }:
 {
   config.den.schema.network.isEntity = true;

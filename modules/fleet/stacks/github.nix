@@ -1,6 +1,4 @@
-# The `github` tofu stack (generated/stacks/github): this repository's own
-# GitHub settings, Pages and branch rules, and its private companion
-# kid/home-ops-private's settings, which no cluster owns.
+# The `github` tofu stack: this repository's and kid/home-ops-private's GitHub settings.
 { den, ... }:
 {
   den.tofuStacks.github = { };

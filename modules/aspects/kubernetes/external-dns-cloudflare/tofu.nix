@@ -1,5 +1,4 @@
-# The Cloudflare API token external-dns-cloudflare reads from the
-# "cloudflare-external-dns-token" 1Password item (see default.nix).
+# The Cloudflare API token external-dns-cloudflare reads.
 _: {
   den.aspects.kubernetes.external-dns-cloudflare.tofu =
     { cluster, ... }:

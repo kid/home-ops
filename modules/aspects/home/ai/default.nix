@@ -31,8 +31,7 @@
         ]
         ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ llmAgents.claude-desktop ];
 
-        # ccusage reads Claude Code, Codex and OpenCode logs by default; omp
-        # uses pi's session format, so it is added as a named pi store.
+        # omp uses pi's session format.
         home.file.".claude/ccusage.json".text = builtins.toJSON {
           "$schema" = "https://ccusage.com/config-schema.json";
           pi.stores = [
@@ -133,12 +132,9 @@
                   light = "light-gruvbox";
                 };
                 symbolPreset = "nerd";
-                # Session name (already the terminal title) and PR dropped to fit;
-                # subscription usage only on the Linux desktops (fw13, vulkan),
-                # not on the mbp.
+                # Subscription usage only on the Linux desktops.
                 statusLine = {
                   preset = "custom";
-                  # The level as a ` · <level>` suffix, not on the model's icon.
                   compactThinkingLevel = false;
                   leftSegments = [
                     "vim"

@@ -1,10 +1,4 @@
-# Renovate rewrites only the `version` of a charts/<org>/<chart>/default.nix
-# pin, never its `chartHash`. Left stale, the hash still matches the *old*
-# chart. Renovate runs this for every bumped chart through rehash-changed-pins
-# (./rehash-changed-pins.nix); other Nix pins are rehashed by refresh-nix-hash
-# (modules/aspects/kubernetes/renovate).
-#
-#   nix run .#rehash-chart charts/<org>/<chart>/default.nix
+# Rehashes a chart pin: Renovate bumps only its `version`, never its `chartHash`.
 _: {
   perSystem =
     {

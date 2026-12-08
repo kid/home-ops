@@ -1,8 +1,4 @@
-# CoreDNS, replacing the one k3s would otherwise ship
-# (modules/aspects/services/k3s/k3s.nix passes --disable=coredns). Pins
-# service.clusterIP to cluster.networks.services.assignments.coredns so it
-# matches the fixed address k3s's own --service-cidr flag expects kubelets
-# to find DNS at.
+# CoreDNS, replacing k3s's own; its clusterIP must match k3s's DNS address.
 _: {
   den.aspects.kubernetes.coredns.k8s-manifests =
     { charts, cluster, ... }:
@@ -34,7 +30,6 @@ _: {
           values = {
             service.clusterIP = cluster.networks.services.assignments.coredns;
             replicaCount = 1;
-            # limits.cpu = null drops the chart's default CPU limit.
             resources = {
               requests = {
                 cpu = "10m";

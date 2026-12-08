@@ -1,12 +1,5 @@
-# Rehashes every pin bumped in the working tree: charts/<org>/<chart>/default.nix
-# (rehash-chart), the `# renovate: datasource=github-releases` fetchFromGitHub
-# pins (refresh-nix-hash) and the `datasource=terraform-provider` tofu provider
-# pins (rehash-tofu-provider) of every changed .nix file. .renovaterc.json5 runs it
-# before each write-flake: Renovate applies a grouped branch's bumps all at
-# once, then runs each one's postUpgradeTasks in turn, so a per-pin rehash left
-# the later pins' hashes stale when the first write-flake evaluated them.
-#
-#   nix run .#rehash-changed-pins
+# Rehashes every pin bumped in the working tree, before write-flake:
+# Renovate applies a grouped branch's bumps at once, so per-pin rehashes would leave later hashes stale.
 _: {
   perSystem =
     { config, pkgs, ... }:

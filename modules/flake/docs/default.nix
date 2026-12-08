@@ -1,8 +1,4 @@
-# The docs site: MkDocs Material over the root README, AGENTS.md,
-# charts/README.md and the den-diagram views (modules/flake/diagrams.nix),
-# in gruvbox, with each diagram a pre-rendered SVG under svg-pan-zoom.
-# Built as `.#docs` (and checks.docs); .github/workflows/docs.yaml
-# publishes it to GitHub Pages from main.
+# The MkDocs Material docs site, published to GitHub Pages.
 {
   config,
   lib,
@@ -13,14 +9,11 @@
 let
   diagram = inputs.den-diagram.lib;
 
-  # The base16 schemes stylix uses (modules/aspects/home/stylix), for the
-  # site and its diagrams alike.
   schemes = {
     dark = "gruvbox-dark-medium";
     light = "gruvbox-light-medium";
   };
 
-  # Material's dark (`slate`) and light (`default`) schemes, recoloured.
   schemeCss = selector: p: ''
     [data-md-color-scheme="${selector}"] {
       --md-default-bg-color: ${p.base00};
@@ -81,11 +74,8 @@ in
   perSystem =
     { pkgs, ... }:
     let
-      # Read from base16-schemes at eval time (import-from-derivation).
       palettes = lib.mapAttrs (_: scheme: diagram.paletteFromBase16 { inherit pkgs scheme; }) schemes;
 
-      # The README's and AGENTS.md's mermaid fences become zoomable SVGs
-      # too; the charts README has none.
       diagrams = config.diagrams.site {
         inherit pkgs;
         themes = lib.mapAttrs (_: diagram.themeFromPalette) palettes;
@@ -131,7 +121,6 @@ in
         { Diagrams = diagrams.nav; }
       ];
 
-      # The nav is inlined as JSON, which YAML reads as-is.
       mkdocsYml = pkgs.writeText "mkdocs.yml" ''
         site_name: home-ops
         site_url: https://kid.github.io/home-ops/
@@ -190,12 +179,10 @@ in
             mkdocs build --strict --site-dir "$out"
           '';
     in
-    # mermaid-cli renders through Chromium, which nixpkgs only builds for
-    # Linux: on Darwin it has no browser to launch.
+    # mermaid-cli needs nixpkgs' Chromium, Linux-only.
     lib.mkIf (lib.meta.availableOn pkgs.stdenv.hostPlatform pkgs.chromium) {
       packages.docs = docs;
-      # A fresh copy: the store's fixed mtimes would let the browser keep
-      # a previous build's CSS and JS.
+      # The store's fixed mtimes would let the browser keep stale CSS and JS.
       packages.docs-serve = pkgs.writeShellApplication {
         name = "docs-serve";
         runtimeInputs = [ pkgs.python3 ];

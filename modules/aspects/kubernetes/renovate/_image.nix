@@ -1,8 +1,5 @@
-# Renovate's executor image for renovate-operator (./default.nix): nixpkgs'
-# renovate plus a single-user Nix whose store is the image's own /nix, owned
-# by the uid the operator runs its pods as, so postUpgradeTasks can run
-# `nix run .#…` in the repo being updated. The operator rejects hostPath,
-# so the node's Nix daemon is out of reach; every run starts from this store.
+# Renovate's executor image: renovate plus a single-user Nix owning /nix, so
+# postUpgradeTasks can `nix run` (the operator rejects hostPath).
 {
   callPackage,
   dockerTools,
@@ -18,7 +15,6 @@
   gzip,
 }:
 let
-  # renovate-operator's pod uid/gid.
   uid = 12021;
   gid = 12021;
 in
@@ -52,8 +48,7 @@ dockerTools.streamLayeredImage {
       sandbox = false
     '')
   ];
-  # The store layers already belong to uid/gid; the top layer's /nix dirs
-  # and the database extraCommands writes would otherwise be root's.
+  # Otherwise root-owned.
   fakeRootCommands = ''
     mkdir -p nix/store nix/var/nix/gcroots nix/var/nix/profiles
     chown -R ${toString uid}:${toString gid} nix

@@ -1,8 +1,4 @@
-# The fleet's network client devices — DHCP static lease data, ported
-# verbatim from the previously hand-written per-network lists in
-# modules/fleet/routeros/rb5009.nix. crs320's own entry lives in
-# modules/fleet/routeros/crs320.nix instead (single producer for a router's
-# own data lives with the router).
+# The fleet's network client devices. Routers declare their own entry.
 { den, ... }:
 {
   den.devices = {
@@ -30,9 +26,7 @@
         }
       ];
     };
-    # pikvm encodes the Servers VLAN id into its Management-space host
-    # number (physically on Management, logically tied to per-server
-    # numbering on Servers) — ported as-is, not a fix.
+    # Its host number encodes the Servers VLAN id.
     pikvm = {
       interfaces = [
         {

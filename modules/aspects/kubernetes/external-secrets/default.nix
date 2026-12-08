@@ -52,9 +52,7 @@ _: {
           values = {
             serviceMonitor = {
               enabled = true;
-              # Default renderMode (skipIfMissing) checks the live API server
-              # for the CRD — nixidy renders offline, so that check is always
-              # false and the ServiceMonitor silently never renders.
+              # nixidy renders offline, so skipIfMissing would never render it.
               renderMode = "alwaysRender";
             };
             resources = {
@@ -64,8 +62,7 @@ _: {
               };
               limits.memory = "768Mi";
             };
-            # Without it the Go GC ignores the cgroup limit: startup briefly
-            # holds ~430MB of mostly freed heap (live ~90MB) and gets OOMKilled.
+            # Otherwise the Go GC ignores the cgroup limit and startup gets OOMKilled.
             extraEnv = [
               {
                 name = "GOMEMLIMIT";
@@ -102,11 +99,7 @@ _: {
             namespace = "external-secrets";
             key = "token";
           };
-          # The account is capped at 1,000 requests per 24h, shared by every
-          # service account, and each ExternalSecret re-reads every ref on its
-          # default 1h refresh. Serve those refreshes from memory: a secret
-          # rotated in 1Password reaches the cluster within a day, or at once
-          # after an ESO restart.
+          # The account is capped at 1,000 requests per 24h: serve refreshes from memory.
           cache.ttl = "24h";
         };
       };

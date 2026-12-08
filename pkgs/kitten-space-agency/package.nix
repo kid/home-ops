@@ -1,6 +1,5 @@
-# Kitten Space Agency (RocketWerkz), official experimental Linux build.
-# Official downloads need an Ahwoo login; fetched from the public
-# ksa-archive.net mirror (same URL as AUR kittenspaceagency-bin).
+# Kitten Space Agency, official experimental Linux build, from the public
+# ksa-archive.net mirror (official downloads need a login).
 {
   lib,
   stdenvNoCC,
@@ -38,7 +37,7 @@ let
     dontUnpack = true;
     dontConfigure = true;
     dontBuild = true;
-    # Self-contained .NET apphost + prebuilt native libs; runs inside the FHS env, so no strip/patchelf needed.
+    # Prebuilt; runs inside the FHS env.
     dontFixup = true;
 
     installPhase = ''
@@ -67,7 +66,6 @@ in
 buildFHSEnv {
   inherit pname version meta;
 
-  # refresh-nix-hash (nix-update) finds the tarball through `src`.
   passthru.src = game.src;
 
   targetPkgs =
@@ -96,7 +94,7 @@ buildFHSEnv {
   runScript = writeShellScript "${pname}-launch" ''
     mkdir -p "$HOME/Documents"
     cd ${game}/share/kitten-space-agency
-    # Native Wayland (early support since 5638); detached windows are disabled there.
+    # Detached windows are disabled under Wayland.
     exec ./KSA -wayland "$@"
   '';
 

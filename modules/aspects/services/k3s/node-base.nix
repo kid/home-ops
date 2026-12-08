@@ -1,6 +1,4 @@
-# Kernel and tooling every k3s node needs, server or agent, the k3s
-# release, graceful node shutdown (with a cordon), the journal shipping and
-# the disks' power mode metric.
+# Kernel, tooling and kubelet settings every k3s node needs.
 { den, ... }:
 {
   den.aspects.k3s.node-base.includes = [
@@ -12,18 +10,13 @@
   den.aspects.k3s.node-base.nixos =
     { pkgs, ... }:
     let
-      # Seconds.
       shutdownGracePeriod = 180;
     in
     {
       # The release the clusters run: k3s doesn't support downgrades.
       services.k3s.package = pkgs.k3s_1_37;
 
-      # On a reboot or poweroff the kubelet stops pods first (regular ones,
-      # then critical ones in the last 60s), so the apps close their SQLite
-      # databases and NFS mounts are released before the network goes down.
-      # Kubelet config file fields, not flags: the module writes them to a
-      # KubeletConfiguration passed with --kubelet-arg=config=.
+      # Lets apps close their SQLite databases and NFS mounts before the network goes down.
       services.k3s.gracefulNodeShutdown = {
         enable = true;
         shutdownGracePeriod = "${toString shutdownGracePeriod}s";
@@ -48,7 +41,6 @@
         "net.core.bpf_jit_harden" = 0;
       };
 
-      # mount.nfs for the kubelet's NFS volumes.
       boot.supportedFilesystems = [ "nfs" ];
 
       environment.systemPackages = [

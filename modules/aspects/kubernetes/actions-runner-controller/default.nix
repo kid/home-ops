@@ -1,20 +1,5 @@
-# GitHub Actions runners for the cluster repo's owner's repositories, one
-# scale set per repository named after it (`runs-on: <repo>`): GitHub registers
-# a personal account's runners per repository. actions-runner-controller's
-# scale-set mode, one ephemeral runner pod per job, none while idle. The runner
-# uses the node's Nix daemon (its socket, store and system profiles mounted from
-# the host), so builds run in the host's sandbox and land in its store, which
-# stays warm between jobs. The daemon doesn't trust the runner, so it only
-# substitutes from the host's own substituters (modules/aspects/system/base/base.nix).
-# The profiles give the nix binary, and the system home-ops' workflow diffs a
-# pull request's k3s-prd-0 toplevel against: a symlink resolves there, unlike a
-# hostPath of /run/current-system, which mounts its target directory.
-# The daemon runs fixed-output derivations in the host's network namespace,
-# outside this namespace's policy: only same-repository pull requests may run
-# here (each workflow's job condition or runner choice), never forks.
-# The controller and the listeners export metrics, scraped into the upstream
-# sample Grafana dashboard, and alerted on when a scale set's jobs wait while
-# none runs.
+# GitHub Actions runners, one scale set per repository (`runs-on: <repo>`), building
+# on the node's Nix daemon. Never for forks: fixed-output derivations bypass netpols.
 _:
 let
   controllerNamespace = "arc-system";
@@ -28,20 +13,13 @@ let
     "neovim"
   ];
   githubSecret = "arc-github-app";
-  # 1Password item, in the cluster's vault (section `credentials`), holding
-  # the GitHub App; the private key is base64, a PEM is multi-line.
+  # 1Password item holding the GitHub App; the private key is base64.
   githubItem = "github-arc-app";
   metricsPort = 8080;
-  # A runner can hang for good on the request that fetches the job it just
-  # acknowledged: the runner sets no timeout on its body read
-  # (actions/runner#4703, fix in actions/runner#4734). It never starts a
-  # worker, GitHub fails the job after 10 minutes, and the pod keeps the scale
-  # set's only slot. So once a request is acknowledged, a worker must have
-  # started within this many seconds, or the listener is killed: run.sh then
-  # exits, and the controller deletes the runner, releasing its registration.
+  # Kills a listener whose worker hasn't started this long after acknowledging
+  # a job, which otherwise hangs for good (actions/runner#4703).
   workerStartTimeout = 120;
 
-  # GitHub and the flake inputs, never the LAN.
   publicHttpsEgress = {
     toCIDRSet = [
       {
@@ -101,16 +79,12 @@ in
           json;
     in
     {
-      # A runner mounts the node's Nix store and daemon socket.
       podSecurity.namespaces.${runnerNamespace} = "privileged";
 
-      # The controller, and the listener pods it creates for each scale set.
       applications.actions-runner-controller = {
         namespace = controllerNamespace;
         flux.dependsOn = [
-          # The VMPodScrape CRD.
           "victoria-metrics"
-          # The GrafanaDashboard CRD.
           "grafana-operator"
         ];
 
@@ -141,7 +115,6 @@ in
           }
         ];
 
-        # The controller and the listener pods it runs here.
         resources.vmPodScrapes.actions-runner-controller.spec = {
           selector.matchExpressions = [
             {
@@ -153,7 +126,6 @@ in
               ];
             }
           ];
-          # The dashboard's scale set filters.
           podTargetLabels = [
             "actions.github.com/scale-set-name"
             "actions.github.com/scale-set-namespace"
@@ -268,10 +240,7 @@ in
               namespace = controllerNamespace;
               name = controllerName;
             };
-            # The listener pod the controller runs in its own namespace, from
-            # the controller's image. A template replaces the pod's security
-            # context and termination grace period, so the latter keeps the
-            # controller's own 60s.
+            # A template replaces the termination grace period: keep the controller's 60s.
             listenerTemplate.spec = {
               securityContext = {
                 runAsNonRoot = true;

@@ -39,7 +39,6 @@ let
       // rules;
     };
 
-    # Same namespace only.
     fromPods = labels: ports: {
       fromEndpoints = [ { matchLabels = labels; } ];
       toPorts = tcp ports;
@@ -60,8 +59,7 @@ let
     scrapeIngress = fromNamespace "monitoring" { "app.kubernetes.io/name" = "vmagent"; };
     gatewayIngress =
       port: fromNamespace "envoy-gateway-system" { "app.kubernetes.io/name" = "envoy"; } [ port ];
-    # In-cluster client of an app's public hostname on the apps Gateway: the
-    # LoadBalancer IP is translated to the Envoy pod, on its remapped port.
+    # The apps Gateway's LoadBalancer IP is translated to the Envoy pod's remapped port.
     gatewayEgress = {
       toEndpoints = [
         {

@@ -1,24 +1,8 @@
-# RouterOS device entity schema and instance registry.
-#
-# A RouterOS device (rb5009, crs320, …) — deliberately its own den entity
-# kind rather than den.hosts (den's builtin NixOS/home-manager host entity),
-# so a future Talos/NixOS host migration into this repo doesn't collide with
-# it. den.routerosDevices.<name>.includes = [ ros-base ros-capsman ... ] (via
-# the .aspect field below, looked up from den.aspects.<name> — same
-# convention clusters.nix already uses) contributes `tofu` class content,
-# collected into the device's own stack by modules/den/batteries/tofu/tofu.nix.
-#
-# Not to be confused with `den.devices` (modules/den/schema/devices.nix) — a
-# separate, unrelated registry of network *client* devices (a Proxmox host, a
-# camera, ...), used to derive DHCP static leases. That one is named
-# `den.devices` specifically because it's the more generic concept; this
-# entity kind used to be called `device` too, until that naming collision
-# prompted the rename to `routerosDevice`.
+# RouterOS device entity schema; each device gets its own tofu stack.
 { lib, den, ... }:
 {
   config.den.schema.routerosDevice.isEntity = true;
-  # The device's per-stack inputs (modules/fleet/routeros/*.nix), read by the
-  # modules/aspects/routeros/* aspects; not a content class.
+  # Per-stack inputs read by the routeros aspects; not a content class.
   config.den.reservedKeys = [ "routerosInputs" ];
 
   options.den.routerosDevices = lib.mkOption {

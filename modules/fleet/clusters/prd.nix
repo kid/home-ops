@@ -1,22 +1,7 @@
 # prd k3s cluster instance, and the VLAN it runs on.
-#
-# The VLAN declaration lives here rather than in modules/inventory/networks.nix —
-# proving den.networks entries are collectible from any entity, not just a
-# flat registry, per that module's own original design intent. This is a
-# plain Nix module-merge (den.networks.<name> can be set from any file), not
-# a new resolve/policy mechanism.
-#
-# K3s reuses vlanId 40, previously named "Talos" and backing the legacy
-# Talos+Flux cluster (clusters/dev/, out of scope here) that this cluster
-# replaces. Renaming it is real, live RouterOS infrastructure — see
-# generated/stacks/routeros/rb5009/main.tf.json after `write-flake`; requires a
-# human-reviewed `just tofu routeros-rb5009 plan` before apply.
 { den, ... }:
 let
-  # Cilium's LoadBalancer IP pool, BGP-advertised to rb5009 — shared
-  # between den.clusters.prd.networks.loadBalancer (read by
-  # modules/aspects/kubernetes/cilium/bgp.nix) and the firewall forward-rule
-  # below, so the two can't drift apart.
+  # Shared by the BGP config and the firewall rule below.
   lbCidr = "10.0.42.0/24";
 in
 {
@@ -36,7 +21,6 @@ in
 
     secrets.onepasswordVault = "home-ops-prd";
 
-    # One bare-metal server (k3s-prd-0) and no agents.
     k3s.datastore = "sqlite";
 
     cloudflare = {
@@ -55,25 +39,18 @@ in
         description = "k3s service overlay network";
         assignments = {
           coredns = "172.42.0.10";
-          # VLSingle, for the k3s nodes' journals (logs.nix): the hosts
-          # don't resolve cluster DNS.
+          # The hosts don't resolve cluster DNS.
           vlsingle-hosts = "172.42.0.12";
         };
       };
       loadBalancer = {
         cidr = lbCidr;
         description = "Cilium BGP-advertised LoadBalancer IP pool";
-        # Pinned so a rebuilt cluster hands out the same addresses (DNS records,
-        # kubeconfigs and the k3s servers' /etc/hosts entry point at them).
-        # Anything else in the pool is allocated dynamically.
+        # Pinned so a rebuilt cluster hands out the same addresses.
         assignments = {
           kube-api = "10.0.42.1";
           apps-gateway = "10.0.42.2";
-          # The syslog gateway (opentelemetry-collector/syslog.nix): the
-          # RouterOS devices and CoreELEC are configured with it.
           syslog = "10.0.42.3";
-          # The other hosts' journals, through an insert-only VMAuth
-          # (victoria-metrics/hosts.nix).
           logs = "10.0.42.4";
         };
       };
@@ -90,17 +67,12 @@ in
       ];
     };
 
-    # OpenEBS LocalPV-ZFS on k3s-prd-0's zroot/k8s.
     storage = {
       replicatedClass = "zfs";
       localClass = "zfs";
     };
 
-    # Full on-site backups next to r2's, and the claims restore from them:
-    # the cluster moved from the Incus VMs onto k3s-prd-0 by restoring every
-    # claim from its last `-full` snapshot. Rebuilding without k3s-prd-0's
-    # disks means restoreFrom = "r2" (and kopiur.backups = false until the
-    # restored apps are verified).
+    # Rebuilding without k3s-prd-0's disks needs restoreFrom = "r2".
     kopiur.local = true;
     kopiur.restoreFrom = "local";
 
@@ -111,10 +83,7 @@ in
     };
   };
 
-  # cert-manager provides the cluster CA (Hubble mTLS, backend TLS) and the
-  # wildcard cert (modules/aspects/kubernetes/cert-manager/default.nix) — Helm's own cert
-  # generation isn't idempotent across renders. external-secrets provides
-  # Kubernetes secrets (modules/aspects/kubernetes/external-secrets/default.nix).
+  # cert-manager issues the certs: Helm's own cert generation isn't idempotent across renders.
   den.aspects.prd.includes = with den.aspects.kubernetes; [
     gateway-api-crds
     cilium
@@ -166,7 +135,6 @@ in
     atuin
   ];
 
-  # Rules with no single-app owner: the LB CIDR rule is cluster-wide.
   den.aspects.prd.firewall = { cluster, ... }: [
     {
       inherit (cluster) network;

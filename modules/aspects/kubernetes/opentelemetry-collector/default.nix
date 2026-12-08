@@ -1,5 +1,5 @@
-# OTel Collector DaemonSet: tails every pod's log, maps it to OTel semantic
-# conventions, ships OTLP to VLSingle. Replaced VLAgent, whose field names are fixed.
+# OTel Collector DaemonSet: ships every pod's log to VLSingle, mapped to OTel
+# semantic conventions.
 { lib, ... }:
 let
   # OTTL, run in order on every record. log.cache is per-record scratch state.
@@ -75,9 +75,7 @@ let
       ''set(log.cache["lvl"], "error") where log.cache["klog_sev"] == "E"''
       ''set(log.cache["lvl"], "fatal") where log.cache["klog_sev"] == "F"''
 
-      # Rust tracing's default text format, for apps with no JSON output
-      # (atuin-server): "<ts> <LEVEL> [span{k=v ...}:...] <target>: <message> k=v ...".
-      # Only the first span's fields are kept.
+      # Rust tracing's default text format (atuin-server).
       ''merge_maps(log.cache, ExtractPatterns(log.body, "^\\d{4}-\\d\\d-\\d\\dT[0-9:.]+Z +(?P<tr_lvl>TRACE|DEBUG|INFO|WARN|ERROR) (?:(?P<tr_spans>(?:[\\w.]+(?:\\{[^}]*\\})?:)+) )?(?P<tr_target>\\w+(?:::\\w+)*): (?P<tr_rest>[\\s\\S]*)$"), "upsert") where log.cache["json"] == nil and IsString(log.body)''
       ''set(log.cache["lvl"], ToLowerCase(log.cache["tr_lvl"])) where log.cache["tr_lvl"] != nil''
       ''set(log.attributes["logger.name"], log.cache["tr_target"]) where log.cache["tr_target"] != nil''
@@ -88,10 +86,7 @@ let
       ''set(log.body, log.cache["tr_rest"]) where log.cache["tr_rest"] != nil''
       ''set(log.body, log.cache["tr_msg"]) where log.cache["tr_msg"] != nil and log.cache["tr_msg"] != ""''
 
-      # Kanidm's tracing-forest trees, one record per request (recombined by
-      # the file_log receiver below). Every line is "<request UUID> <LEVEL,
-      # padded to 8> <tree>"; the nil UUID marks events outside a request.
-      # Severity is the tree's worst level.
+      # Kanidm's tracing-forest trees, one record per request; severity is the tree's worst level.
       ''merge_maps(log.cache, ExtractPatterns(log.body, "^(?P<kanidm_id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}) (?P<kanidm_lvl>[A-Z]+) "), "upsert") where resource.attributes["k8s.container.name"] == "kanidm" and IsString(log.body)''
       ''set(log.cache["lvl"], ToLowerCase(log.cache["kanidm_lvl"])) where log.cache["kanidm_lvl"] != nil''
       ''set(log.cache["lvl"], "warn") where log.cache["kanidm_lvl"] != nil and log.cache["lvl"] != "error" and IsMatch(log.body, "(?m)^\\S+ WARN ")''
@@ -99,8 +94,7 @@ let
       ''set(log.trace_id.string, Concat(Split(log.cache["kanidm_id"], "-"), "")) where log.cache["kanidm_id"] != nil and log.cache["kanidm_id"] != "00000000-0000-0000-0000-000000000000"''
       ''replace_pattern(log.body, "(?m)^[0-9a-f-]{36} [A-Z ]{8} ", "") where log.cache["kanidm_id"] != nil''
 
-      # GitHub Actions runner trace (ARC runner pods):
-      # "[RUNNER|WORKER <ts> INFO|VERB|WARN|ERR|CRIT <component>] <message>".
+      # GitHub Actions runner trace (ARC runner pods).
       ''merge_maps(log.cache, ExtractPatterns(log.body, "^\\[(?:RUNNER|WORKER) \\d{4}-\\d\\d-\\d\\d [0-9:]+Z (?P<gh_lvl>[A-Z]+) +(?P<gh_src>[^\\]]+)\\] (?P<gh_msg>[\\s\\S]*)$"), "upsert") where log.cache["json"] == nil and IsString(log.body)''
       ''set(log.cache["lvl"], ToLowerCase(log.cache["gh_lvl"])) where log.cache["gh_lvl"] != nil''
       ''set(log.attributes["logger.name"], log.cache["gh_src"]) where log.cache["gh_src"] != nil''
@@ -165,8 +159,7 @@ let
       ''set(log.attributes["exception.stacktrace"], log.attributes["${k}"]) where log.attributes["exception.stacktrace"] == nil and IsString(log.attributes["${k}"])''
       ''delete_key(log.attributes, "${k}") where IsString(log.attributes["${k}"])''
     ])
-    # Logger name → logger.name: no semconv attribute exists, and the OTel
-    # scope can't be set per record.
+    # Logger name → logger.name: no semconv attribute, and scope can't be set per record.
     ++ forKeys [ "logger" "target" "subsys" ] (k: [
       ''set(log.attributes["logger.name"], log.attributes["${k}"]) where log.attributes["logger.name"] == nil and IsString(log.attributes["${k}"])''
       ''delete_key(log.attributes, "${k}") where IsString(log.attributes["${k}"])''
@@ -186,7 +179,6 @@ in
   den.aspects.kubernetes.opentelemetry-collector.k8s-manifests =
     { charts, cluster, ... }:
     {
-      # The agent reads the node's pod logs through hostPath volumes.
       podSecurity.namespaces.monitoring = "privileged";
 
       applications.opentelemetry-collector = {
@@ -194,8 +186,7 @@ in
 
         # vlsingle is reached through victoria-metrics' monitoring-internal policy.
         resources.ciliumNetworkPolicies = with cluster.methods.netpol; {
-          # k8s_attributes watches pods. By release: the syslog gateway
-          # (syslog.nix) shares the chart's name label.
+          # By release: the syslog gateway shares the chart's name label.
           opentelemetry-collector = mkPolicy { "app.kubernetes.io/instance" = "opentelemetry-collector"; } {
             egress = [ apiserverEgress ];
           };
@@ -208,8 +199,6 @@ in
             mode = "daemonset";
             image.repository = "otel/opentelemetry-collector-k8s";
 
-            # Checkpoints and the export queue live in the hostPath
-            # /var/lib/otelcol. Runs as root, to read /var/log/pods.
             presets.logsCollection = {
               enabled = true;
               storeCheckpoints = true;
@@ -249,8 +238,7 @@ in
                     type = "container";
                     max_log_size = 102400;
                   }
-                  # Kanidm prints a request's tree in one write; a root line
-                  # starts with a span or event, children with tree glyphs.
+                  # A root line starts with a span or event, children with tree glyphs.
                   {
                     id = "kanidm-recombine";
                     type = "recombine";
@@ -262,8 +250,7 @@ in
               };
               exporters.debug = null;
 
-              # Replaces the preset's list; it still sets filter, pod_association
-              # and otel_annotations.
+              # Replaces the preset's list.
               processors.k8s_attributes = {
                 wait_for_metadata = true;
                 extract.metadata = [
@@ -284,7 +271,6 @@ in
                   "service.version"
                   "service.instance.id"
                 ];
-                # For transform/resource below.
                 extract.labels = [
                   {
                     tag_name = "app.kubernetes.io/managed-by";
@@ -300,8 +286,7 @@ in
                   action = "insert";
                 }
               ];
-              # kopiur's Job pods would otherwise take the Job's name, a new
-              # timestamp or UUID every run, as service.name.
+              # Otherwise kopiur's Job pods get a new service.name every run.
               processors."transform/resource" = {
                 error_mode = "ignore";
                 log_statements = [
@@ -323,15 +308,14 @@ in
                 logs_endpoint = "http://vlsingle-victoria-metrics.monitoring.svc.cluster.local.:9428/insert/opentelemetry/v1/logs";
                 # service.name is a function of the pod: no extra streams.
                 headers."VL-Stream-Fields" = "k8s.namespace.name,service.name,k8s.pod.name,k8s.container.name";
-                # The preset's extension: queued logs survive a VLSingle restart.
+                # Queued logs survive a VLSingle restart.
                 sending_queue.storage = "file_storage";
               };
 
               service.pipelines = {
                 metrics = null;
                 traces = null;
-                # The preset appends file_log. Listing k8s_attributes keeps
-                # it from prepending one ahead of memory_limiter.
+                # Keeps the preset from prepending k8s_attributes ahead of memory_limiter.
                 logs = {
                   receivers = [ ];
                   processors = [

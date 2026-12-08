@@ -1,12 +1,11 @@
-# OpenTofu on a tofu stack (modules/den/batteries/tofu), named after its
-# directory under generated/stacks/ with dashes, e.g. `just tofu clusters-prd plan`.
+# OpenTofu on a tofu stack, named after its dir under generated/stacks/ with dashes.
 [positional-arguments]
 tofu stack *args:
     shift; secretspec run nix run ".#tofu-{{ stack }}" -- "$@"
 
 hostname := `hostname -s`
 nh := if os() == "macos" { "nh darwin" } else { "nh os" }
-# kid/home-ops-private, swapped in for the stub at ./private when checked out.
+# kid/home-ops-private, when checked out.
 private_dir := env("HOME_OPS_PRIVATE", home_directory() / "Code/kid/home-ops-private")
 private := if path_exists(private_dir) == "true" { "--override-input private git+file://" + private_dir } else { "" }
 

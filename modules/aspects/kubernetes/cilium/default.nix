@@ -1,6 +1,4 @@
-# Cilium CNI, configured for kube-proxy replacement + native routing to
-# match modules/aspects/services/k3s/k3s.nix's k3s flags
-# (--flannel-backend=none --disable-network-policy --disable-kube-proxy).
+# Cilium CNI with kube-proxy replacement and native routing.
 { den, ... }:
 {
   # cilium-agent health (9879) and Hubble gRPC (4244) bind on the host itself.
@@ -23,8 +21,7 @@
         "remote-node"
       ];
     }
-    # Metrics, scraped by vmagent. The agent, Hubble and the operator run
-    # hostNetwork, so these are host ports.
+    # Host ports: the agent, Hubble and the operator run hostNetwork.
     {
       port = 9962;
       protocol = "TCP";
@@ -55,7 +52,6 @@
     {
       applications.cilium = {
         namespace = "kube-system";
-        # Hubble's certificates.
         flux.dependsOn = [ "cert-manager" ];
 
         # Hubble UI has no login of its own: published only behind Kanidm.
@@ -133,8 +129,7 @@
             };
 
             bpf.masquerade = true;
-            # Apps whose traffic to the home VLANs must leave from one fixed IP
-            # (den.clusters.<name>.egressGateways), for RouterOS rules.
+            # Apps whose home-VLAN traffic leaves from one fixed IP, for RouterOS rules.
             egressGateway.enabled = true;
 
             hostFirewall.enabled = true;
@@ -143,11 +138,7 @@
 
             bgpControlPlane.enabled = true;
 
-            # Gateway API is served by Envoy Gateway instead (see
-            # envoy-gateway/default.nix), not Cilium's own controller.
-            # envoy.enabled powers Cilium's embedded Envoy proxy, used only
-            # for Ingress, Gateway API, L7 network policies, and L7
-            # protocol visibility — none of which this cluster uses now.
+            # Gateway API is served by Envoy Gateway.
             envoy.enabled = false;
 
             resources = {
@@ -164,12 +155,9 @@
 
             operator = {
               replicas = 1;
-              # It registers the CRDs of enabled features (egressGateway's
-              # CiliumEgressGatewayPolicy) at start: restart it on config changes.
+              # Registers enabled features' CRDs at start: restart it on config changes.
               rollOutPods = true;
-              # cilium-operator can't run without leader election: renew every
-              # 60s instead of 2s (lease renewals were most of etcd's writes).
-              # Recreate keeps an update from running two copies at once.
+              # Renew every 60s instead of 2s to cut etcd writes; Recreate avoids two copies.
               extraArgs = [
                 "--leader-election-lease-duration=180s"
                 "--leader-election-renew-deadline=120s"
@@ -193,9 +181,7 @@
               enabled = true;
               serviceMonitor = {
                 enabled = true;
-                # nixidy renders manifests offline (no live API server to
-                # check against) — this chart's own validate.yaml otherwise
-                # hard-fails the render demanding this exact escape hatch.
+                # nixidy renders offline; the chart's validate.yaml demands this.
                 trustCRDsExist = true;
               };
             };
@@ -239,8 +225,6 @@
                 };
               };
 
-              # The chart's own documented example set (values.yaml comment
-              # next to hubble.metrics.enabled).
               metrics = {
                 enabled = [
                   "dns:query;ignoreAAAA"

@@ -1,5 +1,4 @@
-# Prowlarr, the indexer manager the *arr apps search through, moved from
-# pve1's CT 110, whose config was imported once into the kopiur-backed volume.
+# Prowlarr, the indexer manager the *arr apps search through.
 _:
 let
   # renovate: datasource=docker depName=ghcr.io/home-operations/prowlarr
@@ -16,7 +15,6 @@ in
       name = "prowlarr";
       inherit tag;
       port = 9696;
-      # The image runs as any uid.
       uid = 1000;
     };
 }

@@ -1,6 +1,4 @@
-# Core flake setup: imports den (aspect-oriented module system) and
-# flake-file's dendritic module (auto-generates flake.nix, import-tree ./modules
-# wiring). Mirrors nixopslab's modules/flake/core.nix.
+# Core flake setup: den and flake-file's dendritic module.
 { inputs, ... }:
 {
   imports = [

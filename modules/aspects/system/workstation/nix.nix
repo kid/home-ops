@@ -1,6 +1,4 @@
-# Nix on personal machines: kid's caches and pipe operators, srvos desktop on
-# NixOS, Determinate Nix on the Mac. The NixOS ones also substitute from
-# k3s-prd-0's store (harmonia), where CI builds their toplevels.
+# Nix on personal machines: caches, srvos desktop on NixOS, Determinate Nix on the Mac.
 {
   inputs,
   lib,
@@ -31,13 +29,10 @@ in
   flake-file.inputs.determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
 
   den.aspects.workstation.os = {
-    # nh already prints a package diff on switch.
     srvos.update-diff.enable = false;
   };
 
-  # Macs run Determinate Nix: its module forces nix.enable = false, so nix-darwin ignores nix.settings
-  # and srvos' Nix mixins would be no-ops there. Settings go to /etc/nix/nix.custom.conf instead,
-  # as extra-* so they add to Determinate's defaults (cache.nixos.org, nix-command, flakes).
+  # Determinate forces nix.enable = false, so settings go to nix.custom.conf as extra-*.
   den.aspects.workstation.darwin =
     { config, lib, ... }:
     {
@@ -49,12 +44,11 @@ in
       determinateNix.customSettings = lib.mapAttrs' (name: lib.nameValuePair "extra-${name}") (
         settings
         // {
-          # srvos sets this via nix.settings, which is ignored here.
           trusted-users = [ "@admin" ];
         }
       );
 
-      # The installer's comment-only file (DetSys v0.33.0, v0.34.0); anything else aborts activation.
+      # The installer's comment-only file; anything else aborts activation.
       environment.etc."nix/nix.custom.conf".knownSha256Hashes = [
         "6787fade1cf934f82db554e78e1fc788705c2c5257fddf9b59bdd963ca6fec63"
         "3bd68ef979a42070a44f8d82c205cfd8e8cca425d91253ec2c10a88179bb34aa"
@@ -64,7 +58,6 @@ in
       nix.optimise.automatic = lib.mkIf (!config.nix.enable) false;
     };
 
-  # mixins-nix-experimental and mixins-systemd-boot come through den.aspects.base.
   den.aspects.workstation.nixos = {
     imports = with inputs.srvos.nixosModules; [
       desktop
@@ -73,14 +66,12 @@ in
 
     nix.settings = settings // {
       allowed-users = [ "@wheel" ];
-      # Ahead of cache.nixos.org (40). Plain HTTP on the LAN or fw13's
-      # WireGuard; the paths' signatures carry the integrity.
+      # Ahead of cache.nixos.org (40).
       extra-substituters = [ "http://k3s-prd-0.${den.networks.K3s.domain}:5000?priority=30" ];
       extra-trusted-public-keys = [
         (lib.trim (builtins.readFile ../../../../secrets/hosts/k3s-prd-0/harmonia-sign-key.pub))
       ];
-      # Away from home without WireGuard, the cache is unreachable: fail fast,
-      # after which Nix skips it for the rest of the run.
+      # Unreachable away from home: fail fast.
       connect-timeout = 5;
     };
   };

@@ -1,6 +1,4 @@
-# Host power-saving: CPU biased to efficiency, ASPM on every link that
-# tolerates it, powertop's recommended tunables, but no NIC
-# energy-efficient-ethernet (compatibility risk on trunk NICs).
+# Host power-saving; no NIC energy-efficient-ethernet (compatibility risk on trunk NICs).
 { lib, ... }:
 {
   den.aspects.power-saving = {
@@ -23,18 +21,12 @@
       { host, ... }:
       {
         boot.kernelParams = [
-          # amd_pstate's "active" driver exposes AMD's CPPC/EPP power control,
-          # more efficient than the legacy acpi-cpufreq driver on Zen2+ CPUs.
-          # Harmless no-op if the CPU/firmware doesn't support it.
           "amd_pstate=active"
-          # The default policy keeps the BIOS's ASPM setup, which leaves node1's
-          # X570 uplink and X550 at L0 and blocks enabling them through sysfs.
-          # The kernel still skips states an endpoint's exit latency can't take.
+          # The default policy keeps the BIOS's ASPM setup, which blocks enabling it through sysfs.
           "pcie_aspm.policy=powersupersave"
         ];
         powerManagement.cpuFreqGovernor = "powersave";
 
-        # The CPU picks its own clocks (HWP/CPPC); bias it per settings.cpuEpp.
         systemd.services.cpu-epp = {
           description = "Set the CPU energy/performance preference to ${host.settings.power-saving.cpuEpp}";
           after = [ "cpufreq.service" ];
@@ -47,14 +39,10 @@
           '';
         };
 
-        # What `powertop --auto-tune` applied on k3s-prd-0 (its "Optimal Tuned
-        # Software Settings"), declared so every change is reviewed here.
         boot.kernel.sysctl = {
           "kernel.nmi_watchdog" = 0;
           "vm.dirty_writeback_centisecs" = 1500;
         };
-        # Runtime PM for every PCI device, USB device and SCSI disk. Applied
-        # when a device appears, so new ones get it too.
         services.udev.extraRules = ''
           ACTION=="add", SUBSYSTEM=="pci", ATTR{power/control}="auto"
           ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{power/control}="auto"

@@ -1,7 +1,5 @@
-# Single-disk ZFS layout: an ESP and the zroot pool, whose local/root dataset
-# carries the @empty snapshot den.aspects.impermanence rolls back to on boot.
-# Imports disko and disko-zfs itself, so a host only includes this aspect and
-# sets `settings.disk.zfs.device` to the machine's stable disk identifier.
+# Single-disk ZFS layout: an ESP and the zroot pool, with the @empty snapshot
+# den.aspects.impermanence rolls back to.
 {
   den,
   inputs,
@@ -14,19 +12,12 @@ let
 in
 {
   flake-file.inputs.disko = {
-    # Pinned to nix-community/disko#1277 (unmerged): fixes make-disk-image.nix
-    # passing an aggregated module tree as vmTools' `kernel` arg, which broke
-    # against a nixpkgs vmTools API change (kernel/kernelModules split) —
-    # needed for system.build.vmWithDisko (see modules/fleet/hosts/test-vm.nix).
-    # Switch back to nix-community/disko once merged upstream.
+    # nix-community/disko#1277 (unmerged): fixes vmWithDisko against nixpkgs' vmTools.
     url = "github:AlexLov/disko";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  # Manages ZFS datasets declaratively on every activation/boot (not just at
-  # disko's install-time format), so aspects can request datasets they need
-  # via the `datasets` quirk (see zfs-datasets-collector.nix) without a
-  # reformat. Auto-adopts datasets already declared under disko.devices.
+  # Applies the `datasets` quirk on every activation, without a reformat.
   flake-file.inputs.disko-zfs = {
     url = "github:numtide/disko-zfs";
     inputs.nixpkgs.follows = "nixpkgs";
@@ -52,10 +43,7 @@ in
         disko.zfs.enable = true;
 
         boot.supportedFilesystems = [ "zfs" ];
-        # mkDefault throughout: disko's own vmVariantWithDisko (used by
-        # vmWithDisko, see modules/fleet/hosts/test-vm.nix) needs to override these to
-        # import by uuid and force-import, since /dev/disk/by-id is empty in
-        # qemu VMs.
+        # mkDefault: vmWithDisko imports by uuid, as /dev/disk/by-id is empty in VMs.
         boot.zfs = {
           devNodes = lib.mkDefault "/dev/disk/by-id";
           forceImportRoot = lib.mkDefault false;
@@ -118,8 +106,7 @@ in
                 };
               };
 
-              # Taken before anything writes to the root: the snapshot
-              # den.aspects.impermanence.rollback-zfs restores on every boot.
+              # Taken before anything writes to the root.
               "local/root" = {
                 type = "zfs_fs";
                 mountpoint = "/";
@@ -151,11 +138,6 @@ in
                 options.mountpoint = "legacy";
               };
 
-              # containerd's datasets (local/containerd + its snapshotter
-              # child) are declared by den.aspects.k3s.containerd via the
-              # `datasets` quirk instead of here — see
-              # zfs-datasets-collector.nix. That lets disko-zfs create them
-              # post-install, without a reformat.
             };
           };
         };
@@ -166,11 +148,7 @@ in
         fileSystems."/persist".neededForBoot = true;
         fileSystems."/cache".neededForBoot = true;
 
-        # system.build.vmWithDisko rebuilds fileSystems from scratch under
-        # virtualisation.fileSystems (see disko's docs/interactive-vm.md) —
-        # the neededForBoot overrides above don't carry over into it, so
-        # impermanence's own assertion (persist/cache must be neededForBoot)
-        # needs re-stating here too.
+        # vmWithDisko rebuilds fileSystems: re-state impermanence's neededForBoot.
         virtualisation.vmVariantWithDisko.virtualisation.fileSystems = {
           "/persist".neededForBoot = true;
           "/cache".neededForBoot = true;

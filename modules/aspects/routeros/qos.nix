@@ -1,9 +1,6 @@
-# Queues on a RouterOS device: CAKE on the bridge (download) and the WAN
-# interface (upload), from the device's routerosInputs.qos (see
-# modules/fleet/routeros/rb5009.nix).
+# CAKE queues on a RouterOS device.
 _:
 let
-  # Shared by both directions' CAKE queue types.
   cake = {
     kind = "cake";
     cake_nat = true;

@@ -1,7 +1,4 @@
-# refresh-nix-hash (run by .renovate/org-inherited-config.json5's
-# postUpgradeTasks) and the renovate-operator executor image that carries it.
-#
-#   nix run .#refresh-nix-hash <file> <dep-name> <new-value>
+# refresh-nix-hash and the renovate-operator executor image that carries it.
 _: {
   perSystem =
     { pkgs, ... }:

@@ -1,10 +1,6 @@
-# CAPsMAN on a RouterOS device: the Wi-Fi of the cAP XR access points it
-# provisions, from the device's routerosInputs.capsman (see
-# modules/fleet/routeros/rb5009.nix). The SSID and each passphrase group's
-# passphrase are fields of the op_item_wifi 1Password item.
+# CAPsMAN: the Wi-Fi of the cAP XR access points the device provisions.
 { lib, ... }:
 let
-  # One per frequency plan an access point's radio uses.
   channels = {
     channel_6 = {
       name = "channel-6";
@@ -42,8 +38,7 @@ let
     };
   };
 
-  # Each access point's channel per band; its 5 GHz radio also serves the
-  # <ssid>-5Ghz network.
+  # Its 5 GHz radio also serves <ssid>-5Ghz.
   accessPoints = {
     capxr0 = {
       "2g" = "channel_6";
@@ -57,7 +52,6 @@ let
 
   ssid = "\${local.capsman_wifi_ssid}";
 
-  # name -> its configuration's channel resource, tx power and SSID.
   configurations =
     accessPoints
     |> lib.concatMapAttrs (
@@ -80,7 +74,6 @@ let
       }
     );
 
-  # name -> its access point, band and configurations.
   provisionings =
     accessPoints
     |> lib.concatMapAttrs (

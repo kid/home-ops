@@ -1,16 +1,7 @@
-# OpenEBS LocalPV-ZFS: node-local volumes as ZFS datasets under a parent
-# dataset each node creates (den.aspects.k3s.zfs-localpv-node,
-# modules/aspects/services/k3s/zfs-localpv.nix), with ZFS snapshots behind
-# VolumeSnapshots. The standalone chart, not the openebs umbrella one.
-#
-# The node plugin runs `zfs` through the chart's openebs-zfspv-bin wrapper:
-# `chroot /host <zfs.bin>` after trying /sbin/zfs and /usr/sbin/zfs, neither
-# of which exists on NixOS. zfs.bin is the node's own wrapper around the
-# system's zfs, the userland built for its ZFS kernel module, which lists
-# only zroot as a pool (modules/aspects/services/k3s/zfs-localpv.nix).
+# OpenEBS LocalPV-ZFS: node-local volumes as ZFS datasets, with snapshots.
+# Its `zfs` wrapper chroots into the host's zfs.bin, as NixOS has no /sbin/zfs.
 _:
 let
-  # The parent dataset den.aspects.k3s.zfs-localpv-node creates on every node.
   poolname = "zroot/k8s";
 in
 {
@@ -48,8 +39,6 @@ in
           values = {
             zfs.bin = "/etc/zfs-localpv/zfs";
             analytics.enabled = false;
-            # den.aspects.kubernetes.snapshot-controller installs the
-            # VolumeSnapshot CRDs and the one snapshot-controller.
             crds.csi.volumeSnapshots.enabled = false;
             zfsController.snapshotController.enabled = false;
           };

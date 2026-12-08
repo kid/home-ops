@@ -1,10 +1,5 @@
-# A host's NICs from its den.devices entry, statically addressed: each
-# physical interface is matched by MAC, `tagged` ones become 802.1Q VLANs on
-# the first interface's NIC, and only the first carries the gateway, DNS and
-# NTP (the network's router, host 1). rb5009's static leases for the same
-# addresses stay as reservations, for installers.
-# The MTU goes in the .network file, not a .link one: a matching .link
-# replaces 99-default.link and with it the predictable interface name.
+# A host's NICs from its den.devices entry, statically addressed.
+# MTU in the .network: a matching .link replaces 99-default.link and the predictable name.
 { config, ... }:
 {
   den.aspects.base.network.nixos =

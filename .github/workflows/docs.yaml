@@ -18,8 +18,6 @@ permissions:
 
 jobs:
   deploy:
-    # The in-cluster runner, like nix-flake-check.yaml: `.#docs` is also
-    # checks.docs there, so this build is usually a cache hit.
     runs-on: home-ops
     environment:
       name: github-pages

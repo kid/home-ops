@@ -1,17 +1,9 @@
-# Syslog gateway: an OTel collector Deployment that receives syslog at the
-# cluster's `syslog` LoadBalancer address, maps it to the OTel names the pod
-# logs use (host.name, service.name, severity) and ships OTLP to VLSingle.
-# Kept apart from the DaemonSet (default.nix), which runs as root with host
-# mounts, because it listens to the IoT network; and the k8s distribution
-# has no syslog receiver.
-#
-# RouterOS devices (routeros/logging.nix) send untagged BSD syslog over UDP
-# to 5514: its TCP framing has no delimiter. Hosts send to 514, UDP or TCP.
+# Syslog gateway to VLSingle, apart from the root DaemonSet as it listens on the IoT network.
+# RouterOS sends UDP to 5514 (its TCP framing has no delimiter); hosts use 514.
 { config, lib, ... }:
 let
   name = "opentelemetry-collector-syslog";
   namespace = "monitoring";
-  # Syslog hosts, by den.devices name: CoreELEC's rsyslog add-on.
   hostSenders = [ "coreelec" ];
 
   ports = {
@@ -42,8 +34,6 @@ let
     }
   ];
 
-  # The syslog parser's attributes → OTel names; severity text as the pod
-  # logs spell it (the parser leaves syslog's "err", "info", ...).
   syslogStatements = [
     ''set(log.attributes["host.name"], log.attributes["hostname"]) where log.attributes["hostname"] != nil''
     ''set(log.attributes["service.name"], log.attributes["appname"]) where log.attributes["appname"] != nil''
@@ -70,14 +60,13 @@ let
 
   syslogReceiver = transport: port: {
     protocol = "rfc3164";
-    # BSD timestamps carry no time zone: the devices' (routeros/base.nix).
+    # BSD timestamps carry no time zone.
     location = "Europe/Brussels";
     ${transport}.listen_address = "0.0.0.0:${toString port}";
   };
 in
 {
-  # CoreELEC is on IotInternet; Management (the RouterOS devices) already
-  # forwards everywhere. See modules/den/quirks/firewall.nix.
+  # CoreELEC is on IotInternet; Management already forwards everywhere.
   den.aspects.kubernetes.opentelemetry-collector-syslog.firewall =
     { cluster, ... }:
     hostSenders
@@ -142,7 +131,6 @@ in
             fullnameOverride = name;
             mode = "deployment";
             replicaCount = 1;
-            # Same chart, same appVersion tag as the DaemonSet's image.
             image.repository = "otel/opentelemetry-collector-contrib";
 
             podSecurityContext = {
@@ -189,7 +177,6 @@ in
               annotations = cluster.methods.lbIpamAnnotations "syslog";
             };
 
-            # The export queue, across VLSingle restarts (not this pod's).
             extraVolumes = [
               {
                 name = "storage";
@@ -228,9 +215,7 @@ in
                 create_directory = true;
               };
 
-              # RouterOS sends no tag, so the parser takes a message's first
-              # word as one when it holds a colon (a MAC address, an
-              # "interface:"): the message is everything after the hostname.
+              # RouterOS sends no tag, so a first word with a colon (a MAC) would be taken as one.
               processors."transform/routeros" = {
                 error_mode = "ignore";
                 log_statements = [

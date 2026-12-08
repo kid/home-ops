@@ -1,18 +1,14 @@
-# kid user registry entry (den.users.registry fleet pattern — see
-# modules/den/schema/users.nix, modules/den/policies/users.nix), and kid's
-# user aspect: home-manager with the CLI baseline on every host, plus the
-# host's own homeManager content through host-aspects.
+# kid's registry entry and user aspect.
 { den, ... }:
 {
   den.users.registry.kid = {
-    groups = [ "admins" ]; # den.accessGroups, matched against login gates (modules/den/policies/users.nix)
+    groups = [ "admins" ];
     classes = [ "homeManager" ];
     sshKeys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcnmLrPeTJeKsasfU0qn4sP4lBNeOUgRG4iZDS8nyEo kid@vulkan"
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHIM3nsk3HxvEcplSqwynh9V2NzlYdI10mrR746SiJZb kid@fw13"
     ];
-    # Post-quantum age recipients for the repo's sops files, one per machine
-    # (`age-keygen -pq -o ~/.config/sops/age/keys.txt`).
+    # One per machine: `age-keygen -pq -o ~/.config/sops/age/keys.txt`.
     ageRecipients = [
       # vulkan
       "age1pq1kv4puk7u8g7g9pqeyxaunk5ta56qlr4mc9dt3j6aw6pewqq78jjg47k5r0sav6h24fdjvya0dz3fyadfg03fnvulgstvxdmg9xq5y9dmx5pkj3ct4tqe697gceyhceg5v6re4yywsxsjnk9r6mgrqs2ken4850yvs3sqlzu664apzv44ra3stfn5jcl2jz2dqygvrajnxejq5kdeh220j4s8lf5x5wd8xsnmyuhfgunyzzf028grncn8c97ghqunsfunx4yxx9er7zz2xmn7qk566ytek4eu6jjeazu547scscr3xshuvzjsn5789nl3yar8qemcd9ykjkmnt8d8a3t290f3qaka2a68rgjccu5svx5fzsyzgs6x7vuc3j5jsjrn0q5kghadyvua5plnd3psl9fch8xjrq3qqmuqw47m0ztzdwvphapsp9hr88w3k9x0pyee7atjwuvz9vzsrx3tkgv0t5v45jdf895fyrmtkk5w03n6nj5l7pyr6ua3tprz3slc62ltsemdqry3ythgxt3wxe7c43uv7uupmrrmpvytdenf89dm2q008uus3zy8wrqu5ejyf8u63jgvaw5fva39yewue58ne9w7qs5fpzccexqv6m8xkurxf9s0esp6a5veddagwnr8v7mmqtcj4xmg835xtx4602vpntreqwu5zkskn5qfhrnvj429sg862md0j3ez3fs2yezm27amdfycj9srzj6xpcyqdn4pn83qdpk8hxxlzm9x5grmrlmrd2jvqg5fpfyynw3qmyg5p6nxuy3tgz9jqv0z0gvgruppwstgzuv6qcqdns0z7fyj97mt85uy5n45w62y2t3nu42xfjwvjtekpu66rr9gktcgx5xnmlquglntt06ktsm3ktfkawfm2ywdrev5g2pjhfhap25eqs68glq9ltqtgdzfw244q22n8fq2h0zxhd66h00k9njqw9jjewexlw38mpnc8ach5vw7xvhc28ythq6gzlmuj9jkhkwtss287arug45adnt8cmneg9masucs66kdhy9aw5yyx806cwuhgkfq7hzhq6pwm5deu6tczct7d8z3jg58heznlqn404hzst9nsf89e93uh2c6xs3z3yvs008448kg9flmxsavgryskf2jrjppvt76jwr4hlrqkyugcjypj9wxglnnh3slhkecla64qnz5kq2h5jfndyt4t7gn90qy7939klq0hs97x5e3s43zzae2lsnjvsehx29fw5mxt9talkrhlmjv9g38vnwref40f6qgkyrer3khfn0awydl0t82wnrmnr5ta4qn8l885cz9646xzc3kfae82w9gwta7vryykgkjlxn58vrc5rgns3wxg9zwr3aks5c6wh4vdltx88c0xkgdky38uapn6rss7ds3fyqwmr2p3zz3rdz5h92vevl3fwvkjsfw0sa0pd404wmyanumz8qvfs0d4jp67wnqjrxpqljxej5c288cxpum9myjprn4e3jk8cghrylys67k9nzgxddfc5t39tj7g24g396xzd4jgdmxrk74tcnazhqv5see8kzjaj4h940u0facgnvg0d2a90zvgwmswgq9ey8n0syv8sg68zzdkrchyu0nsnendv57cpdgwlr8hx6hc6q8ns28ndtlj2et393d7y7vq88vtfpc53l3qzefeqexwadvgp2qv07tj5fr72x9ncpzjxv4eyd6r62dtnwqgghqxu4et438trwmxa4t4zf5y3c7jfn2v9tqusyuydrzyeydfg7mj67z57u23gf2fpv42aqs9jdjgkduh4p5w78nttxnvn6jdj9nw56nrcpsqays85sncfnllyfx0lewd9ygldfer95mva50jku04hzsqvmmppm8gd06qag86n4srlcsu04xldw8wmwgtj4uex3vcf5jtsa3llpr"

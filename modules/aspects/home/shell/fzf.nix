@@ -1,7 +1,5 @@
-# fzf, its zsh key bindings, and fzf-tab for completion. Its file widget is on
-# Ctrl-F rather than its default Ctrl-T, which shell.atuin takes for the
-# threads picker; where Atuin is on, Atuin owns Ctrl-R too. It lists through
-# fd, which skips what .gitignore ignores, where fzf's own walker doesn't.
+# fzf, its zsh key bindings and fzf-tab. The file widget is on Ctrl-F: shell.atuin
+# takes Ctrl-T.
 _: {
   den.aspects.shell.fzf.homeManager =
     {
@@ -17,7 +15,6 @@ _: {
       programs.fzf = {
         enable = true;
         defaultCommand = "${fd} --type f";
-        # Files and directories, as fzf's walker gives them.
         fileWidget.command = fd;
         changeDirWidget.command = "${fd} --type d";
         # home-manager warns when fzf and Atuin both bind it.

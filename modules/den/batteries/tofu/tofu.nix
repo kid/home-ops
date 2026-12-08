@@ -1,24 +1,5 @@
 # "tofu" class: OpenTofu resources an aspect needs outside NixOS and the
-# cluster's manifests (Cloudflare tokens, 1Password items, GitHub webhooks,
-# RouterOS configuration). Each den entity that owns a stack collects its
-# aspects' content into one root module, typed by tofunix's options generated
-# from each provider's schema. Tofu orders resources by their references, so
-# aspects only name each other's resources, never stacks.
-#
-# One stack per entity, each collecting its own subtree's `tofu` content,
-# under generated/stacks:
-#   - a cluster: clusters/<cluster>;
-#   - a RouterOS device: routeros/<device>;
-#   - a named stack (den.tofuStacks.<name>, e.g. cloudflare), for resources
-#     no cluster or device owns: <name>.
-# Each root module is written to <dir>/main.tf.json by `nix run .#write-flake`
-# (a flake-file write hook; checks.tofu diffs it) and run with
-# `just tofu <key> <args>`, its key being its path under generated/stacks,
-# dashed (`just tofu routeros-rb5009 plan`). State is in R2, at
-# home-ops/<path under generated/stacks>/tofu.tfstate. The evaluated stacks
-# are at tofuStacks.<key>.<system>: tofunix builds each provider's schema
-# while evaluating, by running tofu on it, so each system gets its own build.
-# The root module it renders is the same on every system.
+# cluster's manifests, collected into one root module per owning entity.
 {
   lib,
   config,
@@ -31,10 +12,6 @@
 let
   pins = import ./_providers.nix;
 
-  # The R2 bucket the stacks keep their state in (managed by the cloudflare
-  # stack, modules/aspects/cloudflare/tofu-state.nix). The endpoint and the
-  # credentials come from the environment, set by `just tofu` through
-  # secretspec.toml.
   backend = path: {
     terraform.backend.s3 = {
       bucket = "terragrunt";
@@ -51,11 +28,7 @@ let
     };
   };
 
-  # Blocks tofunix has no options for, passed through to main.tf.json as
-  # written: `module` (e.g. a catalog module a stack still calls),
-  # `moved`/`import` (state moves and adoptions), and `untyped.provider`/
-  # `untyped.resource` for an untyped provider's configuration and resources
-  # (see _providers.nix), added alongside the typed ones.
+  # Blocks tofunix has no options for, passed through to main.tf.json as written.
   extraBlocks =
     { config, pkgs, ... }:
     let
@@ -87,7 +60,6 @@ let
             description = "Resource type -> name -> arguments, `provider` included";
           };
         };
-        # den's collision validators report through `warnings`.
         warnings = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
@@ -97,8 +69,6 @@ let
         final = lib.filterAttrs (_: v: v != { } && v != [ ]) {
           inherit (config) module moved import;
         };
-        # tofunix renders `final` from the typed options alone, its
-        # `resource` and `provider` as lists of blocks per type/name.
         finalJson = lib.mkForce (
           builtins.toJSON (
             config.final
@@ -118,9 +88,7 @@ let
             }
           )
         );
-        # Pretty-printed and key-sorted: what write-flake commits and what
-        # tofu runs on, so a diagnostic quotes its own line rather than the
-        # whole file.
+        # Pretty-printed so a diagnostic quotes its own line rather than the whole file.
         finalPackage = lib.mkForce (
           pkgs.runCommandLocal "main.tf.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
             jq --sort-keys . ${pkgs.writeText "main.tf.raw.json" config.finalJson} > $out
@@ -129,9 +97,6 @@ let
       };
     };
 
-  # tofunix and the pinned providers, built for pkgs' platform. `plugins`
-  # are typed (tofunix generates options from their schemas); `cliPlugins`
-  # adds the untyped ones a stack only reaches through a module it calls.
   tofunixFor =
     pkgs:
     let
@@ -176,11 +141,7 @@ let
       inherit tfx;
       plugins = typed |> lib.mapAttrsToList (_: provider);
       cliPlugins = pins |> lib.mapAttrsToList (_: provider);
-      # tofu with the given providers, for tofunix's mkCli. Unlike nixpkgs'
-      # opentofu.withPlugins, keeps each provider under its own registry:
-      # that one files registry.terraform.io providers under
-      # registry.opentofu.org, where a module requiring
-      # registry.terraform.io/ebogdum/routeros doesn't look.
+      # Unlike nixpkgs' opentofu.withPlugins, keeps each provider under its own registry.
       tf-pkg.withPlugins =
         plugins:
         pkgs.writeShellApplication {
@@ -196,8 +157,6 @@ let
         };
     };
 
-  # Evaluates an entity's collected content into its stack, rooted at
-  # generated/stacks/<path>, at flake.tofuStacks.<path, dashed>.<system>.
   instantiateStack =
     { name, path }:
     let
@@ -233,7 +192,6 @@ let
         );
     };
 
-  # Every stack, keyed by its app name: tofu-<key>.
   stacks = config.flake.tofuStacks or { } |> lib.mapAttrs' (key: lib.nameValuePair "tofu-${key}");
 
   stackJson = module: lib.foldr lib.warn module.config.finalPackage module.config.warnings;
@@ -280,7 +238,6 @@ in
   den.schema.routerosDevice.includes = [ den.policies.routeros-device-to-tofu ];
   den.schema.tofuStack.includes = [ den.policies.tofu-stack-to-tofu ];
 
-  # `nix run .#write-flake` also writes every stack's main.tf.json.
   flake-file.write-hooks = [
     {
       index = 200;
@@ -314,12 +271,6 @@ in
     {
       config = lib.mkMerge [
         {
-          # Renovate bumps a pin's `version` only; this refreshes its `hash`
-          # (the OpenTofu registry's metadata for the version) or, for a pin
-          # fetched from registry.terraform.io, each platform's `sha256` (its
-          # zip's, as that registry publishes it). Run by rehash-changed-pins
-          # for every `datasource=terraform-provider` pin.
-          #   rehash-tofu-provider <file> <owner/repo> <version>
           packages.rehash-tofu-provider = pkgs.writeShellApplication {
             name = "rehash-tofu-provider";
             runtimeInputs = [
@@ -374,11 +325,8 @@ in
               runtimeInputs = [ pkgs.git ];
               text = ''
                 root=$(git rev-parse --show-toplevel)
-                # terraform-routeros warns once per field RouterOS returns that its
-                # schema lacks ("Field '…' not found in the schema"), on every
-                # resource read: one summary line each instead of a full block.
+                # terraform-routeros warns once per unknown field on every resource read.
                 export TF_CLI_ARGS_plan="-compact-warnings" TF_CLI_ARGS_apply="-compact-warnings"
-                # tofunix runs tofu in a temporary copy, keeping .terraform here.
                 cd "$root/${module.dir}"
                 tofu=${
                   lib.getExe (
@@ -388,13 +336,8 @@ in
                     }
                   )
                 }
-                # Init (under a second: the providers come from the Nix store)
-                # before every other command, so a fresh checkout or a provider
-                # bump never needs a manual one. Its output only shows if it fails.
-                # The untracked lock file goes first: tofunix links it into its
-                # temporary copy, and tofu replaces that link rather than writing
-                # through it, so an existing lock never picks up a new or bumped
-                # provider. tofunix copies the fresh one back.
+                # tofu replaces tofunix's lock symlink rather than writing through it,
+                # so an existing lock never picks up a new or bumped provider.
                 rm -f .terraform.lock.hcl
                 if [ "''${1:-}" != init ]; then
                   if ! log=$("$tofu" init -input=false -upgrade 2>&1); then

@@ -1,33 +1,19 @@
-# Renovate for every repository of the cluster repo's owner: mogenius'
-# renovate-operator discovers them through the Renovate GitHub App and runs one
-# executor Job per repository, in the Nix-built image of ./_image.nix. The
-# shared config is this repo's .renovate/org-inherited-config.json5, inherited
-# ahead of each repo's own. The UI is public through the Cloudflare tunnel,
-# behind Kanidm; the webhook server is public through the Cloudflare tunnel,
-# so the repositories' GitHub webhooks start runs straight away: their
-# dashboard and PR checkboxes, and a push to a repository another one pins
-# (`/webhook/v1/schedule`). The webhooks and their token are this aspect's tofu
-# resources.
+# Renovate for every repository of the owner, via mogenius' renovate-operator.
 { lib, ... }:
 let
   namespace = "renovate";
   jobName = "renovate";
   githubSecret = "renovate-github-app";
   webhookSecret = "renovate-webhook-token";
-  # 1Password item, in the cluster's vault (section `credentials`), holding
-  # the GitHub App; the private key is base64, a PEM is multi-line.
+  # The App's private key is base64, since a PEM is multi-line.
   appItem = "github-renovate-app";
-  # Its tofu onepassword_item's title.
   webhookItem = "renovate-webhook";
-  # Repositories whose GitHub webhook schedules a run.
   repositories = [
     "home-ops"
     "home-ops-private"
     "neovim"
   ];
-  # A push to a key repository moves the rev each listed repository pins
-  # (home-ops' modules/aspects/home/apps/neovim.nix), so it schedules their runs. GitHub
-  # sends a webhook for a push to any branch.
+  # A push to a key repository moves the rev the listed repositories pin.
   pushSchedules = {
     neovim = [ "home-ops" ];
   };
@@ -54,11 +40,10 @@ in
           inheritConfig = true;
           inheritConfigRepoName = "${githubOwner cluster}/${builtins.elemAt (githubRepo cluster) 1}";
           inheritConfigFileName = ".renovate/org-inherited-config.json5";
-          # A run without the shared config would open PRs with the wrong rules.
           inheritConfigStrict = true;
           # Adopts the hosted App's PRs (gitIgnoredAuthors is the inherited half).
           ignorePrAuthor = true;
-          # Minutes per postUpgradeTasks command: write-flake builds manifests/ from a cold store.
+          # write-flake builds from a cold store.
           executionTimeout = 30;
           allowedCommands = [
             "^refresh-nix-hash [\\w./-]+ [\\w./-]+ [\\w.-]+$"
@@ -85,7 +70,6 @@ in
           })
         ];
 
-        # Public through the tunnel, still behind the Kanidm OIDC on the `renovate` route.
         applications.envoy-gateway.resources.httpRoutes.renovate-public =
           cluster.methods.mkGatewayTunnelRoute (uiHost cluster);
 
@@ -93,8 +77,7 @@ in
           inherit namespace;
           flux.dependsOn = [ "external-secrets-config" ];
 
-          # The operator has no login configured, so it treats every request
-          # as an admin's: Kanidm is the only gate.
+          # The operator has no login, so Kanidm is the only gate.
           imports = [
             (cluster.methods.mkOidcAuth {
               name = "renovate";
@@ -249,7 +232,6 @@ in
                 hostnames = [ (webhookHost cluster) ];
                 rules = [
                   {
-                    # Only the GitHub and schedule endpoints are public.
                     matches = [
                       {
                         path = {
@@ -291,7 +273,6 @@ in
                 (worldEgress [ 443 ])
               ];
             };
-            # Discovery and executor pods: GitHub, registries, the Nix caches.
             renovate = mkPolicy { "app.kubernetes.io/name" = "renovate"; } {
               egress = [ (worldEgress [ 443 ]) ];
             };
@@ -302,9 +283,7 @@ in
     tofu =
       { cluster, ... }:
       let
-        # The operator checks X-Hub-Signature-256 against the same token.
-        # Managed here rather than by the operator's webhook sync, which
-        # would need the App to write repository webhooks.
+        # Managed here: the operator's webhook sync needs the App to write webhooks.
         webhook = repository: events: url: {
           inherit repository events;
           configuration = {
@@ -347,10 +326,7 @@ in
           ];
         };
 
-        # Issue and pull request events schedule the repository's own run.
-        # /webhook/v1/schedule takes the same HMAC signature as
-        # /webhook/v1/github, so a push to a pinned repository calls it
-        # directly, once per repository that pins it.
+        # /webhook/v1/schedule takes the same HMAC signature as /webhook/v1/github.
         resource.github_repository_webhook =
           (
             repositories

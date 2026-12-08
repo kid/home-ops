@@ -1,5 +1,4 @@
-# Empties the root on every boot: deletes and recreates den.aspects.disk.btrfs'
-# root subvolume once the initrd sees the disk and before it mounts /sysroot.
+# Empties the btrfs root subvolume on every boot.
 { den, ... }:
 {
   den.aspects.impermanence.rollback-btrfs.nixos =
@@ -12,8 +11,7 @@
       config =
         lib.mkIf (host.hasAspect den.aspects.disk.btrfs && host.settings.impermanence.wipeRootOnBoot)
           {
-            # Root gets nested subvolumes (systemd-tmpfiles' srv, var/lib/{machines,portables},
-            # tmp, var/tmp, ...) that a plain delete refuses with ENOTEMPTY.
+            # Root gets nested subvolumes a plain delete refuses with ENOTEMPTY.
             boot.initrd.systemd.services.rollback-root = {
               description = "Recreate the root subvolume empty";
               wantedBy = [ "initrd.target" ];

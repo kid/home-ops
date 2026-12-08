@@ -9,7 +9,6 @@
       ...
     }:
     let
-      # Every k3s node's own daemons, so declared once here rather than by each host.
       hostPorts = [
         {
           port = 22;
@@ -21,8 +20,7 @@
           port = 6443;
           protocol = "TCP";
           description = "kube-apiserver";
-          # world: LAN clients via the kube-api LoadBalancer IP. It doesn't cover cluster
-          # (nodes, pods).
+          # world: LAN clients via the kube-api LoadBalancer IP.
           from = [
             "cluster"
             "world"
@@ -38,11 +36,9 @@
       ];
 
       ports = firewall-ports ++ hostPorts;
-      # A port with `controlPlane = true` is only opened on control-plane nodes.
       isControlPlane = p: p.controlPlane or false;
 
-      # One rule per peer set: Cilium rejects a rule combining fromEntities
-      # and fromCIDR. A fromCIDR peer is outside the cluster (world).
+      # Cilium rejects a rule combining fromEntities and fromCIDR.
       mkRules =
         field: key: ports:
         ports
@@ -67,10 +63,7 @@
         );
       mkIngress = ports: mkRules "fromEntities" "from" ports ++ mkRules "fromCIDR" "fromCIDR" ports;
 
-      # nodeSelector, not podSelector/endpointSelector — the shape Cilium's host firewall uses.
-      # It matches the host endpoint's labels, not the Node object's: Cilium's
-      # default label filter drops kubernetes.io/* there (a kubernetes.io/os
-      # selector matches no node) but keeps node-role.kubernetes.io/*.
+      # Host endpoint labels: Cilium drops kubernetes.io/* but keeps node-role.kubernetes.io/*.
       mkPolicy = name: nodeSelector: ingress: {
         apiVersion = "cilium.io/v2";
         kind = "CiliumClusterwideNetworkPolicy";
@@ -94,12 +87,8 @@
           ];
         }
       ];
-      # etcd between servers. A joining server has no Cilium identity until its
-      # own Cilium runs, which needs its etcd member first: until then it is
-      # world, matched by address. CIDR rules don't match remote-node, hence both.
-      # On every node, not only control-plane ones: an agent turning server keeps
-      # its Cilium, which loses the API (127.0.0.1:6443 is now its own, down
-      # until etcd joins) before it can see the control-plane label.
+      # etcd: a joining server is world until its Cilium runs, and CIDR rules don't
+      # match remote-node. On every node: an agent turning server loses the API first.
       etcdIngress = lib.optionals (cluster.k3s.datastore == "etcd" && servers != [ ]) [
         {
           fromEntities = [ "remote-node" ];
@@ -111,7 +100,6 @@
         }
       ];
 
-      # Ping (echo request) from anywhere, both families.
       icmpIngress = [
         {
           fromEntities = [

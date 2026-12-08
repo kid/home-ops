@@ -1,9 +1,4 @@
-# Renders den-diagram's fleet views twice: as mermaid Markdown into
-# generated/diagrams/ (a flake-file write hook, so `nix run .#write-flake`
-# writes them, and checks.diagrams diffs them), and as themed SVGs for the
-# docs site (`diagrams.site`, read by modules/flake/docs/). Follows den's
-# "Visualising a Fleet with den-diagram" case study, minus its per-host
-# aspect graphs, which are unreadable at this fleet's size.
+# Renders den-diagram's fleet views as mermaid into generated/diagrams/ and as themed SVGs for the docs site.
 {
   den,
   lib,
@@ -13,19 +8,14 @@
 }:
 let
   diagram = inputs.den-diagram.lib;
-  # Not part of den-diagram's public lib: the %%{init}%% line its renderers
-  # prepend, needed for the hand-built pipe-flow graph.
+  # Not public in den-diagram: the %%{init}%% line its renderers prepend.
   inherit (import "${inputs.den-diagram}/nix/themes.nix" { inherit lib; }) mermaidFrontmatter;
 
   targetDir = "generated/diagrams";
 
-  # One pipeline run over the whole fleet.
   fleetCapture = den.lib.capture.captureFleet { };
 
-  # How a view is drawn, on which system. GitHub gets den-diagram's default
-  # theme with its %%{init}%% line stripped, so GitHub's own theme applies;
-  # the site gets a base16 theme. (Not ELK: nixpkgs' mermaid-cli lacks
-  # @mermaid-js/layout-elk, and mermaid silently falls back to dagre.)
+  # Not ELK: nixpkgs' mermaid-cli lacks @mermaid-js/layout-elk.
   githubStyle = system: {
     inherit system;
     theme = diagram.defaultTheme;
@@ -33,8 +23,7 @@ let
     init = "";
     text = diagram.defaultTheme.rootText;
   };
-  # Node text in the background colour: den-diagram's own choice (base07
-  # on light schemes) is dark on gruvbox-light's dark accents.
+  # den-diagram's text colour is unreadable on gruvbox-light's accents.
   siteStyle = system: theme: {
     inherit system theme;
     render = diagram.renderers { inherit theme; };
@@ -42,10 +31,7 @@ let
     text = theme.background;
   };
 
-  # Accent slots (theme.accentPool, base08..base0F) per entity kind:
-  # den-diagram's own for hosts, and for the kinds it doesn't know (it
-  # would draw them in the plain node colour, grey on grey in a dark theme)
-  # the slots it leaves free.
+  # den-diagram draws kinds it doesn't know grey on grey in dark themes.
   kindAccent = {
     routerosDevice = 0;
     network = 2;
@@ -61,9 +47,6 @@ let
     in
     "fill:${colour},stroke:${colour},color:${style.text}";
 
-  # Rewrites den-diagram's `style` lines: the style's text colour on every
-  # node, and an accent for those left at the plain node colour, by the
-  # kind in the node id (`fleet_fleet_network_Guest`).
   colourKinds =
     style: source:
     source
@@ -91,7 +74,6 @@ let
     |> builtins.filter (l: !(lib.hasPrefix "%%{init:" l))
     |> lib.concatStringsSep "\n";
 
-  # A scope id is `kind=name` pairs, e.g. `fleet=fleet,host=fw13`.
   scopeName =
     kind: scope:
     scope
@@ -99,13 +81,7 @@ let
     |> lib.findFirst (lib.hasPrefix "${kind}=") "${kind}=${scope}"
     |> lib.removePrefix "${kind}=";
 
-  # den-diagram's toPipeFlowMermaid only draws pipes between hosts, and
-  # renders nothing here: this fleet's pipes run between networks,
-  # clusters, hosts and RouterOS devices. So draw the same capture data
-  # for any scope kind: each emitting scope is a box of the aspects that
-  # emit (pipeProducers), each pipe one node, and each collecting scope
-  # (collect stages) an arrow's target, so a pipe's n emitters and m
-  # collectors take n + m edges, not n × m.
+  # den-diagram's toPipeFlowMermaid only draws pipes between hosts.
   pipeFlow =
     style:
     let
@@ -136,7 +112,6 @@ let
 
       piped = collectors |> map (c: c.pipe) |> lib.unique;
 
-      # Emissions into pipes that something collects.
       emitters =
         pipeProducers
         |> map (p: {
@@ -169,8 +144,6 @@ let
         })
         |> lib.unique;
 
-      # An emitting scope is a box of its emitting aspects, a scope that
-      # only collects a plain node.
       scopeDecls =
         map (scope: ''
           subgraph ${scopeId scope}["${kindOf scope}: ${scopeName (kindOf scope) scope}"]
@@ -180,8 +153,6 @@ let
           scope: "${scopeId scope}[\"${kindOf scope}: ${scopeName (kindOf scope) scope}\"]"
         ) collectingOnly;
     in
-    # Top-down: emitters, pipes and collectors each form a row, which runs
-    # wide; left-right stacked each into a tall column.
     [ "graph TD" ]
     ++ map (pipe: "${pipeId pipe}((\"${pipe}\"))") piped
     ++ scopeDecls
@@ -194,9 +165,6 @@ let
     ++ map (scope: "style ${scopeId scope} ${kindFill scope}") collectingOnly
     |> lib.concatStringsSep "\n";
 
-  # The fleet's networks, all from the inventory: den.fleet.networks (VLANs),
-  # den.devices (static addresses), den.clusters (overlays, BGP, the
-  # LoadBalancer pool) and each RouterOS device's ports (routerosInputs).
   vlans = den.fleet.networks |> builtins.attrValues |> lib.sort (a: b: a.vlanId < b.vlanId);
   vlanLabel =
     id:
@@ -205,7 +173,6 @@ let
     in
     if net == null then toString id else "${net.name} (${toString id})";
   portsOf = name: den.aspects.${name}.routerosInputs.base.inputs.ethernet_interfaces or { };
-  # Routers: the RouterOS devices with a WAN port.
   routers =
     den.routerosDevices
     |> builtins.attrNames
@@ -290,7 +257,6 @@ let
     ++ lib.concatMap (router: [
       "${nodeId router}[\"${router} · router\"]"
       "internet ---|WAN| ${nodeId router}"
-      # Neutral: the eight VLANs take all eight accents.
       "style ${nodeId router} ${solid style.theme.foreground}"
     ]) routers
     ++ lib.concatLists (lib.imap0 vlanBlock vlans)
@@ -300,17 +266,11 @@ let
     ++ lib.concatMap clusterBlock clusters
     |> lib.concatStringsSep "\n";
 
-  # The cabling: each RouterOS port's `peer` (modules/fleet/routeros/, one
-  # entry per cable), with the VLANs the port carries, and the CAPsMAN
-  # Wi-Fi, radiated by the den.devices access points and joined by the
-  # den.devices interfaces marked `wifi`, on their network's passphrase
-  # group, whichever access point they roam to.
   cablingFlow =
     style:
     let
       nodeId = s: "c_" + lib.replaceStrings [ "-" " " "." "/" ] [ "_" "_" "_" "_" ] s;
       solid = colour: "fill:${colour},stroke:${colour},color:${style.text}";
-      # The same accent per VLAN as the topology view.
       netAccent =
         name:
         builtins.elemAt style.theme.accentPool (
@@ -320,8 +280,6 @@ let
       vlanName = id: (lib.findFirst (net: net.vlanId == id) { name = toString id; } vlans).name;
       allVlanIds = map (net: net.vlanId) vlans;
 
-      # What a port carries: its untagged VLAN, its tagged ones, or else
-      # its interface lists (the WAN).
       carried =
         port:
         let
@@ -354,7 +312,6 @@ let
             ++ carried c.port
           )
         }\"| ${nodeId c.port.peer.node}";
-        # A port with one untagged VLAN takes its colour; trunks stay neutral.
         colour =
           if (c.port.untagged or null) != null && (c.port.tagged or [ ]) == [ ] then
             netAccent (vlanName c.port.untagged)
@@ -533,11 +490,7 @@ let
       }
     '';
 
-  # Each cluster's Flux Kustomizations, one per app (written by
-  # modules/den/batteries/kubernetes/nixidy-defaults.nix), and their
-  # dependsOn. Read from the rendering system's nixidy env: evaluating one
-  # builds its CRD schemas (import-from-derivation), and only app names,
-  # namespaces and dependsOn are read, the same on every system.
+  # Evaluating a nixidy env builds its CRD schemas (IFD), so read only the rendering system's.
   fluxFlow =
     cluster: style:
     let
@@ -550,9 +503,7 @@ let
         |> map (name: (appOf name).namespace)
         |> lib.unique
         |> lib.sort lib.lessThan;
-      # The theme has eight accents and the cluster more namespaces, so
-      # each round of eight gets its own app style: solid fills, then
-      # outlines, then dashed outlines. A namespace's box takes its colour.
+      # More namespaces than accents: each round of eight gets its own style.
       namespaceStyle =
         namespace:
         let
@@ -590,8 +541,6 @@ let
     ++ map (namespace: "style ${boxId namespace} ${(namespaceStyle namespace).box}") namespaces
     |> lib.concatStringsSep "\n";
 
-  # A view: `source` takes a style (githubStyle or siteStyle) and returns
-  # mermaid source.
   scopeTopologyView = {
     id = "scopes";
     heading = "Scopes";
@@ -602,8 +551,6 @@ let
     source = style: style.render.toScopeTopologyMermaid fleetCapture |> colourKinds style;
   };
 
-  # Page path (under generated/diagrams/, without .md) → page: its `views`,
-  # or `markdown` as is.
   pages = {
     "fleet/scope-topology" = {
       title = "Scope topology";
@@ -690,8 +637,7 @@ let
       ];
       outro = networkTables;
     };
-    # den-diagram's summary also counts and tabulates a scope kind this
-    # fleet doesn't use: drop both.
+    # den-diagram's summary includes a scope kind this fleet doesn't use.
     "fleet/summary" = {
       label = "Summary";
       views = [ ];
@@ -712,8 +658,7 @@ let
     };
   };
 
-  # The index page: README.md, so GitHub and MkDocs both open it for the
-  # directory.
+  # README.md, so GitHub and MkDocs both open it for the directory.
   indexPath = "README";
   index = {
     title = "Diagrams";
@@ -770,8 +715,7 @@ let
     )
     |> pkgs.linkFarm "diagrams";
 
-  # mermaid-cli in headless Chromium. Unlike den-diagram's mmdSourceToSvg,
-  # a failed render fails the build instead of writing a placeholder.
+  # Unlike den-diagram's mmdSourceToSvg, a failed render fails the build.
   mmdToSvg =
     pkgs: theme: name: source:
     let
@@ -809,12 +753,7 @@ let
         mv "$TMPDIR/out.svg" "$out"
       '';
 
-  # The docs site's diagram pages, under the same generated/diagrams/
-  # paths, so links from the rest of the repo resolve unchanged, and the
-  # hand-written pages given as `markdown` (site path without .md → text),
-  # whose ```mermaid fences GitHub renders itself. Each view becomes an
-  # empty div naming its dark and light SVGs; modules/flake/docs/
-  # diagrams.js mounts the one matching the site's colour scheme.
+  # Same paths as generated/diagrams/, so repo links resolve unchanged.
   siteFor =
     {
       pkgs,
@@ -852,7 +791,6 @@ let
         [
           {
             name = "${sitePath}.md";
-            # The table of contents would only take width from the diagrams.
             path = pkgs.writeText "${baseNameOf path}.md" (
               lib.optionalString (page.views != [ ]) "---\nhide:\n  - toc\n---\n\n"
               + renderPage (divFor sitePath) page

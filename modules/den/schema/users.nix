@@ -1,12 +1,7 @@
-# User entity schema and registry (den's "Access Control & Environments"
-# guide): an identity plus the den.accessGroups it is directly in, replacing
-# the built-in host.users.<name> inline declaration + host-to-users policy.
-# Which hosts and cluster Kanidms a user reaches is derived from login gates
-# in modules/den/policies/users.nix.
+# User entity schema and registry; host access is derived from login gates.
 { lib, den, ... }:
 let
-  # Built from the user kind itself, so den.schema.user.imports apply to
-  # registry entries too.
+  # Built from the user kind so den.schema.user.imports apply to entries.
   registryUserType = den.lib.schema.mkInstanceType {
     strict = den.schema.user.isStrict;
     extraModules = [
@@ -28,8 +23,6 @@ let
               description = "Aspect that configures this user";
             };
 
-            # Groups this user is directly in; membership of every group whose
-            # `members` lists one of them follows (modules/den/policies/users.nix).
             groups = lib.mkOption {
               type = lib.types.listOf (lib.types.enum (builtins.attrNames den.accessGroups));
               default = [ ];
@@ -42,8 +35,7 @@ let
               description = "SSH public keys for this user";
             };
 
-            # sops recipients (modules/flake/sops-config.nix); SSH keys can't be
-            # post-quantum, so they aren't.
+            # SSH keys can't be post-quantum, so they aren't sops recipients.
             ageRecipients = lib.mkOption {
               type = lib.types.listOf (lib.types.strMatching "age1pq1[a-z0-9]+");
               default = [ ];
@@ -75,11 +67,7 @@ let
 in
 {
   config.den.schema.user.isEntity = true;
-  # den's own built-in batteries (e.g. unfree-predicate-builder) read
-  # user.classes unconditionally on every resolved user — we don't rely on
-  # class-based content routing ourselves (aspects write directly to
-  # nixos.users.users.<name>, see modules/aspects/system/users/), but the
-  # option still needs a default so it exists at all.
+  # Read unconditionally by den's built-in batteries, so it needs a default.
   config.den.schema.user.classes = lib.mkDefault [ ];
 
   options.den.users.registry = lib.mkOption {

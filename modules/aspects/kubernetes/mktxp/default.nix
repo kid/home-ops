@@ -1,7 +1,4 @@
-# mktxp: the RouterOS devices' metrics, read over their API-SSL service, plus
-# its Grafana dashboard and alerts. Its read-only user on each device, and the
-# mktxp-<device> 1Password item holding that user's password, come from the
-# device's own stack (routeros/base.nix).
+# mktxp: RouterOS metrics over API-SSL, with its dashboard and alerts.
 { config, lib, ... }:
 let
   name = "mktxp";
@@ -9,22 +6,18 @@ let
   labels."app.kubernetes.io/name" = name;
   port = 49090;
   apiPort = 8729;
-  # The image's mktxp user.
   uid = 1000;
   # renovate: datasource=docker depName=ghcr.io/akpw/mktxp
   tag = "2.1.1@sha256:d041c929d704a47ebf58990950516a5fb5984733bbcfb38010315d02edfa7100";
   image = "ghcr.io/akpw/mktxp:${tag}";
 
   devices = config.den.routerosDevices;
-  # The device with the firewall routes the cluster's network: the exporter
-  # reaches it on its input chain, every other device through its forward chain.
+  # The router is reached on its input chain, other devices via its forward chain.
   isRouter = device: device.aspect.routerosInputs ? firewall;
 
   credentialsSecret = "${name}-credentials";
   credentialsDir = "/etc/mktxp-credentials";
-  # mktxp writes the keys it's missing, with their defaults, back into its
-  # config files on startup, so they're copied from the ConfigMap into a
-  # writable directory.
+  # mktxp writes missing keys back into its config, so it needs a writable copy.
   configDir = "/etc/mktxp";
 
   toINI = lib.generators.toINI {
@@ -35,12 +28,9 @@ let
     } " = ";
   };
 
-  # Collectors every device gets, on top of mktxp's defaults (health,
-  # interfaces, PoE, routes, ...). API-SSL's certificate isn't verified: each
-  # device signs its own with its local-root-cert, as for the tofu provider.
+  # API-SSL certificates are self-signed by each device, so not verified.
   defaults = {
-    # Unlike its shipped template, mktxp's code defaults a missing
-    # `enabled` to False.
+    # mktxp's code defaults a missing `enabled` to False.
     enabled = true;
     port = apiPort;
     use_ssl = true;
@@ -49,15 +39,12 @@ let
     routerboard = true;
     certificate = true;
     switch_port = true;
-    # wifi clients come through capsman; nothing uses the legacy wireless
-    # package, /ip cloud or netwatch.
     wireless = false;
     wireless_clients = false;
     public_ip = false;
     netwatch = false;
   };
 
-  # Collectors for what the device's stack configures.
   routerSection =
     cluster: device:
     let
@@ -98,7 +85,6 @@ let
   };
 in
 {
-  # RouterOS access the exporter needs — see modules/den/quirks/firewall.nix.
   den.aspects.kubernetes.mktxp.firewall =
     { cluster, ... }:
     [
@@ -140,16 +126,12 @@ in
       applications.mktxp = {
         inherit namespace;
         flux.dependsOn = [
-          # The onepassword store, for the devices' credentials.
           "external-secrets-config"
-          # The VMServiceScrape and VMRule CRDs.
           "victoria-metrics"
-          # The GrafanaDashboard CRD.
           "grafana-operator"
         ];
 
         resources = {
-          # One credentials file per device, in the YAML credentials_file reads.
           externalSecrets.${credentialsSecret}.spec = {
             secretStoreRef = {
               name = "onepassword";
@@ -201,7 +183,6 @@ in
             template = {
               metadata = {
                 inherit labels;
-                # The config is only copied at startup.
                 annotations."checksum/config" = files |> builtins.toJSON |> builtins.hashString "sha256";
               };
               spec = {

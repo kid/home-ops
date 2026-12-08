@@ -1,23 +1,10 @@
-# Cilium BGP Control Plane resources — LoadBalancer IP pool + direct BGP
-# peering with rb5009 (den.clusters.<name>.bgp, see modules/den/schema/
-# clusters.nix), so LoadBalancer Services get real, routable addresses
-# instead of NodePort-only reachability. Mirrors the legacy dev cluster's
-# kubernetes/apps/kube-system/cilium/resources/networking.yaml (Flux
-# ${NETWORK_*} env-var substituted) — same four resources, but values come
-# straight from den.clusters.<name>.bgp/.networks.loadBalancer since prd
-# renders through nixidy, not Flux postBuild substitution. Requires
-# modules/aspects/kubernetes/cilium/default.nix's bgpControlPlane.enabled Helm
-# value. The RouterOS side of the same peering is this aspect's `tofu`
-# content, in the cluster's tofu stack.
+# Cilium BGP Control Plane: the LoadBalancer IP pool and peering with the
+# bgp.peers routers, whose side is this aspect's `tofu` content.
 { config, lib, ... }:
 let
   providerName = "routeros-ebogdum";
 
-  # RouterOS echoes duration values back in its own canonical form (e.g.
-  # 90 seconds reads back as "1m30s", not "90s") — the ebogdum/routeros
-  # provider's plugin-framework-based consistency check treats a
-  # non-canonical value we send as a post-apply drift and errors ("provider
-  # produced inconsistent result"). Send the canonical form ourselves.
+  # RouterOS echoes durations back canonically ("1m30s", not "90s"); anything else is drift.
   formatRouterosDuration =
     totalSeconds:
     let
@@ -40,10 +27,7 @@ let
     );
 in
 {
-  # The Service annotation that pins a LoadBalancer to its
-  # den.clusters.<name>.networks.loadBalancer.assignments.<name> address
-  # through Cilium's LB-IPAM. Empty without an assignment: the Service gets
-  # the next free address in the pool.
+  # Pins a LoadBalancer to its assigned address; without one it gets the next free one.
   den.clusterMethods.lbIpamAnnotations =
     cluster: name:
     let
@@ -53,13 +37,7 @@ in
       "lbipam.cilium.io/ips" = assignments.${name};
     };
 
-  # The router side of each peering, in the cluster's tofu stack: on every
-  # bgp.peers router, a BGP instance and template named after the cluster
-  # and one connection per node. Untyped, through the ebogdum/routeros
-  # provider (see the tofu battery's _providers.nix): terraform-routeros's
-  # BGP creates are rejected by RouterOS (its #959), and both providers'
-  # resource types start with routeros_. One aliased provider per router,
-  # with that router's login (its routerosInputs.base, modules/fleet/routeros/).
+  # Untyped through ebogdum/routeros: RouterOS rejects terraform-routeros's BGP creates.
   den.aspects.kubernetes.cilium-bgp.tofu =
     {
       cluster,
@@ -67,8 +45,6 @@ in
       ...
     }:
     let
-      # Drop hosts with no real address (e.g. test-vm, a throwaway QEMU
-      # smoke-test host — see k3s.nix's k3s-nodes quirk).
       nodes = k3s-nodes |> lib.filter (n: n.address != null);
 
       idFor = peer: "cilium_bgp_${peer.name}";
@@ -153,9 +129,7 @@ in
       untyped.resource = cluster.bgp.peers |> map resourcesFor |> lib.foldl' lib.recursiveUpdate { };
     };
 
-  # RouterOS access this BGP peering needs — see modules/den/quirks/firewall.nix.
-  # Clusters sharing a network emit the same rule; modules/aspects/routeros/firewall.nix
-  # keeps one.
+  # Clusters sharing a network emit the same rule; routeros/firewall.nix keeps one.
   den.aspects.kubernetes.cilium-bgp.firewall = { cluster, ... }: [
     {
       inherit (cluster) network;
@@ -182,8 +156,6 @@ in
         ;
       lbCidr = cluster.networks.loadBalancer.cidr;
 
-      # Encoded as JSON (valid inline YAML) rather than hand-templated
-      # multi-line YAML, so this isn't hardcoded to one peer.
       peersJson =
         peers
         |> map (p: {

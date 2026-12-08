@@ -1,12 +1,5 @@
-# Access-control resolution (den's "Access Control & Environments" guide,
-# https://den.denful.dev/guides/acl-environments/). Three facts, each stated
-# once: the den.accessGroups graph, the groups each den.users.registry entry
-# is directly in, and the login gates (`system-access-groups`) of the fleet
-# and of each host, cluster and RouterOS device. A user resolves onto a host
-# iff the closure of its groups meets the host's gates plus the fleet's; the
-# cluster Kanidm (modules/aspects/kubernetes/kanidm/default.nix) admits
-# persons the same way against the cluster's gates. Replaces den's built-in
-# host-to-users policy.
+# Access-control resolution: a user resolves onto a host iff the closure of its
+# groups meets the host's gates plus the fleet's.
 {
   lib,
   den,
@@ -17,8 +10,6 @@ let
   inherit (den.lib.policy) resolve;
   inherit (config.den) accessGroups fleet;
 
-  # Every group a user is in: its direct groups, plus every group listing one
-  # of those in `members`, transitively.
   closure =
     direct:
     builtins.genericClosure {
@@ -35,7 +26,6 @@ let
     inherit closure;
     labelled = label: groups: lib.filter (g: lib.elem label accessGroups.${g}.labels) groups;
     admits = gates: user: user.groups |> closure |> lib.any (g: lib.elem g gates);
-    # The fleet's gates plus a host's, cluster's or device's own.
     gatesFor = target: fleet.system-access-groups ++ target.system-access-groups;
   };
 in
@@ -45,8 +35,7 @@ in
   config.den.policies.acl-users =
     { host, fleet, ... }:
     let
-      # den's host merge doesn't apply the option's enum check to list
-      # elements, so an undefined group is rejected here instead.
+      # den's host merge doesn't enum-check list elements.
       unknown = lib.subtractLists (builtins.attrNames accessGroups) host.system-access-groups;
       gates =
         if unknown == [ ] then
@@ -59,20 +48,14 @@ in
     |> lib.filter (acl.admits gates)
     |> map (user: resolve.to "user" { inherit user; });
 
-  # den.batteries.user-aspects: a user's content (users.define, users.ssh-keys
-  # below) reaches the host it resolves onto; den stops doing this by
-  # default after 2027-01-01 (denful/den#694).
+  # den stops enabling user-aspects by default after 2027-01-01 (denful/den#694).
   config.den.schema.host.includes = [
     den.policies.acl-users
     den.batteries.user-aspects
   ];
   config.den.schema.host.excludes = [ den.policies.host-to-users ];
 
-  # Content aspects need { host, user } context, which only exists at the
-  # resolved user child-scope — not the host's own scope. Wiring them here
-  # (schema-level, applies to every resolved user regardless of which host
-  # resolved it) rather than into any one host's own includes list, mirrors
-  # how modules/den/batteries/tofu/tofu.nix wires den.schema.routerosDevice.includes.
+  # Content aspects need { host, user } context, which only exists at the user scope.
   config.den.schema.user.includes = [
     den.aspects.users.define
     den.aspects.users.ssh-keys

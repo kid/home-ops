@@ -1,12 +1,4 @@
-# Cluster entity schema and instance registry. A cluster is a k3s
-# Kubernetes cluster (NixOS hosts, not RouterOS devices) — a sibling entity
-# to `network`/`routerosDevice` under the fleet (see
-# modules/den/policies/fleet.nix's `fleet-to-clusters`).
-#
-# `network` (a string referencing an existing `den.networks.<name>` entry)
-# resolves this cluster's real VLAN/CIDR via
-# `config.den.fleet.networks.${cluster.network}`, rather than duplicating
-# that data as a standalone field.
+# Cluster entity schema and instance registry.
 { lib, den, ... }:
 {
   config.den.schema.cluster.isEntity = true;
@@ -102,10 +94,6 @@
               description = "Local ASN this cluster's CNI (Cilium) BGP instance advertises as, when peering with bgp.peers";
             };
 
-            # Single source of truth for BGP session timers, fed to both
-            # the RouterOS side (the router's BGP template) and Cilium's own
-            # CiliumBGPPeerConfig.spec.timers — both in
-            # modules/aspects/kubernetes/cilium/bgp.nix.
             bgp.holdTimeSeconds = lib.mkOption {
               type = lib.types.int;
               default = 90;
@@ -214,9 +202,7 @@
               description = "Aspect that configures this cluster (its app-catalog includes)";
             };
 
-            # Keyed like den's own hasAspect (nix/lib/aspects/has-aspect.nix):
-            # a den.aspects reference and the resolved entry in an includes
-            # list are different values, so they are compared by aspect path.
+            # A den.aspects reference and a resolved includes entry differ, so compare by aspect path.
             includesAspect = lib.mkOption {
               type = lib.types.functionTo lib.types.bool;
               readOnly = true;
@@ -245,9 +231,7 @@
     description = "Kubernetes cluster entity registry for den";
   };
 
-  # Lets an aspect file give every cluster a method without naming clusters:
-  # setting den.clusters.<name>.methods from a file that reads den.clusters to
-  # find the names would recurse forever.
+  # Setting den.clusters.<name>.methods from a file reading den.clusters would recurse forever.
   options.den.clusterMethods = lib.mkOption {
     type = lib.types.lazyAttrsOf lib.types.raw;
     default = { };

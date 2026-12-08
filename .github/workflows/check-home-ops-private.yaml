@@ -1,12 +1,11 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
-# Evaluates the work Mac (kid/home-ops-private, swapped in for the stub at
-# ./private). Not a required check: an expired token would block every PR.
+# Evaluates the work Mac (kid/home-ops-private). Not a required check: an
+# expired token would block every PR.
 name: home-ops-private
 
 on:
   pull_request:
-  # Pairs this branch with a home-ops-private branch, for changes that need both.
   workflow_dispatch:
     inputs:
       work-ref:
@@ -20,8 +19,7 @@ jobs:
   check-home-ops-private:
     name: home-ops-private (aarch64-darwin)
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
-    # Evaluation only, so any system will do: a build took 45 minutes, as
-    # nothing of it can go to the public kidibox cache.
+    # Evaluation only: nothing of it can go to the public cache.
     runs-on: ubuntu-latest
     env:
       # actions/checkout clones shallow, which Nix only reads with shallow=1.
@@ -49,11 +47,8 @@ jobs:
           # home-ops writes its pipelines with |>.
           extra_nix_config: extra-experimental-features = pipe-operators
 
-      # `nix flake check` doesn't evaluate darwinConfigurations: it passes with
-      # an undefined option in a host's config. Each toplevel's drvPath does.
-      # These logs are public and Nix's output can quote the work config, so
-      # the step only reports the result. Run `just build <host>` on a machine
-      # with home-ops-private checked out for the error.
+      # `nix flake check` doesn't evaluate darwinConfigurations. The logs are
+      # public and can quote the work config, so only the result is reported.
       - name: Evaluate the darwin hosts
         working-directory: home-ops
         run: |

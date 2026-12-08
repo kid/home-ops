@@ -1,11 +1,6 @@
 { den, lib, ... }:
 let
-  # Root with kopiur's privilegedMode: DAC_OVERRIDE to read every file of a
-  # backup whatever its owner, CHOWN/FOWNER/FSETID to give each restored file
-  # its recorded owner back. Movers in a namespace whose app declares one get
-  # the namespace's privileged-movers opt-in (the k8s-manifests below). On
-  # k3s-prd-0's root_squash export, a root mover's NFS requests still land as
-  # 65534, the owner of every file of the local repository.
+  # Root, to read every file whatever its owner and restore original owners.
   rootMover = {
     securityContext = {
       runAsUser = 0;
@@ -15,28 +10,7 @@ let
     privilegedMode = true;
   };
 
-  # Builds the kopiur objects a PVC-backed app needs: the PVC itself
-  # (restored from the named Restore), the SnapshotPolicy, its hourly
-  # SnapshotSchedule, and the Restore. uid must match the app's own pod
-  # uid/gid — the kopiur mover only reads files it owns or that are
-  # world-readable (https://kopiur.home-operations.com/permissions/).
-  # existingClaim backs up a PVC something else creates (e.g. a StatefulSet
-  # volumeClaimTemplate) instead: no PVC here, and that claim must carry the
-  # dataSourceRef to Restore `name` itself. ignore lists paths the app can
-  # rebuild (caches, logs), kept out of the r2 snapshots. The claim and
-  # staging classes are the cluster's den.clusters.<name>.storage ones. A
-  # cluster without kopiur.backups gets no SnapshotSchedule at all, r2's or
-  # local's: the policies only name the identities its Restores read.
-  #
-  # With kopiur.local, a second policy `<name>-full` backs the same claim up
-  # daily to the on-site `local` repository: no ignore rules, as root, so it
-  # also holds what r2 skips. kopiur.restoreFrom = "local" restores from that
-  # identity instead of r2's, and a Restore that finds no snapshot there
-  # fails instead of provisioning an empty volume: the claim stays Pending
-  # (a new app's too, until its first `-full` snapshot exists). r2 = false
-  # keeps a claim out of r2 altogether (VMSingle's and VLSingle's): it is only
-  # backed up with kopiur.local and only gets a Restore with restoreFrom =
-  # "local", so its claim may carry the dataSourceRef only then.
+  # uid must match the app's pod: the mover only reads files it owns or world-readable ones.
   mkKopiurBackup =
     cluster:
     {
@@ -51,8 +25,6 @@ let
       claim = if existingClaim == null then name else existingClaim;
       full = "${name}-full";
       fromLocal = cluster.kopiur.restoreFrom == "local";
-      # The staged copy is read once and dropped: on prd, one copy-on-write
-      # leg of the snapshot, without a DRBD layer.
       staging.storageClassName = cluster.storage.localClass;
       moverResources.requests = {
         cpu = "50m";
@@ -103,8 +75,7 @@ let
             };
           }
           // lib.optionalAttrs (ignore != [ ]) {
-            # Replaces kopiur's default rules wholesale; /lost+found is the only
-            # one an ext4 volume has.
+            # Replaces kopiur's default rules wholesale.
             files.ignoreRules = [ "/lost+found" ] ++ ignore;
           };
         }
@@ -113,9 +84,7 @@ let
             repository = clusterRepository "local";
             credentialProjection.enabled = true;
             inherit staging;
-            # A full run walks every file (Plex's 170k peaked at 608Mi): the
-            # request places it, the limit keeps a runaway mover from taking
-            # the node down with it.
+            # A full run walks every file: Plex's peaked at 608Mi.
             mover = rootMover // {
               resources = {
                 requests = moverResources.requests // {
@@ -129,7 +98,6 @@ let
               username = full;
               hostname = full;
             };
-            # k3s-prd-0 keeps 14 daily ZFS snapshots of the repository on top.
             retention = {
               keepDaily = 7;
               keepWeekly = 4;
@@ -137,8 +105,6 @@ let
             files.ignoreRules = [ "/lost+found" ];
           };
         };
-      # By hand: `kubectl kopiur snapshot now <policy>`, or `kubectl create` a
-      # Snapshot with spec.policyRef.name <policy>.
       snapshotSchedules =
         lib.optionalAttrs (r2 && cluster.kopiur.backups) {
           ${name}.spec = {
@@ -153,7 +119,6 @@ let
         // lib.optionalAttrs (cluster.kopiur.local && cluster.kopiur.backups) {
           ${full}.spec = {
             policyRef.name = full;
-            # Before the repository's daily full maintenance at 03:00.
             schedule = {
               cron = "H 1 * * *";
               jitter = "30m";
@@ -164,9 +129,7 @@ let
       restores = lib.optionalAttrs restored {
         ${name}.spec = {
           target.populator = { };
-          # A restore-only rebuild from local must not create an empty volume
-          # for a missing snapshot; otherwise a new claim has nothing to
-          # restore yet and starts empty.
+          # A restore-only rebuild from local must not start from an empty volume.
           policy.onMissingSnapshot = if fromLocal && !cluster.kopiur.backups then "Fail" else "Continue";
           credentialProjection.enabled = true;
         }
@@ -196,11 +159,6 @@ in
 {
   den.clusterMethods.mkKopiurBackup = mkKopiurBackup;
 
-  # The on-site full backup repository (`local` below), on k3s-prd-0's NVMe pool.
-  # Daily ZFS snapshots keep a bad maintenance run or a deleted snapshot
-  # recoverable; k3s-prd-0 also replicates them to tank (modules/fleet/hosts/k3s-prd-0.nix).
-  # Only the cluster with kopiur.local writes it: k3s-prd-0 exports it read-write
-  # to that cluster's nodes only.
   den.aspects.kubernetes.kopiur.app-datasets =
     { cluster, ... }:
     lib.optionals cluster.kopiur.local [
@@ -237,19 +195,15 @@ in
     let
       r2Endpoint = "${cluster.cloudflare.accountId}.r2.cloudflarestorage.com";
       inherit (cluster.kopiur) local;
-      # kopiur.local without kopiur.backups (a restore-only rebuild) opens it
-      # ReadOnly: no snapshots, no maintenance.
+      # Without kopiur.backups (a restore-only rebuild) it opens ReadOnly.
       writesLocal = local && cluster.kopiur.backups;
-      # restoreFrom = "local" needs the cluster's own local repository.
       restoresLocal =
         cluster.kopiur.restoreFrom == "local"
         && (
           local
           || throw "kopiur: cluster ${cluster.name} restores from local without kopiur.local: only a cluster's own nodes can reach its local repository"
         );
-      # Exported with root_squash and owned nobody:nogroup, and kopia writes
-      # its files 0600: the repository's own movers run as 65534, and a root
-      # mover's requests reach k3s-prd-0 as 65534 too.
+      # Exported with root_squash and kopia writes 0600, so everything runs as nobody.
       localBackend.filesystem = {
         path = "/repo";
         volume.nfs = {
@@ -262,9 +216,7 @@ in
         runAsGroup = 65534;
       };
       appsName = config.nixidy.appOfApps.name;
-      # Namespaces whose app has a SnapshotPolicy or Restore with a root
-      # mover (rootMover above): kopiur refuses those until the namespace
-      # opts in.
+      # kopiur refuses root movers until their namespace opts in.
       privilegedNamespaces =
         config.applications
         |> lib.filterAttrs (n: _: n != appsName)
@@ -295,8 +247,7 @@ in
         metadata.annotations."kopiur.home-operations.com/privileged-movers" = "true";
       });
 
-      # Root movers, and the local repository's NFS volume (bootstrap and
-      # maintenance run in kopiur-system), are past restricted.
+      # Root movers and the NFS volume are past restricted.
       podSecurity.namespaces =
         lib.genAttrs privilegedNamespaces (_: "baseline")
         // lib.optionalAttrs local { kopiur-system = "baseline"; };
@@ -343,15 +294,12 @@ in
           chart = charts.home-operations.kopiur;
           values = {
             features.credentialProjection.enabled = true;
-            # One replica, no leader election (lease renewals were most of
-            # etcd's writes); Recreate below keeps an update from running two.
+            # Lease renewals were most of etcd's writes; Recreate keeps one replica.
             leaderElection.enabled = false;
-            # Controller, webhook and movers.
             logging.format = "json";
 
             monitoring = {
               serviceMonitor.enabled = true;
-              # GrafanaDashboard objects, which need grafana-operator's CRDs.
               dashboards = {
                 enabled = cluster.includesAspect den.aspects.kubernetes.grafana-operator;
                 grafanaOperator = {
@@ -385,7 +333,6 @@ in
         resources.deployments.kopiur-controller.spec.strategy.type = "Recreate";
       };
 
-      # Separate from the controller: its webhook must serve before the repository is applied.
       applications.kopiur-config = {
         namespace = "kopiur-system";
         flux.dependsOn = [
@@ -400,9 +347,7 @@ in
               kind = "ClusterSecretStore";
             };
             target.name = "kopiur-r2";
-            # <item>/[section/]<field> — the only key format this provider
-            # reads for `data[]` entries; a separate `property` is silently
-            # ignored (that's only for `dataFrom[].extract`).
+            # This provider ignores `property` for `data[]`: <item>/[section/]<field> only.
             data = [
               {
                 secretKey = "AWS_ACCESS_KEY_ID";
@@ -420,8 +365,6 @@ in
           };
         };
 
-        # Without kopiur.backups, restore-only: ReadOnly refuses backup Jobs
-        # and runs no maintenance, and nothing creates the repository.
         resources.clusterRepositories.r2.spec = {
           allowedNamespaces.all = true;
           backend.s3 = {
@@ -444,20 +387,14 @@ in
         // (
           if cluster.kopiur.backups then
             {
-              # Kopia compacts an epoch only once the next one closes, so the
-              # current and previous epochs stay uncompacted. At kopia's 24h
-              # default, hourly backups kept ~2000 index blobs, past kopiur's
-              # 1000 IndexBlobHealth threshold. ReadOnly repositories can't
-              # set parameters.
+              # Kopia leaves two epochs uncompacted: at 24h, hourly backups trip IndexBlobHealth.
               parameters.epoch.minDuration = "6h";
             }
           else
             { mode = "ReadOnly"; }
         );
 
-        # The on-site full backup repository: the `<name>-full` policies,
-        # daily, nothing ignored, VMSingle and VLSingle included. Same
-        # password as r2.
+        # Same password as r2.
         resources.clusterRepositories.local = lib.mkIf (local || restoresLocal) {
           spec = {
             allowedNamespaces.all = true;
@@ -469,18 +406,13 @@ in
             };
             credentialProjection.allowed = true;
             create.enabled = writesLocal;
-            # Bootstrap and maintenance; the -full policies and their Restores
-            # run as root instead.
+            # Bootstrap and maintenance; -full policies run as root.
             moverDefaults.securityContext = nobody;
           }
           // (
             if writesLocal then
               {
-                # As r2's above: few index blobs per daily run, but the same
-                # bound on what an uncompacted epoch can hold.
                 parameters.epoch.minDuration = "6h";
-                # The -full runs all fall in the same nightly window: one at a
-                # time, not a dozen full-volume reads at once.
                 concurrency.maxConcurrentJobs = 1;
               }
             else

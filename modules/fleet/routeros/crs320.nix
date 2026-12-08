@@ -1,5 +1,4 @@
-# crs320's RouterOS stack inputs: a single "base" stack (generated/stacks/routeros/crs320).
-# rb5009 routes its management network, so apply rb5009's stack first.
+# crs320's RouterOS stack inputs. rb5009 routes its management network: apply rb5009's stack first.
 {
   lib,
   den,
@@ -30,10 +29,6 @@ in
     ];
   };
 
-  # crs320's own entry in the network client-device registry — its
-  # Management-VLAN address/MAC, the single source of truth other
-  # routerosDevices/aspects reference (e.g. rb5009's dhcp_static_leases/
-  # firewall-rule entries for crs320, via config.den.devices.crs320).
   den.devices.crs320 = {
     interfaces = [
       {
@@ -59,13 +54,7 @@ in
 
           routeros_endpoint = "10.99.0.2";
 
-          # routeros_groups/routeros_users are contributed centrally by
-          # modules/aspects/routeros/base.nix, derived from the
-          # access-control model (system-access-groups above, den.accessGroups,
-          # den.routerosGroups) — not hand-written per device. Per-user
-          # passwords come from 1Password: admin reuses op_item_routeros
-          # above, every other user needs an item titled
-          # "CRS320 - user - <username>" in vault op_vault.
+          # Each non-admin user needs a "CRS320 - user - <username>" item in op_vault.
 
           certificate_alt_names = [
             "DNS:crs320"
@@ -78,9 +67,7 @@ in
             Management = toVlanInput networks.Management;
           };
 
-          # `peer`: what the port is cabled to, for the cabling diagram
-          # (modules/flake/diagrams.nix); not read by the RouterOS stack.
-          # The uplink and ether2 are declared on rb5009's side.
+          # `peer` feeds the cabling diagram only; the uplink and ether2 are declared on rb5009.
           ethernet_interfaces = {
             "sfp-sfpplus1" = {
               comment = "uplink to rb5009";

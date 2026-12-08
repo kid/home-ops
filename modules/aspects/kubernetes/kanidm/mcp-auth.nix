@@ -1,12 +1,5 @@
-# MCP servers in streamable HTTP mode, behind an Envoy JWT check for tokens
-# Kanidm issued to the public `mcp` client (declared in victoria-metrics/mcp.nix).
-# Clients discover it from the RFC 9728 metadata each host serves without auth.
-# mkAuth takes { <Service name> = { hostname; port; route; }; } and returns an
-# application module, for the application declaring HTTPRoute `route`. The
-# server shares the host of the app it serves, and its /mcp and metadata rules
-# join that app's route: one route per host, so one external-dns owner.
-# The JWT check covers only the `mcp` rule. An app policy on the same route
-# must target its own rule as well, or it also covers the metadata rules.
+# MCP servers behind an Envoy JWT check for Kanidm's `mcp` client tokens.
+# An app policy on the same route must target its own rule, or it also covers the metadata rules.
 { lib, ... }:
 let
   clientId = "mcp";
@@ -18,7 +11,6 @@ let
     "email"
   ];
   mcpPath = "/mcp";
-  # The route's rule the JWT check attaches to.
   mcpRule = "mcp";
 
   # Both well-known URIs MCP clients probe.

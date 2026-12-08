@@ -1,7 +1,4 @@
-# Typed per-host aspect settings (den's Aspect Settings guide): an aspect
-# declares `settings.<name> = lib.mkOption { ... }` next to its classes, a
-# host sets `settings.<aspect path>.<name>`, and the aspect reads
-# `host.settings.<aspect path>.<name>`.
+# Typed per-host aspect settings, read as `host.settings.<aspect>.<name>`.
 { den, lib, ... }:
 {
   den.reservedKeys = [ "settings" ];
