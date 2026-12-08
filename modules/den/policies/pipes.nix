@@ -17,7 +17,7 @@ in
     den.policies.routeros-device-collect-firewall
   ];
 
-  # Filtered after collecting: settings.k3s.clusterName throws on a non-k3s host.
+  # Filtered after collecting: settings.k3s.clusterName is null on a non-k3s host.
   den.policies.cluster-collect-k3s-nodes =
     { cluster, ... }:
     [
@@ -35,10 +35,13 @@ in
     (pipe.from "k3s-nodes" [ (pipe.collectAll ({ host, ... }: host != null)) ])
   ];
 
-  den.schema.host.includes = [
-    den.policies.host-collect-app-datasets
-    den.policies.host-collect-k3s-nodes
-  ];
+  # Only k3s nodes consume these; on other hosts they'd be dead edges.
+  den.schema.host.includes =
+    [
+      den.policies.host-collect-app-datasets
+      den.policies.host-collect-k3s-nodes
+    ]
+    |> map (den.lib.policy.when ({ host, ... }: host.settings.k3s.clusterName != null));
 
   den.schema.cluster.includes = [
     den.policies.cluster-collect-k3s-nodes

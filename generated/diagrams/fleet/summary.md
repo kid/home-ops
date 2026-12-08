@@ -4,7 +4,7 @@
 
 - **3** hosts, **1** users
 - Scope chain: flake → flake-system; flake → fleet → cluster; flake → fleet → host → user; flake → fleet → network; flake → fleet → routerosDevice; flake → fleet → tofuStack
-- Trace entries: 382
+- Trace entries: 378
 
 ## Aspects by Host
 
@@ -45,8 +45,6 @@
 | cluster-to-nixidy | cluster |
 | cluster-to-tofu | cluster |
 | acl-users | host |
-| host-collect-app-datasets | host |
-| host-collect-k3s-nodes | host |
 | mutual-provider/transition-default | host |
 | os-to-host | host |
 | user-aspects(all)/transition-default | host |
@@ -55,6 +53,8 @@
 | host-aspects-project | user |
 | user-shell-host/zsh | user |
 | user-to-host | user |
+| host-collect-app-datasets | host |
+| host-collect-k3s-nodes | host |
 | routeros-device-collect-firewall | routerosDevice |
 | routeros-device-to-tofu | routerosDevice |
 | tofu-stack-to-tofu | tofuStack |
