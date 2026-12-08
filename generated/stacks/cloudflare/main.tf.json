@@ -28,16 +28,6 @@
       }
     }
   },
-  "moved": [
-    {
-      "from": "cloudflare_dns_record.home_kidibox_net",
-      "to": "cloudflare_dns_record.dns[\"home.kidibox.net\"]"
-    },
-    {
-      "from": "cloudflare_dns_record.vpn_home_kidibox_net",
-      "to": "cloudflare_dns_record.dns[\"vpn.home.kidibox.net\"]"
-    }
-  ],
   "resource": {
     "cloudflare_account_token": [
       {

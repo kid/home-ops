@@ -41,21 +41,6 @@ in
           )
           |> lib.listToAttrs;
 
-        moved =
-          generated-secrets
-          |> lib.concatMap (
-            s:
-            map
-              (type: {
-                from = "${type}.generated_${s.item}";
-                to = "${type}.generated[\"${s.item}\"]";
-              })
-              [
-                "random_password"
-                "onepassword_item"
-              ]
-          );
-
         resource.random_password.generated = lib.genAttrs passwordArgs (a: "\${each.value.${a}}") // {
           for_each = "\${local.generated_secrets}";
           # Apps keep copies of these values: arguments only shape a new password, never regenerate one.

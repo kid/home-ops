@@ -141,11 +141,10 @@ in
           users
           |> lib.concatMapAttrs (
             user: u:
-            lib.imap0 (
-              i: key:
+            map (
+              key:
               lib.nameValuePair "${user}-${builtins.hashString "sha256" key |> lib.substring 0 8}" {
                 inherit user key;
-                positionKey = "${user}_${toString i}";
               }
             ) u.ssh_keys
             |> lib.listToAttrs
@@ -176,60 +175,6 @@ in
         mktxpClusters = lib.filterAttrs (
           _: c: c.includesAspect den.aspects.kubernetes.mktxp
         ) config.den.clusters;
-
-        # From the per-instance resources these were; drop once every stack is applied.
-        movedBase =
-          type: pairs:
-          lib.mapAttrsToList (old: new: {
-            from = "${type}.base_${old}";
-            to = "${type}.base[\"${new}\"]";
-          }) pairs;
-        sameKeys = names: lib.genAttrs names lib.id;
-        moved =
-          movedBase "routeros_interface_ethernet" (sameKeys (lib.attrNames ethernets))
-          ++ movedBase "routeros_interface_bridge_port" (sameKeys (lib.attrNames bridgePorts))
-          ++ movedBase "routeros_interface_vlan" (sameKeys (lib.attrNames vlans))
-          ++ movedBase "routeros_interface_bridge_vlan" (sameKeys (map toString vlanIds))
-          ++ movedBase "routeros_interface_list" (sameKeys interfaceLists)
-          ++ movedBase "routeros_interface_list_member" (
-            sameKeys (map (m: "${m.list}-${m.interface}") listMembers)
-          )
-          ++ movedBase "routeros_ip_address" (sameKeys (lib.attrNames (inputs.ip_addresses or { })))
-          ++ movedBase "routeros_ip_dhcp_client" (
-            sameKeys (map (c: c.interface) (inputs.dhcp_clients or [ ]))
-          )
-          ++
-            lib.concatMap
-              (type: movedBase type (lib.mapAttrs' (s: _: lib.nameValuePair "dhcp_${s}" s) dhcpServers))
-              [
-                "routeros_ip_pool"
-                "routeros_ip_dhcp_server_network"
-                "routeros_ip_dhcp_server"
-              ]
-          ++ movedBase "routeros_ip_dhcp_server_lease" (
-            lib.mapAttrs' (
-              key: l: lib.nameValuePair "dhcp_${l.server}_${lib.replaceStrings [ ":" ] [ "_" ] l.mac}" key
-            ) staticLeases
-          )
-          ++ movedBase "routeros_system_user_group" (sameKeys (lib.attrNames routeros_groups))
-          ++ movedBase "routeros_system_user" (sameKeys (lib.attrNames users))
-          ++ movedBase "routeros_system_user_sshkeys" (
-            lib.mapAttrs' (key: k: lib.nameValuePair k.positionKey key) sshKeys
-          )
-          ++
-            lib.concatMap
-              (
-                type:
-                lib.mapAttrsToList (name: _: {
-                  from = "${type}.base_mktxp_${name}";
-                  to = "${type}.base_mktxp[\"${name}\"]";
-                }) mktxpClusters
-              )
-              [
-                "routeros_system_user"
-                "random_password"
-                "onepassword_item"
-              ];
       in
       {
         # For the first apply after an empty reset that ran the device's bootstrap.rsc: admin,
@@ -276,8 +221,6 @@ in
           }
         ]
         ++ bootstrap.imports;
-
-        inherit moved;
 
         data.routeros_interfaces.base = { };
         data.routeros_ip_services.base.filter.dynamic = "false";

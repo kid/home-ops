@@ -91,14 +91,6 @@ let
         };
       }
     );
-
-  # The per-name resources these used to be; for their moved blocks.
-  movedFrom =
-    type: names:
-    map (name: {
-      from = "${type}.capsman_${name}";
-      to = "${type}.capsman[\"${name}\"]";
-    }) names;
 in
 {
   den.aspects.routeros.capsman.tofu =
@@ -123,12 +115,6 @@ in
         capsman_configurations = configurations;
         capsman_provisionings = lib.mapAttrs (_: p: { slaves = null; } // p) provisionings;
       };
-
-      moved =
-        movedFrom "routeros_wifi_channel" (lib.attrNames channels)
-        ++ movedFrom "routeros_wifi_security_multi_passphrase" (lib.attrNames inputs.passphrase_groups)
-        ++ movedFrom "routeros_wifi_configuration" (lib.attrNames configurations)
-        ++ movedFrom "routeros_wifi_provisioning" (lib.attrNames provisionings);
 
       resource.routeros_wifi_capsman.capsman = {
         enabled = true;

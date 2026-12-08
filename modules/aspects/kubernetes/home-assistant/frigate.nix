@@ -299,13 +299,6 @@ in
         title = "reolink-\${each.key}";
       };
 
-      moved =
-        lib.attrNames cameras
-        |> map (cam: {
-          from = "onepassword_item.frigate_camera_${cam}";
-          to = "onepassword_item.frigate_camera[\"${cam}\"]";
-        });
-
       resource.onepassword_item.frigate_camera = {
         for_each = "\${toset(${builtins.toJSON (lib.attrNames cameras)})}";
         vault = "\${data.onepassword_vault.home_ops_prd.uuid}";

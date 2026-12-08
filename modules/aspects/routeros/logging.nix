@@ -51,22 +51,6 @@ in
         )
         |> lib.listToAttrs;
 
-      moved =
-        lib.attrNames gateways
-        |> lib.concatMap (
-          cluster:
-          [
-            {
-              from = "routeros_system_logging_action.logging_${cluster}";
-              to = "routeros_system_logging_action.logging[\"${cluster}\"]";
-            }
-          ]
-          ++ map (topic: {
-            from = "routeros_system_logging.logging_${cluster}_${topic}";
-            to = "routeros_system_logging.logging[\"${cluster}-${topic}\"]";
-          }) topics
-        );
-
       resource.routeros_system_logging_action.logging = {
         for_each = "\${local.logging_gateways}";
         name = "\${each.value.name}";

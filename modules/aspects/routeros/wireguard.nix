@@ -37,13 +37,6 @@
         input_type = "raw";
       };
 
-      moved =
-        lib.attrNames inputs.peers
-        |> map (name: {
-          from = "routeros_interface_wireguard_peer.wireguard_${name}";
-          to = "routeros_interface_wireguard_peer.wireguard[\"${name}\"]";
-        });
-
       resource.routeros_interface_wireguard_peer.wireguard = {
         for_each = "\${local.wireguard_peers}";
         inherit interface;

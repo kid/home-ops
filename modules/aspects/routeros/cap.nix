@@ -21,11 +21,6 @@ in
         id = "default_name=${radio}";
       }) radios;
 
-      moved = map (radio: {
-        from = "routeros_wifi.cap_${radio}";
-        to = "routeros_wifi.cap[\"${radio}\"]";
-      }) radios;
-
       # Traffic is processed on the cAP: its radios join its own bridge only through a local
       # datapath, as in RouterOS's CAP-mode default config. CAPsMAN's datapath.bridge alone
       # leaves them out of it, and clients associate but pass no traffic.

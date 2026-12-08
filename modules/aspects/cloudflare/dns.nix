@@ -1,5 +1,5 @@
 # Cloudflare DNS records no cluster owns.
-{ config, lib, ... }:
+{ config, ... }:
 let
   zoneId = "dba2b63221015f1957d718defbf6b871";
   # rb5009's IP Cloud DDNS name, hand-copied from the rb5009 stack's output.
@@ -20,13 +20,6 @@ in
 {
   den.aspects.cloudflare.dns.tofu = {
     locals.cloudflare_dns_records = records;
-
-    moved =
-      lib.attrNames records
-      |> map (name: {
-        from = "cloudflare_dns_record.${lib.replaceStrings [ "." ] [ "_" ] name}";
-        to = "cloudflare_dns_record.dns[\"${name}\"]";
-      });
 
     resource.cloudflare_dns_record.dns = {
       for_each = "\${local.cloudflare_dns_records}";

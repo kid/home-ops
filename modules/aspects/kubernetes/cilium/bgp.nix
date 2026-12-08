@@ -121,16 +121,6 @@ in
         )
         |> lib.listToAttrs;
       untyped.resource = cluster.bgp.peers |> map resourcesFor |> lib.foldl' lib.recursiveUpdate { };
-
-      moved =
-        cluster.bgp.peers
-        |> lib.concatMap (
-          peer:
-          map (node: {
-            from = "routeros_routing_bgp_connection.${idFor peer}_${node.hostname}";
-            to = "routeros_routing_bgp_connection.${idFor peer}[\"${node.hostname}\"]";
-          }) nodes
-        );
     };
 
   # Clusters sharing a network emit the same rule; routeros/firewall.nix keeps one.

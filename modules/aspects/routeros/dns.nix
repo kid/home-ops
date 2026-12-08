@@ -23,13 +23,6 @@
         comment = record.comment or null;
       }) inputs.dns_static_records;
 
-      moved =
-        lib.attrNames inputs.dns_static_records
-        |> map (name: {
-          from = "routeros_ip_dns_record.dns_${lib.replaceStrings [ "." ] [ "_" ] name}";
-          to = "routeros_ip_dns_record.dns[\"${name}\"]";
-        });
-
       resource.routeros_ip_dns_record.dns = {
         for_each = "\${local.dns_static_records}";
         name = "\${each.key}";
