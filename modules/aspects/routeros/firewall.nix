@@ -236,6 +236,19 @@ in
           )
           |> lib.concatLists;
 
+        # Every rule carries every field, null when unset, so for_each sees one object type.
+        ruleValues =
+          rule:
+          lib.genAttrs filterFields (f: rule.${f} or null)
+          // {
+            inherit (rule) chain action;
+            comment = lib.concatStringsSep ": " (
+              [ "Managed by Terraform" ] ++ lib.optional (rule ? comment) rule.comment
+            );
+            # null unless set for input rules, false for the device's own.
+            disabled = if rule ? disabled || !(rule.fromInputs or false) then rule.disabled or false else null;
+          };
+
         keyed =
           let
             duplicates =
@@ -247,12 +260,19 @@ in
           if duplicates != { } then
             throw "RouterOS device ${routerosDevice.name}: identical firewall rules ${lib.concatStringsSep ", " (lib.attrNames duplicates)}"
           else
-            ordered |> map (r: lib.nameValuePair r.key r.rule) |> lib.listToAttrs;
+            ordered |> map (r: lib.nameValuePair r.key (ruleValues r.rule)) |> lib.listToAttrs;
 
-        ruleName = key: "firewall_${key}";
-        ruleRef = key: "routeros_ip_firewall_filter.${ruleName key}";
+        ruleRef = key: "routeros_ip_firewall_filter.firewall[\"${key}\"]";
       in
       {
+        locals.firewall_rules = keyed;
+
+        # From the per-rule resources; can go once every device's stack is applied.
+        moved = map (r: {
+          from = "routeros_ip_firewall_filter.firewall_${r.key}";
+          to = ruleRef r.key;
+        }) ordered;
+
         resource.routeros_ip_firewall_addr_list = lib.listToAttrs (
           map (
             entry:
@@ -263,41 +283,34 @@ in
           ) noForwardIpv4
         );
 
-        resource.routeros_ip_firewall_filter =
-          lib.mapAttrs' (
-            key: rule:
-            lib.nameValuePair (ruleName key) (
-              lib.getAttrs (lib.intersectLists filterFields (lib.attrNames rule)) rule
-              // {
-                inherit (rule) chain action;
-                comment = lib.concatStringsSep ": " (
-                  [ "Managed by Terraform" ] ++ lib.optional (rule ? comment) rule.comment
-                );
-                # null unless set for input rules, false for the device's own.
-              }
-              // lib.optionalAttrs (rule ? disabled || !(rule.fromInputs or false)) {
-                disabled = rule.disabled or false;
-              }
-              // {
-                log = false;
-                depends_on = map (e: "routeros_ip_firewall_addr_list.${addrListName e.address}") noForwardIpv4;
-                lifecycle.create_before_destroy = true;
-              }
-            )
-          ) keyed
+        resource.routeros_ip_firewall_filter = {
+          firewall =
+            lib.genAttrs (
+              filterFields
+              ++ [
+                "chain"
+                "action"
+                "comment"
+                "disabled"
+              ]
+            ) (f: "\${each.value.${f}}")
+            // {
+              for_each = "\${local.firewall_rules}";
+              log = false;
+              lifecycle.create_before_destroy = true;
+            };
           # Last, so the connection survives the initial apply.
-          // {
-            firewall_drop_forward = {
-              chain = "forward";
-              action = "drop";
-              depends_on = map ruleRef (lib.attrNames keyed);
-            };
-            firewall_drop_input = {
-              chain = "input";
-              action = "drop";
-              depends_on = map ruleRef (lib.attrNames keyed);
-            };
+          firewall_drop_forward = {
+            chain = "forward";
+            action = "drop";
+            depends_on = [ "routeros_ip_firewall_filter.firewall" ];
           };
+          firewall_drop_input = {
+            chain = "input";
+            action = "drop";
+            depends_on = [ "routeros_ip_firewall_filter.firewall" ];
+          };
+        };
 
         resource.routeros_move_items.firewall = {
           resource_path = "/ip/firewall/filter";
