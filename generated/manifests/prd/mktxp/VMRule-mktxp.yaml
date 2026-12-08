@@ -9,6 +9,13 @@ spec:
       rules:
         - alert: MikrotikDeviceDown
           annotations:
+            summary: mktxp has had no metrics from capxr0 for 5 minutes
+          expr: absent_over_time(mktxp_system_uptime{routerboard_name="capxr0"}[5m])
+          labels:
+            routerboard_name: capxr0
+            severity: critical
+        - alert: MikrotikDeviceDown
+          annotations:
             summary: mktxp has had no metrics from crs320 for 5 minutes
           expr: absent_over_time(mktxp_system_uptime{routerboard_name="crs320"}[5m])
           labels:

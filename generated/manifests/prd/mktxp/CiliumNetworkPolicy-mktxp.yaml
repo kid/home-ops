@@ -6,6 +6,7 @@ metadata:
 spec:
   egress:
     - toCIDR:
+        - 10.99.0.10/32
         - 10.99.0.2/32
         - 10.99.0.1/32
       toPorts:

@@ -32,7 +32,8 @@
 
         routeros_users = {
           # Unmanaged: op_item_routeros holds the provider's fleet user, not admin.
-          admin.disabled = true;
+          # The bootstrap apply logs in as admin, so it stays enabled until the next apply.
+          admin.disabled = "\${!var.bootstrap}";
         }
         // lib.mapAttrs (
           username: u:
@@ -170,10 +171,17 @@
           f: lib.mapAttrs' (name: c: lib.nameValuePair "base_mktxp_${name}" (f name c)) mktxpClusters;
       in
       {
-        # For the first apply against a factory-reset device: admin, no password, plain HTTP.
+        # For the first apply against a reset device: admin over plain HTTP, which it
+        # leaves enabled. The next apply, through op_item_routeros, disables both.
         variable.bootstrap = {
           type = "bool";
           default = false;
+        };
+        # A device with a default password on its sticker gets it back on reset.
+        variable.bootstrap_password = {
+          type = "string";
+          default = "";
+          sensitive = true;
         };
 
         data.onepassword_vault = perMktxpCluster (_: c: { name = c.secrets.onepasswordVault; });
@@ -199,7 +207,7 @@
         provider.routeros.default = {
           hosturl = "\${var.bootstrap ? \"http://${routerosDevice.routerosEndpoint}\" : data.onepassword_item.routeros.url}";
           username = "\${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}";
-          password = "\${var.bootstrap ? \"\" : data.onepassword_item.routeros.password}";
+          password = "\${var.bootstrap ? var.bootstrap_password : data.onepassword_item.routeros.password}";
           insecure = true;
           # System objects are only removed from the state, not the device.
           suppress_syso_del_warn = true;
@@ -291,7 +299,7 @@
             for_each = "\${{ for svc in data.routeros_ip_services.base.services : svc.name => svc if svc.name != \"reverse-proxy\" }}";
             numbers = "\${each.key}";
             port = "\${each.value.port}";
-            disabled = "\${!contains(${enabledServices}, each.key)}";
+            disabled = "\${!contains(${enabledServices}, each.key) && !(var.bootstrap && each.key == \"www\")}";
             tls_version = "\${contains(${sslServices}, each.key) ? \"only-1.2\" : null}";
             certificate = "\${contains(${sslServices}, each.key) ? routeros_system_certificate.base_webfig.name : null}";
             address = "0.0.0.0/0";
@@ -394,7 +402,7 @@
             |> map (
               c:
               lib.nameValuePair "base_${c.interface}" (nonNull {
-                depends_on = ethernetRefs ++ [ "routeros_interface_bridge.base" ];
+                depends_on = ethernetRefs ++ vlanRefs ++ [ "routeros_interface_bridge.base" ];
                 inherit (c) interface;
                 use_peer_dns = c.use_peer_dns or true;
                 use_peer_ntp = c.use_peer_ntp or true;

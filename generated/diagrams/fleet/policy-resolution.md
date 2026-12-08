@@ -26,6 +26,7 @@ graph TD
   fleet_fleet_network_Management["network: Management"]
   fleet_fleet_network_Servers["network: Servers"]
   fleet_fleet_network_Trusted["network: Trusted"]
+  fleet_fleet_routerosDevice_capxr0["routerosDevice: capxr0"]
   fleet_fleet_routerosDevice_crs320["routerosDevice: crs320"]
   fleet_fleet_routerosDevice_rb5009["routerosDevice: rb5009"]
   fleet_fleet_tofuStack_cloudflare["tofuStack: cloudflare"]
@@ -50,6 +51,7 @@ graph TD
   fleet_fleet -->|fleet-to-networks| fleet_fleet_network_Management
   fleet_fleet -->|fleet-to-networks| fleet_fleet_network_Servers
   fleet_fleet -->|fleet-to-networks| fleet_fleet_network_Trusted
+  fleet_fleet -->|fleet-to-routeros-devices| fleet_fleet_routerosDevice_capxr0
   fleet_fleet -->|fleet-to-routeros-devices| fleet_fleet_routerosDevice_crs320
   fleet_fleet -->|fleet-to-routeros-devices| fleet_fleet_routerosDevice_rb5009
   fleet_fleet -->|fleet-to-tofu-stacks| fleet_fleet_tofuStack_cloudflare
@@ -75,6 +77,7 @@ graph TD
   style fleet_fleet_network_Management fill:#bf8700,stroke:#bf8700,color:#1f2328
   style fleet_fleet_network_Servers fill:#bf8700,stroke:#bf8700,color:#1f2328
   style fleet_fleet_network_Trusted fill:#bf8700,stroke:#bf8700,color:#1f2328
+  style fleet_fleet_routerosDevice_capxr0 fill:#fa4549,stroke:#fa4549,color:#1f2328
   style fleet_fleet_routerosDevice_crs320 fill:#fa4549,stroke:#fa4549,color:#1f2328
   style fleet_fleet_routerosDevice_rb5009 fill:#fa4549,stroke:#fa4549,color:#1f2328
   style fleet_fleet_tofuStack_cloudflare fill:#e85aad,stroke:#e85aad,color:#1f2328

@@ -9,6 +9,7 @@ spec:
       app.kubernetes.io/instance: opentelemetry-collector-syslog
   ingress:
     - fromCIDR:
+        - 10.99.0.10/32
         - 10.99.0.2/32
         - 10.99.0.1/32
       toPorts:

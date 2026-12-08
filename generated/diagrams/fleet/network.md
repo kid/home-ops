@@ -115,6 +115,8 @@ passphrase group.
 
 ```mermaid
 graph LR
+c_capxr0["capxr0<br/>RouterOS access point"]
+style c_capxr0 fill:#eaeef2,stroke:#424a53,stroke-width:2px,color:#424a53
 c_crs320["crs320<br/>RouterOS switch"]
 style c_crs320 fill:#eaeef2,stroke:#424a53,stroke-width:2px,color:#424a53
 c_rb5009["rb5009<br/>RouterOS router"]
@@ -131,8 +133,6 @@ c_k3s_prd_0["k3s-prd-0<br/>K3s 10.0.40.40"]
 style c_k3s_prd_0 fill:#e16f24,stroke:#e16f24,color:#1f2328
 c_capxr1["capxr1<br/>Management 10.99.0.11"]
 style c_capxr1 fill:#339D9B,stroke:#339D9B,color:#1f2328
-c_capxr0["capxr0<br/>Management 10.99.0.10"]
-style c_capxr0 fill:#339D9B,stroke:#339D9B,color:#1f2328
 c_uzg_01["uzg-01<br/>IotLocal 10.0.50.40"]
 style c_uzg_01 fill:#bf8700,stroke:#bf8700,color:#1f2328
 c_sma_inverter["sma-inverter<br/>IotLocal 10.0.50.41"]
@@ -231,6 +231,13 @@ linkStyle 23 stroke:#2da44e,stroke-width:2px
 | prd | services | 172.42.0.0/16 | k3s service overlay network | coredns 172.42.0.10, vlsingle-hosts 172.42.0.12 |
 
 ## Switch ports
+
+### capxr0
+
+| Port | Connected to | Untagged | Tagged | Interface lists |
+| --- | --- | --- | --- | --- |
+| `ether1` | uplink to rb5009 | — | Servers (10), K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
+| `ether2` | oob | — | — | MANAGEMENT |
 
 ### crs320
 

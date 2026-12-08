@@ -81,7 +81,7 @@
       {
         "hosturl": "${var.bootstrap ? \"http://10.99.0.1\" : data.onepassword_item.routeros.url}",
         "insecure": true,
-        "password": "${var.bootstrap ? \"\" : data.onepassword_item.routeros.password}",
+        "password": "${var.bootstrap ? var.bootstrap_password : data.onepassword_item.routeros.password}",
         "suppress_syso_del_warn": true,
         "username": "${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}"
       }
@@ -806,6 +806,13 @@
             "routeros_interface_ethernet.base_ether7",
             "routeros_interface_ethernet.base_ether8",
             "routeros_interface_ethernet.base_sfp-sfpplus1",
+            "routeros_interface_vlan.base_Guest",
+            "routeros_interface_vlan.base_IotInternet",
+            "routeros_interface_vlan.base_IotLocal",
+            "routeros_interface_vlan.base_K3s",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_vlan.base_Servers",
+            "routeros_interface_vlan.base_Trusted",
             "routeros_interface_bridge.base"
           ],
           "interface": "ether8",
@@ -1525,6 +1532,7 @@
             "routeros_ip_firewall_filter.firewall_forward-K3s-009",
             "routeros_ip_firewall_filter.firewall_forward-K3s-010",
             "routeros_ip_firewall_filter.firewall_forward-K3s-011",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-012",
             "routeros_ip_firewall_filter.firewall_forward-Management-000",
             "routeros_ip_firewall_filter.firewall_forward-Servers-000",
             "routeros_ip_firewall_filter.firewall_forward-Trusted-000",
@@ -1618,6 +1626,7 @@
             "routeros_ip_firewall_filter.firewall_forward-K3s-009",
             "routeros_ip_firewall_filter.firewall_forward-K3s-010",
             "routeros_ip_firewall_filter.firewall_forward-K3s-011",
+            "routeros_ip_firewall_filter.firewall_forward-K3s-012",
             "routeros_ip_firewall_filter.firewall_forward-Management-000",
             "routeros_ip_firewall_filter.firewall_forward-Servers-000",
             "routeros_ip_firewall_filter.firewall_forward-Trusted-000",
@@ -2089,6 +2098,26 @@
         "firewall_forward-K3s-002": {
           "action": "accept",
           "chain": "forward-K3s",
+          "comment": "Managed by Terraform: Allow access to capxr0 from K3s for mktxp",
+          "depends_on": [
+            "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_169_254_0_0_16",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_240_0_0_0_4",
+            "routeros_ip_firewall_addr_list.firewall_no_forward_255_255_255_255"
+          ],
+          "dst_address": "10.99.0.10",
+          "dst_port": "8729",
+          "lifecycle": {
+            "create_before_destroy": true
+          },
+          "log": false,
+          "protocol": "tcp"
+        }
+      },
+      {
+        "firewall_forward-K3s-003": {
+          "action": "accept",
+          "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow access to crs320 from K3s for mktxp",
           "depends_on": [
             "routeros_ip_firewall_addr_list.firewall_no_forward_0_0_0_0_8",
@@ -2106,7 +2135,7 @@
         }
       },
       {
-        "firewall_forward-K3s-003": {
+        "firewall_forward-K3s-004": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on IotLocal",
@@ -2125,7 +2154,7 @@
         }
       },
       {
-        "firewall_forward-K3s-004": {
+        "firewall_forward-K3s-005": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on IotInternet",
@@ -2144,7 +2173,7 @@
         }
       },
       {
-        "firewall_forward-K3s-005": {
+        "firewall_forward-K3s-006": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on Trusted",
@@ -2163,7 +2192,7 @@
         }
       },
       {
-        "firewall_forward-K3s-006": {
+        "firewall_forward-K3s-007": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow HomeAssistant on K3s (k3s-prd-0) to reach its devices on Guest",
@@ -2182,7 +2211,7 @@
         }
       },
       {
-        "firewall_forward-K3s-007": {
+        "firewall_forward-K3s-008": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow Zigbee2MQTT on K3s to reach the UZG-01 coordinator",
@@ -2202,7 +2231,7 @@
         }
       },
       {
-        "firewall_forward-K3s-008": {
+        "firewall_forward-K3s-009": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow Frigate on K3s to reach the doorbell camera on 80",
@@ -2222,7 +2251,7 @@
         }
       },
       {
-        "firewall_forward-K3s-009": {
+        "firewall_forward-K3s-010": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow Frigate on K3s to reach the doorbell camera on 554",
@@ -2242,7 +2271,7 @@
         }
       },
       {
-        "firewall_forward-K3s-010": {
+        "firewall_forward-K3s-011": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow Frigate on K3s to reach the litters camera on 80",
@@ -2262,7 +2291,7 @@
         }
       },
       {
-        "firewall_forward-K3s-011": {
+        "firewall_forward-K3s-012": {
           "action": "accept",
           "chain": "forward-K3s",
           "comment": "Managed by Terraform: Allow Frigate on K3s to reach the litters camera on 554",
@@ -3549,7 +3578,7 @@
         "base_services": {
           "address": "0.0.0.0/0",
           "certificate": "${contains([\"api-ssl\",\"www-ssl\"], each.key) ? routeros_system_certificate.base_webfig.name : null}",
-          "disabled": "${!contains([\"api-ssl\",\"www-ssl\",\"ssh\",\"winbox\"], each.key)}",
+          "disabled": "${!contains([\"api-ssl\",\"www-ssl\",\"ssh\",\"winbox\"], each.key) && !(var.bootstrap && each.key == \"www\")}",
           "for_each": "${{ for svc in data.routeros_ip_services.base.services : svc.name => svc if svc.name != \"reverse-proxy\" }}",
           "numbers": "${each.key}",
           "port": "${each.value.port}",
@@ -3608,6 +3637,7 @@
             "${routeros_ip_firewall_filter.firewall_forward-K3s-009.id}",
             "${routeros_ip_firewall_filter.firewall_forward-K3s-010.id}",
             "${routeros_ip_firewall_filter.firewall_forward-K3s-011.id}",
+            "${routeros_ip_firewall_filter.firewall_forward-K3s-012.id}",
             "${routeros_ip_firewall_filter.firewall_forward-Management-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-Servers-000.id}",
             "${routeros_ip_firewall_filter.firewall_forward-Trusted-000.id}",
@@ -3852,7 +3882,7 @@
       {
         "base_admin": {
           "depends_on": [],
-          "disabled": true,
+          "disabled": "${!var.bootstrap}",
           "group": "full",
           "lifecycle": {
             "prevent_destroy": true
@@ -4324,6 +4354,11 @@
     "bootstrap": {
       "default": false,
       "type": "bool"
+    },
+    "bootstrap_password": {
+      "default": "",
+      "sensitive": true,
+      "type": "string"
     }
   }
 }

@@ -1,0 +1,708 @@
+{
+  "data": {
+    "onepassword_item": [
+      {
+        "base_user_kid": {
+          "title": "CAPXR0 - user - kid",
+          "vault": "home-ops"
+        }
+      },
+      {
+        "routeros": {
+          "title": "CAPXR0 - user - kid",
+          "vault": "home-ops"
+        }
+      }
+    ],
+    "onepassword_vault": [
+      {
+        "base_mktxp_prd": {
+          "name": "home-ops-prd"
+        }
+      }
+    ],
+    "routeros_interfaces": [
+      {
+        "base": {}
+      }
+    ],
+    "routeros_ip_services": [
+      {
+        "base": {
+          "filter": {
+            "dynamic": "false"
+          }
+        }
+      }
+    ]
+  },
+  "import": [
+    {
+      "id": "name=bridge1",
+      "to": "routeros_interface_bridge.base"
+    },
+    {
+      "id": "interface=ether1",
+      "to": "routeros_interface_bridge_port.base_ether1"
+    },
+    {
+      "id": "vlan_ids=99",
+      "to": "routeros_interface_bridge_vlan.base_99"
+    },
+    {
+      "id": "name=Management",
+      "to": "routeros_interface_vlan.base_Management"
+    },
+    {
+      "id": "interface=Management",
+      "to": "routeros_ip_dhcp_client.base_Management"
+    },
+    {
+      "id": "default_name=wifi1",
+      "to": "routeros_wifi.cap_wifi1"
+    },
+    {
+      "id": "default_name=wifi2",
+      "to": "routeros_wifi.cap_wifi2"
+    },
+    {
+      "id": "name=admin",
+      "to": "routeros_system_user.base_admin"
+    }
+  ],
+  "locals": {
+    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\"], ifce.default_name)]}",
+    "base_ethernet_max_l2mtu": "${{ for _, ifce in data.routeros_interfaces.base.interfaces : ifce.default_name => ifce.max_l2mtu if ifce.type == \"ether\" }}"
+  },
+  "provider": {
+    "routeros": [
+      {
+        "hosturl": "${var.bootstrap ? \"http://10.99.0.10\" : data.onepassword_item.routeros.url}",
+        "insecure": true,
+        "password": "${var.bootstrap ? var.bootstrap_password : data.onepassword_item.routeros.password}",
+        "suppress_syso_del_warn": true,
+        "username": "${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}"
+      }
+    ]
+  },
+  "resource": {
+    "onepassword_item": [
+      {
+        "base_mktxp_prd": {
+          "category": "secure_note",
+          "section": [
+            {
+              "field": [
+                {
+                  "label": "username",
+                  "type": "STRING",
+                  "value": "${routeros_system_user.base_mktxp_prd.name}"
+                },
+                {
+                  "label": "password",
+                  "type": "CONCEALED",
+                  "value": "${random_password.base_mktxp_prd.result}"
+                }
+              ],
+              "label": "credentials"
+            }
+          ],
+          "title": "mktxp-capxr0",
+          "vault": "${data.onepassword_vault.base_mktxp_prd.uuid}"
+        }
+      }
+    ],
+    "random_password": [
+      {
+        "base_mktxp_prd": {
+          "length": 32,
+          "special": false
+        }
+      }
+    ],
+    "routeros_interface_bridge": [
+      {
+        "base": {
+          "admin_mac": "${try(local.base_bridge_macs[0], null)}",
+          "auto_mac": "${length(local.base_bridge_macs) == 0}",
+          "comment": "",
+          "ingress_filtering": true,
+          "name": "bridge1",
+          "vlan_filtering": true
+        }
+      }
+    ],
+    "routeros_interface_bridge_port": [
+      {
+        "base_ether1": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "comment": "uplink to rb5009",
+          "frame_types": "admit-only-vlan-tagged",
+          "interface": "ether1"
+        }
+      }
+    ],
+    "routeros_interface_bridge_vlan": [
+      {
+        "base_10": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "10"
+          ]
+        }
+      },
+      {
+        "base_100": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "100"
+          ]
+        }
+      },
+      {
+        "base_101": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "101"
+          ]
+        }
+      },
+      {
+        "base_40": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "40"
+          ]
+        }
+      },
+      {
+        "base_50": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "50"
+          ]
+        }
+      },
+      {
+        "base_51": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "51"
+          ]
+        }
+      },
+      {
+        "base_99": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "tagged": [
+            "${routeros_interface_bridge.base.name}",
+            "ether1"
+          ],
+          "untagged": [],
+          "vlan_ids": [
+            "99"
+          ]
+        }
+      }
+    ],
+    "routeros_interface_ethernet": [
+      {
+        "base_ether1": {
+          "comment": "uplink to rb5009",
+          "factory_name": "ether1",
+          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether1\"]}",
+          "name": "ether1"
+        }
+      },
+      {
+        "base_ether2": {
+          "comment": "oob",
+          "factory_name": "ether2",
+          "name": "ether2"
+        }
+      }
+    ],
+    "routeros_interface_list": [
+      {
+        "base_MANAGEMENT": {
+          "name": "MANAGEMENT"
+        }
+      }
+    ],
+    "routeros_interface_list_member": [
+      {
+        "base_MANAGEMENT-Management": {
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT",
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_vlan.base_Management"
+          ],
+          "interface": "Management",
+          "list": "MANAGEMENT"
+        }
+      },
+      {
+        "base_MANAGEMENT-ether2": {
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT",
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_vlan.base_Management"
+          ],
+          "interface": "ether2",
+          "list": "MANAGEMENT"
+        }
+      }
+    ],
+    "routeros_interface_vlan": [
+      {
+        "base_Management": {
+          "interface": "${routeros_interface_bridge.base.name}",
+          "mtu": "1500",
+          "name": "Management",
+          "vlan_id": 99
+        }
+      }
+    ],
+    "routeros_ip_address": [
+      {
+        "base_ether2": {
+          "address": "192.168.88.1/24",
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_vlan.base_Management"
+          ],
+          "interface": "ether2"
+        }
+      }
+    ],
+    "routeros_ip_dhcp_client": [
+      {
+        "base_Management": {
+          "depends_on": [
+            "routeros_interface_ethernet.base_ether1",
+            "routeros_interface_ethernet.base_ether2",
+            "routeros_interface_vlan.base_Management",
+            "routeros_interface_bridge.base"
+          ],
+          "interface": "Management",
+          "use_peer_dns": true,
+          "use_peer_ntp": false
+        }
+      }
+    ],
+    "routeros_ip_dhcp_server": [
+      {
+        "base_dhcp_ether2": {
+          "address_pool": "${routeros_ip_pool.base_dhcp_ether2.name}",
+          "client_mac_limit": 1,
+          "comment": "ether2 DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base_ether2"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "interface": "ether2",
+          "lease_time": "1d",
+          "name": "ether2"
+        }
+      }
+    ],
+    "routeros_ip_dhcp_server_network": [
+      {
+        "base_dhcp_ether2": {
+          "address": "192.168.88.0/24",
+          "comment": "ether2 DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base_ether2"
+          ],
+          "dns_none": true,
+          "dns_server": []
+        }
+      }
+    ],
+    "routeros_ip_neighbor_discovery_settings": [
+      {
+        "base": {
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT"
+          ],
+          "discover_interface_list": "MANAGEMENT"
+        }
+      }
+    ],
+    "routeros_ip_pool": [
+      {
+        "base_dhcp_ether2": {
+          "comment": "ether2 DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base_ether2"
+          ],
+          "name": "ether2-dhcp-pool",
+          "ranges": [
+            "${cidrhost(\"192.168.88.0/24\", 200)}-${cidrhost(\"192.168.88.0/24\", 254)}"
+          ]
+        }
+      }
+    ],
+    "routeros_ip_service": [
+      {
+        "base_services": {
+          "address": "0.0.0.0/0",
+          "certificate": "${contains([\"api-ssl\",\"www-ssl\"], each.key) ? routeros_system_certificate.base_webfig.name : null}",
+          "disabled": "${!contains([\"api-ssl\",\"www-ssl\",\"ssh\",\"winbox\"], each.key) && !(var.bootstrap && each.key == \"www\")}",
+          "for_each": "${{ for svc in data.routeros_ip_services.base.services : svc.name => svc if svc.name != \"reverse-proxy\" }}",
+          "numbers": "${each.key}",
+          "port": "${each.value.port}",
+          "tls_version": "${contains([\"api-ssl\",\"www-ssl\"], each.key) ? \"only-1.2\" : null}"
+        }
+      }
+    ],
+    "routeros_ip_ssh_server": [
+      {
+        "base": {
+          "host_key_type": "ed25519",
+          "strong_crypto": true
+        }
+      }
+    ],
+    "routeros_ipv6_settings": [
+      {
+        "base": {
+          "disable_ipv6": true
+        }
+      }
+    ],
+    "routeros_system_certificate": [
+      {
+        "base_local_root_cert": {
+          "common_name": "local-root-cert",
+          "key_size": "prime256v1",
+          "key_usage": [
+            "key-cert-sign",
+            "crl-sign"
+          ],
+          "name": "local-root-cert",
+          "sign": [
+            {}
+          ],
+          "trusted": true
+        }
+      },
+      {
+        "base_webfig": {
+          "common_name": "webfig",
+          "country": "BE",
+          "days_valid": 3650,
+          "key_size": "prime256v1",
+          "key_usage": [
+            "key-cert-sign",
+            "crl-sign",
+            "digital-signature",
+            "key-agreement",
+            "tls-server"
+          ],
+          "lifecycle": {
+            "ignore_changes": [
+              "name"
+            ]
+          },
+          "locality": "BRU",
+          "name": "webfig-${timestamp()}",
+          "organization": "kidibox.net",
+          "sign": [
+            {
+              "ca": "${routeros_system_certificate.base_local_root_cert.name}"
+            }
+          ],
+          "subject_alt_name": "DNS:capxr0,DNS:capxr0.kidibox.net,IP:10.99.0.10,IP:192.168.88.1",
+          "trusted": true,
+          "unit": "home"
+        }
+      }
+    ],
+    "routeros_system_clock": [
+      {
+        "base": {
+          "time_zone_autodetect": false,
+          "time_zone_name": "Europe/Brussels"
+        }
+      }
+    ],
+    "routeros_system_identity": [
+      {
+        "base": {
+          "name": "capxr0"
+        }
+      }
+    ],
+    "routeros_system_logging": [
+      {
+        "logging_prd_critical": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "critical"
+          ]
+        }
+      },
+      {
+        "logging_prd_error": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "error"
+          ]
+        }
+      },
+      {
+        "logging_prd_info": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "info"
+          ]
+        }
+      },
+      {
+        "logging_prd_warning": {
+          "action": "${routeros_system_logging_action.logging_prd.name}",
+          "topics": [
+            "warning"
+          ]
+        }
+      }
+    ],
+    "routeros_system_logging_action": [
+      {
+        "logging_prd": {
+          "name": "syslogprd",
+          "remote": "10.0.42.3",
+          "remote_log_format": "syslog",
+          "remote_port": 5514,
+          "remote_protocol": "udp",
+          "src_address": "10.99.0.10",
+          "syslog_time_format": "bsd-syslog",
+          "target": "remote"
+        }
+      }
+    ],
+    "routeros_system_ntp_client": [
+      {
+        "base": {
+          "enabled": true,
+          "mode": "unicast",
+          "servers": [
+            "time.cloudflare.com"
+          ]
+        }
+      }
+    ],
+    "routeros_system_ntp_server": [
+      {
+        "base": {
+          "enabled": false
+        }
+      }
+    ],
+    "routeros_system_user": [
+      {
+        "base_admin": {
+          "depends_on": [],
+          "disabled": "${!var.bootstrap}",
+          "group": "full",
+          "lifecycle": {
+            "prevent_destroy": true
+          },
+          "name": "admin"
+        }
+      },
+      {
+        "base_kid": {
+          "depends_on": [],
+          "disabled": false,
+          "group": "full",
+          "lifecycle": {
+            "prevent_destroy": true
+          },
+          "name": "kid",
+          "password": "${data.onepassword_item.base_user_kid.password}"
+        }
+      },
+      {
+        "base_mktxp_prd": {
+          "address": "10.0.40.0/24",
+          "group": "${routeros_system_user_group.base_mktxp.name}",
+          "name": "mktxp-prd",
+          "password": "${random_password.base_mktxp_prd.result}"
+        }
+      }
+    ],
+    "routeros_system_user_group": [
+      {
+        "base_mktxp": {
+          "name": "mktxp",
+          "policy": [
+            "api",
+            "read"
+          ]
+        }
+      }
+    ],
+    "routeros_system_user_sshkeys": [
+      {
+        "base_kid_0": {
+          "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcnmLrPeTJeKsasfU0qn4sP4lBNeOUgRG4iZDS8nyEo kid@vulkan",
+          "user": "${routeros_system_user.base_kid.name}"
+        }
+      },
+      {
+        "base_kid_1": {
+          "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHIM3nsk3HxvEcplSqwynh9V2NzlYdI10mrR746SiJZb kid@fw13",
+          "user": "${routeros_system_user.base_kid.name}"
+        }
+      }
+    ],
+    "routeros_tool_bandwidth_server": [
+      {
+        "base": {
+          "enabled": false
+        }
+      }
+    ],
+    "routeros_tool_mac_server": [
+      {
+        "base": {
+          "allowed_interface_list": "MANAGEMENT",
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT"
+          ]
+        }
+      }
+    ],
+    "routeros_tool_mac_server_winbox": [
+      {
+        "base": {
+          "allowed_interface_list": "MANAGEMENT",
+          "depends_on": [
+            "routeros_interface_list.base_MANAGEMENT"
+          ]
+        }
+      }
+    ],
+    "routeros_wifi": [
+      {
+        "cap_wifi1": {
+          "configuration": {
+            "manager": "capsman"
+          },
+          "name": "wifi1"
+        }
+      },
+      {
+        "cap_wifi2": {
+          "configuration": {
+            "manager": "capsman"
+          },
+          "name": "wifi2"
+        }
+      }
+    ],
+    "routeros_wifi_cap": [
+      {
+        "cap": {
+          "caps_man_addresses": [
+            "10.99.0.1"
+          ],
+          "discovery_interfaces": [
+            "${routeros_interface_vlan.base_Management.name}"
+          ],
+          "enabled": true
+        }
+      }
+    ]
+  },
+  "terraform": {
+    "backend": {
+      "s3": {
+        "bucket": "terragrunt",
+        "encrypt": true,
+        "key": "home-ops/routeros/capxr0/tofu.tfstate",
+        "region": "auto",
+        "skip_credentials_validation": true,
+        "skip_metadata_api_check": true,
+        "skip_region_validation": true,
+        "skip_requesting_account_id": true,
+        "skip_s3_checksum": true,
+        "use_lockfile": true,
+        "use_path_style": true
+      }
+    },
+    "required_providers": {
+      "cloudflare": {
+        "source": "cloudflare/cloudflare",
+        "version": "5.30.0"
+      },
+      "github": {
+        "source": "integrations/github",
+        "version": "6.13.0"
+      },
+      "onepassword": {
+        "source": "1password/onepassword",
+        "version": "3.5.0"
+      },
+      "random": {
+        "source": "hashicorp/random",
+        "version": "3.9.1"
+      },
+      "routeros": {
+        "source": "terraform-routeros/routeros",
+        "version": "1.99.1"
+      },
+      "sops": {
+        "source": "carlpett/sops",
+        "version": "1.4.1"
+      }
+    }
+  },
+  "variable": {
+    "bootstrap": {
+      "default": false,
+      "type": "bool"
+    },
+    "bootstrap_password": {
+      "default": "",
+      "sensitive": true,
+      "type": "string"
+    }
+  }
+}

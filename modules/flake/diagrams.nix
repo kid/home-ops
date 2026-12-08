@@ -362,7 +362,12 @@ let
         else if den.routerosDevices ? ${name} then
           [
             "${nodeId name}[\"${name}<br/>RouterOS ${
-              if builtins.elem name routers then "router" else "switch"
+              if builtins.elem name routers then
+                "router"
+              else if den.devices.${name}.accessPoint or false then
+                "access point"
+              else
+                "switch"
             }\"]"
             "style ${nodeId name} fill:${style.theme.background},stroke:${neutral},stroke-width:2px,color:${neutral}"
           ]

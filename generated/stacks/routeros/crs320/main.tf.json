@@ -51,7 +51,7 @@
       {
         "hosturl": "${var.bootstrap ? \"http://10.99.0.2\" : data.onepassword_item.routeros.url}",
         "insecure": true,
-        "password": "${var.bootstrap ? \"\" : data.onepassword_item.routeros.password}",
+        "password": "${var.bootstrap ? var.bootstrap_password : data.onepassword_item.routeros.password}",
         "suppress_syso_del_warn": true,
         "username": "${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}"
       }
@@ -540,7 +540,7 @@
         "base_services": {
           "address": "0.0.0.0/0",
           "certificate": "${contains([\"api-ssl\",\"www-ssl\"], each.key) ? routeros_system_certificate.base_webfig.name : null}",
-          "disabled": "${!contains([\"api-ssl\",\"www-ssl\",\"ssh\",\"winbox\"], each.key)}",
+          "disabled": "${!contains([\"api-ssl\",\"www-ssl\",\"ssh\",\"winbox\"], each.key) && !(var.bootstrap && each.key == \"www\")}",
           "for_each": "${{ for svc in data.routeros_ip_services.base.services : svc.name => svc if svc.name != \"reverse-proxy\" }}",
           "numbers": "${each.key}",
           "port": "${each.value.port}",
@@ -696,7 +696,7 @@
       {
         "base_admin": {
           "depends_on": [],
-          "disabled": true,
+          "disabled": "${!var.bootstrap}",
           "group": "full",
           "lifecycle": {
             "prevent_destroy": true
@@ -825,6 +825,11 @@
     "bootstrap": {
       "default": false,
       "type": "bool"
+    },
+    "bootstrap_password": {
+      "default": "",
+      "sensitive": true,
+      "type": "string"
     }
   }
 }
