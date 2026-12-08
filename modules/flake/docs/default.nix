@@ -114,10 +114,26 @@ in
         hash = "sha256-nI/EGzNZ5pmZB2bdepQ1ldI0qAyICpDfwUuSCic7mdg=";
       };
 
+      # Every docs/runbooks/*.md, titled by its first heading.
+      runbooks =
+        builtins.readDir "${self}/docs/runbooks"
+        |> lib.attrNames
+        |> lib.filter (lib.hasSuffix ".md")
+        |> map (file: {
+          ${
+            builtins.readFile "${self}/docs/runbooks/${file}"
+            |> lib.splitString "\n"
+            |> lib.head
+            |> lib.removePrefix "# "
+          } =
+            "runbooks/${file}";
+        });
+
       nav = [
         { Home = "README.md"; }
         { Conventions = "AGENTS.md"; }
         { Charts = "charts/README.md"; }
+        { Runbooks = runbooks; }
         { Diagrams = diagrams.nav; }
       ];
 
@@ -171,6 +187,7 @@ in
           ''
             mkdir -p docs/charts docs/assets
             cp ${self}/charts/README.md docs/charts/
+            cp -r ${self}/docs/runbooks docs/
             cp -rL ${diagrams.tree}/. docs/
             cp ${svgPanZoom} docs/assets/svg-pan-zoom.min.js
             cp ${./diagrams.js} docs/assets/diagrams.js
