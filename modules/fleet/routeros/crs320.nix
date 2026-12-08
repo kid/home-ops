@@ -73,9 +73,9 @@ in
                 tagged = allVlanIds;
               };
               "sfp-sfpplus3" = {
-                comment = "node1";
+                comment = "k3s-prd-1";
                 untagged = networks.K3s.vlanId;
-                peer.node = "node1";
+                peer.node = "k3s-prd-1";
               };
               "sfp-sfpplus4" = {
                 comment = "spare";
@@ -101,9 +101,9 @@ in
                 untagged = networks.IotInternet.vlanId;
               };
               ether14 = {
-                comment = "node1-ipmi";
+                comment = "k3s-prd-1-ipmi";
                 untagged = networks.Management.vlanId;
-                peer.node = "node1-ipmi";
+                peer.node = "k3s-prd-1-ipmi";
               };
               ether16 = {
                 comment = "k3s-prd-0-kvm";

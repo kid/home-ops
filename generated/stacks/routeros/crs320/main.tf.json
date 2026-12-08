@@ -71,7 +71,7 @@
         "pvid": 51
       },
       "ether14": {
-        "comment": "node1-ipmi",
+        "comment": "k3s-prd-1-ipmi",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "pvid": 99
       },
@@ -91,7 +91,7 @@
         "pvid": null
       },
       "sfp-sfpplus3": {
-        "comment": "node1",
+        "comment": "k3s-prd-1",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "pvid": 40
       },
@@ -193,7 +193,7 @@
         "name": "ether11"
       },
       "ether14": {
-        "comment": "node1-ipmi",
+        "comment": "k3s-prd-1-ipmi",
         "l2mtu": null,
         "mtu": null,
         "name": "ether14"
@@ -223,7 +223,7 @@
         "name": "sfp-sfpplus1"
       },
       "sfp-sfpplus3": {
-        "comment": "node1",
+        "comment": "k3s-prd-1",
         "l2mtu": null,
         "mtu": null,
         "name": "sfp-sfpplus3"

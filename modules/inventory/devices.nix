@@ -26,18 +26,18 @@
         }
       ];
     };
-    node1-ipmi = {
+    k3s-prd-1-ipmi = {
       interfaces = [
         {
           network = "Management";
-          hostNum = den.devices.node1.oobHostNum;
+          hostNum = den.devices.k3s-prd-1.oobHostNum;
           mac = "d0:50:99:f7:ee:15";
         }
       ];
     };
 
     # K3s
-    node1 = {
+    k3s-prd-1 = {
       interfaces = [
         {
           network = "K3s";
