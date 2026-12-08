@@ -51,9 +51,6 @@ end
 subgraph s_fleet_fleet__network_Management["network: Management"]
   a_fleet_fleet__network_Management__routeros_internet_access["routeros/internet-access"]
 end
-subgraph s_fleet_fleet__network_Servers["network: Servers"]
-  a_fleet_fleet__network_Servers__routeros_internet_access["routeros/internet-access"]
-end
 subgraph s_fleet_fleet__network_Trusted["network: Trusted"]
   a_fleet_fleet__network_Trusted__routeros_internet_access["routeros/internet-access"]
 end
@@ -83,7 +80,6 @@ a_fleet_fleet__network_IotInternet__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_IotLocal__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_K3s__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_Management__routeros_internet_access --> p_firewall
-a_fleet_fleet__network_Servers__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_Trusted__routeros_internet_access --> p_firewall
 p_firewall_ports --> s_cluster_prd__fleet_fleet
 p_k3s_nodes --> s_cluster_prd__fleet_fleet
@@ -120,7 +116,6 @@ style a_fleet_fleet__network_IotInternet__routeros_internet_access fill:#bf8700,
 style a_fleet_fleet__network_IotLocal__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_K3s__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_Management__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
-style a_fleet_fleet__network_Servers__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_Trusted__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style s_fleet_fleet__host_fw13 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__host_vulkan fill:#2da44e,stroke:#2da44e,color:#1f2328
@@ -152,7 +147,6 @@ s_fleet_fleet__network_IotInternet["network: IotInternet"]
 s_fleet_fleet__network_IotLocal["network: IotLocal"]
 s_fleet_fleet__network_K3s["network: K3s"]
 s_fleet_fleet__network_Management["network: Management"]
-s_fleet_fleet__network_Servers["network: Servers"]
 s_fleet_fleet__network_Trusted["network: Trusted"]
 s_fleet_fleet__routerosDevice_capxr1["routerosDevice: capxr1"]
 s_fleet_fleet__routerosDevice_crs320["routerosDevice: crs320"]
@@ -169,7 +163,6 @@ s_fleet_fleet__network_IotInternet -->|firewall| s_fleet_fleet__routerosDevice_c
 s_fleet_fleet__network_IotLocal -->|firewall| s_fleet_fleet__routerosDevice_capxr0
 s_fleet_fleet__network_K3s -->|firewall| s_fleet_fleet__routerosDevice_capxr0
 s_fleet_fleet__network_Management -->|firewall| s_fleet_fleet__routerosDevice_capxr0
-s_fleet_fleet__network_Servers -->|firewall| s_fleet_fleet__routerosDevice_capxr0
 s_fleet_fleet__network_Trusted -->|firewall| s_fleet_fleet__routerosDevice_capxr0
 s_cluster_prd__fleet_fleet -->|firewall| s_fleet_fleet__routerosDevice_capxr0
 s_fleet_fleet__network_Guest -->|firewall| s_fleet_fleet__routerosDevice_capxr1
@@ -177,7 +170,6 @@ s_fleet_fleet__network_IotInternet -->|firewall| s_fleet_fleet__routerosDevice_c
 s_fleet_fleet__network_IotLocal -->|firewall| s_fleet_fleet__routerosDevice_capxr1
 s_fleet_fleet__network_K3s -->|firewall| s_fleet_fleet__routerosDevice_capxr1
 s_fleet_fleet__network_Management -->|firewall| s_fleet_fleet__routerosDevice_capxr1
-s_fleet_fleet__network_Servers -->|firewall| s_fleet_fleet__routerosDevice_capxr1
 s_fleet_fleet__network_Trusted -->|firewall| s_fleet_fleet__routerosDevice_capxr1
 s_cluster_prd__fleet_fleet -->|firewall| s_fleet_fleet__routerosDevice_capxr1
 s_fleet_fleet__network_Guest -->|firewall| s_fleet_fleet__routerosDevice_crs320
@@ -185,7 +177,6 @@ s_fleet_fleet__network_IotInternet -->|firewall| s_fleet_fleet__routerosDevice_c
 s_fleet_fleet__network_IotLocal -->|firewall| s_fleet_fleet__routerosDevice_crs320
 s_fleet_fleet__network_K3s -->|firewall| s_fleet_fleet__routerosDevice_crs320
 s_fleet_fleet__network_Management -->|firewall| s_fleet_fleet__routerosDevice_crs320
-s_fleet_fleet__network_Servers -->|firewall| s_fleet_fleet__routerosDevice_crs320
 s_fleet_fleet__network_Trusted -->|firewall| s_fleet_fleet__routerosDevice_crs320
 s_cluster_prd__fleet_fleet -->|firewall| s_fleet_fleet__routerosDevice_crs320
 s_fleet_fleet__network_Guest -->|firewall| s_fleet_fleet__routerosDevice_rb5009
@@ -193,7 +184,6 @@ s_fleet_fleet__network_IotInternet -->|firewall| s_fleet_fleet__routerosDevice_r
 s_fleet_fleet__network_IotLocal -->|firewall| s_fleet_fleet__routerosDevice_rb5009
 s_fleet_fleet__network_K3s -->|firewall| s_fleet_fleet__routerosDevice_rb5009
 s_fleet_fleet__network_Management -->|firewall| s_fleet_fleet__routerosDevice_rb5009
-s_fleet_fleet__network_Servers -->|firewall| s_fleet_fleet__routerosDevice_rb5009
 s_fleet_fleet__network_Trusted -->|firewall| s_fleet_fleet__routerosDevice_rb5009
 s_cluster_prd__fleet_fleet -->|firewall| s_fleet_fleet__routerosDevice_rb5009
 linkStyle 0 stroke:#fa4549,stroke-width:2px
@@ -231,10 +221,6 @@ linkStyle 31 stroke:#e16f24,stroke-width:2px
 linkStyle 32 stroke:#e16f24,stroke-width:2px
 linkStyle 33 stroke:#e16f24,stroke-width:2px
 linkStyle 34 stroke:#e16f24,stroke-width:2px
-linkStyle 35 stroke:#e16f24,stroke-width:2px
-linkStyle 36 stroke:#e16f24,stroke-width:2px
-linkStyle 37 stroke:#e16f24,stroke-width:2px
-linkStyle 38 stroke:#e16f24,stroke-width:2px
 style s_fleet_fleet__host_k3s_prd_0 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_cluster_prd__fleet_fleet fill:#a475f9,stroke:#a475f9,color:#1f2328
 style s_fleet_fleet__host_fw13 fill:#2da44e,stroke:#2da44e,color:#1f2328
@@ -245,7 +231,6 @@ style s_fleet_fleet__network_IotInternet fill:#bf8700,stroke:#bf8700,color:#1f23
 style s_fleet_fleet__network_IotLocal fill:#bf8700,stroke:#bf8700,color:#1f2328
 style s_fleet_fleet__network_K3s fill:#bf8700,stroke:#bf8700,color:#1f2328
 style s_fleet_fleet__network_Management fill:#bf8700,stroke:#bf8700,color:#1f2328
-style s_fleet_fleet__network_Servers fill:#bf8700,stroke:#bf8700,color:#1f2328
 style s_fleet_fleet__network_Trusted fill:#bf8700,stroke:#bf8700,color:#1f2328
 style s_fleet_fleet__routerosDevice_capxr1 fill:#fa4549,stroke:#fa4549,color:#1f2328
 style s_fleet_fleet__routerosDevice_crs320 fill:#fa4549,stroke:#fa4549,color:#1f2328

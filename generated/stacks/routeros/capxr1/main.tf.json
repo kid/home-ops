@@ -86,12 +86,6 @@
       }
     },
     "base_bridge_vlans": {
-      "10": {
-        "tagged": [
-          "ether1"
-        ],
-        "untagged": []
-      },
       "100": {
         "tagged": [
           "ether1"

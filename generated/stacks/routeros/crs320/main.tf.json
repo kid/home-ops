@@ -102,13 +102,6 @@
       }
     },
     "base_bridge_vlans": {
-      "10": {
-        "tagged": [
-          "sfp-sfpplus1",
-          "sfp-sfpplus4"
-        ],
-        "untagged": []
-      },
       "100": {
         "tagged": [
           "sfp-sfpplus1",

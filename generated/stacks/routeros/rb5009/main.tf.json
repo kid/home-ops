@@ -103,14 +103,6 @@
       }
     },
     "base_bridge_vlans": {
-      "10": {
-        "tagged": [
-          "ether3",
-          "ether4",
-          "sfp-sfpplus1"
-        ],
-        "untagged": []
-      },
       "100": {
         "tagged": [
           "ether3",
@@ -254,7 +246,7 @@
         "server": "K3s"
       },
       "K3s/d0:50:99:fe:51:b5": {
-        "address": "10.0.40.11",
+        "address": "10.0.40.50",
         "comment": "node1",
         "mac": "d0:50:99:fe:51:b5",
         "server": "K3s"
@@ -278,13 +270,13 @@
         "server": "Management"
       },
       "Management/d0:50:99:f7:ee:15": {
-        "address": "10.99.10.11",
+        "address": "10.99.40.50",
         "comment": "node1-ipmi",
         "mac": "d0:50:99:f7:ee:15",
         "server": "Management"
       },
       "Management/dc:a6:32:06:69:9a": {
-        "address": "10.99.10.10",
+        "address": "10.99.40.40",
         "comment": "pikvm",
         "mac": "dc:a6:32:06:69:9a",
         "server": "Management"
@@ -387,21 +379,6 @@
           "${cidrhost(\"10.99.0.0/16\", 200)}-${cidrhost(\"10.99.0.0/16\", 254)}"
         ]
       },
-      "Servers": {
-        "cidr": "10.0.10.0/24",
-        "dns_none": false,
-        "dns_servers": [
-          "10.0.10.1"
-        ],
-        "domain": "srv.home.kidibox.net",
-        "gateway": "10.0.10.1",
-        "ntp_servers": [
-          "10.0.10.1"
-        ],
-        "ranges": [
-          "${cidrhost(\"10.0.10.0/24\", 200)}-${cidrhost(\"10.0.10.0/24\", 254)}"
-        ]
-      },
       "Trusted": {
         "cidr": "10.0.100.0/24",
         "dns_none": false,
@@ -491,7 +468,6 @@
       "IotLocal": "10.0.50.1/24",
       "K3s": "10.0.40.1/24",
       "Management": "10.99.0.1/16",
-      "Servers": "10.0.10.1/24",
       "Trusted": "10.0.100.1/24",
       "ether7": "192.168.88.1/24",
       "ether8": "192.168.100.2/24"
@@ -567,11 +543,6 @@
         "mtu": "1500",
         "name": "Management",
         "vlan_id": 99
-      },
-      "Servers": {
-        "mtu": "1500",
-        "name": "Servers",
-        "vlan_id": 10
       },
       "Trusted": {
         "mtu": "1500",
@@ -750,25 +721,6 @@
       }
     },
     "firewall_rules": {
-      "forward-074d64b7": {
-        "action": "jump",
-        "chain": "forward",
-        "comment": "Managed by Terraform",
-        "connection_state": null,
-        "disabled": false,
-        "dst_address": null,
-        "dst_address_list": null,
-        "dst_port": null,
-        "in_interface": "Servers",
-        "in_interface_list": null,
-        "jump_target": "forward-Servers",
-        "out_interface": null,
-        "out_interface_list": null,
-        "protocol": null,
-        "src_address": null,
-        "src_address_list": null,
-        "src_port": null
-      },
       "forward-1ffbefa4": {
         "action": "jump",
         "chain": "forward",
@@ -1320,25 +1272,6 @@
         "src_address_list": null,
         "src_port": null
       },
-      "forward-Servers-69a43ec8": {
-        "action": "accept",
-        "chain": "forward-Servers",
-        "comment": "Managed by Terraform: Allow WAN",
-        "connection_state": null,
-        "disabled": null,
-        "dst_address": null,
-        "dst_address_list": null,
-        "dst_port": null,
-        "in_interface": null,
-        "in_interface_list": null,
-        "jump_target": null,
-        "out_interface": null,
-        "out_interface_list": "WAN",
-        "protocol": null,
-        "src_address": null,
-        "src_address_list": null,
-        "src_port": null
-      },
       "forward-Trusted-2f118411": {
         "action": "accept",
         "chain": "forward-Trusted",
@@ -1560,25 +1493,6 @@
         "in_interface": "Guest",
         "in_interface_list": null,
         "jump_target": "input-Guest",
-        "out_interface": null,
-        "out_interface_list": null,
-        "protocol": null,
-        "src_address": null,
-        "src_address_list": null,
-        "src_port": null
-      },
-      "input-47b8d972": {
-        "action": "jump",
-        "chain": "input",
-        "comment": "Managed by Terraform",
-        "connection_state": null,
-        "disabled": false,
-        "dst_address": null,
-        "dst_address_list": null,
-        "dst_port": null,
-        "in_interface": "Servers",
-        "in_interface_list": null,
-        "jump_target": "input-Servers",
         "out_interface": null,
         "out_interface_list": null,
         "protocol": null,
@@ -2127,101 +2041,6 @@
         "dst_address": "10.99.0.1",
         "dst_address_list": null,
         "dst_port": "123",
-        "in_interface": null,
-        "in_interface_list": null,
-        "jump_target": null,
-        "out_interface": null,
-        "out_interface_list": null,
-        "protocol": "udp",
-        "src_address": null,
-        "src_address_list": null,
-        "src_port": null
-      },
-      "input-Servers-0d3490d3": {
-        "action": "accept",
-        "chain": "input-Servers",
-        "comment": "Managed by Terraform: Allow NTP on Servers",
-        "connection_state": null,
-        "disabled": false,
-        "dst_address": "10.0.10.1",
-        "dst_address_list": null,
-        "dst_port": "123",
-        "in_interface": null,
-        "in_interface_list": null,
-        "jump_target": null,
-        "out_interface": null,
-        "out_interface_list": null,
-        "protocol": "udp",
-        "src_address": null,
-        "src_address_list": null,
-        "src_port": null
-      },
-      "input-Servers-4f6ac40a": {
-        "action": "accept",
-        "chain": "input-Servers",
-        "comment": "Managed by Terraform: Allow ICMP from Servers",
-        "connection_state": null,
-        "disabled": false,
-        "dst_address": "10.0.10.1",
-        "dst_address_list": null,
-        "dst_port": null,
-        "in_interface": null,
-        "in_interface_list": null,
-        "jump_target": null,
-        "out_interface": null,
-        "out_interface_list": null,
-        "protocol": "icmp",
-        "src_address": null,
-        "src_address_list": null,
-        "src_port": null
-      },
-      "input-Servers-99f3cd40": {
-        "action": "accept",
-        "chain": "input-Servers",
-        "comment": "Managed by Terraform: Allow DNS over UDP from Servers",
-        "connection_state": null,
-        "disabled": false,
-        "dst_address": "10.0.10.1",
-        "dst_address_list": null,
-        "dst_port": null,
-        "in_interface": null,
-        "in_interface_list": null,
-        "jump_target": null,
-        "out_interface": null,
-        "out_interface_list": null,
-        "protocol": "udp",
-        "src_address": null,
-        "src_address_list": null,
-        "src_port": null
-      },
-      "input-Servers-da149cf7": {
-        "action": "accept",
-        "chain": "input-Servers",
-        "comment": "Managed by Terraform: Allow DNS over TCP from Servers",
-        "connection_state": null,
-        "disabled": false,
-        "dst_address": "10.0.10.1",
-        "dst_address_list": null,
-        "dst_port": null,
-        "in_interface": null,
-        "in_interface_list": null,
-        "jump_target": null,
-        "out_interface": null,
-        "out_interface_list": null,
-        "protocol": "tcp",
-        "src_address": null,
-        "src_address_list": null,
-        "src_port": null
-      },
-      "input-Servers-e586a077": {
-        "action": "accept",
-        "chain": "input-Servers",
-        "comment": "Managed by Terraform: Allow DHCP on Servers",
-        "connection_state": null,
-        "disabled": false,
-        "dst_address": "10.0.10.1",
-        "dst_address_list": null,
-        "dst_port": "67",
         "in_interface": null,
         "in_interface_list": null,
         "jump_target": null,
@@ -2877,7 +2696,6 @@
             "${routeros_ip_firewall_filter.firewall[\"forward-1ffbefa4\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"forward-4b03744a\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"forward-9466637e\"].id}",
-            "${routeros_ip_firewall_filter.firewall[\"forward-074d64b7\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"forward-3dacfd97\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"forward-f60ca4d0\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"forward-Guest-b0d0a2f6\"].id}",
@@ -2902,7 +2720,6 @@
             "${routeros_ip_firewall_filter.firewall[\"forward-K3s-56ef3bc6\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"forward-K3s-7e22b0ae\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"forward-Management-5be5ce5c\"].id}",
-            "${routeros_ip_firewall_filter.firewall[\"forward-Servers-69a43ec8\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"forward-Trusted-a52daa78\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"forward-Trusted-2f118411\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"forward-Trusted-ab9cf3db\"].id}",
@@ -2913,7 +2730,6 @@
             "${routeros_ip_firewall_filter.firewall[\"input-c8f0f145\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"input-1efd65ab\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"input-abbb1aa0\"].id}",
-            "${routeros_ip_firewall_filter.firewall[\"input-47b8d972\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"input-30708257\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"input-00b60e9a\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"input-Guest-60cd7812\"].id}",
@@ -2944,11 +2760,6 @@
             "${routeros_ip_firewall_filter.firewall[\"input-Management-e7d36ea7\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"input-Management-62864f20\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"input-Management-f9e108b4\"].id}",
-            "${routeros_ip_firewall_filter.firewall[\"input-Servers-4f6ac40a\"].id}",
-            "${routeros_ip_firewall_filter.firewall[\"input-Servers-da149cf7\"].id}",
-            "${routeros_ip_firewall_filter.firewall[\"input-Servers-99f3cd40\"].id}",
-            "${routeros_ip_firewall_filter.firewall[\"input-Servers-e586a077\"].id}",
-            "${routeros_ip_firewall_filter.firewall[\"input-Servers-0d3490d3\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"input-Trusted-cbaab458\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"input-Trusted-bacbcd46\"].id}",
             "${routeros_ip_firewall_filter.firewall[\"input-Trusted-f0d849b6\"].id}",

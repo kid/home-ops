@@ -1,5 +1,14 @@
 # The fleet's network client devices. Routers declare their own entry.
 { den, ... }:
+let
+  # A host's out-of-band controller on Management: <host VLAN id>.<host number>.
+  oobHostNum =
+    host:
+    let
+      iface = builtins.head den.devices.${host}.interfaces;
+    in
+    (den.networks.${iface.network}.vlanId * 256) + iface.hostNum;
+in
 {
   den.devices = {
     # Management
@@ -26,12 +35,11 @@
         }
       ];
     };
-    # Its host number encodes the Servers VLAN id.
     pikvm = {
       interfaces = [
         {
           network = "Management";
-          hostNum = (den.networks.Servers.vlanId * 256) + 10;
+          hostNum = oobHostNum "k3s-prd-0";
           mac = "dc:a6:32:06:69:9a";
         }
       ];
@@ -40,7 +48,7 @@
       interfaces = [
         {
           network = "Management";
-          hostNum = (den.networks.Servers.vlanId * 256) + 11;
+          hostNum = oobHostNum "node1";
           mac = "d0:50:99:f7:ee:15";
         }
       ];
@@ -51,7 +59,7 @@
       interfaces = [
         {
           network = "K3s";
-          hostNum = 11;
+          hostNum = 50;
           mac = "d0:50:99:fe:51:b5";
         }
       ];
