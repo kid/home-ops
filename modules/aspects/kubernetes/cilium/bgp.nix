@@ -72,26 +72,21 @@ in
             hold_time = formatRouterosDuration cluster.bgp.holdTimeSeconds;
             keepalive_time = formatRouterosDuration cluster.bgp.keepAliveTimeSeconds;
           };
-          routeros_routing_bgp_connection =
-            nodes
-            |> map (
-              node:
-              lib.nameValuePair "${id}_${node.hostname}" {
-                inherit provider;
-                name = "${cluster.name}-${node.hostname}";
-                as = peer.asn;
-                instance = "\${routeros_routing_bgp_instance.${id}.name}";
-                templates = "\${routeros_routing_bgp_template.${id}.name}";
-                connect = "true";
-                listen = "true";
-                afi = "ip";
-                routing_table = "main";
-                local_role = "ebgp";
-                remote_address = node.address;
-                remote_as = cluster.bgp.localAsn;
-              }
-            )
-            |> lib.listToAttrs;
+          routeros_routing_bgp_connection.${id} = {
+            inherit provider;
+            for_each = nodes |> map (n: lib.nameValuePair n.hostname n.address) |> lib.listToAttrs;
+            name = "${cluster.name}-\${each.key}";
+            as = peer.asn;
+            instance = "\${routeros_routing_bgp_instance.${id}.name}";
+            templates = "\${routeros_routing_bgp_template.${id}.name}";
+            connect = "true";
+            listen = "true";
+            afi = "ip";
+            routing_table = "main";
+            local_role = "ebgp";
+            remote_address = "\${each.value}";
+            remote_as = cluster.bgp.localAsn;
+          };
         };
 
       loginFor = peer: config.den.aspects.${peer.name}.routerosInputs.base.inputs;
@@ -125,8 +120,17 @@ in
           }
         )
         |> lib.listToAttrs;
-
       untyped.resource = cluster.bgp.peers |> map resourcesFor |> lib.foldl' lib.recursiveUpdate { };
+
+      moved =
+        cluster.bgp.peers
+        |> lib.concatMap (
+          peer:
+          map (node: {
+            from = "routeros_routing_bgp_connection.${idFor peer}_${node.hostname}";
+            to = "routeros_routing_bgp_connection.${idFor peer}[\"${node.hostname}\"]";
+          }) nodes
+        );
     };
 
   # Clusters sharing a network emit the same rule; routeros/firewall.nix keeps one.

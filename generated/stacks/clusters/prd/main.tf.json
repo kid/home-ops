@@ -35,14 +35,9 @@
         }
       },
       {
-        "frigate_camera_doorbell": {
-          "title": "reolink-doorbell",
-          "vault": "${data.onepassword_vault.home_ops.uuid}"
-        }
-      },
-      {
-        "frigate_camera_litters": {
-          "title": "reolink-litters",
+        "frigate_camera": {
+          "for_each": "${toset([\"doorbell\",\"litters\"])}",
+          "title": "reolink-${each.key}",
           "vault": "${data.onepassword_vault.home_ops.uuid}"
         }
       },
@@ -66,6 +61,276 @@
       }
     ]
   },
+  "locals": {
+    "generated_secrets": {
+      "alertmanager-ha-alerts-webhook": {
+        "field": "webhook-id",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": null,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": null
+      },
+      "alertmanager-ha-watchdog-webhook": {
+        "field": "webhook-id",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": null,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": null
+      },
+      "animarr-api-key": {
+        "field": "api-key",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": 10,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": false
+      },
+      "envoy-oidc-hmac": {
+        "field": "hmac-secret",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": 8,
+        "min_special": 8,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": "~!@#$%^&*()_+`-={}|[]\\:\"<>?,./",
+        "special": null,
+        "upper": null
+      },
+      "mosquitto-frigate": {
+        "field": "password",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": 10,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": false
+      },
+      "mosquitto-home-assistant": {
+        "field": "password",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": 10,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": false
+      },
+      "mosquitto-zigbee2mqtt": {
+        "field": "password",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": 10,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": false
+      },
+      "prowlarr-api-key": {
+        "field": "api-key",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": 10,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": false
+      },
+      "radarr-api-key": {
+        "field": "api-key",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": 10,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": false
+      },
+      "recyclarr-api-key": {
+        "field": "api-key",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": 10,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": false
+      },
+      "sabnzbd-api-key": {
+        "field": "api-key",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": 10,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": false
+      },
+      "sonarr-api-key": {
+        "field": "api-key",
+        "length": 32,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": 10,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": false
+      }
+    }
+  },
+  "moved": [
+    {
+      "from": "onepassword_item.frigate_camera_doorbell",
+      "to": "onepassword_item.frigate_camera[\"doorbell\"]"
+    },
+    {
+      "from": "onepassword_item.frigate_camera_litters",
+      "to": "onepassword_item.frigate_camera[\"litters\"]"
+    },
+    {
+      "from": "random_password.generated_envoy-oidc-hmac",
+      "to": "random_password.generated[\"envoy-oidc-hmac\"]"
+    },
+    {
+      "from": "onepassword_item.generated_envoy-oidc-hmac",
+      "to": "onepassword_item.generated[\"envoy-oidc-hmac\"]"
+    },
+    {
+      "from": "random_password.generated_mosquitto-home-assistant",
+      "to": "random_password.generated[\"mosquitto-home-assistant\"]"
+    },
+    {
+      "from": "onepassword_item.generated_mosquitto-home-assistant",
+      "to": "onepassword_item.generated[\"mosquitto-home-assistant\"]"
+    },
+    {
+      "from": "random_password.generated_mosquitto-zigbee2mqtt",
+      "to": "random_password.generated[\"mosquitto-zigbee2mqtt\"]"
+    },
+    {
+      "from": "onepassword_item.generated_mosquitto-zigbee2mqtt",
+      "to": "onepassword_item.generated[\"mosquitto-zigbee2mqtt\"]"
+    },
+    {
+      "from": "random_password.generated_mosquitto-frigate",
+      "to": "random_password.generated[\"mosquitto-frigate\"]"
+    },
+    {
+      "from": "onepassword_item.generated_mosquitto-frigate",
+      "to": "onepassword_item.generated[\"mosquitto-frigate\"]"
+    },
+    {
+      "from": "random_password.generated_alertmanager-ha-alerts-webhook",
+      "to": "random_password.generated[\"alertmanager-ha-alerts-webhook\"]"
+    },
+    {
+      "from": "onepassword_item.generated_alertmanager-ha-alerts-webhook",
+      "to": "onepassword_item.generated[\"alertmanager-ha-alerts-webhook\"]"
+    },
+    {
+      "from": "random_password.generated_alertmanager-ha-watchdog-webhook",
+      "to": "random_password.generated[\"alertmanager-ha-watchdog-webhook\"]"
+    },
+    {
+      "from": "onepassword_item.generated_alertmanager-ha-watchdog-webhook",
+      "to": "onepassword_item.generated[\"alertmanager-ha-watchdog-webhook\"]"
+    },
+    {
+      "from": "random_password.generated_prowlarr-api-key",
+      "to": "random_password.generated[\"prowlarr-api-key\"]"
+    },
+    {
+      "from": "onepassword_item.generated_prowlarr-api-key",
+      "to": "onepassword_item.generated[\"prowlarr-api-key\"]"
+    },
+    {
+      "from": "random_password.generated_animarr-api-key",
+      "to": "random_password.generated[\"animarr-api-key\"]"
+    },
+    {
+      "from": "onepassword_item.generated_animarr-api-key",
+      "to": "onepassword_item.generated[\"animarr-api-key\"]"
+    },
+    {
+      "from": "random_password.generated_sonarr-api-key",
+      "to": "random_password.generated[\"sonarr-api-key\"]"
+    },
+    {
+      "from": "onepassword_item.generated_sonarr-api-key",
+      "to": "onepassword_item.generated[\"sonarr-api-key\"]"
+    },
+    {
+      "from": "random_password.generated_radarr-api-key",
+      "to": "random_password.generated[\"radarr-api-key\"]"
+    },
+    {
+      "from": "onepassword_item.generated_radarr-api-key",
+      "to": "onepassword_item.generated[\"radarr-api-key\"]"
+    },
+    {
+      "from": "random_password.generated_sabnzbd-api-key",
+      "to": "random_password.generated[\"sabnzbd-api-key\"]"
+    },
+    {
+      "from": "onepassword_item.generated_sabnzbd-api-key",
+      "to": "onepassword_item.generated[\"sabnzbd-api-key\"]"
+    },
+    {
+      "from": "random_password.generated_recyclarr-api-key",
+      "to": "random_password.generated[\"recyclarr-api-key\"]"
+    },
+    {
+      "from": "onepassword_item.generated_recyclarr-api-key",
+      "to": "onepassword_item.generated[\"recyclarr-api-key\"]"
+    },
+    {
+      "from": "routeros_routing_bgp_connection.cilium_bgp_rb5009_k3s-prd-0",
+      "to": "routeros_routing_bgp_connection.cilium_bgp_rb5009[\"k3s-prd-0\"]"
+    }
+  ],
   "output": {
     "cloudflared_tunnel_id": {
       "value": "${cloudflare_zero_trust_tunnel_cloudflared.cloudflared.id}"
@@ -370,278 +635,47 @@
         }
       },
       {
-        "frigate_camera_doorbell": {
+        "frigate_camera": {
           "category": "secure_note",
+          "for_each": "${toset([\"doorbell\",\"litters\"])}",
           "section": [
             {
               "field": [
                 {
                   "label": "username",
                   "type": "STRING",
-                  "value": "${data.onepassword_item.frigate_camera_doorbell.username}"
+                  "value": "${data.onepassword_item.frigate_camera[each.key].username}"
                 },
                 {
                   "label": "password",
                   "type": "CONCEALED",
-                  "value": "${data.onepassword_item.frigate_camera_doorbell.password}"
+                  "value": "${data.onepassword_item.frigate_camera[each.key].password}"
                 }
               ],
               "label": "credentials"
             }
           ],
-          "title": "reolink-doorbell",
+          "title": "reolink-${each.key}",
           "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
         }
       },
       {
-        "frigate_camera_litters": {
+        "generated": {
           "category": "secure_note",
+          "for_each": "${local.generated_secrets}",
           "section": [
             {
               "field": [
                 {
-                  "label": "username",
-                  "type": "STRING",
-                  "value": "${data.onepassword_item.frigate_camera_litters.username}"
-                },
-                {
-                  "label": "password",
+                  "label": "${each.value.field}",
                   "type": "CONCEALED",
-                  "value": "${data.onepassword_item.frigate_camera_litters.password}"
+                  "value": "${random_password.generated[each.key].result}"
                 }
               ],
               "label": "credentials"
             }
           ],
-          "title": "reolink-litters",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_alertmanager-ha-alerts-webhook": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "webhook-id",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_alertmanager-ha-alerts-webhook.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "alertmanager-ha-alerts-webhook",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_alertmanager-ha-watchdog-webhook": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "webhook-id",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_alertmanager-ha-watchdog-webhook.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "alertmanager-ha-watchdog-webhook",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_animarr-api-key": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "api-key",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_animarr-api-key.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "animarr-api-key",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_envoy-oidc-hmac": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "hmac-secret",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_envoy-oidc-hmac.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "envoy-oidc-hmac",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_mosquitto-frigate": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "password",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_mosquitto-frigate.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "mosquitto-frigate",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_mosquitto-home-assistant": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "password",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_mosquitto-home-assistant.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "mosquitto-home-assistant",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_mosquitto-zigbee2mqtt": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "password",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_mosquitto-zigbee2mqtt.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "mosquitto-zigbee2mqtt",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_prowlarr-api-key": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "api-key",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_prowlarr-api-key.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "prowlarr-api-key",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_radarr-api-key": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "api-key",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_radarr-api-key.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "radarr-api-key",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_recyclarr-api-key": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "api-key",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_recyclarr-api-key.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "recyclarr-api-key",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_sabnzbd-api-key": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "api-key",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_sabnzbd-api-key.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "sabnzbd-api-key",
-          "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
-        }
-      },
-      {
-        "generated_sonarr-api-key": {
-          "category": "secure_note",
-          "section": [
-            {
-              "field": [
-                {
-                  "label": "api-key",
-                  "type": "CONCEALED",
-                  "value": "${random_password.generated_sonarr-api-key.result}"
-                }
-              ],
-              "label": "credentials"
-            }
-          ],
-          "title": "sonarr-api-key",
+          "title": "${each.key}",
           "vault": "${data.onepassword_vault.home_ops_prd.uuid}"
         }
       },
@@ -708,8 +742,9 @@
         }
       },
       {
-        "generated_alertmanager-ha-alerts-webhook": {
-          "length": 32,
+        "generated": {
+          "for_each": "${local.generated_secrets}",
+          "length": "${each.value.length}",
           "lifecycle": {
             "ignore_changes": [
               "length",
@@ -724,247 +759,15 @@
               "override_special"
             ]
           },
-          "special": false
-        }
-      },
-      {
-        "generated_alertmanager-ha-watchdog-webhook": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "special": false
-        }
-      },
-      {
-        "generated_animarr-api-key": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "min_numeric": 10,
-          "special": false,
-          "upper": false
-        }
-      },
-      {
-        "generated_envoy-oidc-hmac": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "min_numeric": 8,
-          "min_special": 8,
-          "override_special": "~!@#$%^&*()_+`-={}|[]\\:\"<>?,./"
-        }
-      },
-      {
-        "generated_mosquitto-frigate": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "min_numeric": 10,
-          "special": false,
-          "upper": false
-        }
-      },
-      {
-        "generated_mosquitto-home-assistant": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "min_numeric": 10,
-          "special": false,
-          "upper": false
-        }
-      },
-      {
-        "generated_mosquitto-zigbee2mqtt": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "min_numeric": 10,
-          "special": false,
-          "upper": false
-        }
-      },
-      {
-        "generated_prowlarr-api-key": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "min_numeric": 10,
-          "special": false,
-          "upper": false
-        }
-      },
-      {
-        "generated_radarr-api-key": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "min_numeric": 10,
-          "special": false,
-          "upper": false
-        }
-      },
-      {
-        "generated_recyclarr-api-key": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "min_numeric": 10,
-          "special": false,
-          "upper": false
-        }
-      },
-      {
-        "generated_sabnzbd-api-key": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "min_numeric": 10,
-          "special": false,
-          "upper": false
-        }
-      },
-      {
-        "generated_sonarr-api-key": {
-          "length": 32,
-          "lifecycle": {
-            "ignore_changes": [
-              "length",
-              "upper",
-              "lower",
-              "numeric",
-              "special",
-              "min_upper",
-              "min_lower",
-              "min_numeric",
-              "min_special",
-              "override_special"
-            ]
-          },
-          "min_numeric": 10,
-          "special": false,
-          "upper": false
+          "lower": "${each.value.lower}",
+          "min_lower": "${each.value.min_lower}",
+          "min_numeric": "${each.value.min_numeric}",
+          "min_special": "${each.value.min_special}",
+          "min_upper": "${each.value.min_upper}",
+          "numeric": "${each.value.numeric}",
+          "override_special": "${each.value.override_special}",
+          "special": "${each.value.special}",
+          "upper": "${each.value.upper}"
         }
       },
       {
@@ -982,16 +785,19 @@
     ],
     "routeros_routing_bgp_connection": [
       {
-        "cilium_bgp_rb5009_k3s-prd-0": {
+        "cilium_bgp_rb5009": {
           "afi": "ip",
           "as": 64512,
           "connect": "true",
+          "for_each": {
+            "k3s-prd-0": "10.0.40.40"
+          },
           "instance": "${routeros_routing_bgp_instance.cilium_bgp_rb5009.name}",
           "listen": "true",
           "local_role": "ebgp",
-          "name": "prd-k3s-prd-0",
+          "name": "prd-${each.key}",
           "provider": "routeros-ebogdum.rb5009",
-          "remote_address": "10.0.40.40",
+          "remote_address": "${each.value}",
           "remote_as": 64513,
           "routing_table": "main",
           "templates": "${routeros_routing_bgp_template.cilium_bgp_rb5009.name}"
