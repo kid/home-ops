@@ -567,6 +567,9 @@
           "configuration": {
             "manager": "capsman"
           },
+          "datapath": {
+            "config": "${routeros_wifi_datapath.cap.name}"
+          },
           "name": "wifi1"
         }
       },
@@ -574,6 +577,9 @@
         "cap_wifi2": {
           "configuration": {
             "manager": "capsman"
+          },
+          "datapath": {
+            "config": "${routeros_wifi_datapath.cap.name}"
           },
           "name": "wifi2"
         }
@@ -588,7 +594,16 @@
           "discovery_interfaces": [
             "${routeros_interface_vlan.base_Management.name}"
           ],
-          "enabled": true
+          "enabled": true,
+          "slaves_datapath": "${routeros_wifi_datapath.cap.name}"
+        }
+      }
+    ],
+    "routeros_wifi_datapath": [
+      {
+        "cap": {
+          "bridge": "${routeros_interface_bridge.base.name}",
+          "name": "capdp"
         }
       }
     ]

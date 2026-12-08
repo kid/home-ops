@@ -1,6 +1,9 @@
 # CAPsMAN access point: hands the cAP's radios to its controller. Bootstrapped in-band
 # on its trunk (.#routeros-bootstrap, modules/aspects/routeros/_lib.nix).
 { lib, ... }:
+let
+  datapath = "\${routeros_wifi_datapath.cap.name}";
+in
 {
   den.aspects.routeros.cap.tofu =
     { routerosDevice, ... }:
@@ -18,10 +21,19 @@
         id = "default_name=${radio}";
       }) radios;
 
+      # Traffic is processed on the cAP: its radios join its own bridge only through a local
+      # datapath, as in RouterOS's CAP-mode default config. CAPsMAN's datapath.bridge alone
+      # leaves them out of it, and clients associate but pass no traffic.
+      resource.routeros_wifi_datapath.cap = {
+        name = "capdp";
+        bridge = "\${routeros_interface_bridge.base.name}";
+      };
+
       resource.routeros_wifi_cap.cap = {
         enabled = true;
         discovery_interfaces = [ "\${routeros_interface_vlan.base_${inputs.management}.name}" ];
         inherit (inputs) caps_man_addresses;
+        slaves_datapath = datapath;
       };
 
       resource.routeros_wifi =
@@ -31,6 +43,7 @@
           lib.nameValuePair "cap_${radio}" {
             name = radio;
             configuration.manager = "capsman";
+            datapath.config = datapath;
           }
         )
         |> lib.listToAttrs;
