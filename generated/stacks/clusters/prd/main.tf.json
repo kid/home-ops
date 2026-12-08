@@ -30,7 +30,7 @@
     "onepassword_item": [
       {
         "cilium_bgp_rb5009": {
-          "title": "RB5009 - user - kid",
+          "title": "RouterOS - user - kid",
           "vault": "home-ops"
         }
       },
@@ -48,7 +48,7 @@
       },
       {
         "routeros_admin": {
-          "title": "RB5009 - user - kid",
+          "title": "RouterOS - user - kid",
           "vault": "${data.onepassword_vault.home_ops.uuid}"
         }
       }
@@ -88,7 +88,7 @@
     "routeros-ebogdum": [
       {
         "alias": "rb5009",
-        "host": "${data.onepassword_item.cilium_bgp_rb5009.url}",
+        "host": "https://10.99.0.1",
         "insecure": true,
         "password": "${data.onepassword_item.cilium_bgp_rb5009.password}",
         "username": "${data.onepassword_item.cilium_bgp_rb5009.username}"

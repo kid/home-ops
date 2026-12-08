@@ -1,5 +1,9 @@
 # The RouterOS user and credentials item external-dns's webhook provider reads.
-_: {
+{ config, ... }:
+let
+  router = config.den.routerosDevices.rb5009;
+in
+{
   den.aspects.kubernetes.external-dns.tofu =
     { cluster, ... }:
     {
@@ -8,11 +12,11 @@ _: {
 
       data.onepassword_item.routeros_admin = {
         vault = "\${data.onepassword_vault.home_ops.uuid}";
-        title = "RB5009 - user - kid";
+        title = router.aspect.routerosInputs.base.inputs.op_item_routeros;
       };
 
       provider.routeros.default = {
-        hosturl = "https://10.99.0.1";
+        hosturl = "https://${router.routerosEndpoint}";
         username = "\${data.onepassword_item.routeros_admin.username}";
         password = "\${data.onepassword_item.routeros_admin.password}";
         insecure = true;

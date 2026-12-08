@@ -6,6 +6,34 @@ data:
     fetch_routers_in_parallel = True
     verbose_mode = False
   mktxp.conf: |
+    [capxr0]
+    bgp = False
+    capsman = False
+    capsman_clients = False
+    connections = False
+    credentials_file = /etc/mktxp-credentials/capxr0.yaml
+    dhcp = False
+    dhcp_lease = False
+    dns = False
+    firewall = False
+    hostname = 10.99.0.10
+    queue = False
+    wireguard_peers = False
+
+    [capxr1]
+    bgp = False
+    capsman = False
+    capsman_clients = False
+    connections = False
+    credentials_file = /etc/mktxp-credentials/capxr1.yaml
+    dhcp = False
+    dhcp_lease = False
+    dns = False
+    firewall = False
+    hostname = 10.99.0.11
+    queue = False
+    wireguard_peers = False
+
     [crs320]
     bgp = False
     capsman = False

@@ -3,13 +3,13 @@
     "onepassword_item": [
       {
         "base_user_kid": {
-          "title": "CRS320 - user - kid",
+          "title": "RouterOS - user - kid",
           "vault": "home-ops"
         }
       },
       {
         "routeros": {
-          "title": "CRS320 - user - kid",
+          "title": "RouterOS - user - kid",
           "vault": "home-ops"
         }
       }
@@ -40,18 +40,25 @@
     {
       "id": "name=admin",
       "to": "routeros_system_user.base_admin"
+    },
+    {
+      "id": "interface=ether17",
+      "to": "routeros_ip_address.base_ether17"
+    },
+    {
+      "id": "dst_address=0.0.0.0/0",
+      "to": "routeros_ip_route.base_default"
     }
   ],
   "locals": {
-    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\",\"ether10\",\"ether11\",\"ether14\",\"ether16\",\"ether2\",\"sfp-sfpplus1\",\"sfp-sfpplus3\",\"sfp-sfpplus4\"], ifce.default_name)]}",
-    "base_ethernet_max_l2mtu": "${{ for _, ifce in data.routeros_interfaces.base.interfaces : ifce.default_name => ifce.max_l2mtu if ifce.type == \"ether\" }}"
+    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\",\"ether10\",\"ether11\",\"ether14\",\"ether16\",\"ether2\",\"sfp-sfpplus1\",\"sfp-sfpplus3\",\"sfp-sfpplus4\"], ifce.default_name)]}"
   },
   "provider": {
     "routeros": [
       {
-        "hosturl": "${var.bootstrap ? \"http://10.99.0.2\" : data.onepassword_item.routeros.url}",
+        "hosturl": "${var.bootstrap ? \"http://192.168.88.1\" : \"https://10.99.0.2\"}",
         "insecure": true,
-        "password": "${var.bootstrap ? \"\" : data.onepassword_item.routeros.password}",
+        "password": "${data.onepassword_item.routeros.password}",
         "suppress_syso_del_warn": true,
         "username": "${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}"
       }
@@ -303,7 +310,6 @@
         "base_ether1": {
           "comment": "vulkan",
           "factory_name": "ether1",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether1\"]}",
           "name": "ether1"
         }
       },
@@ -311,7 +317,6 @@
         "base_ether10": {
           "comment": "doorbell",
           "factory_name": "ether10",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether10\"]}",
           "name": "ether10"
         }
       },
@@ -319,7 +324,6 @@
         "base_ether11": {
           "comment": "petdoor",
           "factory_name": "ether11",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether11\"]}",
           "name": "ether11"
         }
       },
@@ -327,7 +331,6 @@
         "base_ether14": {
           "comment": "node1-ipmi",
           "factory_name": "ether14",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether14\"]}",
           "name": "ether14"
         }
       },
@@ -335,7 +338,6 @@
         "base_ether16": {
           "comment": "k3s-prd-0-kvm",
           "factory_name": "ether16",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether16\"]}",
           "name": "ether16"
         }
       },
@@ -350,7 +352,6 @@
         "base_ether2": {
           "comment": "rb5009",
           "factory_name": "ether2",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"ether2\"]}",
           "name": "ether2"
         }
       },
@@ -358,7 +359,6 @@
         "base_sfp-sfpplus1": {
           "comment": "uplink to rb5009",
           "factory_name": "sfp-sfpplus1",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"sfp-sfpplus1\"]}",
           "name": "sfp-sfpplus1"
         }
       },
@@ -366,7 +366,6 @@
         "base_sfp-sfpplus3": {
           "comment": "node1",
           "factory_name": "sfp-sfpplus3",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"sfp-sfpplus3\"]}",
           "name": "sfp-sfpplus3"
         }
       },
@@ -374,7 +373,6 @@
         "base_sfp-sfpplus4": {
           "comment": "spare",
           "factory_name": "sfp-sfpplus4",
-          "l2mtu": "${local.base_ethernet_max_l2mtu[\"sfp-sfpplus4\"]}",
           "name": "sfp-sfpplus4"
         }
       }
@@ -510,6 +508,15 @@
         }
       }
     ],
+    "routeros_ip_dns": [
+      {
+        "base": {
+          "servers": [
+            "10.99.0.1"
+          ]
+        }
+      }
+    ],
     "routeros_ip_neighbor_discovery_settings": [
       {
         "base": {
@@ -535,12 +542,24 @@
         }
       }
     ],
+    "routeros_ip_route": [
+      {
+        "base_default": {
+          "depends_on": [
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_ether17"
+          ],
+          "dst_address": "0.0.0.0/0",
+          "gateway": "10.99.0.1"
+        }
+      }
+    ],
     "routeros_ip_service": [
       {
         "base_services": {
           "address": "0.0.0.0/0",
           "certificate": "${contains([\"api-ssl\",\"www-ssl\"], each.key) ? routeros_system_certificate.base_webfig.name : null}",
-          "disabled": "${!contains([\"api-ssl\",\"www-ssl\",\"ssh\",\"winbox\"], each.key)}",
+          "disabled": "${!contains([\"api-ssl\",\"www-ssl\",\"ssh\",\"winbox\"], each.key) && !(var.bootstrap && each.key == \"www\")}",
           "for_each": "${{ for svc in data.routeros_ip_services.base.services : svc.name => svc if svc.name != \"reverse-proxy\" }}",
           "numbers": "${each.key}",
           "port": "${each.value.port}",
@@ -696,7 +715,7 @@
       {
         "base_admin": {
           "depends_on": [],
-          "disabled": true,
+          "disabled": "${!var.bootstrap}",
           "group": "full",
           "lifecycle": {
             "prevent_destroy": true

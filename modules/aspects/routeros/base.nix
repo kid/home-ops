@@ -6,12 +6,17 @@
   lib,
   ...
 }:
+let
+  rosLib = import ./_lib.nix { inherit lib; };
+  bootstrapOf = device: rosLib.bootstrapOf device.name device.aspect.routerosInputs.base.inputs;
+in
 {
   den.aspects.routeros.base = {
     tofu =
       { routerosDevice, ... }:
       let
         inherit (routerosDevice.aspect.routerosInputs.base) inputs;
+        bootstrap = bootstrapOf routerosDevice;
 
         groupOf =
           username: u:
@@ -32,13 +37,14 @@
 
         routeros_users = {
           # Unmanaged: op_item_routeros holds the provider's fleet user, not admin.
-          admin.disabled = true;
+          # The bootstrap apply logs in as admin, so it stays enabled until the next apply.
+          admin.disabled = "\${!var.bootstrap}";
         }
         // lib.mapAttrs (
           username: u:
           {
             group = u.routerosGroup;
-            password_item = "${lib.toUpper routerosDevice.name} - user - ${username}";
+            password_item = rosLib.userItem username;
           }
           // lib.optionalAttrs (u.sshKeys != [ ]) { ssh_keys = u.sshKeys; }
         ) registryUsers;
@@ -75,6 +81,21 @@
             }
             // v
           );
+
+        # A bridge port carrying a jumbo-frame VLAN gets its max L2 MTU, so the tagged
+        # frames fit; the others keep RouterOS's default.
+        jumboVlanIds =
+          config.den.fleet.networks
+          |> lib.attrValues
+          |> lib.filter (net: net.mtu != null && net.mtu > 1500)
+          |> map (net: net.vlanId);
+        carriesJumbo =
+          e:
+          e.bridge_port
+          && lib.any (id: lib.elem id jumboVlanIds) (
+            e.tagged ++ lib.optional (e.untagged != null) e.untagged
+          );
+        jumboPorts = lib.filterAttrs (_: carriesJumbo) ethernets;
         bridgePorts = lib.filterAttrs (_: e: e.bridge_port) ethernets;
         users =
           routeros_users
@@ -170,7 +191,9 @@
           f: lib.mapAttrs' (name: c: lib.nameValuePair "base_mktxp_${name}" (f name c)) mktxpClusters;
       in
       {
-        # For the first apply against a factory-reset device: admin, no password, plain HTTP.
+        # For the first apply after an empty reset that ran the device's bootstrap.rsc: admin,
+        # over plain HTTP on its bootstrap address, both left enabled. The next apply,
+        # through op_item_routeros, disables them.
         variable.bootstrap = {
           type = "bool";
           default = false;
@@ -197,21 +220,24 @@
         );
 
         provider.routeros.default = {
-          hosturl = "\${var.bootstrap ? \"http://${routerosDevice.routerosEndpoint}\" : data.onepassword_item.routeros.url}";
+          hosturl = "\${var.bootstrap ? \"http://${bootstrap.host}\" : \"https://${routerosDevice.routerosEndpoint}\"}";
           username = "\${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}";
-          password = "\${var.bootstrap ? \"\" : data.onepassword_item.routeros.password}";
+          # bootstrap.rsc gives admin the fleet user's password.
+          password = "\${data.onepassword_item.routeros.password}";
           insecure = true;
           # System objects are only removed from the state, not the device.
           suppress_syso_del_warn = true;
         };
 
-        # The built-in admin user already exists.
+        # The built-in admin user already exists; the rest is what bootstrap.rsc created.
+        # Imports of resources already in the state are no-ops.
         import = [
           {
             to = "routeros_system_user.base_admin";
             id = "name=admin";
           }
-        ];
+        ]
+        ++ bootstrap.imports;
 
         data.routeros_interfaces.base = { };
         data.routeros_ip_services.base.filter.dynamic = "false";
@@ -219,6 +245,8 @@
         locals = {
           # The bridge takes its first port's MAC, so it keeps it across reboots.
           base_bridge_macs = "\${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains(${builtins.toJSON (lib.attrNames bridgePorts)}, ifce.default_name)]}";
+        }
+        // lib.optionalAttrs (jumboPorts != { }) {
           base_ethernet_max_l2mtu = "\${{ for _, ifce in data.routeros_interfaces.base.interfaces : ifce.default_name => ifce.max_l2mtu if ifce.type == \"ether\" }}";
         };
 
@@ -291,7 +319,7 @@
             for_each = "\${{ for svc in data.routeros_ip_services.base.services : svc.name => svc if svc.name != \"reverse-proxy\" }}";
             numbers = "\${each.key}";
             port = "\${each.value.port}";
-            disabled = "\${!contains(${enabledServices}, each.key)}";
+            disabled = "\${!contains(${enabledServices}, each.key) && !(var.bootstrap && each.key == \"www\")}";
             tls_version = "\${contains(${sslServices}, each.key) ? \"only-1.2\" : null}";
             certificate = "\${contains(${sslServices}, each.key) ? routeros_system_certificate.base_webfig.name : null}";
             address = "0.0.0.0/0";
@@ -318,11 +346,10 @@
               name = if e.name != "" then e.name else port;
               inherit (e) comment;
               mtu = if e.mtu != null then toString e.mtu else null;
-              # A bridge port without its own l2mtu gets the port's max.
               l2mtu =
                 if e.l2mtu != null then
                   e.l2mtu
-                else if e.bridge_port then
+                else if jumboPorts ? ${port} then
                   "\${local.base_ethernet_max_l2mtu[\"${port}\"]}"
                 else
                   null;
@@ -388,6 +415,23 @@
               inherit interface address;
             }
           ) (inputs.ip_addresses or { });
+
+          routeros_ip_route = lib.optionalAttrs (inputs.gateway or null != null) {
+            base_default = {
+              depends_on = refs "routeros_ip_address" (lib.attrNames (inputs.ip_addresses or { }));
+              dst_address = "0.0.0.0/0";
+              inherit (inputs) gateway;
+            };
+          };
+
+          # A device with the dns aspect manages its own resolver.
+          routeros_ip_dns = lib.optionalAttrs (inputs ? dns_servers) {
+            base.servers =
+              if routerosDevice.aspect.routerosInputs ? dns then
+                throw "RouterOS device ${routerosDevice.name}: dns_servers conflicts with its dns aspect"
+              else
+                inputs.dns_servers;
+          };
 
           routeros_ip_dhcp_client =
             inputs.dhcp_clients or [ ]
@@ -520,4 +564,66 @@
         };
       };
   };
+
+  # nix run .#routeros-bootstrap <device> [ssh-user]: uploads the device's bootstrap.rsc,
+  # its admin password filled in from 1Password, for an empty reset to run. scp logs in as
+  # op_item_routeros's user (admin is disabled once managed); pass admin for a device that
+  # isn't yet. Without an SSH key on the device, scp prompts for the password.
+  perSystem =
+    { pkgs, ... }:
+    {
+      packages.routeros-bootstrap = pkgs.writeShellApplication {
+        name = "routeros-bootstrap";
+        runtimeInputs = [
+          pkgs.gnused
+          pkgs.openssh
+        ];
+        text = ''
+          device=''${1:?usage: routeros-bootstrap <device> [ssh-user]}
+          user=''${2:-}
+
+          case "$device" in
+          ${
+            config.den.routerosDevices
+            |> lib.mapAttrsToList (
+              name: device:
+              let
+                inherit (device.aspect.routerosInputs.base) inputs;
+              in
+              ''
+                ${name})
+                  template=${pkgs.writeText "bootstrap-${name}.rsc" (bootstrapOf device).script}
+                  endpoint=${lib.escapeShellArg device.routerosEndpoint}
+                  item_ref=${lib.escapeShellArg "op://${inputs.op_vault}/${inputs.op_item_routeros}"}
+                  ;;
+              ''
+            )
+            |> lib.concatStrings
+          }
+          *)
+            echo "routeros-bootstrap: unknown device $device" >&2
+            exit 1
+            ;;
+          esac
+
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+
+          # A RouterOS string escapes \ " $ and ?.
+          password=$(op read "$item_ref/password" | sed 's/[\\"$?]/\\&/g')
+          if [[ -z $user ]]; then
+            user=$(op read "$item_ref/username")
+          fi
+          script=$(<"$template")
+          printf '%s\n' "''${script//@ADMIN_PASSWORD@/"$password"}" >"$dir/bootstrap.rsc"
+
+          echo "==> Uploading bootstrap.rsc to $device ($endpoint)..."
+          scp "$dir/bootstrap.rsc" "$user@$endpoint:bootstrap.rsc"
+
+          echo "==> Then, on $device:"
+          echo "    /system reset-configuration no-defaults=yes skip-backup=yes run-after-reset=bootstrap.rsc"
+        '';
+      };
+    };
 }

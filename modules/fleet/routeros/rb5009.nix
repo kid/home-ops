@@ -21,7 +21,6 @@ let
 
   commonInputs = {
     hostname = "rb5009";
-    op_item_routeros = "RB5009 - user - kid";
   };
 
   cidrHostPrefixed = net: hostnum: "${net.methods.host hostnum}/${toString net.prefix}";
@@ -73,8 +72,6 @@ in
             ntp_server_enabled = true;
 
             routeros_endpoint = "10.99.0.1";
-
-            # Each non-admin user needs a "RB5009 - user - <username>" item in op_vault.
 
             vlans = lib.mapAttrs (_: toVlanInput) networks;
 
