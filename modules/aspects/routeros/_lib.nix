@@ -97,7 +97,7 @@ rec {
         script = script "/ip address add address=${addresses.${port}} interface=${port}";
         imports = [
           {
-            to = "routeros_ip_address.base_${port}";
+            to = "routeros_ip_address.base[\"${port}\"]";
             id = "interface=${port}";
           }
         ]
@@ -124,19 +124,19 @@ rec {
             id = "name=${bridge}";
           }
           {
-            to = "routeros_interface_bridge_port.base_${trunk}";
+            to = "routeros_interface_bridge_port.base[\"${trunk}\"]";
             id = "interface=${trunk}";
           }
           {
-            to = "routeros_interface_bridge_vlan.base_${vlanId}";
+            to = "routeros_interface_bridge_vlan.base[\"${vlanId}\"]";
             id = "vlan_ids=${vlanId}";
           }
           {
-            to = "routeros_interface_vlan.base_${vlan.name}";
+            to = "routeros_interface_vlan.base[\"${vlan.name}\"]";
             id = "name=${vlan.name}";
           }
           {
-            to = "routeros_ip_address.base_${vlan.name}";
+            to = "routeros_ip_address.base[\"${vlan.name}\"]";
             id = "interface=${vlan.name}";
           }
         ]

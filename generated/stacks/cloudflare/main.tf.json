@@ -16,6 +16,28 @@
       }
     ]
   },
+  "locals": {
+    "cloudflare_dns_records": {
+      "home.kidibox.net": {
+        "comment": "rb5009 public address (MikroTik IP Cloud)",
+        "content": "hcy083ckp76.sn.mynetname.net"
+      },
+      "vpn.home.kidibox.net": {
+        "comment": "WireGuard endpoint on rb5009",
+        "content": "home.kidibox.net"
+      }
+    }
+  },
+  "moved": [
+    {
+      "from": "cloudflare_dns_record.home_kidibox_net",
+      "to": "cloudflare_dns_record.dns[\"home.kidibox.net\"]"
+    },
+    {
+      "from": "cloudflare_dns_record.vpn_home_kidibox_net",
+      "to": "cloudflare_dns_record.dns[\"vpn.home.kidibox.net\"]"
+    }
+  ],
   "resource": {
     "cloudflare_account_token": [
       {
@@ -38,21 +60,11 @@
     ],
     "cloudflare_dns_record": [
       {
-        "home_kidibox_net": {
-          "comment": "rb5009 public address (MikroTik IP Cloud)",
-          "content": "hcy083ckp76.sn.mynetname.net",
-          "name": "home.kidibox.net",
-          "proxied": false,
-          "ttl": 300,
-          "type": "CNAME",
-          "zone_id": "dba2b63221015f1957d718defbf6b871"
-        }
-      },
-      {
-        "vpn_home_kidibox_net": {
-          "comment": "WireGuard endpoint on rb5009",
-          "content": "home.kidibox.net",
-          "name": "vpn.home.kidibox.net",
+        "dns": {
+          "comment": "${each.value.comment}",
+          "content": "${each.value.content}",
+          "for_each": "${local.cloudflare_dns_records}",
+          "name": "${each.key}",
           "proxied": false,
           "ttl": 300,
           "type": "CNAME",

@@ -26,25 +26,33 @@
         list = inputs.interface_list;
       };
 
-      data.sops_file = lib.mapAttrs' (
-        name: peer:
-        lib.nameValuePair "wireguard_${name}_psk" {
-          source_file = "\${path.cwd}/../../../../${peer.preshared_key_file}";
-          input_type = "raw";
-        }
-      ) inputs.peers;
+      locals.wireguard_peers = lib.mapAttrs (_: peer: {
+        inherit (peer) public_key preshared_key_file;
+        address = "${peer.address}/32";
+      }) inputs.peers;
 
-      resource.routeros_interface_wireguard_peer = lib.mapAttrs' (
-        name: peer:
-        lib.nameValuePair "wireguard_${name}" {
-          inherit interface;
-          inherit (peer) public_key;
-          preshared_key = "\${trimspace(data.sops_file.wireguard_${name}_psk.raw)}";
-          allowed_address = [ "${peer.address}/32" ];
-          comment = name;
-          is_responder = true;
-        }
-      ) inputs.peers;
+      data.sops_file.wireguard_psk = {
+        for_each = "\${local.wireguard_peers}";
+        source_file = "\${path.cwd}/../../../../\${each.value.preshared_key_file}";
+        input_type = "raw";
+      };
+
+      moved =
+        lib.attrNames inputs.peers
+        |> map (name: {
+          from = "routeros_interface_wireguard_peer.wireguard_${name}";
+          to = "routeros_interface_wireguard_peer.wireguard[\"${name}\"]";
+        });
+
+      resource.routeros_interface_wireguard_peer.wireguard = {
+        for_each = "\${local.wireguard_peers}";
+        inherit interface;
+        public_key = "\${each.value.public_key}";
+        preshared_key = "\${trimspace(data.sops_file.wireguard_psk[each.key].raw)}";
+        allowed_address = [ "\${each.value.address}" ];
+        comment = "\${each.key}";
+        is_responder = true;
+      };
 
       resource.routeros_ip_cloud.wireguard = {
         ddns_enabled = "yes";

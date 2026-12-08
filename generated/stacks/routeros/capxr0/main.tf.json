@@ -2,8 +2,9 @@
   "data": {
     "onepassword_item": [
       {
-        "base_user_kid": {
-          "title": "RouterOS - user - kid",
+        "base_user": {
+          "for_each": "${local.base_user_items}",
+          "title": "${each.value}",
           "vault": "home-ops"
         }
       },
@@ -16,8 +17,9 @@
     ],
     "onepassword_vault": [
       {
-        "base_mktxp_prd": {
-          "name": "home-ops-prd"
+        "base_mktxp": {
+          "for_each": "${local.base_mktxp_clusters}",
+          "name": "${each.value.vault}"
         }
       }
     ],
@@ -39,15 +41,15 @@
   "import": [
     {
       "id": "default_name=wifi1",
-      "to": "routeros_wifi.cap_wifi1"
+      "to": "routeros_wifi.cap[\"wifi1\"]"
     },
     {
       "id": "default_name=wifi2",
-      "to": "routeros_wifi.cap_wifi2"
+      "to": "routeros_wifi.cap[\"wifi2\"]"
     },
     {
       "id": "name=admin",
-      "to": "routeros_system_user.base_admin"
+      "to": "routeros_system_user.base[\"admin\"]"
     },
     {
       "id": "name=bridge1",
@@ -55,19 +57,19 @@
     },
     {
       "id": "interface=ether1",
-      "to": "routeros_interface_bridge_port.base_ether1"
+      "to": "routeros_interface_bridge_port.base[\"ether1\"]"
     },
     {
       "id": "vlan_ids=99",
-      "to": "routeros_interface_bridge_vlan.base_99"
+      "to": "routeros_interface_bridge_vlan.base[\"99\"]"
     },
     {
       "id": "name=Management",
-      "to": "routeros_interface_vlan.base_Management"
+      "to": "routeros_interface_vlan.base[\"Management\"]"
     },
     {
       "id": "interface=Management",
-      "to": "routeros_ip_address.base_Management"
+      "to": "routeros_ip_address.base[\"Management\"]"
     },
     {
       "id": "dst_address=0.0.0.0/0",
@@ -75,8 +77,252 @@
     }
   ],
   "locals": {
-    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\"], ifce.default_name)]}"
+    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\"], ifce.default_name)]}",
+    "base_bridge_ports": {
+      "ether1": {
+        "comment": "uplink to rb5009",
+        "frame_types": "admit-only-vlan-tagged",
+        "pvid": null
+      }
+    },
+    "base_bridge_vlans": {
+      "10": {
+        "tagged": [
+          "ether1"
+        ],
+        "untagged": []
+      },
+      "100": {
+        "tagged": [
+          "ether1"
+        ],
+        "untagged": []
+      },
+      "101": {
+        "tagged": [
+          "ether1"
+        ],
+        "untagged": []
+      },
+      "40": {
+        "tagged": [
+          "ether1"
+        ],
+        "untagged": []
+      },
+      "50": {
+        "tagged": [
+          "ether1"
+        ],
+        "untagged": []
+      },
+      "51": {
+        "tagged": [
+          "ether1"
+        ],
+        "untagged": []
+      },
+      "99": {
+        "tagged": [
+          "ether1"
+        ],
+        "untagged": []
+      }
+    },
+    "base_dhcp_clients": {},
+    "base_dhcp_leases": {},
+    "base_dhcp_servers": {},
+    "base_ethernets": {
+      "ether1": {
+        "comment": "uplink to rb5009",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "ether1"
+      }
+    },
+    "base_ip_addresses": {
+      "Management": "10.99.0.10/16"
+    },
+    "base_list_members": {
+      "MANAGEMENT-Management": {
+        "interface": "Management",
+        "list": "MANAGEMENT"
+      }
+    },
+    "base_mktxp_clusters": {
+      "prd": {
+        "address": "10.0.40.0/24",
+        "vault": "home-ops-prd"
+      }
+    },
+    "base_ssh_keys": {
+      "kid-0c7e26b3": {
+        "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHIM3nsk3HxvEcplSqwynh9V2NzlYdI10mrR746SiJZb kid@fw13",
+        "user": "kid"
+      },
+      "kid-4b32efa3": {
+        "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcnmLrPeTJeKsasfU0qn4sP4lBNeOUgRG4iZDS8nyEo kid@vulkan",
+        "user": "kid"
+      }
+    },
+    "base_user_groups": {},
+    "base_user_items": {
+      "kid": "RouterOS - user - kid"
+    },
+    "base_users": {
+      "admin": {
+        "comment": null,
+        "disabled": "${!var.bootstrap}",
+        "group": "full"
+      },
+      "kid": {
+        "comment": null,
+        "disabled": false,
+        "group": "full"
+      }
+    },
+    "base_vlans": {
+      "Management": {
+        "mtu": "1500",
+        "name": "Management",
+        "vlan_id": 99
+      }
+    },
+    "logging_gateways": {
+      "prd": {
+        "address": "10.0.42.3",
+        "name": "syslogprd"
+      }
+    },
+    "logging_rules": {
+      "prd-critical": {
+        "cluster": "prd",
+        "topic": "critical"
+      },
+      "prd-error": {
+        "cluster": "prd",
+        "topic": "error"
+      },
+      "prd-info": {
+        "cluster": "prd",
+        "topic": "info"
+      },
+      "prd-warning": {
+        "cluster": "prd",
+        "topic": "warning"
+      }
+    }
   },
+  "moved": [
+    {
+      "from": "routeros_system_logging_action.logging_prd",
+      "to": "routeros_system_logging_action.logging[\"prd\"]"
+    },
+    {
+      "from": "routeros_system_logging.logging_prd_info",
+      "to": "routeros_system_logging.logging[\"prd-info\"]"
+    },
+    {
+      "from": "routeros_system_logging.logging_prd_warning",
+      "to": "routeros_system_logging.logging[\"prd-warning\"]"
+    },
+    {
+      "from": "routeros_system_logging.logging_prd_error",
+      "to": "routeros_system_logging.logging[\"prd-error\"]"
+    },
+    {
+      "from": "routeros_system_logging.logging_prd_critical",
+      "to": "routeros_system_logging.logging[\"prd-critical\"]"
+    },
+    {
+      "from": "routeros_wifi.cap_wifi1",
+      "to": "routeros_wifi.cap[\"wifi1\"]"
+    },
+    {
+      "from": "routeros_wifi.cap_wifi2",
+      "to": "routeros_wifi.cap[\"wifi2\"]"
+    },
+    {
+      "from": "routeros_interface_ethernet.base_ether1",
+      "to": "routeros_interface_ethernet.base[\"ether1\"]"
+    },
+    {
+      "from": "routeros_interface_bridge_port.base_ether1",
+      "to": "routeros_interface_bridge_port.base[\"ether1\"]"
+    },
+    {
+      "from": "routeros_interface_vlan.base_Management",
+      "to": "routeros_interface_vlan.base[\"Management\"]"
+    },
+    {
+      "from": "routeros_interface_bridge_vlan.base_10",
+      "to": "routeros_interface_bridge_vlan.base[\"10\"]"
+    },
+    {
+      "from": "routeros_interface_bridge_vlan.base_100",
+      "to": "routeros_interface_bridge_vlan.base[\"100\"]"
+    },
+    {
+      "from": "routeros_interface_bridge_vlan.base_101",
+      "to": "routeros_interface_bridge_vlan.base[\"101\"]"
+    },
+    {
+      "from": "routeros_interface_bridge_vlan.base_40",
+      "to": "routeros_interface_bridge_vlan.base[\"40\"]"
+    },
+    {
+      "from": "routeros_interface_bridge_vlan.base_50",
+      "to": "routeros_interface_bridge_vlan.base[\"50\"]"
+    },
+    {
+      "from": "routeros_interface_bridge_vlan.base_51",
+      "to": "routeros_interface_bridge_vlan.base[\"51\"]"
+    },
+    {
+      "from": "routeros_interface_bridge_vlan.base_99",
+      "to": "routeros_interface_bridge_vlan.base[\"99\"]"
+    },
+    {
+      "from": "routeros_interface_list.base_MANAGEMENT",
+      "to": "routeros_interface_list.base[\"MANAGEMENT\"]"
+    },
+    {
+      "from": "routeros_interface_list_member.base_MANAGEMENT-Management",
+      "to": "routeros_interface_list_member.base[\"MANAGEMENT-Management\"]"
+    },
+    {
+      "from": "routeros_ip_address.base_Management",
+      "to": "routeros_ip_address.base[\"Management\"]"
+    },
+    {
+      "from": "routeros_system_user.base_admin",
+      "to": "routeros_system_user.base[\"admin\"]"
+    },
+    {
+      "from": "routeros_system_user.base_kid",
+      "to": "routeros_system_user.base[\"kid\"]"
+    },
+    {
+      "from": "routeros_system_user_sshkeys.base_kid_0",
+      "to": "routeros_system_user_sshkeys.base[\"kid-4b32efa3\"]"
+    },
+    {
+      "from": "routeros_system_user_sshkeys.base_kid_1",
+      "to": "routeros_system_user_sshkeys.base[\"kid-0c7e26b3\"]"
+    },
+    {
+      "from": "routeros_system_user.base_mktxp_prd",
+      "to": "routeros_system_user.base_mktxp[\"prd\"]"
+    },
+    {
+      "from": "random_password.base_mktxp_prd",
+      "to": "random_password.base_mktxp[\"prd\"]"
+    },
+    {
+      "from": "onepassword_item.base_mktxp_prd",
+      "to": "onepassword_item.base_mktxp[\"prd\"]"
+    }
+  ],
   "provider": {
     "routeros": [
       {
@@ -91,33 +337,35 @@
   "resource": {
     "onepassword_item": [
       {
-        "base_mktxp_prd": {
+        "base_mktxp": {
           "category": "secure_note",
+          "for_each": "${local.base_mktxp_clusters}",
           "section": [
             {
               "field": [
                 {
                   "label": "username",
                   "type": "STRING",
-                  "value": "${routeros_system_user.base_mktxp_prd.name}"
+                  "value": "${routeros_system_user.base_mktxp[each.key].name}"
                 },
                 {
                   "label": "password",
                   "type": "CONCEALED",
-                  "value": "${random_password.base_mktxp_prd.result}"
+                  "value": "${random_password.base_mktxp[each.key].result}"
                 }
               ],
               "label": "credentials"
             }
           ],
           "title": "mktxp-capxr0",
-          "vault": "${data.onepassword_vault.base_mktxp_prd.uuid}"
+          "vault": "${data.onepassword_vault.base_mktxp[each.key].uuid}"
         }
       }
     ],
     "random_password": [
       {
-        "base_mktxp_prd": {
+        "base_mktxp": {
+          "for_each": "${local.base_mktxp_clusters}",
           "length": 32,
           "special": false
         }
@@ -137,155 +385,146 @@
     ],
     "routeros_interface_bridge_port": [
       {
-        "base_ether1": {
+        "base": {
           "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "uplink to rb5009",
-          "frame_types": "admit-only-vlan-tagged",
-          "interface": "ether1"
+          "comment": "${each.value.comment}",
+          "for_each": "${local.base_bridge_ports}",
+          "frame_types": "${each.value.frame_types}",
+          "interface": "${each.key}",
+          "pvid": "${each.value.pvid}"
         }
       }
     ],
     "routeros_interface_bridge_vlan": [
       {
-        "base_10": {
+        "base": {
           "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "ether1"
-          ],
-          "untagged": [],
+          "for_each": "${local.base_bridge_vlans}",
+          "tagged": "${concat([routeros_interface_bridge.base.name], each.value.tagged)}",
+          "untagged": "${each.value.untagged}",
           "vlan_ids": [
-            "10"
-          ]
-        }
-      },
-      {
-        "base_100": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "ether1"
-          ],
-          "untagged": [],
-          "vlan_ids": [
-            "100"
-          ]
-        }
-      },
-      {
-        "base_101": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "ether1"
-          ],
-          "untagged": [],
-          "vlan_ids": [
-            "101"
-          ]
-        }
-      },
-      {
-        "base_40": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "ether1"
-          ],
-          "untagged": [],
-          "vlan_ids": [
-            "40"
-          ]
-        }
-      },
-      {
-        "base_50": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "ether1"
-          ],
-          "untagged": [],
-          "vlan_ids": [
-            "50"
-          ]
-        }
-      },
-      {
-        "base_51": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "ether1"
-          ],
-          "untagged": [],
-          "vlan_ids": [
-            "51"
-          ]
-        }
-      },
-      {
-        "base_99": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "ether1"
-          ],
-          "untagged": [],
-          "vlan_ids": [
-            "99"
+            "${each.key}"
           ]
         }
       }
     ],
     "routeros_interface_ethernet": [
       {
-        "base_ether1": {
-          "comment": "uplink to rb5009",
-          "factory_name": "ether1",
-          "name": "ether1"
+        "base": {
+          "comment": "${each.value.comment}",
+          "factory_name": "${each.key}",
+          "for_each": "${local.base_ethernets}",
+          "l2mtu": "${each.value.l2mtu}",
+          "mtu": "${each.value.mtu}",
+          "name": "${each.value.name}"
         }
       }
     ],
     "routeros_interface_list": [
       {
-        "base_MANAGEMENT": {
-          "name": "MANAGEMENT"
+        "base": {
+          "for_each": "${toset([\"MANAGEMENT\"])}",
+          "name": "${each.key}"
         }
       }
     ],
     "routeros_interface_list_member": [
       {
-        "base_MANAGEMENT-Management": {
+        "base": {
           "depends_on": [
-            "routeros_interface_list.base_MANAGEMENT",
-            "routeros_interface_ethernet.base_ether1",
-            "routeros_interface_vlan.base_Management"
+            "routeros_interface_list.base",
+            "routeros_interface_ethernet.base",
+            "routeros_interface_vlan.base"
           ],
-          "interface": "Management",
-          "list": "MANAGEMENT"
+          "for_each": "${local.base_list_members}",
+          "interface": "${each.value.interface}",
+          "list": "${each.value.list}"
         }
       }
     ],
     "routeros_interface_vlan": [
       {
-        "base_Management": {
+        "base": {
+          "for_each": "${local.base_vlans}",
           "interface": "${routeros_interface_bridge.base.name}",
-          "mtu": "1500",
-          "name": "Management",
-          "vlan_id": 99
+          "mtu": "${each.value.mtu}",
+          "name": "${each.value.name}",
+          "vlan_id": "${each.value.vlan_id}"
         }
       }
     ],
     "routeros_ip_address": [
       {
-        "base_Management": {
-          "address": "10.99.0.10/16",
+        "base": {
+          "address": "${each.value}",
           "depends_on": [
-            "routeros_interface_ethernet.base_ether1",
-            "routeros_interface_vlan.base_Management"
+            "routeros_interface_ethernet.base",
+            "routeros_interface_vlan.base"
           ],
-          "interface": "Management"
+          "for_each": "${local.base_ip_addresses}",
+          "interface": "${each.key}"
+        }
+      }
+    ],
+    "routeros_ip_dhcp_client": [
+      {
+        "base": {
+          "depends_on": [
+            "routeros_interface_ethernet.base",
+            "routeros_interface_vlan.base",
+            "routeros_interface_bridge.base"
+          ],
+          "for_each": "${local.base_dhcp_clients}",
+          "interface": "${each.key}",
+          "script": "${each.value.script}",
+          "use_peer_dns": "${each.value.use_peer_dns}",
+          "use_peer_ntp": "${each.value.use_peer_ntp}"
+        }
+      }
+    ],
+    "routeros_ip_dhcp_server": [
+      {
+        "base": {
+          "address_pool": "${routeros_ip_pool.base[each.key].name}",
+          "client_mac_limit": 1,
+          "comment": "${each.key} DHCP Server",
+          "conflict_detection": false,
+          "depends_on": [
+            "routeros_ip_address.base"
+          ],
+          "dynamic_lease_identifiers": "client-mac,client-id",
+          "for_each": "${local.base_dhcp_servers}",
+          "interface": "${each.key}",
+          "lease_time": "1d",
+          "name": "${each.key}"
+        }
+      }
+    ],
+    "routeros_ip_dhcp_server_lease": [
+      {
+        "base": {
+          "address": "${each.value.address}",
+          "comment": "${each.value.comment}",
+          "for_each": "${local.base_dhcp_leases}",
+          "mac_address": "${each.value.mac}",
+          "server": "${routeros_ip_dhcp_server.base[each.value.server].name}"
+        }
+      }
+    ],
+    "routeros_ip_dhcp_server_network": [
+      {
+        "base": {
+          "address": "${each.value.cidr}",
+          "comment": "${each.key} DHCP Network",
+          "depends_on": [
+            "routeros_ip_address.base"
+          ],
+          "dns_none": "${each.value.dns_none}",
+          "dns_server": "${each.value.dns_servers}",
+          "domain": "${each.value.domain}",
+          "for_each": "${local.base_dhcp_servers}",
+          "gateway": "${each.value.gateway}",
+          "ntp_server": "${each.value.ntp_servers}"
         }
       }
     ],
@@ -302,9 +541,22 @@
       {
         "base": {
           "depends_on": [
-            "routeros_interface_list.base_MANAGEMENT"
+            "routeros_interface_list.base"
           ],
           "discover_interface_list": "MANAGEMENT"
+        }
+      }
+    ],
+    "routeros_ip_pool": [
+      {
+        "base": {
+          "comment": "${each.key} DHCP Pool",
+          "depends_on": [
+            "routeros_ip_address.base"
+          ],
+          "for_each": "${local.base_dhcp_servers}",
+          "name": "${each.key}-dhcp-pool",
+          "ranges": "${each.value.ranges}"
         }
       }
     ],
@@ -312,7 +564,7 @@
       {
         "base_default": {
           "depends_on": [
-            "routeros_ip_address.base_Management"
+            "routeros_ip_address.base"
           ],
           "dst_address": "0.0.0.0/0",
           "gateway": "10.99.0.1"
@@ -412,43 +664,21 @@
     ],
     "routeros_system_logging": [
       {
-        "logging_prd_critical": {
-          "action": "${routeros_system_logging_action.logging_prd.name}",
+        "logging": {
+          "action": "${routeros_system_logging_action.logging[each.value.cluster].name}",
+          "for_each": "${local.logging_rules}",
           "topics": [
-            "critical"
-          ]
-        }
-      },
-      {
-        "logging_prd_error": {
-          "action": "${routeros_system_logging_action.logging_prd.name}",
-          "topics": [
-            "error"
-          ]
-        }
-      },
-      {
-        "logging_prd_info": {
-          "action": "${routeros_system_logging_action.logging_prd.name}",
-          "topics": [
-            "info"
-          ]
-        }
-      },
-      {
-        "logging_prd_warning": {
-          "action": "${routeros_system_logging_action.logging_prd.name}",
-          "topics": [
-            "warning"
+            "${each.value.topic}"
           ]
         }
       }
     ],
     "routeros_system_logging_action": [
       {
-        "logging_prd": {
-          "name": "syslogprd",
-          "remote": "10.0.42.3",
+        "logging": {
+          "for_each": "${local.logging_gateways}",
+          "name": "${each.value.name}",
+          "remote": "${each.value.address}",
           "remote_log_format": "syslog",
           "remote_port": 5514,
           "remote_protocol": "udp",
@@ -478,38 +708,39 @@
     ],
     "routeros_system_user": [
       {
-        "base_admin": {
-          "depends_on": [],
-          "disabled": "${!var.bootstrap}",
-          "group": "full",
+        "base": {
+          "comment": "${each.value.comment}",
+          "depends_on": [
+            "routeros_system_user_group.base"
+          ],
+          "disabled": "${each.value.disabled}",
+          "for_each": "${local.base_users}",
+          "group": "${each.value.group}",
           "lifecycle": {
             "prevent_destroy": true
           },
-          "name": "admin"
+          "name": "${each.key}",
+          "password": "${try(data.onepassword_item.base_user[each.key].password, null)}"
         }
       },
       {
-        "base_kid": {
-          "depends_on": [],
-          "disabled": false,
-          "group": "full",
-          "lifecycle": {
-            "prevent_destroy": true
-          },
-          "name": "kid",
-          "password": "${data.onepassword_item.base_user_kid.password}"
-        }
-      },
-      {
-        "base_mktxp_prd": {
-          "address": "10.0.40.0/24",
+        "base_mktxp": {
+          "address": "${each.value.address}",
+          "for_each": "${local.base_mktxp_clusters}",
           "group": "${routeros_system_user_group.base_mktxp.name}",
-          "name": "mktxp-prd",
-          "password": "${random_password.base_mktxp_prd.result}"
+          "name": "mktxp-${each.key}",
+          "password": "${random_password.base_mktxp[each.key].result}"
         }
       }
     ],
     "routeros_system_user_group": [
+      {
+        "base": {
+          "for_each": "${local.base_user_groups}",
+          "name": "${each.key}",
+          "policy": "${each.value}"
+        }
+      },
       {
         "base_mktxp": {
           "name": "mktxp",
@@ -522,15 +753,10 @@
     ],
     "routeros_system_user_sshkeys": [
       {
-        "base_kid_0": {
-          "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcnmLrPeTJeKsasfU0qn4sP4lBNeOUgRG4iZDS8nyEo kid@vulkan",
-          "user": "${routeros_system_user.base_kid.name}"
-        }
-      },
-      {
-        "base_kid_1": {
-          "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHIM3nsk3HxvEcplSqwynh9V2NzlYdI10mrR746SiJZb kid@fw13",
-          "user": "${routeros_system_user.base_kid.name}"
+        "base": {
+          "for_each": "${local.base_ssh_keys}",
+          "key": "${each.value.key}",
+          "user": "${routeros_system_user.base[each.value.user].name}"
         }
       }
     ],
@@ -546,7 +772,7 @@
         "base": {
           "allowed_interface_list": "MANAGEMENT",
           "depends_on": [
-            "routeros_interface_list.base_MANAGEMENT"
+            "routeros_interface_list.base"
           ]
         }
       }
@@ -556,32 +782,22 @@
         "base": {
           "allowed_interface_list": "MANAGEMENT",
           "depends_on": [
-            "routeros_interface_list.base_MANAGEMENT"
+            "routeros_interface_list.base"
           ]
         }
       }
     ],
     "routeros_wifi": [
       {
-        "cap_wifi1": {
+        "cap": {
           "configuration": {
             "manager": "capsman"
           },
           "datapath": {
             "config": "${routeros_wifi_datapath.cap.name}"
           },
-          "name": "wifi1"
-        }
-      },
-      {
-        "cap_wifi2": {
-          "configuration": {
-            "manager": "capsman"
-          },
-          "datapath": {
-            "config": "${routeros_wifi_datapath.cap.name}"
-          },
-          "name": "wifi2"
+          "for_each": "${toset([\"wifi1\",\"wifi2\"])}",
+          "name": "${each.key}"
         }
       }
     ],
@@ -592,7 +808,7 @@
             "10.99.0.1"
           ],
           "discovery_interfaces": [
-            "${routeros_interface_vlan.base_Management.name}"
+            "${routeros_interface_vlan.base[\"Management\"].name}"
           ],
           "enabled": true,
           "slaves_datapath": "${routeros_wifi_datapath.cap.name}"
