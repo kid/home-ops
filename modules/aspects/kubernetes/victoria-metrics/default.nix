@@ -633,6 +633,23 @@
           };
         };
 
+        # Alerts and silences in Grafana's alerting UI; routing stays in Nix, read-only there.
+        resources.grafanaDatasources.vm-alertmanager.spec = {
+          uid = "vm-alertmanager";
+          instanceSelector.matchLabels.dashboards = "grafana";
+          datasource = {
+            name = "Alertmanager";
+            type = "alertmanager";
+            access = "proxy";
+            url = "http://vmalertmanager-victoria-metrics.monitoring.svc:9093";
+            jsonData = {
+              implementation = "prometheus";
+              # Grafana-managed rules keep Grafana's own Alertmanager.
+              handleGrafanaManagedAlerts = false;
+            };
+          };
+        };
+
         resources.grafanaDashboards.disk-power-mode.spec = {
           instanceSelector.matchLabels.dashboards = "grafana";
           json =
