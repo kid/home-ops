@@ -641,7 +641,9 @@
                 type = "victoriametrics-metrics-datasource";
                 uid = "vm-metrics";
               };
-              selector = ''node_disk_ata_power_mode{instance=~"$instance"}'';
+              # One series per disk: node-exporter's pod (and with it the
+              # `pod` label) changes whenever it's recreated.
+              selector = ''max by (instance, device) (node_disk_ata_power_mode{instance=~"$instance"})'';
               legendFormat = "{{device}} ({{instance}})";
               # 0 standby, 0x80-0x83 idle, 0xff active or idle.
               stateMappings = [
