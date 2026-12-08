@@ -1,5 +1,6 @@
 # A RouterOS device's firewall: its routerosInputs.firewall plus the `firewall` quirk.
-# Rules are keyed "<chain>-<NNN>" by position: inserting one recreates every later rule of its chain.
+# Rules are keyed "<chain>-<hash of the rule>": adding or removing one leaves the others
+# alone, and routeros_move_items puts them in order.
 { lib, ... }:
 let
   vlanRuleFields = [
@@ -217,19 +218,55 @@ in
           ++ map (r: r // { chain = "forward"; }) forwardRules
           ++ lib.concatMap vlanRules vlans;
 
-        keyed =
+        # Within a chain, rules keep their order; chains in name order.
+        ordered =
           rules
           |> lib.groupBy (r: r.chain)
-          |> lib.concatMapAttrs (
-            chain: chainRules:
-            lib.imap0 (i: r: lib.nameValuePair "${chain}-${lib.fixedWidthNumber 3 i}" r) chainRules
-            |> lib.listToAttrs
-          );
+          |> lib.mapAttrsToList (
+            chain:
+            map (rule: {
+              inherit rule;
+              key = "${chain}-${
+                removeAttrs rule [ "fromInputs" ]
+                |> builtins.toJSON
+                |> builtins.hashString "sha256"
+                |> lib.substring 0 8
+              }";
+            })
+          )
+          |> lib.concatLists;
 
-        ruleName = key: "firewall_${key}";
-        ruleRef = key: "routeros_ip_firewall_filter.${ruleName key}";
+        # Every rule carries every field, null when unset, so for_each sees one object type.
+        ruleValues =
+          rule:
+          lib.genAttrs filterFields (f: rule.${f} or null)
+          // {
+            inherit (rule) chain action;
+            comment = lib.concatStringsSep ": " (
+              [ "Managed by Terraform" ] ++ lib.optional (rule ? comment) rule.comment
+            );
+            # null unless set for input rules, false for the device's own.
+            disabled = if rule ? disabled || !(rule.fromInputs or false) then rule.disabled or false else null;
+          };
+
+        keyed =
+          let
+            duplicates =
+              ordered
+              |> map (r: r.key)
+              |> lib.groupBy lib.id
+              |> lib.filterAttrs (_: ks: lib.length ks > 1);
+          in
+          if duplicates != { } then
+            throw "RouterOS device ${routerosDevice.name}: identical firewall rules ${lib.concatStringsSep ", " (lib.attrNames duplicates)}"
+          else
+            ordered |> map (r: lib.nameValuePair r.key (ruleValues r.rule)) |> lib.listToAttrs;
+
+        ruleRef = key: "routeros_ip_firewall_filter.firewall[\"${key}\"]";
       in
       {
+        locals.firewall_rules = keyed;
+
         resource.routeros_ip_firewall_addr_list = lib.listToAttrs (
           map (
             entry:
@@ -240,45 +277,38 @@ in
           ) noForwardIpv4
         );
 
-        resource.routeros_ip_firewall_filter =
-          lib.mapAttrs' (
-            key: rule:
-            lib.nameValuePair (ruleName key) (
-              lib.getAttrs (lib.intersectLists filterFields (lib.attrNames rule)) rule
-              // {
-                inherit (rule) chain action;
-                comment = lib.concatStringsSep ": " (
-                  [ "Managed by Terraform" ] ++ lib.optional (rule ? comment) rule.comment
-                );
-                # null unless set for input rules, false for the device's own.
-              }
-              // lib.optionalAttrs (rule ? disabled || !(rule.fromInputs or false)) {
-                disabled = rule.disabled or false;
-              }
-              // {
-                log = false;
-                depends_on = map (e: "routeros_ip_firewall_addr_list.${addrListName e.address}") noForwardIpv4;
-                lifecycle.create_before_destroy = true;
-              }
-            )
-          ) keyed
+        resource.routeros_ip_firewall_filter = {
+          firewall =
+            lib.genAttrs (
+              filterFields
+              ++ [
+                "chain"
+                "action"
+                "comment"
+                "disabled"
+              ]
+            ) (f: "\${each.value.${f}}")
+            // {
+              for_each = "\${local.firewall_rules}";
+              log = false;
+              lifecycle.create_before_destroy = true;
+            };
           # Last, so the connection survives the initial apply.
-          // {
-            firewall_drop_forward = {
-              chain = "forward";
-              action = "drop";
-              depends_on = map ruleRef (lib.attrNames keyed);
-            };
-            firewall_drop_input = {
-              chain = "input";
-              action = "drop";
-              depends_on = map ruleRef (lib.attrNames keyed);
-            };
+          firewall_drop_forward = {
+            chain = "forward";
+            action = "drop";
+            depends_on = [ "routeros_ip_firewall_filter.firewall" ];
           };
+          firewall_drop_input = {
+            chain = "input";
+            action = "drop";
+            depends_on = [ "routeros_ip_firewall_filter.firewall" ];
+          };
+        };
 
         resource.routeros_move_items.firewall = {
           resource_path = "/ip/firewall/filter";
-          sequence = map (key: "\${${ruleRef key}.id}") (lib.attrNames keyed) ++ [
+          sequence = map (r: "\${${ruleRef r.key}.id}") ordered ++ [
             "\${routeros_ip_firewall_filter.firewall_drop_forward.id}"
             "\${routeros_ip_firewall_filter.firewall_drop_input.id}"
           ];
