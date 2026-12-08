@@ -1,11 +1,4 @@
-# Core flake inputs: nixpkgs, flake-parts (carried over from the
-# pre-dendritic flake.nix), plus den/flake-file/import-tree for the
-# dendritic module system that generates the tofu stacks, manifests and
-# host configurations from Nix.
-# sops-nix lives here too, not next to its one current consumer
-# (modules/aspects/services/k3s/external-secrets.nix): it's generic
-# secrets-decryption plumbing any future NixOS aspect can pull in, not
-# something owned by that aspect specifically.
+# Core flake inputs.
 _: {
   flake-file.description = "home-ops";
 

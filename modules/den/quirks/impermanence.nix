@@ -1,7 +1,4 @@
-# Quirk metadata registration. Actual collection happens in
-# modules/aspects/system/impermanence/collect.nix, which reads the
-# `persist`/`cache` args den auto-injects by walking a host's aspect-includes
-# chain for these quirk names.
+# Quirks collected by modules/aspects/system/impermanence/collect.nix.
 {
   den.quirks.persist.description = "Persistent directories/files collected from aspects (host)";
   den.quirks.cache.description = "Cache directories/files collected from aspects (host)";

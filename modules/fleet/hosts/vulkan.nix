@@ -7,8 +7,7 @@
   ...
 }:
 let
-  # Fixed Umbriel workspaces: Mod+1..9 map to "1".."9", Mod+0 to "0" (games).
-  # Umbriel puts named workspaces first in dynamic mode, so a trailing one needs a fixed list.
+  # Named workspaces come first in Umbriel's dynamic mode, so a trailing "0" needs a fixed list.
   umbrielWorkspaces = map toString (lib.range 1 9) ++ [ "0" ];
 in
 {
@@ -23,8 +22,6 @@ in
     };
   };
 
-  # crs320's ether1: Trusted native, Management tagged. Statically addressed
-  # by den.aspects.base.network, which also matches the NIC by MAC.
   den.devices.vulkan.interfaces = [
     {
       network = "Trusted";
@@ -59,7 +56,6 @@ in
       { config, ... }:
       {
         imports = [
-          # Decrypts with secrets/hosts/vulkan/age-key (impermanence sets keyFile).
           inputs.sops-nix.nixosModules.sops
         ]
         ++ (with inputs.nixos-hardware.nixosModules; [
@@ -91,7 +87,7 @@ in
         boot = {
           kernelParams = lib.mkAfter (
             [ "boot.shell_on_fail" ]
-            # HDMI 2.1 FRL ships disabled before 7.4 (DC_FRL_MASK, 0x400); 7.4 defaults to 0x402.
+            # HDMI 2.1 FRL is disabled by default before 7.4.
             ++ lib.optional (lib.versionOlder (lib.versions.majorMinor config.boot.kernelPackages.kernel.version) "7.4") "amdgpu.dcfeaturemask=0x402"
           );
 
@@ -102,7 +98,6 @@ in
       };
 
     homeManager = {
-      # programs.umbriel.settings.layout.mode = "master";
       programs.umbriel.settings = {
         output."DP-3" = {
           mode = "3840x2160@138";
@@ -127,7 +122,6 @@ in
     };
   };
 
-  # Pushed over SSH from another host; `colmena apply-local --sudo` on vulkan itself.
   fleet.colmena.deployment.vulkan = {
     targetHost = config.den.devices.vulkan.address;
     allowLocalDeployment = true;

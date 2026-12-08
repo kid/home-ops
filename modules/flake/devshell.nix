@@ -1,5 +1,4 @@
-# devShell, carried over from the pre-dendritic flake.nix. treefmt config
-# lives in modules/flake/formatter.nix.
+# Development shell.
 _: {
   perSystem =
     {

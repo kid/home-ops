@@ -1,7 +1,4 @@
-# VM tests of the k3s den aspects (modules/aspects/services/k3s/). Each
-# test evaluates this repo's module tree a second time with a fixture cluster
-# and fixture hosts added, and boots the hosts' real den-resolved NixOS
-# modules (host.mainModule), so the flags come from the aspects.
+# VM tests of the k3s den aspects, booting fixture hosts' real den-resolved NixOS modules.
 {
   pkgs,
   inputs,
@@ -12,8 +9,6 @@ let
 
   token = "9f2c1e7a5b3d4f60812a7c9e4d6b1f3058a2c4e6f8091b3d5f7a9c0e2d4f6a81";
 
-  # A throwaway age key and the cluster token encrypted to it, made at build
-  # time, so k3s-token's sops path runs for real with no key in the repo.
   secrets =
     pkgs.runCommand "k3s-test-secrets"
       {
@@ -30,8 +25,7 @@ let
           --input-type binary --output-type binary token > $out/k3s-token.sops
       '';
 
-  # servers/agents: fixture host names, also the test node names. hostBase:
-  # their K3s host numbers are hostBase + 1, + 2, ... in that order.
+  # Host numbers are hostBase + 1, + 2, ... in order.
   fixture =
     {
       servers,
@@ -80,7 +74,6 @@ let
 
         nixos = {
           networking.hostName = name;
-          # The aspects address nodes by their den.devices address.
           networking.interfaces.eth1.ipv4.addresses = [
             {
               inherit (config.den.devices.${name}) address;
@@ -108,7 +101,6 @@ let
       });
     };
 
-  # The den-resolved NixOS module of each fixture host.
   hostModules =
     args:
     let
@@ -132,8 +124,7 @@ let
   '';
 in
 {
-  # den.clusters.<name>.k3s.initServer: three servers and an agent, all
-  # declared and all started at boot, with the token from sops.
+  # den.clusters.<name>.k3s.initServer: three servers and an agent.
   k3s-init-server = pkgs.testers.runNixOSTest {
     name = "k3s-init-server";
     nodes = hostModules {
@@ -165,8 +156,7 @@ in
     '';
   };
 
-  # No initServer: the server-count rule. s1 is the cluster's only declared
-  # server; then s2 is declared too, and s1 switches to that configuration.
+  # No initServer: s1 is the only declared server, then s2 is declared and s1 switches.
   k3s-server-count =
     let
       one = hostModules { servers = [ "s1" ]; };
@@ -209,9 +199,7 @@ in
         '';
     };
 
-  # A single-server (embedded etcd) cluster and an agent change K3s
-  # addresses (.201/.202 → .241/.242), as prd's nodes do: etcd keeps its
-  # old peer URL until a --cluster-reset, which keeps the data.
+  # Renumbering a single-server (embedded etcd) cluster needs a --cluster-reset.
   k3s-renumber =
     let
       before = hostModules {
@@ -243,8 +231,7 @@ in
           s1.succeed("k3s kubectl create configmap renumber-probe --from-literal=kept=yes")
 
           with subtest("the server's new node-ip makes etcd refuse to start"):
-              # The switch waits on k3s's start job, which never finishes
-              # (on prd: `colmena apply … boot` and a reboot instead).
+              # The switch waits on k3s's start job, which never finishes.
               s1.execute("timeout 120 ${nodes.s1new.system.build.toplevel}/bin/switch-to-configuration test >&2")
               s1.execute("ip addr del 10.0.40.201/24 dev eth1")
               s1.succeed("ip -4 addr show eth1 | grep -q 10.0.40.241")
@@ -270,9 +257,7 @@ in
         '';
     };
 
-  # den.aspects.k3s.cordon-on-shutdown: an agent's shutdown cordons it with
-  # its kubelet credentials, its boot uncordons it, and a manual cordon
-  # survives a reboot.
+  # den.aspects.k3s.cordon-on-shutdown: a manual cordon survives a reboot.
   k3s-cordon-on-shutdown = pkgs.testers.runNixOSTest {
     name = "k3s-cordon-on-shutdown";
     nodes = hostModules {

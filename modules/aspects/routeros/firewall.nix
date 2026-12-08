@@ -1,22 +1,7 @@
-# A RouterOS device's firewall: per-VLAN input/forward chains, WAN masquerade
-# and the bogon list, from the device's routerosInputs.firewall (see
-# modules/fleet/routeros/rb5009.nix). Also the integration point between
-# rb5009's own manual/local rules and the `firewall` quirk pool
-# (den.quirks.firewall — network/cluster/etc.-emitted rule fragments,
-# collected here via modules/den/policies/pipes.nix's
-# routeros-device-collect-firewall). Quirk-derived rules are placed before
-# each network's manual leftovers, matching every network's pre-hoist rule
-# order.
-#
-# Rules are keyed "<chain>-<NNN>" by their position in the chain, as the
-# catalog's ros-firewall module did: inserting one renames every later
-# rule of its chain (a destroy and create each, create_before_destroy).
-# routeros_move_items.firewall puts them in key order, then the two default
-# drops.
+# A RouterOS device's firewall: its routerosInputs.firewall plus the `firewall` quirk.
+# Rules are keyed "<chain>-<NNN>" by position: inserting one recreates every later rule of its chain.
 { lib, ... }:
 let
-  # The rule fields a vlans_{input,forward}_rules entry may set (the
-  # catalog module's variable types, which dropped any other field).
   vlanRuleFields = [
     "comment"
     "action"
@@ -43,8 +28,7 @@ let
     "dst_port"
   ];
 
-  # Ports are strings in RouterOS's API. `fromInputs` marks a rule the
-  # device's inputs (or the firewall quirk) supplied.
+  # Ports are strings in RouterOS's API.
   normalize =
     fields: rule:
     (
@@ -66,7 +50,6 @@ let
       fromInputs = true;
     };
 
-  # The routeros_ip_firewall_filter arguments a rule sets.
   filterFields = [
     "connection_state"
     "in_interface"
@@ -117,8 +100,7 @@ in
 
         byNetwork = lib.groupBy (f: f.network) firewall;
 
-        # lib.unique: clusters sharing a network emit identical rules (e.g.
-        # cilium/bgp.nix's BGP input rule); one copy is enough.
+        # Clusters sharing a network emit identical rules.
         mergeDir =
           dir: manual:
           let
@@ -185,8 +167,7 @@ in
           }
         ];
 
-        # Each VLAN's own chains. The DNS rules set `port`, which the module
-        # never passed on: they match any port, and so do these.
+        # The DNS rules' `port` is ignored: they match any port.
         vlanRules =
           vlan:
           let
@@ -236,7 +217,6 @@ in
           ++ map (r: r // { chain = "forward"; }) forwardRules
           ++ lib.concatMap vlanRules vlans;
 
-        # "<chain>-<NNN>" -> rule, numbered within its chain.
         keyed =
           rules
           |> lib.groupBy (r: r.chain)
@@ -270,8 +250,7 @@ in
                 comment = lib.concatStringsSep ": " (
                   [ "Managed by Terraform" ] ++ lib.optional (rule ? comment) rule.comment
                 );
-                # The module passed `disabled` through as given for the
-                # caller's rules (null unless set) and false for its own.
+                # null unless set for input rules, false for the device's own.
               }
               // lib.optionalAttrs (rule ? disabled || !(rule.fromInputs or false)) {
                 disabled = rule.disabled or false;

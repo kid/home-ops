@@ -1,13 +1,4 @@
 # Cluster -> nixidy collection policy.
-#
-# Adapted from nixopslab's modules/den/policies/cluster.nix. Unlike
-# nixopslab, there's no separate `flake-to-clusters`/`cluster-aspect`
-# policy here: `fleet-to-clusters` (modules/den/policies/fleet.nix) already
-# fans fleet -> cluster, and den.schema.cluster's `aspect` field
-# (modules/den/schema/clusters.nix) already self-provides
-# `den.aspects.<cluster.name>` via den's built-in selfProvide mechanism —
-# the same convention already used for `network`/`routerosDevice` in this
-# repo, so no explicit "walk den.aspects by name" policy is needed.
 {
   lib,
   den,
@@ -23,14 +14,7 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  # den.classes.k8s-manifests is registered in modules/den/batteries/kubernetes/k8s-manifests.nix.
-
-  # Instantiate each cluster's collected k8s-manifests content into a real
-  # nixidy environment, per system (mirrors modules/den/batteries/tofu/tofu.nix's
-  # stack policies: den.lib.policy.instantiate on a class, walking the
-  # cluster's own aspect-includes chain). Unlike that pipeline, nixidy's own
-  # module system expects the den-wrapped `{ imports = [...]; }` module list
-  # verbatim — no unwrapping to plain data here.
+  # nixidy expects the den-wrapped `{ imports = [...]; }` module list verbatim.
   den.policies.cluster-to-nixidy =
     { cluster, ... }:
     config.systems
@@ -52,9 +36,7 @@
             inputs.nixidy.lib.mkEnv {
               inherit pkgs modules;
               charts = self.chartsDerivations.${system};
-              # modules/flake/images.nix. The cluster's own platform, not the
-              # rendering system's: every node is x86_64-linux, and an image's
-              # tag is its Nix hash, so a darwin render would name another tag.
+              # Always x86_64-linux: an image's tag is its Nix hash, so a darwin render would name another tag.
               extraSpecialArgs.images = withSystem "x86_64-linux" (
                 { config, ... }: config.legacyPackages.imageRefs
               );

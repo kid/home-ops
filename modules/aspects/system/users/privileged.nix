@@ -1,6 +1,4 @@
-# Lets host-included aspects add groups to the privileged user without naming
-# it: they set users.privilegedGroups, kid includes this. Declares the option,
-# so only one user per host may include it.
+# Lets host-included aspects add groups to the privileged user without naming it.
 _: {
   den.aspects.users.privileged.includes = [
     (

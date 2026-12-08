@@ -1,9 +1,4 @@
-# OpenTofu providers of the tofu stacks, fetched from the OpenTofu registry by
-# tofunix. `hash` covers the registry's download metadata for the version, so
-# `nix run .#rehash-changed-pins` refreshes it after a Renovate bump. Every
-# typed provider is imported into every stack (tofunix generates its options
-# from each one's schema), so they all land in the stack's required_providers.
-# An `untyped` one is only installed, for a module a stack calls to use.
+# OpenTofu providers of the tofu stacks; `nix run .#rehash-changed-pins` refreshes `hash` after a bump.
 {
   cloudflare = {
     owner = "cloudflare";
@@ -18,7 +13,6 @@
     # renovate: datasource=terraform-provider depName=1Password/onepassword
     version = "3.5.0";
     hash = "sha256-wlZOQD8tXJdlwZ3nJh+LZrnx4GRi3qcidLwINiGd3kY=";
-    # A cgo binary, linked against /lib64/ld-linux-x86-64.so.2.
     patchElf = true;
   };
   random = {
@@ -28,8 +22,6 @@
     version = "3.9.1";
     hash = "sha256-RwRhybe8XwBqrVsr+kHtTq/OszZe/v4JfmBKSkk7psU=";
   };
-  # Decrypts the repo's sops files a stack needs (the WireGuard PSKs,
-  # modules/aspects/routeros/wireguard.nix), with the user's own age key.
   sops = {
     owner = "carlpett";
     repo = "sops";
@@ -51,13 +43,7 @@
     version = "1.99.1";
     hash = "sha256-JH34oqdFSq1l7fdBlITOuILzCipFPrmae2Mk56aDG1Q=";
   };
-  # RouterOS BGP (modules/aspects/kubernetes/cilium/bgp.nix) goes through this one
-  # rather than terraform-routeros/routeros, whose BGP creates RouterOS rejects
-  # (terraform-routeros/terraform-provider-routeros#959). Not on the OpenTofu
-  # registry: `sha256` is each platform's release zip's, as
-  # registry.terraform.io publishes it. Untyped (the stack's `untyped.*`
-  # blocks): its resource types share terraform-routeros's `routeros_`
-  # prefix, so the two can't both have tofunix options.
+  # terraform-routeros's BGP creates fail (terraform-routeros/terraform-provider-routeros#959).
   routeros-ebogdum = {
     owner = "ebogdum";
     repo = "routeros";

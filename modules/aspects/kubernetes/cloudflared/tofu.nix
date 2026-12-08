@@ -1,7 +1,4 @@
-# The cluster's Cloudflare Tunnel, and the "cloudflared-tunnel-credentials"
-# 1Password item holding its token and the API token the tunnel Gateway
-# controller manages it with (see default.nix). den.clusters.<name>.cloudflare.tunnelId
-# is this stack's cloudflared_tunnel_id output.
+# The cluster's Cloudflare Tunnel and its credentials item.
 _: {
   den.aspects.kubernetes.cloudflared.tofu =
     { cluster, ... }:

@@ -1,5 +1,4 @@
-# zsh as kid's interactive shell: vi mode, history and aliases (fzf-tab comes
-# with shell.fzf).
+# zsh as kid's interactive shell: vi mode, history and aliases.
 { den, ... }:
 {
   den.aspects.shell.zsh = {

@@ -1,7 +1,5 @@
 { den, lib, ... }:
 {
-  # Host ports vmagent scrapes: node-exporter on every node, and the
-  # control-plane components of the static scrapes below.
   den.aspects.kubernetes.victoria-metrics.firewall-ports =
     { cluster, ... }:
     [
@@ -45,9 +43,7 @@
       ...
     }:
     let
-      # The claims the operator makes from spec.storage, named after the
-      # VMSingle and VLSingle: spec.storage is their whole PVC spec, a
-      # dataSourceRef included, read only when the claim is created.
+      # spec.storage is read only when the claim is created.
       kopiurBackups =
         if cluster.includesAspect den.aspects.kubernetes.kopiur then
           [
@@ -78,19 +74,13 @@
           };
         };
 
-      # Control-plane ports only exist on servers.
       k3sNodeAddresses =
         k3s-nodes |> lib.filter (n: n.address != null && n.role == "server") |> map (n: n.address);
 
-      # k3s runs every control-plane component in one process, and each of
-      # their ports serves that process's whole metric registry (~80k series,
-      # mostly apiserver_*). Only the apiserver job keeps all of it; the others
-      # keep their own families plus the process-level ones their dashboards use.
+      # Every k3s control-plane port serves the whole process registry (~80k series).
       processMetrics = "rest_client|process|go";
 
-      # That registry outgrows vmagent's default 16 MiB limit: its apiserver
-      # histograms gain series until k3s restarts. The limit applies to the
-      # raw body, before any metricRelabelConfigs.
+      # That registry outgrows vmagent's default 16 MiB scrape limit.
       maxScrapeSize = "64MiB";
 
       mkStaticScrapeEndpoint =
@@ -130,9 +120,7 @@
         hostnames = [ hostname ];
       };
 
-      # Routes declared here instead of by the chart, so the MCP servers
-      # (mcp.nix) can add their rules to them. They keep the chart's
-      # <component>-victoria-metrics names. OIDC covers only their `app` rule.
+      # OIDC covers only the `app` rule.
       ownRoutes = {
         vmsingle = {
           host = "metrics";
@@ -145,8 +133,6 @@
       };
       appRule = "app";
 
-      # Logs → metrics: the line's pod's CPU and memory in Explore.
-      # Grafana substitutes ${__value.raw} after escaping; pod names are URL-safe.
       podMetricsLink = {
         name = "Pod metrics";
         matcherType = "label";
@@ -188,11 +174,7 @@
           );
       };
 
-      # vmalert's generatorURL (the link in HA's alert notifications): the rule's
-      # expression in Explore from when it went pending. Fully percent-encoded:
-      # the chart's default leaves `left={"datasource":…}` raw, and the iOS app
-      # re-encodes that, %22 included, into JSON Grafana rejects. The {{"{{"}}
-      # survive the chart's tpl; vmalert then fills .Expr and .ActiveAt.
+      # Fully percent-encoded: the iOS app re-encodes the chart's default into JSON Grafana rejects.
       alertSource =
         "explore?schemaVersion=1&orgId=1&panes="
         + (
@@ -241,22 +223,18 @@
         })
       ];
 
-      # Full backups of both claims to kopiur's local repository only (too
-      # big and too easily rebuilt for r2), and restores from it.
+      # kopiur's local repository only: too big and easily rebuilt for r2.
       imports = lib.optional (kopiurBackups.snapshotPolicies != { } || kopiurBackups.restores != { }) {
         applications.victoria-metrics = {
-          # The kopiur webhook admits the backup objects.
           flux.dependsOn = [ "kopiur-config" ];
           resources = kopiurBackups;
         };
       };
 
-      # node-exporter runs in the host's network and PID namespaces.
       podSecurity.namespaces.monitoring = "privileged";
 
       applications.victoria-metrics = {
         namespace = "monitoring";
-        # The operator webhook's certificate.
         flux.dependsOn = [ "cert-manager" ];
 
         resources.ciliumNetworkPolicies =
@@ -284,14 +262,12 @@
               ];
             };
             vmagent = mkPolicy (app "vmagent") { egress = [ clusterEgress ]; };
-            # Queried by the MCP servers (mcp.nix).
             vmsingle = mkPolicy (app "vmsingle") {
               ingress = [
                 (gatewayIngress 8428)
                 (fromPods (app "mcp-victoriametrics") [ 8428 ])
               ];
             };
-            # Hosts' logs come in through victoria-metrics-hosts (hosts.nix).
             vlsingle = mkPolicy (app "vlsingle") {
               ingress = [
                 (gatewayIngress 9428)
@@ -299,7 +275,6 @@
               ];
             };
             vmalert = mkPolicy (app "vmalert") { ingress = [ (gatewayIngress 8080) ]; };
-            # Their config-reloader sidecars watch the config Secret.
             vmalertmanager = mkPolicy (app "vmalertmanager") { egress = [ apiserverEgress ]; };
             vmauth = mkPolicy (app "vmauth") { egress = [ apiserverEgress ]; };
           };
@@ -313,9 +288,7 @@
 
             victoria-metrics-operator = {
               admissionWebhooks.certManager.enabled = true;
-              # One replica, no leader election (lease renewals were most of
-              # etcd's writes): comes after the chart's own --leader-elect.
-              # Recreate keeps an update from running two at once.
+              # Single replica: overrides the chart's --leader-elect; Recreate keeps an update from running two.
               extraArgs.leader-elect = "false";
               strategy = {
                 type = "Recreate";
@@ -339,10 +312,7 @@
 
             kubelet.vmScrapes.kubelet.spec.max_scrape_size = maxScrapeSize;
 
-            # The kubelet port of a k3s server serves the same whole-process
-            # registry as the apiserver job; drop the other components'
-            # families there. A list replaces the chart's, so its three
-            # default entries are restated.
+            # A list replaces the chart's, so its defaults are restated.
             kubelet.vmScrapes.kubelet.spec.metricRelabelConfigs = [
               {
                 action = "labeldrop";
@@ -380,11 +350,6 @@
                 };
                 limits.memory = "64Mi";
               };
-              # The chart's filesystem excludes live in defaultArgs since chart
-              # 6.0.0; repeating them here would make node-exporter refuse to
-              # start. The textfile directory is the host's /run/node-exporter
-              # (nixos/services/k3s/disk-power-mode.nix), through the chart's
-              # host-root mount.
               extraArgs = [
                 "--collector.textfile.directory=/host/root/run/node-exporter"
                 "--log.format=json"
@@ -402,12 +367,9 @@
 
             external.grafana.host = "https://${cluster.methods.mkAppHostname "grafana"}";
 
-            # CoreDNS is now scraped via its own chart's ServiceMonitor
-            # (modules/aspects/kubernetes/coredns/default.nix).
             coreDns.enabled = false;
 
-            # vmScrape=null drops the chart's own broken scrape config (see
-            # the VMStaticScrape below) while keeping the mixin alert rules.
+            # vmScrape=null drops the chart's broken scrape config but keeps its alert rules.
             kubeScheduler = {
               enabled = true;
               vmScrape = null;
@@ -490,8 +452,7 @@
               };
             };
 
-            # No CPU limit: the operator's default 200m throttled vmagent
-            # in ~30% of CFS periods at 60m average use.
+            # No CPU limit: the operator's default throttled vmagent.
             vmagent.spec = {
               logFormat = "json";
               # The CR's logFormat doesn't reach the config reloader.
@@ -570,10 +531,7 @@
           labels.job = "kube-etcd";
         };
 
-        # The sync job, a post-install/upgrade Helm hook rendered as a plain
-        # Job, creates the chart's dashboards and rules from this ConfigMap.
-        # Hashing it into the template makes Flux recreate the Job, and so
-        # rerun it, when the ConfigMap changes.
+        # Hashing the ConfigMap into the sync Job makes Flux rerun it on change.
         resources.jobs.victoria-metrics-sync-job.spec.template.metadata.annotations."checksum/config" =
           let
             configMap =
@@ -616,7 +574,6 @@
           }
         ) ownRoutes;
 
-        # Every route is named <component>-victoria-metrics.
         imports = lib.mapAttrsToList (
           name: host:
           cluster.methods.mkOidcAuth {
@@ -650,7 +607,6 @@
             access = "proxy";
             url = "http://vlsingle-victoria-metrics.monitoring.svc:9428";
             jsonData = {
-              # The OTel collector's field names (opentelemetry-collector/default.nix).
               otelPreset = {
                 enabled = true;
                 detection.severity = {
@@ -677,8 +633,6 @@
           };
         };
 
-        # node_disk_ata_power_mode (nixos/services/k3s/disk-power-mode.nix) over
-        # time: each disk's state, its share of time spun down and its spin-ups.
         resources.grafanaDashboards.disk-power-mode.spec = {
           instanceSelector.matchLabels.dashboards = "grafana";
           json =
@@ -825,7 +779,6 @@
                 (barGauge {
                   id = 3;
                   title = "Spin-ups";
-                  # Standby to anything else.
                   expr = "increases_over_time((${selector} != bool 0)[$__range:1m])";
                   x = 12;
                   defaults = {

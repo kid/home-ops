@@ -1,19 +1,4 @@
-# Renovate rewrites only the version line of a pin, but the content hash next
-# to it must change too. Left stale, a fetchFromGitHub hash still matches the
-# *old* content (its store name is always "source"), so Nix reuses the old
-# fixed-output derivation and the bump silently changes nothing.
-# .renovate/org-inherited-config.json5 runs this through postUpgradeTasks right
-# after each bump, from the root of the repo being updated.
-#
-#   refresh-nix-hash <file> <dep-name> <new-value>
-#
-# pkgs/by-name/<name>/package.nix is handed to nix-update, which runs the
-# package's updateScript when present (e.g. for multi-platform hashes), or
-# refreshes the hashes it knows (src, vendorHash, cargoHash, npmDepsHash...).
-# Other pkgs/<name>/package.nix are not flake outputs, so their `src` (already
-# at the bumped version) is prefetched and its old hash swapped for the new.
-# Anything else is a bare fetchFromGitHub pin: dep-name is "owner/repo" and
-# new-value the literal `rev`.
+# Refreshes a pin's hash after Renovate bumps its version: refresh-nix-hash <file> <dep-name> <new-value>
 {
   writeShellApplication,
   gnused,

@@ -1,6 +1,4 @@
-# k3s bootstrap: oneshot systemd services applying manifests baked into the image via `self`.
-# Wave order: namespaces, CRDs, cilium, coredns, cert-manager (also after cluster-ca.nix's seed), flux.
-# Cilium's operator registers its own CRDs at runtime — not shipped in the chart.
+# k3s bootstrap: oneshot services applying the image's baked manifests, in waves.
 { self, den, ... }:
 {
   den.aspects.k3s.bootstrap = {
@@ -12,7 +10,6 @@
       }:
       let
         inherit (host.settings.k3s) clusterName;
-        # Where write-flake renders the cluster's manifests.
         inherit (den.clusters.${clusterName}.nixidy) rootPath;
         manifestPath =
           name:
@@ -25,7 +22,7 @@
         fluxDir = manifestPath "flux-operator";
         certManagerDir = manifestPath "cert-manager";
         certManagerConfigDir = manifestPath "cert-manager-config";
-        # Swept generically by waves 0-1 so a new app's Namespace/CRDs need no list entry here.
+        # Waves 0-1 sweep every app's Namespaces and CRDs.
         allManifestsDir = builtins.path {
           path = self + "/${rootPath}";
           name = "k3s-${clusterName}-all";
@@ -37,11 +34,7 @@
             sleep 5
           done
         '';
-        # The Flux Operator is the last wave: once it exists, Flux applies
-        # every manifest from git, and the image's baked copy may be older (it
-        # only changes on a colmena deploy). Re-applying its Namespaces and CRDs
-        # on every boot or deploy would roll Flux's newer CRDs back until its
-        # next reconcile. The later waves already skip on their own resource.
+        # Skipped once Flux exists: the baked CRDs may be older than Flux's.
         skipOnceFluxRuns = ''
           if kubectl get deployment -n flux-system flux-operator >/dev/null 2>&1; then
             echo "Flux Operator running: Flux manages this cluster, skipping bootstrap."
@@ -143,7 +136,6 @@
             wantedBy = [ "multi-user.target" ];
           };
 
-          # Applies core manifests, waits for the operator, then Cilium custom resources.
           k3s-bootstrap-cilium = {
             description = "Bootstrap Cilium CNI";
             after = [
@@ -255,8 +247,6 @@
 
           k3s-bootstrap-cert-manager = {
             description = "Bootstrap cert-manager and the cluster CA";
-            # The seed (cluster-ca.nix) makes the cluster-ca Secret that the
-            # cluster-ca ClusterIssuer below signs Hubble's certificates with.
             after = [
               "k3s.service"
               "k3s-bootstrap-coredns.service"

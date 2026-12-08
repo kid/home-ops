@@ -1,5 +1,4 @@
-# DNS on a RouterOS device: the resolver and its static records, from the
-# device's routerosInputs.dns (see modules/fleet/routeros/rb5009.nix).
+# DNS resolver and static records of a RouterOS device.
 { lib, ... }:
 let
   recordName = name: "dns_${lib.replaceStrings [ "." ] [ "_" ] name}";

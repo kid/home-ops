@@ -38,14 +38,13 @@
     hardware.enableRedistributableFirmware = true;
     hardware.cpu.amd.updateMicrocode = true;
 
-    # IPMI Serial-over-LAN (`ipmitool sol activate`). The last console=
-    # is the one systemd puts a serial getty on.
+    # IPMI Serial-over-LAN; systemd puts the serial getty on the last console=.
     srvos.boot.consoles = [
       "tty0"
       "ttyS1,115200n8"
     ];
 
-    # The pool's hostid; srvos's mkDefault would need a force import.
+    # The pool's hostid.
     networking.hostId = "795500d2";
 
     networking.hostName = "node1";
@@ -53,8 +52,7 @@
 
     i18n.defaultLocale = "en_US.UTF-8";
 
-    # zroot opts out of com.sun:auto-snapshot anyway, and the containerd zfs
-    # snapshotter's datasets must never carry snapshots of their own.
+    # The containerd zfs snapshotter's datasets must never carry snapshots.
     services.zfs.autoSnapshot.enable = false;
   };
 

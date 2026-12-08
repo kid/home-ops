@@ -1,8 +1,4 @@
-# Atuin's sync server, for the shell history of the workstations
-# (modules/aspects/home/shell/atuin.nix). LAN only: its HTTPRoute is on the
-# apps Gateway without a tunnel route, and fw13 reaches it through wg-home.
-# Its SQLite database lives on a kopiur-backed volume; the history in it is
-# encrypted by the clients.
+# Atuin's sync server, LAN only; the clients encrypt the history.
 { lib, ... }:
 let
   name = "atuin";
@@ -23,7 +19,6 @@ in
     {
       applications.${name} = {
         namespace = name;
-        # The kopiur webhook admits the backup objects.
         flux.dependsOn = [ "kopiur-config" ];
 
         resources = cluster.methods.mkKopiurBackup { inherit name uid; } // {
@@ -55,8 +50,7 @@ in
                     ATUIN_HOST = "0.0.0.0";
                     ATUIN_PORT = toString port;
                     ATUIN_DB_URI = "sqlite:///config/atuin.db";
-                    # Accounts are made with `atuin register` from a client; LAN
-                    # only, and the records are end-to-end encrypted.
+                    # Accounts are made with `atuin register`; history is end-to-end encrypted.
                     ATUIN_OPEN_REGISTRATION = "true";
                     RUST_LOG = "atuin_server=info";
                     NO_COLOR = "1";

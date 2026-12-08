@@ -1,16 +1,8 @@
-# The shape every media app here shares: one Deployment on a kopiur-backed
-# config volume, its Service and HTTPRoute on the apps Gateway, behind Kanidm
-# and public through the tunnel, claims on k3s-prd-0's tank pool, and its
-# Cilium policy. Returns the k8s-manifests content: the nixidy application,
-# plus its tunnel route in envoy-gateway.
+# The shape every media app shares: a Deployment on a kopiur-backed config
+# volume, behind Kanidm, with claims on k3s-prd-0's tank pool.
 { lib, ... }:
 let
-  # A directory on the node as the claim `name`: a hostPath PersistentVolume
-  # bound to it both ways. The pod mounts a claim, which Pod Security
-  # Admission allows where it refuses a hostPath volume, and only Flux picks
-  # the host paths. type Directory: never created, a missing path means the
-  # wrong node or an unmounted dataset. The kubelet doesn't apply fsGroup to
-  # a hostPath volume, so the dataset's ownership stays as it is.
+  # Pod Security Admission refuses hostPath volumes but allows claims.
   mkHostPathClaim =
     {
       namespace,
@@ -20,7 +12,6 @@ let
     let
       volumeName = "${namespace}-${name}";
       accessModes = [ "ReadWriteOnce" ];
-      # Required, and not enforced on a hostPath volume.
       storage = "1Gi";
     in
     {
@@ -28,7 +19,6 @@ let
         inherit accessModes;
         capacity = { inherit storage; };
         persistentVolumeReclaimPolicy = "Retain";
-        # Not the default class's: bound by name only.
         storageClassName = "";
         claimRef = { inherit namespace name; };
         hostPath = {
@@ -43,12 +33,7 @@ let
       };
     };
 
-  # An app's API key, generated once by the generated-secrets stack into the
-  # <name>-api-key 1Password item and Secret, which the other apps read too:
-  # the aspect of an app with an apiKeyEnv emits it as its generated-secrets
-  # (`cluster.methods.mkMediaApiKey <name>`). The format of the External
-  # Secrets Password generators that made them first: 32 lowercase letters
-  # and digits, 10 of them digits.
+  # Matches the format of the keys already in use.
   mkMediaApiKey = name: {
     item = "${name}-api-key";
     field = "api-key";
@@ -62,24 +47,17 @@ let
     methods:
     {
       name,
-      # The image's app: animarr is a second sonarr.
       app ? name,
-      # The *arr family (Sonarr, Radarr, Prowlarr), configured through the
-      # same env and probed on /ping.
       servarr ? true,
       env ? { },
       probePath ? "/ping",
       tag,
       port,
-      # Also the kopiur mover's uid, and the owner of what it writes on tank.
       uid,
       supplementalGroups ? [ ],
-      # <volume> = { path = <directory on the node>; mountPath = <in the pod>;
-      # readOnly ? false; }: tank's datasets, on the node that holds them,
-      # each the claim <name>-<volume>.
+      # <volume> = { path; mountPath; readOnly ? false; }, each the claim <name>-<volume>.
       hostPaths ? { },
       storage ? "1Gi",
-      # Out to the world (indexers, metadata, Usenet servers).
       egressPorts ? [
         80
         443
@@ -87,31 +65,22 @@ let
       cpuRequest ? "50m",
       memoryRequest ? "256Mi",
       memoryLimit ? "1Gi",
-      # More paths the app rebuilds, kept out of the snapshots.
       backupIgnore ? [ ],
-      # The HTTPRoute's request timeout; Envoy's own default is 15s.
       requestTimeout ? null,
-      # The env var the app reads its API key from; null for none. Its aspect
-      # then emits the key as its generated-secrets (mkMediaApiKey above).
       apiKeyEnv ? if servarr then "${lib.toUpper app}__AUTH__APIKEY" else null,
-      # A share of k3s-prd-0's iGPU at /dev/dri/renderD128
-      # (generic-device-plugin), which also pins the pod to that node.
+      # Also pins the pod to k3s-prd-0, the node with the iGPU.
       gpu ? false,
-      # The Kanidm group let through Envoy's OIDC on its route, which then
-      # also goes public through the tunnel. null: no OIDC, LAN only.
+      # null: no OIDC, LAN only.
       oidcGroup ? "media",
-      # Passed on to the app by the image's entrypoint.
       args ? [ ],
     }:
     let
       labels."app.kubernetes.io/name" = name;
       namespace = "media";
       hostname = methods.mkAppHostname name;
-      # What the media apps call each other by.
       serviceHostname = "${name}.${namespace}.svc.cluster.local";
       envPrefix = lib.toUpper app;
-      # Host filtering always admits localhost, but not the pod IP the
-      # kubelet would send.
+      # Host filtering admits localhost, not the pod IP.
       probe = {
         path = probePath;
         port = "http";
@@ -127,10 +96,8 @@ let
       application = {
         inherit namespace;
         flux.dependsOn = [
-          # The kopiur webhook admits the backup objects.
           "kopiur-config"
         ]
-        # The onepassword store, for its API key.
         ++ lib.optional (apiKeyEnv != null) "external-secrets-config";
 
         imports =
@@ -152,8 +119,6 @@ let
         resources =
           methods.mkKopiurBackup {
             inherit name uid storage;
-            # Cover art and indexer definitions are re-downloaded, the rest is
-            # the app's own logs and zip backups.
             ignore = [
               "/MediaCover"
               "/Definitions"
@@ -174,11 +139,8 @@ let
               mkPolicy labels {
                 ingress = [
                   (gatewayIngress port)
-                  # The other media apps, by Service name.
                   (fromPods { } [ port ])
                 ];
-                # Indexers and metadata (world); the other media apps, by
-                # Service name.
                 egress = [
                   (worldEgress egressPorts)
                   { toEndpoints = [ { } ]; }
@@ -207,17 +169,12 @@ let
                     env =
                       lib.mapAttrs (_: value: { inherit value; }) (
                         lib.optionalAttrs servarr {
-                          # No login of its own: Kanidm in front, through Envoy.
                           "${envPrefix}__AUTH__METHOD" = "External";
                           "${envPrefix}__AUTH__REQUIRED" = "DisabledForLocalAddresses";
-                          # Only requests through the apps Gateway or the Service.
                           "${envPrefix}__SERVER__ALLOWEDHOSTS" = "${hostname},${serviceHostname}";
-                          # Logs go to stdout; the log database behind System ->
-                          # Events only duplicates them.
                           "${envPrefix}__LOG__DBENABLED" = "false";
-                          # Over whatever level the imported config.xml carries.
+                          # Overrides the imported config.xml's level.
                           "${envPrefix}__LOG__LEVEL" = "info";
-                          # Compact Log Event Format, i.e. JSON (case-sensitive).
                           "${envPrefix}__LOG__CONSOLEFORMAT" = "Clef";
                         }
                         // env
@@ -229,7 +186,6 @@ let
                         };
                       };
                     ports.http.containerPort = port;
-                    # Database migrations run before the app answers.
                     startupProbe = {
                       httpGet = probe;
                       failureThreshold = 60;
@@ -253,8 +209,7 @@ let
                     };
                     volumeMounts = {
                       "/config".name = "config";
-                      # The log files have no off switch; keep them off the
-                      # volume.
+                      # The log files have no off switch.
                       "/config/logs".name = "logs";
                       "/tmp".name = "tmp";
                     }

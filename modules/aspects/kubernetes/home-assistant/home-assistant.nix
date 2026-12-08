@@ -1,9 +1,4 @@
-# Home Assistant, moved from the HAOS VM on the Servers VLAN: its /config was
-# imported once into the kopiur-backed volume.
-#
-# HA has its own login. The Cloudflare tunnel proxy and the apps Gateway reach
-# it from the pod network, so its trusted proxies are the pod CIDR. HA 2026.8
-# keeps those in .storage/http, not configuration.yaml.
+# Home Assistant. Its trusted proxies (the pod CIDR) live in .storage/http.
 { config, lib, ... }:
 let
   name = "home-assistant";
@@ -11,29 +6,22 @@ let
   labels."app.kubernetes.io/name" = name;
   port = 8123;
   hostname = "ha.kidibox.net";
-  # The image's nobody user; the imported /config is chowned to it.
   uid = 65534;
   # renovate: datasource=docker depName=ghcr.io/home-operations/home-assistant
-  tag = "2026.12.0@sha256:e637c3bf473647e851fbd6e59bb8600e80db2ebf09cc00769f5f789fa093020b";
-  # Where its integrations' devices live (ESPHome, Overkiz, HEOS, the charger's
-  # Modbus, TVs, cameras, the vacuums' local APIs).
+  tag = "2026.12.1@sha256:36c8e684994cbb657d9c263336a3b67c994fe7b995e2084aba00e75f3c1be00c";
   deviceNetworkNames = [
     "IotLocal"
     "IotInternet"
     "Trusted"
     "Guest"
   ];
-  deviceNetworks =
-    deviceNetworkNames
-    # The fleet's resolved networks carry the computed cidr.
-    |> map (n: config.den.fleet.networks.${n}.cidr);
+  deviceNetworks = deviceNetworkNames |> map (n: config.den.fleet.networks.${n}.cidr);
 
   servicePort = {
     name = "http";
     inherit port;
     protocol = "TCP";
-    # The tunnel proxy only passes WebSocket upgrades to a Service port with
-    # a ws appProtocol, so an ExternalBackend can't be used.
+    # The tunnel only passes WebSocket upgrades to a Service port with a ws appProtocol.
     appProtocol = "kubernetes.io/ws";
   };
   backendRefs = [
@@ -46,19 +34,16 @@ let
   ];
 in
 {
-  # Its egress IP on the cluster's only node: see den.clusters.<name>.egressGateways.
-  # Each node gets a block of ten host numbers on K3s: its own address (x0),
-  # then its egress IPs (x1 on), so k3s-prd-0 (.40) leaves through .41.
+  # Its egress IP on the cluster's only node: k3s-prd-0 (.40) leaves through .41.
   den.clusters.prd.egressGateways.${name}.k3s-prd-0 = config.den.fleet.networks.K3s.methods.host 41;
 
-  # RouterOS access this app needs — see modules/den/quirks/firewall.nix.
   den.aspects.kubernetes.home-assistant.home-assistant.firewall =
     { cluster, ... }:
     [
       {
         inherit (cluster) network;
         forward =
-          # Only HA's own egress IPs (its CiliumEgressGatewayPolicies below).
+          # Only HA's own egress IPs.
           lib.concatMap (
             n:
             lib.mapAttrsToList (node: address: {
@@ -94,9 +79,7 @@ in
       applications.home-assistant = {
         inherit namespace;
         flux.dependsOn = [
-          # The kopiur webhook admits the backup objects.
           "kopiur-config"
-          # Its operator registers the CiliumEgressGatewayPolicy CRD.
           "cilium"
         ];
 
@@ -105,11 +88,10 @@ in
             inherit name uid;
             storage = "5Gi";
             ignore = [
-              # Rebuilt by the image's entrypoint on every start.
               "/.venv"
               "/deps"
               "/.cache"
-              # HA's own backups; the snapshots are the backup here.
+              # The snapshots are the backup.
               "/backups"
               "/tts"
               "/home-assistant.log*"
@@ -122,7 +104,6 @@ in
             };
 
             httpRoutes = {
-              # The public route, through the Cloudflare tunnel.
               ${name} = {
                 metadata.labels."home-ops.dev/public-dns" = "true";
                 spec = {
@@ -139,8 +120,7 @@ in
                   rules = [ { inherit backendRefs; } ];
                 };
               };
-              # The LAN's own route: the internal external-dns points
-              # ${hostname} at the apps Gateway (it skips the public route).
+              # LAN route: the internal external-dns skips the public one.
               "${name}-internal".spec = {
                 parentRefs = [
                   {
@@ -162,8 +142,7 @@ in
                 ingress = [
                   (tunnelIngress port)
                   (gatewayIngress port)
-                  # Destination unreachable from rb5009 for an offline device:
-                  # dropped, the connection hangs until it times out instead.
+                  # rb5009's reply for offline devices; dropped, connections hang.
                   {
                     fromEntities = [ "world" ];
                     icmps = [
@@ -180,25 +159,17 @@ in
                 ];
                 egress = [
                   (toPods { "app.kubernetes.io/name" = "mosquitto"; } [ 8883 ])
-                  # Frigate's integration: its API and RTSP restream.
                   (toPods { "app.kubernetes.io/name" = "frigate"; } [
                     5000
                     8554
                   ])
-                  # In-cluster apps by their hostname: Plex at plex.kidibox.net.
                   gatewayEgress
-                  # Its devices, on whatever ports their integrations use.
                   { toCIDR = deviceNetworks; }
-                  # Cloud integrations on whatever ports they use (dreame's
-                  # cloud on 13267, Roborock's MQTT on 8883, ...), PyPI for
-                  # custom integrations' requirements, HACS (GitHub). A blocked
-                  # one hangs HA's startup, and with it the recorder.
+                  # A blocked cloud integration hangs HA's startup.
                   { toEntities = [ "world" ]; }
                 ];
               };
 
-            # Its device traffic leaves from its own IP on the node it runs on,
-            # which the RouterOS rules in this file's firewall quirk admit.
             ciliumEgressGatewayPolicies = lib.mapAttrs' (
               node: address:
               let
@@ -230,8 +201,7 @@ in
                 metadata = { inherit labels; };
                 spec = {
                   automountServiceAccountToken = false;
-                  # HA's shutdown stops its integrations, then the recorder
-                  # commits and closes the database: 30s cut it short.
+                  # Its shutdown needs more than 30s to close the recorder's database.
                   terminationGracePeriodSeconds = 120;
                   securityContext = {
                     runAsNonRoot = true;
@@ -244,8 +214,7 @@ in
                   containers.${name} = {
                     image = "ghcr.io/home-operations/home-assistant:${tag}";
                     ports.http.containerPort = port;
-                    # The entrypoint first rebuilds /config/.venv with the
-                    # custom integrations' requirements.
+                    # The entrypoint first rebuilds /config/.venv.
                     startupProbe = {
                       httpGet = {
                         path = "/manifest.json";
@@ -265,7 +234,6 @@ in
                     };
                     resources = {
                       requests = {
-                        # Also its CPU share when the node is contended.
                         cpu = "500m";
                         memory = "1Gi";
                       };

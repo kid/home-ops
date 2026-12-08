@@ -1,6 +1,4 @@
-# Syncs each cluster's built nixidy tree into its rootPath (generated/manifests/<cluster>): a
-# flake-file write hook, so `nix run .#write-flake` writes it, and
-# checks.manifests diffs it.
+# Syncs each cluster's nixidy output into generated/manifests/<cluster>.
 {
   lib,
   self,

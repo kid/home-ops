@@ -1,6 +1,4 @@
-# The Flux Operator MCP server, at /mcp on the Flux web UI's host behind
-# cluster.methods.mcp's Kanidm JWT check (kanidm/mcp-auth.nix). Read-only,
-# with read-only RBAC: the chart's own binds cluster-admin.
+# The Flux Operator MCP server behind Kanidm JWT auth, with read-only RBAC.
 _: {
   den.aspects.kubernetes.flux-mcp.k8s-manifests =
     { charts, cluster, ... }:
@@ -9,8 +7,7 @@ _: {
       port = 9090;
     in
     {
-      # Its rules join the web UI's route (flux/default.nix), so they live in
-      # that route's application.
+      # Its rules join the web UI's route, so they live in that route's application.
       applications.flux-web.imports = [
         (cluster.methods.mcp.mkAuth {
           ${name} = {
@@ -41,7 +38,7 @@ _: {
           };
         };
 
-        # flux-operator's chart role: get, list and watch on everything. Secret values stay masked.
+        # Get, list and watch on everything; Secret values stay masked.
         resources.clusterRoleBindings.${name} = {
           roleRef = {
             apiGroup = "rbac.authorization.k8s.io";

@@ -1,10 +1,5 @@
-# Exports each SCSI/SATA rotational disk's ATA power mode as
-# node_disk_ata_power_mode{device} through the in-cluster node-exporter's
-# textfile collector (kubernetes/victoria-metrics), which reads this
-# directory through its host-root mount. `smartctl -d sat -n standby` sends
-# CHECK POWER MODE first; without `-d sat` its device-type probe sends an
-# IDENTIFY to the sleeping drive before it. Values: 0 standby, 0x80-0x83
-# idle, 0xff active or idle.
+# Exports each rotational disk's ATA power mode to node-exporter's textfile collector.
+# `-d sat` skips the device-type probe, which would wake a sleeping drive.
 { config, den, ... }:
 let
   dir = "/run/node-exporter";
@@ -32,7 +27,6 @@ in
           pkgs.smartmontools
         ];
         serviceConfig.Type = "oneshot";
-        # node-exporter must never read a half-written file: write, then rename.
         script = ''
           shopt -s nullglob
           out=${dir}/disk-power-mode.prom

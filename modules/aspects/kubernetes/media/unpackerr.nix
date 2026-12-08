@@ -1,6 +1,4 @@
-# Unpackerr: extracts archives SABnzbd left packed in a completed download,
-# so the *arr app it belongs to can import it. It works from their queues,
-# through their APIs.
+# Unpackerr: extracts archives SABnzbd left packed so the *arr apps can import them.
 { lib, ... }:
 let
   name = "unpackerr";
@@ -11,7 +9,6 @@ let
   # renovate: datasource=docker depName=ghcr.io/unpackerr/unpackerr
   tag = "v1.1.0@sha256:36c5d4a0ecb691ad2ac61f2c40741c7b906fa0a26f83786ef79819c076d5472c";
 
-  # <UN_ app prefix> = { instance; port; }
   apps = {
     SONARR_0 = {
       instance = "sonarr";
@@ -33,7 +30,6 @@ in
     {
       applications.unpackerr = {
         namespace = "media";
-        # The apps create the <instance>-api-key Secrets it reads.
         flux.dependsOn = apps |> lib.mapAttrsToList (_: a: a.instance);
 
         imports = [
@@ -74,8 +70,7 @@ in
                   env =
                     lib.mapAttrs (_: value: { inherit value; }) (
                       {
-                        # Group-writable, like SABnzbd's own output, so the
-                        # *arr apps can move and delete what it extracts.
+                        # Group-writable so the *arr apps can move and delete it.
                         UN_FILE_MODE = "0664";
                         UN_DIR_MODE = "0775";
                       }
@@ -83,7 +78,7 @@ in
                         "UN_${prefix}_NAME" = a.instance;
                         "UN_${prefix}_URL" = "http://${a.instance}.media.svc.cluster.local:${toString a.port}";
                         "UN_${prefix}_PATHS_0" = downloads;
-                        # torrent only by default.
+                        # Defaults to torrent only.
                         "UN_${prefix}_PROTOCOLS" = "usenet,UsenetDownloadProtocol";
                       }) apps
                     )

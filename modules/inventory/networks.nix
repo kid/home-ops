@@ -1,5 +1,4 @@
-# The fleet's VLANs. cidr is computed downstream (den.fleet.networks, in
-# modules/den/schema/fleet.nix) from den.fleet.cidrBase + vlanId/prefix.
+# The fleet's VLANs.
 let
   tld = "home.kidibox.net";
 
@@ -36,8 +35,7 @@ in
       internetAccess = false;
     };
 
-    # Router DNS, not upstream: coreelec resolves plex.kidibox.net to the
-    # apps gateway through the router's external-dns records.
+    # Router DNS: coreelec resolves plex.kidibox.net through the router's external-dns records.
     IotInternet = {
       vlanId = 51;
       domain = "iot-internet.${tld}";

@@ -1,5 +1,4 @@
-# The R2 bucket, its access token and the "kopiur-r2-credentials" 1Password
-# item kopiur's ClusterRepository reads (see default.nix).
+# kopiur's R2 bucket and its credentials in 1Password.
 _: {
   den.aspects.kubernetes.kopiur.tofu =
     { cluster, ... }:

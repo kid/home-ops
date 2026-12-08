@@ -20,12 +20,10 @@ _: {
             # auth.basic stays enabled: the operator uses it to reconcile dashboards and datasources.
             auth = {
               disable_login_form = "true";
-              # Links a login to an existing user with the same email. Safe: Kanidm
-              # is the only OAuth provider and emails are set by admins.
+              # Safe: Kanidm is the only OAuth provider and emails are set by admins.
               oauth_allow_insecure_email_lookup = "true";
             };
 
-            # client_secret comes from GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET below.
             "auth.generic_oauth" = {
               enabled = "true";
               name = "Kanidm";
@@ -34,7 +32,6 @@ _: {
               token_url = "${kanidm.origin}/oauth2/token";
               api_url = "${kanidm.issuer clientId}/userinfo";
               use_pkce = "true";
-              # groups_name puts plain group names in the groups claim.
               scopes = "openid profile email groups_name";
               role_attribute_path = "contains(groups[*], 'admins') && 'Admin' || 'Viewer'";
             };
@@ -62,7 +59,6 @@ _: {
             displayname = "Grafana";
             inherit origin;
             redirectUrl = [ "${origin}/login/generic_oauth" ];
-            # Grafana logins use the short name, not the user@domain SPN.
             preferShortUsername = true;
             scopeMap = [
               {

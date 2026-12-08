@@ -1,6 +1,4 @@
-# NixOS VM integration tests: `nix build -L .#integration-tests.<name>`.
-# Under legacyPackages, not checks or packages, so `nix flake check` (and CI)
-# neither builds nor evaluates them: each boots VMs for minutes.
+# NixOS VM integration tests, under legacyPackages so `nix flake check` skips them.
 { inputs, ... }:
 {
   perSystem =

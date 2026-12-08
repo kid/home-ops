@@ -1,9 +1,5 @@
-# VM tests of den.aspects.impermanence on both disk layouts: den.aspects.disk.zfs
-# (fixture host imp, like k3s-prd-0 and node1) and den.aspects.disk.btrfs
-# (fixture host impb, nested under @/ like vulkan). disko's installTest formats
-# each layout (for ZFS, the real postCreateHooks take @empty), installs the
-# host's own den-resolved NixOS configuration, then boots it from that disk
-# twice.
+# VM tests of den.aspects.impermanence on both disk layouts (zfs and btrfs),
+# installed by disko's installTest and booted twice.
 {
   pkgs,
   inputs,
@@ -99,15 +95,13 @@ let
           den.aspects.impermanence
         ];
 
-        # Collected into environment.persistence like any aspect's.
         persist.directories = [ "/var/lib/kept" ];
 
         nixos = {
           networking.hostName = "imp";
           networking.hostId = "8425e349";
           disko.tests.extraChecks = zfsScript;
-          # Its pre-switch diff queries the store database, which the
-          # installer leaves empty under /mnt.
+          # Its pre-switch diff queries the store database, empty under /mnt.
           srvos.update-diff.enable = false;
         };
       };

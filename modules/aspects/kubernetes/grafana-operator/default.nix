@@ -7,7 +7,6 @@ _: {
       ...
     }:
     let
-      # The operator runs Grafana as this user.
       uid = 10001;
     in
     {
@@ -25,11 +24,9 @@ _: {
 
       applications.grafana-operator = {
         namespace = "monitoring";
-        # The kopiur webhook admits the backup objects.
         flux.dependsOn = [ "kopiur-config" ];
 
-        # Grafana's SQLite database: users, sessions, preferences. Plugins are
-        # downloaded again on startup.
+        # Grafana's SQLite database; plugins are downloaded again on startup.
         imports = [
           {
             resources = cluster.methods.mkKopiurBackup {
@@ -50,7 +47,6 @@ _: {
           grafana = mkPolicy { app = "grafana"; } {
             ingress = [ (gatewayIngress 3000) ];
             egress = [
-              # Kanidm token and userinfo calls.
               gatewayEgress
               (fqdnEgress
                 [
@@ -68,8 +64,7 @@ _: {
           chart = charts.grafana.grafana-operator;
           values = {
             serviceMonitor.enabled = true;
-            # One replica, no leader election (lease renewals were most of
-            # etcd's writes); Recreate below keeps an update from running two.
+            # One replica, no leader election, to cut etcd writes.
             leaderElect = false;
             logging.encoder = "json";
             resources = {
@@ -84,18 +79,13 @@ _: {
 
         resources.deployments.grafana-operator.spec.strategy.type = "Recreate";
 
-        # Selected by GrafanaDatasource/GrafanaDashboard CRs' instanceSelector.
         resources.grafanas.grafana.metadata.labels.dashboards = "grafana";
 
         resources.grafanas.grafana.spec = {
           config = {
-            # victoriametrics-metrics-datasource/victoriametrics-logs-datasource
-            # (added by victoria-metrics/default.nix) are third-party, unsigned plugins.
             plugins = {
               allow_loading_unsigned_plugins = "victoriametrics-metrics-datasource,victoriametrics-logs-datasource";
-              # Updating a bundled plugin (prometheus, loki, ...) to a newer catalog
-              # version unloads it, then fails on the read-only root filesystem,
-              # leaving it unregistered (https://github.com/grafana/grafana/issues/132528).
+              # Updating a bundled plugin fails on the read-only root (https://github.com/grafana/grafana/issues/132528).
               preinstall_auto_update = "false";
             };
             # Needed so the OIDC callback Grafana computes matches Kanidm's registered redirect URL.
@@ -104,8 +94,7 @@ _: {
             "log.console".format = "json";
           };
 
-          # No dedicated "install a plugin" CR field — Grafana's own image
-          # installs plugins named in this env var on startup.
+          # Grafana's image installs these plugins on startup.
           deployment.spec.template.spec.containers = [
             {
               name = "grafana";
@@ -127,10 +116,8 @@ _: {
 
           # The operator merges these over its own: grafana-data replaces its emptyDir.
           deployment.spec = {
-            # The claim is ReadWriteOncePod.
             strategy.type = "Recreate";
             template.spec = {
-              # Makes the volume writable by the operator's non-root user.
               securityContext = {
                 fsGroup = uid;
                 fsGroupChangePolicy = "OnRootMismatch";
@@ -144,8 +131,6 @@ _: {
             };
           };
 
-          # Lets the operator manage a Gateway API HTTPRoute for this instance
-          # directly, wired to its own generated Service.
           httpRoute.spec = {
             parentRefs = [
               {

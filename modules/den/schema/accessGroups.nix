@@ -1,11 +1,5 @@
-# Access-control group graph (den's "Access Control & Environments" guide,
-# https://den.denful.dev/guides/acl-environments/) — data-only, no isEntity.
-# A group's `members` are other groups whose members inherit it; `labels`
-# say which consumers read it: `posix` (a Unix group on every host the user
-# logs into), `oauth-grant` (a Kanidm group on every cluster), `mfa` (Kanidm
-# requires MFA from its members), `routeros` (the RouterOS group of a user
-# on every RouterOS device it logs into; exactly one per user). Resolution
-# lives in modules/den/policies/users.nix.
+# Access-control group graph: a group's `members` are other groups whose
+# members inherit it; `labels` say which consumers read it.
 { lib, config, ... }:
 let
   groupNames = lib.mkOption {

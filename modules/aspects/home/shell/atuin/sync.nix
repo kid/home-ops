@@ -1,7 +1,4 @@
-# Syncs shell.atuin's history (and threads) through the cluster's LAN-only
-# server (modules/aspects/kubernetes/atuin). Host-included by the machines
-# that reach it; log in once per machine with `atuin login` (or
-# `atuin register` the first time).
+# Syncs shell.atuin through the cluster's LAN-only server; `atuin login` once per machine.
 { config, den, ... }:
 {
   den.aspects.shell.atuin.sync = {

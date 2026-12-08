@@ -1,7 +1,6 @@
 # Noctalia greeter as the display manager, themed from stylix.
 _: {
   den.aspects.desktop.noctalia-greeter = {
-    # Sync's wallpaper copies and the remembered session (sync.toml).
     persist.directories = [
       {
         directory = "/var/lib/noctalia-greeter";
@@ -18,9 +17,8 @@ _: {
           noctalia-greeter = {
             enable = true;
             settings = {
-              # Matches the .desktop filename; otherwise the first discovered session (Plasma) wins.
+              # Otherwise the first discovered session (Plasma) wins.
               session.default = config.services.displayManager.defaultSession;
-              # Same palette mapping as stylix's noctalia target.
               appearance = with config.lib.stylix.colors.withHashtag; {
                 scheme = "Synced";
                 theme_mode = if config.stylix.polarity == "dark" then "dark" else "light";
@@ -52,9 +50,7 @@ _: {
           };
         };
 
-        # pam_fprintd first in `login` lets a fingerprint log in without a password, so
-        # pam_kwallet gets no key and kdewallet stays locked. Noctalia's lock screen also
-        # authenticates against `login` and drives the reader itself over D-Bus.
+        # A fingerprint login leaves pam_kwallet without a password, so kdewallet stays locked.
         security.pam.services.login.fprintAuth = false;
       };
   };

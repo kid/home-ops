@@ -1,6 +1,4 @@
-# fw13: kid's Framework 13 (AMD AI 300) laptop, on btrfs with a wiped root and
-# Secure Boot through lanzaboote. It reaches the homelab remotely through the
-# `wg-home` WireGuard profile.
+# fw13: kid's Framework 13 laptop.
 {
   config,
   inputs,
@@ -9,8 +7,7 @@
   ...
 }:
 let
-  # Fixed Umbriel workspaces: Mod+1..9 map to "1".."9", Mod+0 to "0" (games).
-  # Umbriel puts named workspaces first in dynamic mode, so a trailing one needs a fixed list.
+  # Named workspaces come first in Umbriel's dynamic mode, so a trailing "0" needs a fixed list.
   umbrielWorkspaces = map toString (lib.range 1 9) ++ [ "0" ];
 in
 {
@@ -29,8 +26,6 @@ in
     };
   };
 
-  # Trusted Wi-Fi via a static DHCP lease (NetworkManager keeps DHCP; no
-  # base.network). Off the LAN, deploy with `colmena apply-local --sudo`.
   den.devices.fw13.interfaces = [
     {
       network = "Trusted";
@@ -40,7 +35,6 @@ in
     }
   ];
 
-  # Pushed over SSH on the LAN; `colmena apply-local --sudo` on fw13 itself.
   fleet.colmena.deployment.fw13 = {
     targetHost = config.den.devices.fw13.address;
     allowLocalDeployment = true;
@@ -107,7 +101,7 @@ in
           inputs.sops-nix.nixosModules.sops
         ];
 
-        # nixfiles' default when fw13 was installed; base defaults to 26.05.
+        # Installed before 26.05.
         system.stateVersion = "25.05";
 
         users.privilegedGroups = [
@@ -135,7 +129,6 @@ in
 
           networkmanager.ensureProfiles = {
             environmentFiles = [ config.sops.templates."wg-home.env".path ];
-            # Endpoint, port and addresses mirror routerosInputs.wireguard in modules/fleet/routeros/rb5009.nix.
             profiles.wg-home = {
               connection = {
                 id = "wg-home";
@@ -148,7 +141,7 @@ in
                 endpoint = "vpn.home.kidibox.net:51820";
                 allowed-ips = "10.0.0.0/16;10.99.0.0/16;";
                 persistent-keepalive = "25";
-                # Same PSK as the router's peer (rb5009.nix); 0: stored in the profile.
+                # 0: stored in the profile.
                 preshared-key = "$WG_HOME_PSK";
                 preshared-key-flags = "0";
               };
@@ -223,7 +216,6 @@ in
               user = "kid";
             };
             noctalia-greeter = {
-              # Lets Noctalia's Settings → Security → Sync push appearance without a password prompt.
               passwordlessSyncUsers = [ "kid" ];
               settings.user.default = "kid";
             };
@@ -241,9 +233,7 @@ in
             pkiBundle = "/var/lib/sbctl";
           };
 
-          # Firmware drives eDP at the EDID base timing (60 Hz). Keeping fbdev on it lets amdgpu
-          # take over without a modeset (DC seamless boot checks the pixel clock); the greeter
-          # then switches to the preferred 120 Hz.
+          # Match the firmware's 60 Hz mode so amdgpu takes over without a modeset.
           kernelParams = [ "video=eDP-1:2880x1920@60" ];
 
           loader.systemd-boot.enable = lib.mkForce false;

@@ -33,8 +33,7 @@
       labels = [ "routeros" ];
       members = [ "admins" ];
     };
-    # The work Mac's gate (kid/home-ops-private). No labels, no members: the
-    # Kanidm, OAuth and RouterOS consumers ignore it, and admins aren't in it.
+    # The work Mac's gate (kid/home-ops-private).
     work = {
       description = "Log in on work machines";
     };

@@ -1,5 +1,4 @@
-# treefmt config, split out from devshell.nix. Mirrors nixopslab's
-# modules/flake/formatter.nix.
+# treefmt config.
 { inputs, ... }:
 {
   flake-file.inputs.treefmt-nix = {
@@ -14,8 +13,7 @@
       flakeCheck = true;
       settings.excludes = [
         "*.sops.*"
-        # nixidy-generated (modules/flake/files.nix); nixidy has its own
-        # idempotent YAML output, no document-start marker — don't fight it.
+        # nixidy's own YAML output has no document-start marker.
         "generated/manifests/**"
       ];
       programs = {

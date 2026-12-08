@@ -1,8 +1,6 @@
-# A personal machine, Linux or Mac: desktop services, packages, sudo, printing and
-# the state kept across root wipes. Content only; profiles.workstation composes it.
+# A personal machine, Linux or Mac: desktop services, packages, sudo, printing.
 { lib, ... }:
 {
-  # /var/log and /var/lib/nixos are kept in /cache by den.aspects.impermanence.
   den.aspects.workstation.persist.directories = [
     "/var/lib/bluetooth"
     "/var/lib/power-profiles-daemon"
@@ -28,8 +26,6 @@
     {
       users.mutableUsers = false;
 
-      # The account, password, SSH keys and wheel come from den.users.registry,
-      # the shell from the user's profiles.cli.
       users.privilegedGroups = [
         "nix"
         "systemd-journal"
@@ -184,10 +180,7 @@
           ensureDefaultPrinter = "Brother_HL-2030_series";
           ensurePrinters = [
             {
-              # The HL-2030's shared queue on home-ops' k3s-prd-0 (Trusted VLAN
-              # only), which renders with brlaser. Raw: a driverless
-              # (`everywhere`) queue queries the server when created, and
-              # would fail cups' start on every boot away from home.
+              # Raw: a driverless queue would fail cups' start on every boot away from home.
               name = "Brother_HL-2030_series";
               deviceUri = "ipp://k3s-prd-0.k3s.home.kidibox.net/printers/HL-2030";
               model = "raw";

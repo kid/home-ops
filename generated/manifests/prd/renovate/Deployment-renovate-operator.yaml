@@ -31,6 +31,8 @@ spec:
               value: "false"
             - name: JOB_TTL_SECONDS_AFTER_FINISHED
               value: "604800"
+            - name: OPENSHIFT
+              value: "false"
             - name: IMAGE_PULL_SECRETS
               value: '[]'
             - name: SERVER_PORT
@@ -79,7 +81,7 @@ spec:
               value: '{}'
             - name: LOG_STORE_MODE
               value: disabled
-          image: ghcr.io/mogenius/renovate-operator:7.0.0
+          image: ghcr.io/mogenius/renovate-operator:7.1.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:

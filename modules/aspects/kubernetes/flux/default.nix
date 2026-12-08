@@ -1,16 +1,4 @@
-# Flux, installed and upgraded by the Flux Operator
-# (https://fluxoperator.dev). The operator runs from its Helm chart; the
-# FluxInstance below makes it deploy the Flux controllers and the root sync:
-# a GitRepository plus a Kustomization named flux-system that applies
-# manifests/<cluster>/apps, where nixidy-defaults.nix renders one Flux
-# Kustomization per app. modules/aspects/services/k3s/bootstrap.nix
-# applies this app once on a new cluster; from then on Flux manages it too.
-#
-# The operator also serves the Flux web UI, which logs in through Kanidm and
-# acts as the user's own name in a single read-only group: no actions, and
-# none of the user's own RBAC. Its config, with the client secret Flux
-# substitutes in at apply time, lives in the flux-web app's Secret. A cluster
-# without Kanidm runs no web UI.
+# Flux, installed by the Flux Operator, plus its read-only web UI behind Kanidm.
 { den, ... }:
 {
   den.aspects.kubernetes.flux.k8s-manifests =
@@ -28,13 +16,11 @@
       origin = "https://${hostname}";
       clientId = "flux-web";
       configSecret = "flux-web-config";
-      # The only group the UI acts as, bound to the operator's read-only flux-web-user role.
+      # The only group the UI acts as.
       readOnlyGroup = "flux-web-readonly";
       inherit (cluster.methods) kanidm kubeLogin;
       webUi = cluster.includesAspect den.aspects.kubernetes.kanidm;
-      # The operator owns its namespace (kustomize.toolkit.fluxcd.io/ssa:
-      # Ignore), so the apps sync skips the Namespace nixidy-defaults.nix
-      # renders: its Pod Security labels reach it through a patch below.
+      # The operator owns its namespace, so Pod Security labels go through a patch.
       podSecurityLabels =
         config.applications.${config.nixidy.appOfApps.name}.resources.namespaces.flux-system.metadata.labels;
     in
@@ -60,12 +46,10 @@
               ingress = [ (gatewayIngress webPort) ];
               egress = [
                 apiserverEgress
-                # Kanidm discovery, JWKS and token calls.
                 gatewayEgress
               ];
             };
             source-controller = mkPolicy (controller "source-controller") {
-              # Artifact downloads.
               ingress = [ (fromPods (controller "kustomize-controller") [ 9090 ]) ];
               egress = [
                 apiserverEgress
@@ -82,10 +66,8 @@
             };
             notification-controller = mkPolicy (controller "notification-controller") {
               ingress = [
-                # Events from the other controllers.
                 (fromPods (controller "source-controller") [ 9090 ])
                 (fromPods (controller "kustomize-controller") [ 9090 ])
-                # GitHub's webhook, through the Cloudflare Tunnel proxy (webhook.nix).
                 (tunnelIngress 9292)
               ];
               egress = [ apiserverEgress ];
@@ -95,8 +77,7 @@
         helm.releases.flux-operator = {
           chart = charts.controlplaneio-fluxcd.flux-operator;
           values = {
-            # One replica, no leader election (lease renewals were most of
-            # etcd's writes). Recreate keeps an update from running two at once.
+            # One replica, no leader election, to cut etcd writes.
             extraArgs = [ "--enable-leader-election=false" ];
             strategy.type = "Recreate";
             web = {
@@ -117,7 +98,6 @@
                 cpu = "10m";
                 memory = "64Mi";
               };
-              # Peaked at 172Mi without the web UI.
               limits.memory = "512Mi";
             };
           };
@@ -140,8 +120,7 @@
             # Upstream's NetworkPolicies would widen the CiliumNetworkPolicies above.
             networkPolicy = false;
           };
-          # The same for the controllers. The flag comes after the manifests'
-          # own --enable-leader-election; source-controller is already Recreate.
+          # The flag must follow the manifests' own --enable-leader-election.
           kustomize.patches = [
             {
               target = {
@@ -204,7 +183,7 @@
         };
       };
 
-      # The UI's Kanidm client, separate so flux-web can wait for its credentials Secret.
+      # Separate so flux-web can wait for its credentials Secret.
       applications.flux-web-client = lib.mkIf webUi {
         namespace = "flux-system";
         flux.dependsOn = [ "kaniop" ];
@@ -215,9 +194,7 @@
           inherit origin;
           redirectUrl = [ "${origin}/oauth2/callback" ];
           preferShortUsername = true;
-          # Only the group kubectl's OIDC login is bound to cluster-admin
-          # through (apiserver/default.nix) may log in. The UI doesn't act as
-          # it: see readOnlyGroup.
+          # Only the cluster-admin OIDC group may log in; the UI doesn't act as it.
           scopeMap = [
             {
               inherit (kubeLogin) group;
@@ -235,7 +212,6 @@
       applications.flux-web = lib.mkIf webUi {
         namespace = "flux-system";
         flux.dependsOn = [ "flux-web-client" ];
-        # kaniop's credentials Secret for the client above.
         flux.substituteFrom = [ "${clientId}-kanidm-oauth2-credentials" ];
 
         resources.secrets.${configSecret}.stringData."config.yaml" = builtins.toJSON {

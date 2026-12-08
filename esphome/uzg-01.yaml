@@ -1,7 +1,5 @@
 ---
 # ZigStar UZG-01 (CC2652P7): Zigbee serial over TCP + Bluetooth proxy.
-# Based on mercenaruss/zigstar_gateways files/ESP-HOME/zigstar-uzg-01/uzg01-mixed.yaml,
-# with the stream_server external component replaced by native uart_tcp (ESPHome 2026.10+).
 substitutions:
   device_name: uzg-01
   friendly_name: UZG-01

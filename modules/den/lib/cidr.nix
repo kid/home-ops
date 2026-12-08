@@ -1,7 +1,4 @@
-# IPv4 CIDR arithmetic — nixpkgs has no built-in equivalent of Terraform's
-# cidrsubnet()/cidrhost(). Used by modules/den/schema/fleet.nix to compute
-# each VLAN's subnet from den.fleet.cidrBase + vlanId/prefix:
-#   cidrsubnet(cidrBase, prefix - cidrBase_prefix, vlan_id)
+# IPv4 CIDR arithmetic: Terraform's cidrsubnet()/cidrhost(), which nixpkgs lacks.
 { lib, ... }:
 let
   pow2 = n: if n == 0 then 1 else 2 * pow2 (n - 1);
@@ -38,8 +35,6 @@ let
       prefixLength = builtins.elemAt parts 1 |> lib.toInt;
     };
 
-  # cidrsubnet(prefix, newbits, netnum): carve a /(prefixLength+newbits)
-  # subnet out of `prefix`, at position `netnum`.
   cidrsubnet =
     prefix: newbits: netnum:
     let
@@ -49,7 +44,6 @@ let
     in
     "${intToIp subnetBase}/${toString newPrefixLength}";
 
-  # cidrhost(prefix, hostnum): the host address `hostnum` within `prefix`.
   # A negative hostnum counts back from the end of the range.
   cidrhost =
     prefix: hostnum:
@@ -63,8 +57,6 @@ let
   prefixLength = cidr: (parseCidr cidr).prefixLength;
 in
 {
-  # Exposed as a module arg (`{ cidrLib, ... }:`) to any other flake-parts
-  # module, top-level or perSystem — not just modules/den/schema/networks.nix.
   _module.args.cidrLib = {
     inherit cidrsubnet cidrhost prefixLength;
   };

@@ -1,5 +1,4 @@
-# The exportarr sidecars' image (./default.nix): nixpkgs' exportarr, built
-# from the pinned v3 source (./_source.nix).
+# The exportarr sidecars' image, built from the pinned v3 source.
 {
   callPackage,
   dockerTools,
@@ -22,7 +21,6 @@ dockerTools.streamLayeredImage {
   contents = [ package ];
   config = {
     Entrypoint = [ "/bin/exportarr" ];
-    # Upstream's image's user; the pods set their own.
     User = "65532:65532";
   };
 }

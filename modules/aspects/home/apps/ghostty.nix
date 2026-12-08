@@ -23,9 +23,7 @@ _: {
               "ctrl+shift+k=goto_split:top"
               "ctrl+shift+l=goto_split:right"
             ]
-            # smart-splits.nvim backend-ghostty (macOS only: it drives Ghostty over
-            # AppleScript). Ghostty handles these until Neovim claims the `nvim`
-            # key table, which forwards the keys to Neovim instead.
+            # smart-splits.nvim backend-ghostty (macOS only: it drives Ghostty over AppleScript).
             ++ lib.optionals isDarwin [
               "performable:ctrl+h=goto_split:left"
               "performable:ctrl+j=goto_split:down"

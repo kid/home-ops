@@ -1,22 +1,14 @@
-// Base config (presets, the `# renovate:` comment manager, the Nix hash
-// refresh) is .renovate/org-inherited-config.json5, inherited by every repo
-// the renovate-operator of modules/aspects/kubernetes/renovate runs.
+// Base config is .renovate/org-inherited-config.json5.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   ignorePaths: [
     '**/resources/**',
-    // nixidy-generated, regenerated from modules/aspects/kubernetes/**/*.nix via `nix run .#write-flake`
     'generated/manifests/**',
   ],
-  // A jump over several majors becomes one PR per major, so each step's
-  // breaking changes land (and get reviewed) on their own.
+  // One PR per major, so each step's breaking changes are reviewed alone.
   separateMultipleMajor: true,
-  // A merge is a prd deploy (Flux), and `checks` only proves the change
-  // renders and builds: auto-merges (packageRules below) land in daytime,
-  // when someone is around to notice a broken deploy. Renovate merges itself
-  // on its 3-hourly run, since GitHub's native auto-merge, enabled at PR
-  // creation, ignores automergeSchedule. The presets' :automergeBranch would
-  // push to main, which the ruleset rejects: every change goes through a PR.
+  // A merge is a prd deploy: auto-merge in daytime only. GitHub's native
+  // auto-merge ignores automergeSchedule, and branch automerge can't push to main.
   automergeType: "pr",
   platformAutomerge: false,
   automergeSchedule: ["* 8-17 * * *"],
@@ -30,8 +22,7 @@
     managerFilePatterns: ["/\\.yaml(?:\\.j2)?$/"],
   },
   customManagers: [
-    // charts/<org>/<chart>/default.nix pins (see charts/README.md): a plain
-    // helm repo, or an oci:// one which Renovate reads as a docker image.
+    // charts/<org>/<chart>/default.nix pins: a helm repo, or an oci:// one read as a docker image.
     {
       customType: "regex",
       managerFilePatterns: ["/^charts/.+/default\\.nix$/"],
@@ -49,10 +40,7 @@
       datasourceTemplate: "docker",
       depNameTemplate: "{{{registry}}}/{{{chart}}}",
     },
-    // Flake inputs on the manifest path (nixidy, nix-kube-generators) are
-    // pinned by rev in the module that declares them, so each
-    // gets its own PR. The nix manager would edit the generated flake.nix
-    // instead, which flake-file then reports as drift.
+    // Flake inputs pinned by rev in modules: the nix manager would edit the generated flake.nix.
     {
       customType: "regex",
       managerFilePatterns: ["/^modules/.+\\.nix$/"],
@@ -64,20 +52,14 @@
     },
   ],
   customDatasources: {
-    // Build list of the ksa-archive.net mirror that
-    // pkgs/kitten-space-agency fetches from. Only builds named
-    // ksa_linux_v<version>.tar.gz match the package's URL template; older
-    // Linux builds used other names.
+    // Only builds named ksa_linux_v<version>.tar.gz match the package's URL template.
     "kitten-space-agency": {
       defaultRegistryUrlTemplate: "https://ksa-archive.net/builds.json",
       transformTemplates: [
         '{"releases": $[$contains(linuxFile, /^ksa_linux_v[0-9.]+\\.tar\\.gz$/)].{"version": $match(linuxFile, /v([0-9.]+)\\.tar\\.gz$/).groups[0], "releaseTimestamp": date}}',
       ],
     },
-    // The Kanidm release kaniop's latest release is built against: the
-    // kanidm_client crate in its Cargo.toml. jsDelivr's @latest resolves to
-    // the newest release tag (kaniop's master can carry a bump that a release
-    // never ships), cached up to 12h behind it.
+    // The Kanidm release kaniop's latest release is built against (not master).
     "kaniop-kanidm": {
       defaultRegistryUrlTemplate: "https://cdn.jsdelivr.net/gh/pando85/kaniop@latest/Cargo.toml",
       format: "toml",
@@ -92,8 +74,7 @@
       enabled: true,
     },
     {
-      // A nixpkgs bump changes the Renovate image, and with it the
-      // RenovateJob's image tag (modules/aspects/kubernetes/renovate).
+      // A nixpkgs bump changes the Renovate image's tag in the manifests.
       matchManagers: ["nix"],
       matchUpdateTypes: ["lockFileMaintenance"],
       semanticCommitScope: "nix",
@@ -104,8 +85,7 @@
       },
     },
     {
-      // The chart and the CRD source pin (cilium/network-policy.nix) share a
-      // version, so bump them in one PR.
+      // Shares a version with the CRD source pin (cilium/network-policy.nix).
       matchDatasources: ["helm", "github-releases"],
       matchDepNames: ["cilium", "cilium/cilium"],
       groupName: "cilium",
@@ -114,9 +94,7 @@
       },
     },
     {
-      // The Flux controllers' CRD source pins (nixidy-defaults.nix,
-      // flux/webhook.nix) come out of one Flux release, so bump them in one
-      // PR. The running controllers follow the flux-operator chart instead.
+      // The CRD source pins come out of one Flux release.
       matchDatasources: ["github-releases"],
       matchDepNames: ["fluxcd/*"],
       groupName: "fluxcd",
@@ -125,9 +103,7 @@
       },
     },
     {
-      // Kanidm follows kaniop (custom.kaniop-kanidm above), so both land in
-      // one PR. kaniop releases step Kanidm one minor at a time, the only
-      // upgrade Kanidm supports.
+      // kaniop steps Kanidm one minor at a time, the only upgrade Kanidm supports.
       matchDatasources: ["docker", "custom.kaniop-kanidm"],
       matchDepNames: [
         "docker.io/kanidm/server",
@@ -139,15 +115,13 @@
       },
     },
     {
-      // The OCI chart carries no source annotation, so without this the PR
-      // has no release notes.
+      // The OCI chart has no source annotation, so no release notes otherwise.
       matchDatasources: ["docker"],
       matchDepNames: ["ghcr.io/pando85/helm-charts/kaniop"],
       sourceUrl: "https://github.com/pando85/kaniop",
     },
     {
-      // The chart's version is Recyclarr's, and its templates follow the
-      // server's; the image is pinned by digest next to it.
+      // The chart's version is Recyclarr's.
       matchDatasources: ["docker"],
       matchDepNames: [
         "ghcr.io/recyclarr/recyclarr",
@@ -159,26 +133,18 @@
       },
     },
     {
-      // Moves every input not pinned by rev (nixpkgs, the other flake
-      // inputs, transitive ones) together in the weekly lockFileMaintenance
-      // PR. Manifests must not change with it, the Renovate image's tag
-      // excepted: pin anything a chart derives from Helm's own version (e.g.
-      // .Capabilities.KubeVersion) in the chart values instead.
+      // Unpinned inputs only move in the weekly lockFileMaintenance PR.
       matchManagers: ["nix"],
       matchUpdateTypes: ["major", "minor", "patch", "digest", "pin", "pinDigest", "bump"],
       enabled: false,
     },
     {
-      // Skips the lookup of FlakeHub tarball inputs: the nix manager looks
-      // them up as git-refs on the flakehub.com URL, which is no git repo, so
-      // each run reports a lookup failure. Updates are disabled above anyway.
-      // Matches packageName only, so lockFileMaintenance stays enabled.
+      // FlakeHub tarballs aren't git repos: their lookup always fails.
       matchManagers: ["nix"],
       matchPackageNames: ["https://flakehub.com/**"],
       enabled: false,
     },
     {
-      // flake.nix and flake.lock are regenerated from the bumped module.
       matchManagers: ["custom.regex"],
       matchDatasources: ["git-refs"],
       postUpgradeTasks: {
@@ -188,12 +154,8 @@
       },
     },
     {
-      // Every other pin in Nix: rehash it, then regenerate manifests/ and the
-      // tofu stacks so the PR passes checks.manifests and checks.tofu.
-      // rehash-changed-pins rehashes every bumped pin, not just this
-      // update's: Renovate applies a group's bumps at once, so a sibling's
-      // stale hash would fail this update's write-flake. Replaces the
-      // inherited refresh-nix-hash, which only knows its own pin.
+      // Rehashes every bumped pin: a group's sibling with a stale hash would
+      // fail write-flake. Replaces the inherited refresh-nix-hash.
       matchManagers: ["custom.regex"],
       matchDatasources: ["docker", "helm", "github-releases", "custom.kaniop-kanidm", "terraform-provider"],
       postUpgradeTasks: {
@@ -206,10 +168,7 @@
       },
     },
     {
-      // Auto-merge patch and digest updates once the release is 3 days old,
-      // so a yanked or quickly re-patched one never lands. timestamp-optional:
-      // an update with no release timestamp merges without the wait, with a
-      // warning, instead of never (the known ones skip the wait below).
+      // The release age lets a yanked release never land.
       matchUpdateTypes: ["patch", "digest"],
       automerge: true,
       minimumReleaseAge: "3 days",
@@ -223,7 +182,6 @@
       minimumReleaseAgeBehaviour: "timestamp-optional",
     },
     {
-      // The *arr apps also take minors unattended.
       matchDatasources: ["docker"],
       matchDepNames: [
         "ghcr.io/home-operations/sonarr",
@@ -239,10 +197,7 @@
       minimumReleaseAgeBehaviour: "timestamp-optional",
     },
     {
-      // No release timestamp to age against: git-refs digests (the flake
-      // inputs pinned by rev in modules/, and the nix manager's, whose updates
-      // are disabled above) and ghcr.io OCI charts (no created date in a Helm
-      // chart's config). Without this each run warns about them.
+      // No release timestamp to age against: git-refs digests and ghcr.io OCI charts.
       matchDatasources: ["git-refs"],
       minimumReleaseAge: null,
     },
@@ -252,8 +207,7 @@
       minimumReleaseAge: null,
     },
     {
-      // Never unattended: Home Assistant and its stack, and Kanidm, which
-      // only upgrades one minor at a time and gates every login.
+      // Never unattended: Home Assistant, and Kanidm, which gates every login.
       matchFileNames: ["modules/aspects/kubernetes/home-assistant/**"],
       automerge: false,
     },
@@ -265,13 +219,8 @@
       automerge: false,
     },
     {
-      // Labels every update by whether the rules above leave it
-      // auto-merging, so the PRs to merge by hand filter on `no-automerge`.
-      // Must stay last: matchJsonata sees the config earlier rules built,
-      // and `automerge` is no template variable, so a templated label can't
-      // do it. A group gets a label if any member has it, but auto-merges
-      // only when all do: a mixed group carries both labels and waits for a
-      // hand merge, so `no-automerge` stays exact where `automerge` is not.
+      // Must stay last: matchJsonata sees the config earlier rules built.
+      // `no-automerge` stays exact for groups; `automerge` does not.
       matchJsonata: ["automerge = true"],
       addLabels: ["automerge"],
     },
