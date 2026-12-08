@@ -153,7 +153,8 @@ in
       '';
 
       # cAdvisor's `zfs list` every 10 s reads tank's metadata and spins its disks up;
-      # answer it from statfs for tank's datasets instead.
+      # answer it from statfs for tank's datasets instead. cAdvisor lists mounts only
+      # at start, so a since-destroyed snapshot gets zfs's error without a pool lookup.
       systemd.services.k3s.path = lib.mkBefore [
         (pkgs.writeShellScriptBin "zfs" ''
           if [ "$#" = 5 ] && [ "$1 $2 $3 $4" = "list -Hp -o used,available,usedbydataset" ]; then
@@ -170,7 +171,8 @@ in
                   printf '%s\t%s\t%s\n' "$used" "$(($3 * $4))" "$used"
                   exit 0
                 fi
-                set -- list -Hp -o used,available,usedbydataset "$ds"
+                echo "cannot open '$ds': dataset does not exist" >&2
+                exit 1
                 ;;
             esac
           fi
