@@ -54,6 +54,10 @@
     {
       "id": "name=admin",
       "to": "routeros_system_user.base_admin"
+    },
+    {
+      "id": "interface=ether7",
+      "to": "routeros_ip_address.base_ether7"
     }
   ],
   "locals": {
@@ -79,9 +83,9 @@
   "provider": {
     "routeros": [
       {
-        "hosturl": "${var.bootstrap ? \"http://10.99.0.1\" : data.onepassword_item.routeros.url}",
+        "hosturl": "${var.bootstrap ? \"http://192.168.88.1\" : data.onepassword_item.routeros.url}",
         "insecure": true,
-        "password": "${var.bootstrap ? var.bootstrap_password : data.onepassword_item.routeros.password}",
+        "password": "${data.onepassword_item.routeros.password}",
         "suppress_syso_del_warn": true,
         "username": "${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}"
       }
@@ -806,13 +810,6 @@
             "routeros_interface_ethernet.base_ether7",
             "routeros_interface_ethernet.base_ether8",
             "routeros_interface_ethernet.base_sfp-sfpplus1",
-            "routeros_interface_vlan.base_Guest",
-            "routeros_interface_vlan.base_IotInternet",
-            "routeros_interface_vlan.base_IotLocal",
-            "routeros_interface_vlan.base_K3s",
-            "routeros_interface_vlan.base_Management",
-            "routeros_interface_vlan.base_Servers",
-            "routeros_interface_vlan.base_Trusted",
             "routeros_interface_bridge.base"
           ],
           "interface": "ether8",
@@ -4354,11 +4351,6 @@
     "bootstrap": {
       "default": false,
       "type": "bool"
-    },
-    "bootstrap_password": {
-      "default": "",
-      "sensitive": true,
-      "type": "string"
     }
   }
 }

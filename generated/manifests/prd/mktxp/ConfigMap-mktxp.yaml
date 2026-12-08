@@ -12,8 +12,8 @@ data:
     capsman_clients = False
     connections = False
     credentials_file = /etc/mktxp-credentials/capxr0.yaml
-    dhcp = True
-    dhcp_lease = True
+    dhcp = False
+    dhcp_lease = False
     dns = False
     firewall = False
     hostname = 10.99.0.10

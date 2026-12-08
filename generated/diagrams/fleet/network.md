@@ -237,7 +237,6 @@ linkStyle 23 stroke:#2da44e,stroke-width:2px
 | Port | Connected to | Untagged | Tagged | Interface lists |
 | --- | --- | --- | --- | --- |
 | `ether1` | uplink to rb5009 | — | Servers (10), K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
-| `ether2` | oob | — | — | MANAGEMENT |
 
 ### crs320
 

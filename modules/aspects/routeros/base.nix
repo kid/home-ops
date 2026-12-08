@@ -6,12 +6,17 @@
   lib,
   ...
 }:
+let
+  rosLib = import ./_lib.nix { inherit lib; };
+  bootstrapOf = device: rosLib.bootstrapOf device.name device.aspect.routerosInputs.base.inputs;
+in
 {
   den.aspects.routeros.base = {
     tofu =
       { routerosDevice, ... }:
       let
         inherit (routerosDevice.aspect.routerosInputs.base) inputs;
+        bootstrap = bootstrapOf routerosDevice;
 
         groupOf =
           username: u:
@@ -171,17 +176,12 @@
           f: lib.mapAttrs' (name: c: lib.nameValuePair "base_mktxp_${name}" (f name c)) mktxpClusters;
       in
       {
-        # For the first apply against a reset device: admin over plain HTTP, which it
-        # leaves enabled. The next apply, through op_item_routeros, disables both.
+        # For the first apply after an empty reset that ran the device's bootstrap.rsc: admin,
+        # over plain HTTP on its bootstrap address, both left enabled. The next apply,
+        # through op_item_routeros, disables them.
         variable.bootstrap = {
           type = "bool";
           default = false;
-        };
-        # A device with a default password on its sticker gets it back on reset.
-        variable.bootstrap_password = {
-          type = "string";
-          default = "";
-          sensitive = true;
         };
 
         data.onepassword_vault = perMktxpCluster (_: c: { name = c.secrets.onepasswordVault; });
@@ -205,21 +205,24 @@
         );
 
         provider.routeros.default = {
-          hosturl = "\${var.bootstrap ? \"http://${routerosDevice.routerosEndpoint}\" : data.onepassword_item.routeros.url}";
+          hosturl = "\${var.bootstrap ? \"http://${bootstrap.host}\" : data.onepassword_item.routeros.url}";
           username = "\${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}";
-          password = "\${var.bootstrap ? var.bootstrap_password : data.onepassword_item.routeros.password}";
+          # bootstrap.rsc gives admin the fleet user's password.
+          password = "\${data.onepassword_item.routeros.password}";
           insecure = true;
           # System objects are only removed from the state, not the device.
           suppress_syso_del_warn = true;
         };
 
-        # The built-in admin user already exists.
+        # The built-in admin user already exists; the rest is what bootstrap.rsc created.
+        # Imports of resources already in the state are no-ops.
         import = [
           {
             to = "routeros_system_user.base_admin";
             id = "name=admin";
           }
-        ];
+        ]
+        ++ bootstrap.imports;
 
         data.routeros_interfaces.base = { };
         data.routeros_ip_services.base.filter.dynamic = "false";
@@ -397,12 +400,29 @@
             }
           ) (inputs.ip_addresses or { });
 
+          routeros_ip_route = lib.optionalAttrs (inputs.gateway or null != null) {
+            base_default = {
+              depends_on = refs "routeros_ip_address" (lib.attrNames (inputs.ip_addresses or { }));
+              dst_address = "0.0.0.0/0";
+              inherit (inputs) gateway;
+            };
+          };
+
+          # A device with the dns aspect manages its own resolver.
+          routeros_ip_dns = lib.optionalAttrs (inputs ? dns_servers) {
+            base.servers =
+              if routerosDevice.aspect.routerosInputs ? dns then
+                throw "RouterOS device ${routerosDevice.name}: dns_servers conflicts with its dns aspect"
+              else
+                inputs.dns_servers;
+          };
+
           routeros_ip_dhcp_client =
             inputs.dhcp_clients or [ ]
             |> map (
               c:
               lib.nameValuePair "base_${c.interface}" (nonNull {
-                depends_on = ethernetRefs ++ vlanRefs ++ [ "routeros_interface_bridge.base" ];
+                depends_on = ethernetRefs ++ [ "routeros_interface_bridge.base" ];
                 inherit (c) interface;
                 use_peer_dns = c.use_peer_dns or true;
                 use_peer_ntp = c.use_peer_ntp or true;
@@ -528,4 +548,61 @@
         };
       };
   };
+
+  # nix run .#routeros-bootstrap <device> [ssh-user]: uploads the device's bootstrap.rsc,
+  # its admin password filled in from 1Password, for an empty reset to run.
+  perSystem =
+    { pkgs, ... }:
+    {
+      packages.routeros-bootstrap = pkgs.writeShellApplication {
+        name = "routeros-bootstrap";
+        runtimeInputs = [
+          pkgs.gnused
+          pkgs.openssh
+        ];
+        text = ''
+          device=''${1:?usage: routeros-bootstrap <device> [ssh-user]}
+          user=''${2:-admin}
+
+          case "$device" in
+          ${
+            config.den.routerosDevices
+            |> lib.mapAttrsToList (
+              name: device:
+              let
+                inherit (device.aspect.routerosInputs.base) inputs;
+              in
+              ''
+                ${name})
+                  template=${pkgs.writeText "bootstrap-${name}.rsc" (bootstrapOf device).script}
+                  endpoint=${lib.escapeShellArg device.routerosEndpoint}
+                  password_ref=${lib.escapeShellArg "op://${inputs.op_vault}/${inputs.op_item_routeros}/password"}
+                  ;;
+              ''
+            )
+            |> lib.concatStrings
+          }
+          *)
+            echo "routeros-bootstrap: unknown device $device" >&2
+            exit 1
+            ;;
+          esac
+
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+
+          # A RouterOS string escapes \ " $ and ?.
+          password=$(op read "$password_ref" | sed 's/[\\"$?]/\\&/g')
+          script=$(<"$template")
+          printf '%s\n' "''${script//@ADMIN_PASSWORD@/"$password"}" >"$dir/bootstrap.rsc"
+
+          echo "==> Uploading bootstrap.rsc to $device ($endpoint)..."
+          scp "$dir/bootstrap.rsc" "$user@$endpoint:bootstrap.rsc"
+
+          echo "==> Then, on $device:"
+          echo "    /system reset-configuration no-defaults=yes skip-backup=yes run-after-reset=bootstrap.rsc"
+        '';
+      };
+    };
 }

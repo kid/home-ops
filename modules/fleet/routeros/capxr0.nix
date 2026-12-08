@@ -1,5 +1,5 @@
 # capxr0's RouterOS stack inputs: a cAP on rb5009's ether4, its radios provisioned by
-# rb5009's CAPsMAN. Bootstrapped in-band (modules/aspects/routeros/cap.nix).
+# rb5009's CAPsMAN. ether1 is its only connected port: bootstrapped in-band on it.
 {
   lib,
   den,
@@ -15,14 +15,14 @@ let
   allVlanIds = rosLib.allVlanIds networks;
 
   name = "capxr0";
-  # rb5009's static lease, from den.devices.
+  # rb5009 keeps its static lease, reserving the address.
   inherit (config.den.devices.${name}) address;
   certificateAltNames = [
     "DNS:${name}"
     "DNS:${name}.kidibox.net"
     "IP:${address}"
-    "IP:192.168.88.1"
   ];
+  management = networks.Management;
 in
 {
   den.routerosDevices.${name} = {
@@ -53,7 +53,7 @@ in
           certificate_alt_names = certificateAltNames;
 
           vlans = {
-            Management = toVlanInput networks.Management;
+            Management = toVlanInput management;
           };
 
           # The uplink cable is declared on rb5009.
@@ -62,38 +62,21 @@ in
               comment = "uplink to rb5009";
               tagged = allVlanIds;
             };
-            ether2 = {
-              comment = "oob";
-              bridge_port = false;
-              interface_lists = [ "MANAGEMENT" ];
-            };
           };
 
           ip_addresses = {
-            ether2 = "192.168.88.1/24";
+            Management = "${address}/${toString management.prefix}";
           };
 
-          # Address, route and DNS from rb5009; NTP stays on the base aspect's servers.
-          dhcp_clients = [
-            {
-              interface = networks.Management.name;
-              use_peer_ntp = false;
-            }
-          ];
-
-          dhcp_servers = {
-            ether2 = {
-              cidr = "192.168.88.0/24";
-              dns_servers = [ ];
-            };
-          };
+          inherit (management) gateway;
+          dns_servers =
+            if management.dhcpDnsServers != null then management.dhcpDnsServers else [ management.gateway ];
         };
       };
 
       cap = {
         inputs = {
-          uplink = "ether1";
-          management = "Management";
+          management = management.name;
           caps_man_addresses = [ config.den.routerosDevices.rb5009.routerosEndpoint ];
         };
       };
