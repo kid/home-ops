@@ -247,7 +247,7 @@
       },
       "K3s/d0:50:99:fe:51:b5": {
         "address": "10.0.40.50",
-        "comment": "node1",
+        "comment": "k3s-prd-1",
         "mac": "d0:50:99:fe:51:b5",
         "server": "K3s"
       },
@@ -271,13 +271,13 @@
       },
       "Management/d0:50:99:f7:ee:15": {
         "address": "10.99.40.50",
-        "comment": "node1-ipmi",
+        "comment": "k3s-prd-1-ipmi",
         "mac": "d0:50:99:f7:ee:15",
         "server": "Management"
       },
       "Management/dc:a6:32:06:69:9a": {
         "address": "10.99.40.40",
-        "comment": "pikvm",
+        "comment": "k3s-prd-0-pikvm",
         "mac": "dc:a6:32:06:69:9a",
         "server": "Management"
       },

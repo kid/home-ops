@@ -17,11 +17,11 @@ style n_rb5009 fill:#424a53,stroke:#424a53,color:#1f2328
 subgraph n_vlan_K3s["K3s · VLAN 40 · 10.0.40.0/24"]
   direction TB
   n_K3s_k3s_prd_0["k3s-prd-0<br/>10.0.40.40"]
-  n_K3s_node1["node1<br/>10.0.40.50"]
+  n_K3s_k3s_prd_1["k3s-prd-1<br/>10.0.40.50"]
 end
 style n_vlan_K3s stroke:#fa4549
 style n_K3s_k3s_prd_0 fill:#fa4549,stroke:#fa4549,color:#1f2328
-style n_K3s_node1 fill:#fa4549,stroke:#fa4549,color:#1f2328
+style n_K3s_k3s_prd_1 fill:#fa4549,stroke:#fa4549,color:#1f2328
 subgraph n_vlan_IotLocal["IotLocal · VLAN 50 · 10.0.50.0/24"]
   direction TB
   n_IotLocal_doorbell["doorbell<br/>10.0.50.10"]
@@ -58,16 +58,16 @@ subgraph n_vlan_Management["Management · VLAN 99 · 10.99.0.0/16"]
   n_Management_capxr0["capxr0<br/>10.99.0.10"]
   n_Management_capxr1["capxr1<br/>10.99.0.11"]
   n_Management_vulkan["vulkan<br/>10.99.0.20"]
-  n_Management_pikvm["pikvm<br/>10.99.40.40"]
-  n_Management_node1_ipmi["node1-ipmi<br/>10.99.40.50"]
+  n_Management_k3s_prd_0_pikvm["k3s-prd-0-pikvm<br/>10.99.40.40"]
+  n_Management_k3s_prd_1_ipmi["k3s-prd-1-ipmi<br/>10.99.40.50"]
 end
 style n_vlan_Management stroke:#2da44e
 style n_Management_crs320 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style n_Management_capxr0 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style n_Management_capxr1 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style n_Management_vulkan fill:#2da44e,stroke:#2da44e,color:#1f2328
-style n_Management_pikvm fill:#2da44e,stroke:#2da44e,color:#1f2328
-style n_Management_node1_ipmi fill:#2da44e,stroke:#2da44e,color:#1f2328
+style n_Management_k3s_prd_0_pikvm fill:#2da44e,stroke:#2da44e,color:#1f2328
+style n_Management_k3s_prd_1_ipmi fill:#2da44e,stroke:#2da44e,color:#1f2328
 subgraph n_vlan_Trusted["Trusted · VLAN 100 · 10.0.100.0/24"]
   direction TB
   n_Trusted_vulkan["vulkan<br/>10.0.100.20"]
@@ -132,10 +132,10 @@ c_vulkan["vulkan<br/>Trusted 10.0.100.20<br/>Management 10.99.0.20"]
 style c_vulkan fill:#339D9B,stroke:#339D9B,color:#1f2328
 c_doorbell["doorbell<br/>IotLocal 10.0.50.10"]
 style c_doorbell fill:#e16f24,stroke:#e16f24,color:#1f2328
-c_node1_ipmi["node1-ipmi<br/>Management 10.99.40.50"]
-style c_node1_ipmi fill:#2da44e,stroke:#2da44e,color:#1f2328
-c_node1["node1<br/>K3s 10.0.40.50"]
-style c_node1 fill:#fa4549,stroke:#fa4549,color:#1f2328
+c_k3s_prd_1_ipmi["k3s-prd-1-ipmi<br/>Management 10.99.40.50"]
+style c_k3s_prd_1_ipmi fill:#2da44e,stroke:#2da44e,color:#1f2328
+c_k3s_prd_1["k3s-prd-1<br/>K3s 10.0.40.50"]
+style c_k3s_prd_1 fill:#fa4549,stroke:#fa4549,color:#1f2328
 c_k3s_prd_0["k3s-prd-0<br/>K3s 10.0.40.40"]
 style c_k3s_prd_0 fill:#fa4549,stroke:#fa4549,color:#1f2328
 c_uzg_01["uzg-01<br/>IotLocal 10.0.50.40"]
@@ -167,8 +167,8 @@ wifi(("Wi-Fi<br/>CAPsMAN on rb5009"))
 style wifi fill:#eaeef2,stroke:#424a53,color:#424a53
 c_crs320 ---|"ether1 · Trusted · Management tagged"| c_vulkan
 c_crs320 ---|"ether10 · IotLocal"| c_doorbell
-c_crs320 ---|"ether14 · Management"| c_node1_ipmi
-c_crs320 ---|"sfp-sfpplus3 · K3s"| c_node1
+c_crs320 ---|"ether14 · Management"| c_k3s_prd_1_ipmi
+c_crs320 ---|"sfp-sfpplus3 · K3s"| c_k3s_prd_1
 c_rb5009 ---|"ether1 · K3s"| c_k3s_prd_0
 c_rb5009 ---|"ether2 ↔ ether2 · Management"| c_crs320
 c_rb5009 ---|"ether3 ↔ ether1 · all tagged"| c_capxr1
@@ -256,11 +256,11 @@ linkStyle 23 stroke:#bf8700,stroke-width:2px
 | `ether2` | rb5009 | Management (99) | — | — |
 | `ether10` | doorbell | IotLocal (50) | — | — |
 | `ether11` | petdoor | IotInternet (51) | — | — |
-| `ether14` | node1-ipmi | Management (99) | — | — |
+| `ether14` | k3s-prd-1-ipmi | Management (99) | — | — |
 | `ether16` | k3s-prd-0-kvm | Management (99) | — | — |
 | `ether17` | oob | — | — | MANAGEMENT |
 | `sfp-sfpplus1` | uplink to rb5009 | — | K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
-| `sfp-sfpplus3` | node1 | K3s (40) | — | — |
+| `sfp-sfpplus3` | k3s-prd-1 | K3s (40) | — | — |
 | `sfp-sfpplus4` | spare | — | K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
 
 ### rb5009

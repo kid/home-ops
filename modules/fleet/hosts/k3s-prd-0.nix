@@ -28,7 +28,7 @@ in
     }
   ];
 
-  den.devices.pikvm.interfaces = [
+  den.devices.k3s-prd-0-pikvm.interfaces = [
     {
       network = "Management";
       hostNum = config.den.devices.k3s-prd-0.oobHostNum;
