@@ -118,6 +118,7 @@ in
         { Home = "README.md"; }
         { Conventions = "AGENTS.md"; }
         { Charts = "charts/README.md"; }
+        { "RouterOS bootstrap" = "routeros/README.md"; }
         { Diagrams = diagrams.nav; }
       ];
 
@@ -169,8 +170,9 @@ in
         pkgs.runCommand "home-ops-docs"
           { nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.mkdocs-material ])) ]; }
           ''
-            mkdir -p docs/charts docs/assets
+            mkdir -p docs/charts docs/routeros docs/assets
             cp ${self}/charts/README.md docs/charts/
+            cp ${self}/modules/aspects/routeros/README.md docs/routeros/
             cp -rL ${diagrams.tree}/. docs/
             cp ${svgPanZoom} docs/assets/svg-pan-zoom.min.js
             cp ${./diagrams.js} docs/assets/diagrams.js
