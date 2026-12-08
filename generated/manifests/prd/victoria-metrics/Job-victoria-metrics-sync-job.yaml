@@ -14,7 +14,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: c666a885bfb7adf11f133da03f97bdfddf02a8b1e1e898c94f23d87cd214a2ba
+        checksum/config: 1fd364ac80ce3039b9588fb62298ef7530afcf67d711a17a2ec3ea31a3120d4a
       labels:
         app.kubernetes.io/component: syncJob
         app.kubernetes.io/instance: victoria-metrics
@@ -38,7 +38,7 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: spec.serviceAccountName
-          image: ghcr.io/victoriametrics/sync-job:v0.0.18
+          image: ghcr.io/victoriametrics/sync-job:v0.0.19
           imagePullPolicy: IfNotPresent
           name: sync-job
           resources:
