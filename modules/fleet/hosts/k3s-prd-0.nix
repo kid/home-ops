@@ -195,6 +195,9 @@ in
       # datasets get statfs instead, which the mounted dataset answers from
       # memory (their `used` is then what the dataset itself references);
       # everything else, zroot's nodefs and imagefs included, the real zfs.
+      # cAdvisor lists the mounts once, at start: one that's gone since (an
+      # automounted snapshot, destroyed) gets zfs's own error, without a
+      # lookup in the pool.
       systemd.services.k3s.path = lib.mkBefore [
         (pkgs.writeShellScriptBin "zfs" ''
           if [ "$#" = 5 ] && [ "$1 $2 $3 $4" = "list -Hp -o used,available,usedbydataset" ]; then
@@ -211,7 +214,8 @@ in
                   printf '%s\t%s\t%s\n' "$used" "$(($3 * $4))" "$used"
                   exit 0
                 fi
-                set -- list -Hp -o used,available,usedbydataset "$ds"
+                echo "cannot open '$ds': dataset does not exist" >&2
+                exit 1
                 ;;
             esac
           fi
