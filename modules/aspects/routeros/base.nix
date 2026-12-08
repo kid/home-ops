@@ -550,7 +550,9 @@ in
   };
 
   # nix run .#routeros-bootstrap <device> [ssh-user]: uploads the device's bootstrap.rsc,
-  # its admin password filled in from 1Password, for an empty reset to run.
+  # its admin password filled in from 1Password, for an empty reset to run. scp logs in as
+  # op_item_routeros's user (admin is disabled once managed); pass admin for a device that
+  # isn't yet. Without an SSH key on the device, scp prompts for the password.
   perSystem =
     { pkgs, ... }:
     {
@@ -562,7 +564,7 @@ in
         ];
         text = ''
           device=''${1:?usage: routeros-bootstrap <device> [ssh-user]}
-          user=''${2:-admin}
+          user=''${2:-}
 
           case "$device" in
           ${
@@ -576,7 +578,7 @@ in
                 ${name})
                   template=${pkgs.writeText "bootstrap-${name}.rsc" (bootstrapOf device).script}
                   endpoint=${lib.escapeShellArg device.routerosEndpoint}
-                  password_ref=${lib.escapeShellArg "op://${inputs.op_vault}/${inputs.op_item_routeros}/password"}
+                  item_ref=${lib.escapeShellArg "op://${inputs.op_vault}/${inputs.op_item_routeros}"}
                   ;;
               ''
             )
@@ -593,7 +595,10 @@ in
           trap 'rm -rf "$dir"' EXIT
 
           # A RouterOS string escapes \ " $ and ?.
-          password=$(op read "$password_ref" | sed 's/[\\"$?]/\\&/g')
+          password=$(op read "$item_ref/password" | sed 's/[\\"$?]/\\&/g')
+          if [[ -z $user ]]; then
+            user=$(op read "$item_ref/username")
+          fi
           script=$(<"$template")
           printf '%s\n' "''${script//@ADMIN_PASSWORD@/"$password"}" >"$dir/bootstrap.rsc"
 
