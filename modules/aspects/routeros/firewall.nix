@@ -218,13 +218,13 @@ in
           ++ map (r: r // { chain = "forward"; }) forwardRules
           ++ lib.concatMap vlanRules vlans;
 
-        # Within a chain, rules keep their order; chains in name order, as before.
+        # Within a chain, rules keep their order; chains in name order.
         ordered =
           rules
           |> lib.groupBy (r: r.chain)
           |> lib.mapAttrsToList (
-            chain: chainRules:
-            lib.imap0 (i: rule: {
+            chain:
+            map (rule: {
               inherit rule;
               key = "${chain}-${
                 removeAttrs rule [ "fromInputs" ]
@@ -232,9 +232,7 @@ in
                 |> builtins.hashString "sha256"
                 |> lib.substring 0 8
               }";
-              # The key a rule had when keys were positions.
-              positionKey = "${chain}-${lib.fixedWidthNumber 3 i}";
-            }) chainRules
+            })
           )
           |> lib.concatLists;
 
@@ -255,12 +253,6 @@ in
         ruleRef = key: "routeros_ip_firewall_filter.${ruleName key}";
       in
       {
-        # From the position keys; can go once every device's stack is applied.
-        moved = map (r: {
-          from = ruleRef r.positionKey;
-          to = ruleRef r.key;
-        }) ordered;
-
         resource.routeros_ip_firewall_addr_list = lib.listToAttrs (
           map (
             entry:
