@@ -3,13 +3,13 @@
     "onepassword_item": [
       {
         "base_user_kid": {
-          "title": "CRS320 - user - kid",
+          "title": "RouterOS - user - kid",
           "vault": "home-ops"
         }
       },
       {
         "routeros": {
-          "title": "CRS320 - user - kid",
+          "title": "RouterOS - user - kid",
           "vault": "home-ops"
         }
       }
@@ -44,6 +44,10 @@
     {
       "id": "interface=ether17",
       "to": "routeros_ip_address.base_ether17"
+    },
+    {
+      "id": "dst_address=0.0.0.0/0",
+      "to": "routeros_ip_route.base_default"
     }
   ],
   "locals": {
@@ -53,7 +57,7 @@
   "provider": {
     "routeros": [
       {
-        "hosturl": "${var.bootstrap ? \"http://192.168.88.1\" : data.onepassword_item.routeros.url}",
+        "hosturl": "${var.bootstrap ? \"http://192.168.88.1\" : \"https://10.99.0.2\"}",
         "insecure": true,
         "password": "${data.onepassword_item.routeros.password}",
         "suppress_syso_del_warn": true,
@@ -514,6 +518,15 @@
         }
       }
     ],
+    "routeros_ip_dns": [
+      {
+        "base": {
+          "servers": [
+            "10.99.0.1"
+          ]
+        }
+      }
+    ],
     "routeros_ip_neighbor_discovery_settings": [
       {
         "base": {
@@ -536,6 +549,18 @@
           "ranges": [
             "${cidrhost(\"192.168.88.0/24\", 200)}-${cidrhost(\"192.168.88.0/24\", 254)}"
           ]
+        }
+      }
+    ],
+    "routeros_ip_route": [
+      {
+        "base_default": {
+          "depends_on": [
+            "routeros_ip_address.base_Management",
+            "routeros_ip_address.base_ether17"
+          ],
+          "dst_address": "0.0.0.0/0",
+          "gateway": "10.99.0.1"
         }
       }
     ],

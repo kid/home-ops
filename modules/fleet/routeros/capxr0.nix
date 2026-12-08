@@ -8,7 +8,7 @@
 }:
 let
   rosLib = import ../../aspects/routeros/_lib.nix { inherit lib; };
-  inherit (rosLib) toVlanInput sharedInputs;
+  inherit (rosLib) toVlanInput sharedInputs routedVia;
 
   inherit (config.den.fleet) networks;
 
@@ -41,37 +41,32 @@ in
 
     routerosInputs = {
       base = {
-        inputs = sharedInputs // {
-          hostname = name;
+        inputs =
+          sharedInputs
+          // routedVia management
+          // {
+            hostname = name;
 
-          op_item_routeros = "CAPXR0 - user - kid";
+            routeros_endpoint = address;
 
-          routeros_endpoint = address;
+            certificate_alt_names = certificateAltNames;
 
-          # Each non-admin user needs a "CAPXR0 - user - <username>" item in op_vault.
+            vlans = {
+              Management = toVlanInput management;
+            };
 
-          certificate_alt_names = certificateAltNames;
+            # The uplink cable is declared on rb5009.
+            ethernet_interfaces = {
+              ether1 = {
+                comment = "uplink to rb5009";
+                tagged = allVlanIds;
+              };
+            };
 
-          vlans = {
-            Management = toVlanInput management;
-          };
-
-          # The uplink cable is declared on rb5009.
-          ethernet_interfaces = {
-            ether1 = {
-              comment = "uplink to rb5009";
-              tagged = allVlanIds;
+            ip_addresses = {
+              Management = "${address}/${toString management.prefix}";
             };
           };
-
-          ip_addresses = {
-            Management = "${address}/${toString management.prefix}";
-          };
-
-          inherit (management) gateway;
-          dns_servers =
-            if management.dhcpDnsServers != null then management.dhcpDnsServers else [ management.gateway ];
-        };
       };
 
       cap = {

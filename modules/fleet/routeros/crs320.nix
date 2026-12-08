@@ -7,7 +7,7 @@
 }:
 let
   rosLib = import ../../aspects/routeros/_lib.nix { inherit lib; };
-  inherit (rosLib) toVlanInput sharedInputs;
+  inherit (rosLib) toVlanInput sharedInputs routedVia;
 
   inherit (config.den.fleet) networks;
 
@@ -47,88 +47,87 @@ in
 
     routerosInputs = {
       base = {
-        inputs = sharedInputs // {
-          hostname = "crs320";
+        inputs =
+          sharedInputs
+          // routedVia networks.Management
+          // {
+            hostname = "crs320";
 
-          op_item_routeros = "CRS320 - user - kid";
+            routeros_endpoint = "10.99.0.2";
 
-          routeros_endpoint = "10.99.0.2";
+            certificate_alt_names = [
+              "DNS:crs320"
+              "DNS:crs320.kidibox.net"
+              "IP:10.99.0.2"
+              "IP:192.168.88.1"
+            ];
 
-          # Each non-admin user needs a "CRS320 - user - <username>" item in op_vault.
+            vlans = {
+              Management = toVlanInput networks.Management;
+            };
 
-          certificate_alt_names = [
-            "DNS:crs320"
-            "DNS:crs320.kidibox.net"
-            "IP:10.99.0.2"
-            "IP:192.168.88.1"
-          ];
+            # `peer` feeds the cabling diagram only; the uplink and ether2 are declared on rb5009.
+            ethernet_interfaces = {
+              "sfp-sfpplus1" = {
+                comment = "uplink to rb5009";
+                tagged = allVlanIds;
+              };
+              "sfp-sfpplus3" = {
+                comment = "node1";
+                untagged = networks.Servers.vlanId;
+                peer.node = "node1";
+              };
+              "sfp-sfpplus4" = {
+                comment = "spare";
+                tagged = allVlanIds;
+              };
+              ether1 = {
+                comment = "vulkan";
+                untagged = networks.Trusted.vlanId;
+                tagged = [ networks.Management.vlanId ];
+                peer.node = "vulkan";
+              };
+              ether2 = {
+                comment = "rb5009";
+                untagged = networks.Management.vlanId;
+              };
+              ether10 = {
+                comment = "doorbell";
+                untagged = networks.IotLocal.vlanId;
+                peer.node = "doorbell";
+              };
+              ether11 = {
+                comment = "petdoor";
+                untagged = networks.IotInternet.vlanId;
+              };
+              ether14 = {
+                comment = "node1-ipmi";
+                untagged = networks.Management.vlanId;
+                peer.node = "node1-ipmi";
+              };
+              ether16 = {
+                comment = "k3s-prd-0-kvm";
+                untagged = networks.Management.vlanId;
+              };
+              ether17 = {
+                comment = "oob";
+                bridge_port = false;
+                interface_lists = [ "MANAGEMENT" ];
+              };
+            };
 
-          vlans = {
-            Management = toVlanInput networks.Management;
+            ip_addresses = {
+              ether17 = "192.168.88.1/24";
+              Management = "${config.den.devices.crs320.address}/${toString networks.Management.prefix}";
+            };
+
+            dhcp_servers = {
+              ether17 = {
+                cidr = "192.168.88.0/24";
+                dns_servers = [ ];
+              };
+            };
           };
-
-          # `peer` feeds the cabling diagram only; the uplink and ether2 are declared on rb5009.
-          ethernet_interfaces = {
-            "sfp-sfpplus1" = {
-              comment = "uplink to rb5009";
-              tagged = allVlanIds;
-            };
-            "sfp-sfpplus3" = {
-              comment = "node1";
-              untagged = networks.Servers.vlanId;
-              peer.node = "node1";
-            };
-            "sfp-sfpplus4" = {
-              comment = "spare";
-              tagged = allVlanIds;
-            };
-            ether1 = {
-              comment = "vulkan";
-              untagged = networks.Trusted.vlanId;
-              tagged = [ networks.Management.vlanId ];
-              peer.node = "vulkan";
-            };
-            ether2 = {
-              comment = "rb5009";
-              untagged = networks.Management.vlanId;
-            };
-            ether10 = {
-              comment = "doorbell";
-              untagged = networks.IotLocal.vlanId;
-              peer.node = "doorbell";
-            };
-            ether11 = {
-              comment = "petdoor";
-              untagged = networks.IotInternet.vlanId;
-            };
-            ether14 = {
-              comment = "node1-ipmi";
-              untagged = networks.Management.vlanId;
-              peer.node = "node1-ipmi";
-            };
-            ether16 = {
-              comment = "k3s-prd-0-kvm";
-              untagged = networks.Management.vlanId;
-            };
-            ether17 = {
-              comment = "oob";
-              bridge_port = false;
-              interface_lists = [ "MANAGEMENT" ];
-            };
-          };
-
-          ip_addresses = {
-            ether17 = "192.168.88.1/24";
-            Management = "${config.den.devices.crs320.address}/${toString networks.Management.prefix}";
-          };
-
-          dhcp_servers = {
-            ether17 = {
-              cidr = "192.168.88.0/24";
-              dns_servers = [ ];
-            };
-          };
-        };
       };
     };
   };

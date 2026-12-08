@@ -1,6 +1,6 @@
 # Helpers shared by the RouterOS device files and stack aspects.
 { lib }:
-{
+rec {
   allVlanIds =
     networks: networks |> lib.mapAttrsToList (_: net: net.vlanId) |> lib.sort (a: b: a < b);
 
@@ -36,8 +36,9 @@
 
   # What a device's bootstrap.rsc creates after an empty reset, so its stack's bootstrap
   # apply can reach it: an address on its OOB port when it has one, else its management
-  # VLAN on the trunk carrying it. imports adopts those objects into the base aspect's
-  # resources. The script's admin password is filled in at upload (.#routeros-bootstrap).
+  # VLAN on the trunk carrying it, plus its default route when it has a gateway. imports
+  # adopts those objects into the base aspect's resources, and a route made by hand
+  # before. The script's admin password is filled in at upload (.#routeros-bootstrap).
   bootstrapOf =
     device: inputs:
     let
@@ -74,9 +75,15 @@
       script = body: ''
         :delay 15s
         /user set admin password="@ADMIN_PASSWORD@"
-        ${body}
+        ${body}${
+          lib.optionalString (gateway != null) "\n/ip route add dst-address=0.0.0.0/0 gateway=${gateway}"
+        }
         /file remove [find where name~"bootstrap.rsc"]
       '';
+      routeImports = lib.optional (gateway != null) {
+        to = "routeros_ip_route.base_default";
+        id = "dst_address=0.0.0.0/0";
+      };
     in
     if oobPorts != [ ] then
       let
@@ -90,7 +97,8 @@
             to = "routeros_ip_address.base_${port}";
             id = "interface=${port}";
           }
-        ];
+        ]
+        ++ routeImports;
       }
     else
       let
@@ -101,17 +109,12 @@
       {
         host = hostOf address;
         # VLAN filtering starts on, with the VLAN's entry: enabling it later would cut it off.
-        script = script (
-          ''
-            /interface bridge add name=${bridge} vlan-filtering=yes ingress-filtering=yes
-            /interface bridge port add bridge=${bridge} interface=${trunk} frame-types=admit-only-vlan-tagged
-            /interface bridge vlan add bridge=${bridge} vlan-ids=${vlanId} tagged=${bridge},${trunk}
-            /interface vlan add name=${vlan.name} interface=${bridge} vlan-id=${vlanId}
-            /ip address add address=${address} interface=${vlan.name}''
-          + lib.optionalString (gateway != null) ''
-
-            /ip route add dst-address=0.0.0.0/0 gateway=${gateway}''
-        );
+        script = script ''
+          /interface bridge add name=${bridge} vlan-filtering=yes ingress-filtering=yes
+          /interface bridge port add bridge=${bridge} interface=${trunk} frame-types=admit-only-vlan-tagged
+          /interface bridge vlan add bridge=${bridge} vlan-ids=${vlanId} tagged=${bridge},${trunk}
+          /interface vlan add name=${vlan.name} interface=${bridge} vlan-id=${vlanId}
+          /ip address add address=${address} interface=${vlan.name}'';
         imports = [
           {
             to = "routeros_interface_bridge.base";
@@ -134,11 +137,17 @@
             id = "interface=${vlan.name}";
           }
         ]
-        ++ lib.optional (gateway != null) {
-          to = "routeros_ip_route.base_default";
-          id = "dst_address=0.0.0.0/0";
-        };
+        ++ routeImports;
       };
+
+  # A device's default route and resolver on a network rb5009 routes.
+  routedVia = net: {
+    inherit (net) gateway;
+    dns_servers = if net.dhcpDnsServers != null then net.dhcpDnsServers else [ net.gateway ];
+  };
+
+  # One item per user, in op_vault, holding its password on every device.
+  userItem = username: "RouterOS - user - ${username}";
 
   sharedInputs = {
     bridge_name = "bridge1";
@@ -149,5 +158,7 @@
     mgmt_interface_list = "MANAGEMENT";
     wan_interface_list = "WAN";
     op_vault = "home-ops";
+    # The provider's login on every device.
+    op_item_routeros = userItem "kid";
   };
 }

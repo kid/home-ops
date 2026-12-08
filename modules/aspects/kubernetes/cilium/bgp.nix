@@ -118,7 +118,7 @@ in
         |> map (
           peer:
           lib.nameValuePair peer.name {
-            host = "\${data.onepassword_item.${idFor peer}.url}";
+            host = "https://${config.den.routerosDevices.${peer.name}.routerosEndpoint}";
             username = "\${data.onepassword_item.${idFor peer}.username}";
             password = "\${data.onepassword_item.${idFor peer}.password}";
             insecure = true;

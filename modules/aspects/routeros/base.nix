@@ -44,7 +44,7 @@ in
           username: u:
           {
             group = u.routerosGroup;
-            password_item = "${lib.toUpper routerosDevice.name} - user - ${username}";
+            password_item = rosLib.userItem username;
           }
           // lib.optionalAttrs (u.sshKeys != [ ]) { ssh_keys = u.sshKeys; }
         ) registryUsers;
@@ -205,7 +205,7 @@ in
         );
 
         provider.routeros.default = {
-          hosturl = "\${var.bootstrap ? \"http://${bootstrap.host}\" : data.onepassword_item.routeros.url}";
+          hosturl = "\${var.bootstrap ? \"http://${bootstrap.host}\" : \"https://${routerosDevice.routerosEndpoint}\"}";
           username = "\${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}";
           # bootstrap.rsc gives admin the fleet user's password.
           password = "\${data.onepassword_item.routeros.password}";
