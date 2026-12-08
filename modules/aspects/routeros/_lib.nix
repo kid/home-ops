@@ -72,12 +72,15 @@ rec {
         |> exactlyOne "bridge port carrying VLAN ${vlanId} tagged";
       gateway = inputs.gateway or null;
 
+      # A failing command ends the script: the on-error still removes it, password and all.
       script = body: ''
         :delay 15s
+        :do {
         /user set admin password="@ADMIN_PASSWORD@"
         ${body}${
           lib.optionalString (gateway != null) "\n/ip route add dst-address=0.0.0.0/0 gateway=${gateway}"
         }
+        } on-error={ :log error "bootstrap.rsc failed" }
         /file remove [find where name~"bootstrap.rsc"]
       '';
       routeImports = lib.optional (gateway != null) {
