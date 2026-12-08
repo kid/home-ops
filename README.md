@@ -159,8 +159,6 @@ flowchart LR
   coredns --> cm["cert-manager<br/>+ ClusterIssuers"] --> flux["Flux Operator<br/>+ FluxInstance"] -->|takes over| gitops(["GitOps flow"])
 ```
 
-Each wave skips itself when its resources already exist, and the namespace and CRD waves stop running once Flux does, so a reboot never fights Flux. RouterOS and Cloudflare come from their tofu stacks: `just tofu routeros-rb5009 apply` before `routeros-crs320`, which is reached through rb5009's management network. A RouterOS device reset to an empty configuration comes back through its bootstrap script, described in `modules/aspects/routeros/README.md` (on the docs site: RouterOS bootstrap). `just tofu github apply` sets up this repository: its settings, the `main` ruleset and GitHub Pages for the docs site.
-
 ## Network
 
 rb5009 routes eight VLANs and is the only path to the internet; crs320 is the switch. The cluster's node sits on the K3s VLAN; Cilium peers with rb5009 over BGP and advertises the LoadBalancer pool 10.0.42.0/24, where the API server (10.0.42.1) and the `apps` Gateway (10.0.42.2) have fixed addresses. Public apps are reached through a Cloudflare Tunnel instead.

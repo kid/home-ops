@@ -14,6 +14,8 @@ The bootstrap path depends on the device's `routerosInputs.base` inputs:
 |crs320|its OOB port, `ether17`|`192.168.88.1/24` on `ether17`, the default route via `10.99.0.1`|`192.168.88.1`|
 |capxr0, capxr1|the Management VLAN, tagged on its trunk `ether1`|`bridge1` with VLAN filtering, the VLAN 99 entry, the `Management` VLAN interface and address, the default route via `10.99.0.1`|`10.99.0.10`, `10.99.0.11`|
 
+> **The OOB path (rb5009, crs320) has not run on hardware yet.** Only the cAPs' in-band path has: capxr0 and capxr1, December 2026. The OOB rows above and the OOB steps below come from the generated scripts and the provider configuration. Expect surprises the first time, in particular from crs320's default route via `10.99.0.1`: it stays inactive until the bootstrap apply creates crs320's Management VLAN and address.
+
 - A device with one OOB port (not a bridge port, in the `MANAGEMENT` interface list, with an address) uses it. Any other device uses its management VLAN, on the one bridge port that carries it tagged. A device that matches neither fails evaluation.
 - The default route comes from the device's `gateway` input; rb5009 has none, its route comes from the WAN.
 - The script wraps its commands in `:do { } on-error={ }` and removes itself afterwards, also when a command fails: the file holds admin's password.
@@ -29,7 +31,7 @@ The bootstrap path depends on the device's `routerosInputs.base` inputs:
     - **rb5009:** routing, DHCP, DNS, Wi-Fi and the internet, for everything.
     - **crs320:** every wired host behind it (node1, vulkan, the IPMI and KVM ports) and its uplink path between rb5009 and those hosts.
     - **A cAP:** only its Wi-Fi. The other cAP keeps serving.
-- **OOB devices (rb5009, crs320).** You run tofu from a laptop cabled to the OOB port, with a static address in `192.168.88.0/24` (for example `192.168.88.2/24`): the bootstrap adds no DHCP server. The laptop also needs its own internet uplink (for example a phone), for 1Password and the tofu state in R2. For rb5009 that uplink is mandatory, because the reset takes the internet down.
+- **OOB devices (rb5009, crs320), not yet run on hardware.** You run tofu from a laptop cabled to the OOB port, with a static address in `192.168.88.0/24` (for example `192.168.88.2/24`): the bootstrap adds no DHCP server. The laptop also needs its own internet uplink (for example a phone), for 1Password and the tofu state in R2. For rb5009 that uplink is mandatory, because the reset takes the internet down.
 
 ## Procedure
 
