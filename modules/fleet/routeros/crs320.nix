@@ -74,7 +74,7 @@ in
               };
               "sfp-sfpplus3" = {
                 comment = "node1";
-                untagged = networks.Servers.vlanId;
+                untagged = networks.K3s.vlanId;
                 peer.node = "node1";
               };
               "sfp-sfpplus4" = {

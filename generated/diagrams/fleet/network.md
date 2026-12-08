@@ -16,15 +16,16 @@ internet ---|WAN| n_rb5009
 style n_rb5009 fill:#424a53,stroke:#424a53,color:#1f2328
 subgraph n_vlan_Servers["Servers · VLAN 10 · 10.0.10.0/24"]
   direction TB
-  n_Servers_node1["node1<br/>10.0.10.11"]
+  n_Servers_dhcp["DHCP clients only"]
 end
 style n_vlan_Servers stroke:#fa4549
-style n_Servers_node1 fill:#fa4549,stroke:#fa4549,color:#1f2328
 subgraph n_vlan_K3s["K3s · VLAN 40 · 10.0.40.0/24"]
   direction TB
+  n_K3s_node1["node1<br/>10.0.40.11"]
   n_K3s_k3s_prd_0["k3s-prd-0<br/>10.0.40.40"]
 end
 style n_vlan_K3s stroke:#e16f24
+style n_K3s_node1 fill:#e16f24,stroke:#e16f24,color:#1f2328
 style n_K3s_k3s_prd_0 fill:#e16f24,stroke:#e16f24,color:#1f2328
 subgraph n_vlan_IotLocal["IotLocal · VLAN 50 · 10.0.50.0/24"]
   direction TB
@@ -139,8 +140,8 @@ c_doorbell["doorbell<br/>IotLocal 10.0.50.10"]
 style c_doorbell fill:#bf8700,stroke:#bf8700,color:#1f2328
 c_node1_ipmi["node1-ipmi<br/>Management 10.99.10.11"]
 style c_node1_ipmi fill:#339D9B,stroke:#339D9B,color:#1f2328
-c_node1["node1<br/>Servers 10.0.10.11"]
-style c_node1 fill:#fa4549,stroke:#fa4549,color:#1f2328
+c_node1["node1<br/>K3s 10.0.40.11"]
+style c_node1 fill:#e16f24,stroke:#e16f24,color:#1f2328
 c_k3s_prd_0["k3s-prd-0<br/>K3s 10.0.40.40"]
 style c_k3s_prd_0 fill:#e16f24,stroke:#e16f24,color:#1f2328
 c_uzg_01["uzg-01<br/>IotLocal 10.0.50.40"]
@@ -173,7 +174,7 @@ style wifi fill:#eaeef2,stroke:#424a53,color:#424a53
 c_crs320 ---|"ether1 · Trusted · Management tagged"| c_vulkan
 c_crs320 ---|"ether10 · IotLocal"| c_doorbell
 c_crs320 ---|"ether14 · Management"| c_node1_ipmi
-c_crs320 ---|"sfp-sfpplus3 · Servers"| c_node1
+c_crs320 ---|"sfp-sfpplus3 · K3s"| c_node1
 c_rb5009 ---|"ether1 · K3s"| c_k3s_prd_0
 c_rb5009 ---|"ether2 ↔ ether2 · Management"| c_crs320
 c_rb5009 ---|"ether3 ↔ ether1 · all tagged"| c_capxr1
@@ -197,7 +198,7 @@ wifi -.-|IotInternet| c_shield
 linkStyle 0 stroke:#424a53,stroke-width:2px
 linkStyle 1 stroke:#bf8700,stroke-width:2px
 linkStyle 2 stroke:#339D9B,stroke-width:2px
-linkStyle 3 stroke:#fa4549,stroke-width:2px
+linkStyle 3 stroke:#e16f24,stroke-width:2px
 linkStyle 4 stroke:#e16f24,stroke-width:2px
 linkStyle 5 stroke:#339D9B,stroke-width:2px
 linkStyle 6 stroke:#424a53,stroke-width:2px
@@ -266,7 +267,7 @@ linkStyle 23 stroke:#2da44e,stroke-width:2px
 | `ether16` | k3s-prd-0-kvm | Management (99) | — | — |
 | `ether17` | oob | — | — | MANAGEMENT |
 | `sfp-sfpplus1` | uplink to rb5009 | — | Servers (10), K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
-| `sfp-sfpplus3` | node1 | Servers (10) | — | — |
+| `sfp-sfpplus3` | node1 | K3s (40) | — | — |
 | `sfp-sfpplus4` | spare | — | Servers (10), K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
 
 ### rb5009

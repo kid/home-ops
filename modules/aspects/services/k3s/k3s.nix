@@ -11,7 +11,7 @@ let
 
   allHosts = lib.foldl' (acc: system: acc // (config.den.hosts.${system} or { })) { } config.systems;
 
-  # A cluster's servers; test-vm has no address, so it stays standalone.
+  # A cluster's servers: hosts that set k3s.clusterName and have a device address.
   serversOf =
     clusterName:
     allHosts
