@@ -10,7 +10,7 @@ routerosDevice, cluster, host, tofuStack}, with a user scope under
 each host that grants one (`modules/den/policies/fleet.nix`).
 
 ```mermaid
-graph TD
+graph LR
   cluster_prd_fleet_fleet["cluster: prd"]
   fleet_fleet(["fleet: fleet"])
   fleet_fleet_host_fw13["host: fw13"]

@@ -6,7 +6,7 @@ The scope tree with, on each edge, the policy that created the
 scope it points to.
 
 ```mermaid
-graph TD
+graph LR
   flake(["flake"])
   cluster_prd_fleet_fleet["cluster: prd"]
   fleet_fleet(["fleet: fleet"])
