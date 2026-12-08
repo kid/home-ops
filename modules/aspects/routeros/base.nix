@@ -81,6 +81,21 @@ in
             }
             // v
           );
+
+        # A bridge port carrying a jumbo-frame VLAN gets its max L2 MTU, so the tagged
+        # frames fit; the others keep RouterOS's default.
+        jumboVlanIds =
+          config.den.fleet.networks
+          |> lib.attrValues
+          |> lib.filter (net: net.mtu != null && net.mtu > 1500)
+          |> map (net: net.vlanId);
+        carriesJumbo =
+          e:
+          e.bridge_port
+          && lib.any (id: lib.elem id jumboVlanIds) (
+            e.tagged ++ lib.optional (e.untagged != null) e.untagged
+          );
+        jumboPorts = lib.filterAttrs (_: carriesJumbo) ethernets;
         bridgePorts = lib.filterAttrs (_: e: e.bridge_port) ethernets;
         users =
           routeros_users
@@ -230,6 +245,8 @@ in
         locals = {
           # The bridge takes its first port's MAC, so it keeps it across reboots.
           base_bridge_macs = "\${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains(${builtins.toJSON (lib.attrNames bridgePorts)}, ifce.default_name)]}";
+        }
+        // lib.optionalAttrs (jumboPorts != { }) {
           base_ethernet_max_l2mtu = "\${{ for _, ifce in data.routeros_interfaces.base.interfaces : ifce.default_name => ifce.max_l2mtu if ifce.type == \"ether\" }}";
         };
 
@@ -329,11 +346,10 @@ in
               name = if e.name != "" then e.name else port;
               inherit (e) comment;
               mtu = if e.mtu != null then toString e.mtu else null;
-              # A bridge port without its own l2mtu gets the port's max.
               l2mtu =
                 if e.l2mtu != null then
                   e.l2mtu
-                else if e.bridge_port then
+                else if jumboPorts ? ${port} then
                   "\${local.base_ethernet_max_l2mtu[\"${port}\"]}"
                 else
                   null;
