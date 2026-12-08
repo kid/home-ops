@@ -28,6 +28,14 @@ in
     }
   ];
 
+  den.devices.pikvm.interfaces = [
+    {
+      network = "Management";
+      hostNum = config.den.devices.k3s-prd-0.oobHostNum;
+      mac = "dc:a6:32:06:69:9a";
+    }
+  ];
+
   # Through Cilium's host firewall, which replaces the NixOS one on a k3s node.
   den.aspects.k3s-prd-0.firewall-ports =
     { host, ... }:

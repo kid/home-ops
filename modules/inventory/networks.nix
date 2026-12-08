@@ -21,12 +21,6 @@ in
       internetAccess = true;
     };
 
-    Servers = {
-      vlanId = 10;
-      domain = "srv.${tld}";
-      internetAccess = true;
-    };
-
     # VLAN 42 stays unused: its /24 is prd's LoadBalancer pool.
 
     IotLocal = {

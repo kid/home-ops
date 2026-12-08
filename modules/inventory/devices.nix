@@ -26,21 +26,11 @@
         }
       ];
     };
-    # Its host number encodes the Servers VLAN id.
-    pikvm = {
-      interfaces = [
-        {
-          network = "Management";
-          hostNum = (den.networks.Servers.vlanId * 256) + 10;
-          mac = "dc:a6:32:06:69:9a";
-        }
-      ];
-    };
     node1-ipmi = {
       interfaces = [
         {
           network = "Management";
-          hostNum = (den.networks.Servers.vlanId * 256) + 11;
+          hostNum = den.devices.node1.oobHostNum;
           mac = "d0:50:99:f7:ee:15";
         }
       ];
@@ -51,7 +41,7 @@
       interfaces = [
         {
           network = "K3s";
-          hostNum = 11;
+          hostNum = 50;
           mac = "d0:50:99:fe:51:b5";
         }
       ];

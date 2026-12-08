@@ -87,6 +87,18 @@ in
               defaultText = "<first interface's address>";
               description = "Primary IP address";
             };
+
+            oobHostNum = lib.mkOption {
+              type = lib.types.ints.unsigned;
+              readOnly = true;
+              default =
+                let
+                  iface = builtins.head config.interfaces;
+                in
+                (rootConfig.den.networks.${iface.network}.vlanId * 256) + iface.hostNum;
+              defaultText = "<first interface's VLAN id> * 256 + <its hostNum>";
+              description = "Host number of the device's out-of-band controller (IPMI, KVM) on Management";
+            };
           };
         }
       )
