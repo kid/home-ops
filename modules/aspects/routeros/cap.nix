@@ -1,6 +1,6 @@
 # CAPsMAN access point: hands the cAP's radios to its controller. Bootstrapped in-band
 # on its trunk (.#routeros-bootstrap, modules/aspects/routeros/_lib.nix).
-{ lib, ... }:
+_:
 let
   datapath = "\${routeros_wifi_datapath.cap.name}";
 in
@@ -17,7 +17,7 @@ in
     {
       # The radios exist from the start; no-ops once in the state.
       import = map (radio: {
-        to = "routeros_wifi.cap_${radio}";
+        to = "routeros_wifi.cap[\"${radio}\"]";
         id = "default_name=${radio}";
       }) radios;
 
@@ -31,21 +31,16 @@ in
 
       resource.routeros_wifi_cap.cap = {
         enabled = true;
-        discovery_interfaces = [ "\${routeros_interface_vlan.base_${inputs.management}.name}" ];
+        discovery_interfaces = [ "\${routeros_interface_vlan.base[\"${inputs.management}\"].name}" ];
         inherit (inputs) caps_man_addresses;
         slaves_datapath = datapath;
       };
 
-      resource.routeros_wifi =
-        radios
-        |> map (
-          radio:
-          lib.nameValuePair "cap_${radio}" {
-            name = radio;
-            configuration.manager = "capsman";
-            datapath.config = datapath;
-          }
-        )
-        |> lib.listToAttrs;
+      resource.routeros_wifi.cap = {
+        for_each = "\${toset(${builtins.toJSON radios})}";
+        name = "\${each.key}";
+        configuration.manager = "capsman";
+        datapath.config = datapath;
+      };
     };
 }

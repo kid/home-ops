@@ -23,44 +23,50 @@ in
         config.den.clusters
         |> lib.filterAttrs (_: c: c.includesAspect den.aspects.kubernetes.opentelemetry-collector-syslog)
         |> lib.mapAttrs (_: c: c.networks.loadBalancer.assignments.syslog);
-      action = cluster: "\${routeros_system_logging_action.logging_${cluster}.name}";
     in
     {
-      resource.routeros_system_logging_action = lib.mapAttrs' (
-        cluster: address:
-        lib.nameValuePair "logging_${cluster}" {
-          # RouterOS takes only letters and digits in an action's name.
-          name =
-            "syslog"
-            + (
-              cluster
-              |> lib.stringToCharacters
-              |> lib.filter (c: builtins.match "[A-Za-z0-9]" c != null)
-              |> lib.concatStrings
-            );
-          target = "remote";
-          remote = address;
-          remote_port = 5514;
-          remote_protocol = "udp";
-          remote_log_format = "syslog";
-          syslog_time_format = "bsd-syslog";
-          src_address = routerosDevice.routerosEndpoint;
-        }
-      ) gateways;
-
-      resource.routeros_system_logging =
+      locals.logging_gateways = lib.mapAttrs (cluster: address: {
+        inherit address;
+        # RouterOS takes only letters and digits in an action's name.
+        name =
+          "syslog"
+          + (
+            cluster
+            |> lib.stringToCharacters
+            |> lib.filter (c: builtins.match "[A-Za-z0-9]" c != null)
+            |> lib.concatStrings
+          );
+      }) gateways;
+      locals.logging_rules =
         gateways
         |> lib.attrNames
         |> lib.concatMap (
           cluster:
           map (
             topic:
-            lib.nameValuePair "logging_${cluster}_${topic}" {
-              topics = [ topic ];
-              action = action cluster;
+            lib.nameValuePair "${cluster}-${topic}" {
+              inherit cluster topic;
             }
           ) topics
         )
         |> lib.listToAttrs;
+
+      resource.routeros_system_logging_action.logging = {
+        for_each = "\${local.logging_gateways}";
+        name = "\${each.value.name}";
+        target = "remote";
+        remote = "\${each.value.address}";
+        remote_port = 5514;
+        remote_protocol = "udp";
+        remote_log_format = "syslog";
+        syslog_time_format = "bsd-syslog";
+        src_address = routerosDevice.routerosEndpoint;
+      };
+
+      resource.routeros_system_logging.logging = {
+        for_each = "\${local.logging_rules}";
+        topics = [ "\${each.value.topic}" ];
+        action = "\${routeros_system_logging_action.logging[each.value.cluster].name}";
+      };
     };
 }

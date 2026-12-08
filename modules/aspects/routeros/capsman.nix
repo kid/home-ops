@@ -91,8 +91,6 @@ let
         };
       }
     );
-
-  configurationName = name: "\${routeros_wifi_configuration.capsman_${name}.name}";
 in
 {
   den.aspects.routeros.capsman.tofu =
@@ -109,6 +107,13 @@ in
       locals = {
         capsman_wifi_fields = "\${{ for field in flatten([for section in data.onepassword_item.capsman_wifi.section : section.field]) : field.label => field.value }}";
         capsman_wifi_ssid = ''''${local.capsman_wifi_fields["ssid"]}'';
+        capsman_channels = lib.mapAttrs (_: c: { skip_dfs_channels = null; } // c) channels;
+        capsman_passphrase_groups = lib.mapAttrs (_: g: {
+          inherit (g) vlan_id;
+          isolated = g.isolated or false;
+        }) inputs.passphrase_groups;
+        capsman_configurations = configurations;
+        capsman_provisionings = lib.mapAttrs (_: p: { slaves = null; } // p) provisionings;
       };
 
       resource.routeros_wifi_capsman.capsman = {
@@ -117,25 +122,24 @@ in
         upgrade_policy = "suggest-same-version";
       };
 
-      resource.routeros_wifi_channel = lib.mapAttrs' (
-        name: channel: lib.nameValuePair "capsman_${name}" channel
-      ) channels;
+      resource.routeros_wifi_channel.capsman = {
+        for_each = "\${local.capsman_channels}";
+        name = "\${each.value.name}";
+        width = "\${each.value.width}";
+        frequency = "\${each.value.frequency}";
+        skip_dfs_channels = "\${each.value.skip_dfs_channels}";
+      };
 
-      resource.routeros_wifi_security_multi_passphrase = lib.mapAttrs' (
-        group: settings:
-        lib.nameValuePair "capsman_${group}" {
-          group = ssid;
-          inherit (settings) vlan_id;
-          isolation = settings.isolated or false;
-          passphrase = ''''${local.capsman_wifi_fields["${group}"]}'';
-        }
-      ) inputs.passphrase_groups;
+      resource.routeros_wifi_security_multi_passphrase.capsman = {
+        for_each = "\${local.capsman_passphrase_groups}";
+        group = ssid;
+        vlan_id = "\${each.value.vlan_id}";
+        isolation = "\${each.value.isolated}";
+        passphrase = "\${local.capsman_wifi_fields[each.key]}";
+      };
 
       resource.routeros_wifi_security.capsman_wpa2 = {
-        depends_on =
-          inputs.passphrase_groups
-          |> lib.attrNames
-          |> map (group: "routeros_wifi_security_multi_passphrase.capsman_${group}");
+        depends_on = [ "routeros_wifi_security_multi_passphrase.capsman" ];
         name = "wpa2";
         authentication_types = [ "wpa2-psk" ];
         encryption = [ "ccmp" ];
@@ -166,33 +170,28 @@ in
         };
       };
 
-      resource.routeros_wifi_configuration = lib.mapAttrs' (
-        name: configuration:
-        lib.nameValuePair "capsman_${name}" {
-          inherit name;
-          inherit (configuration) ssid tx_power;
-          country = "Belgium";
-          multicast_enhance = "enabled";
-          dtim_period = 4;
-          channel.config = "\${routeros_wifi_channel.capsman_${configuration.channel}.name}";
-          datapath.config = "\${routeros_wifi_datapath.capsman_default.name}";
-          security.config = "\${routeros_wifi_security.capsman_wpa2.name}";
-          steering.config = "\${routeros_wifi_steering.capsman.name}";
-        }
-      ) configurations;
+      resource.routeros_wifi_configuration.capsman = {
+        for_each = "\${local.capsman_configurations}";
+        name = "\${each.key}";
+        ssid = "\${each.value.ssid}";
+        tx_power = "\${each.value.tx_power}";
+        country = "Belgium";
+        multicast_enhance = "enabled";
+        dtim_period = 4;
+        channel.config = "\${routeros_wifi_channel.capsman[each.value.channel].name}";
+        datapath.config = "\${routeros_wifi_datapath.capsman_default.name}";
+        security.config = "\${routeros_wifi_security.capsman_wpa2.name}";
+        steering.config = "\${routeros_wifi_steering.capsman.name}";
+      };
 
-      resource.routeros_wifi_provisioning = lib.mapAttrs' (
-        name: p:
-        lib.nameValuePair "capsman_${name}" (
-          {
-            identity_regexp = p.ap;
-            name_format = "wifi${p.band}-%I";
-            action = "create-dynamic-enabled";
-            supported_bands = [ "${if p.band == "2g" then "2" else "5"}ghz-ax" ];
-            master_configuration = configurationName p.master;
-          }
-          // lib.optionalAttrs (p ? slaves) { slave_configurations = map configurationName p.slaves; }
-        )
-      ) provisionings;
+      resource.routeros_wifi_provisioning.capsman = {
+        for_each = "\${local.capsman_provisionings}";
+        identity_regexp = "\${each.value.ap}";
+        name_format = "wifi\${each.value.band}-%I";
+        action = "create-dynamic-enabled";
+        supported_bands = [ "\${each.value.band == \"2g\" ? \"2\" : \"5\"}ghz-ax" ];
+        master_configuration = "\${routeros_wifi_configuration.capsman[each.value.master].name}";
+        slave_configurations = "\${each.value.slaves == null ? null : [for s in each.value.slaves : routeros_wifi_configuration.capsman[s].name]}";
+      };
     };
 }

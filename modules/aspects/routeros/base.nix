@@ -136,11 +136,17 @@ in
             })
           );
 
+        # Keyed by user and key, so removing one key leaves the others alone.
         sshKeys =
           users
           |> lib.concatMapAttrs (
             user: u:
-            lib.imap0 (i: key: lib.nameValuePair "${user}_${toString i}" { inherit user key; }) u.ssh_keys
+            map (
+              key:
+              lib.nameValuePair "${user}-${builtins.hashString "sha256" key |> lib.substring 0 8}" {
+                inherit user key;
+              }
+            ) u.ssh_keys
             |> lib.listToAttrs
           );
 
@@ -149,19 +155,10 @@ in
           |> lib.concatMapAttrs (
             server: _:
             (inputs.dhcp_static_leases or { }).${server} or [ ]
-            |> map (
-              lease:
-              lib.nameValuePair "${server}_${lib.replaceStrings [ ":" ] [ "_" ] lease.mac}" (
-                lease // { inherit server; }
-              )
-            )
+            |> map (lease: lib.nameValuePair "${server}/${lease.mac}" (lease // { inherit server; }))
             |> lib.listToAttrs
           );
 
-        refs = type: names: map (name: "${type}.base_${name}") names;
-        ethernetRefs = refs "routeros_interface_ethernet" (lib.attrNames ethernets);
-        vlanRefs = refs "routeros_interface_vlan" (lib.attrNames vlans);
-        listRefs = refs "routeros_interface_list" interfaceLists;
         enabledServices = builtins.toJSON [
           "api-ssl"
           "www-ssl"
@@ -178,17 +175,6 @@ in
         mktxpClusters = lib.filterAttrs (
           _: c: c.includesAspect den.aspects.kubernetes.mktxp
         ) config.den.clusters;
-        mktxpGroup = lib.optionalAttrs (mktxpClusters != { }) {
-          base_mktxp = {
-            name = "mktxp";
-            policy = [
-              "api"
-              "read"
-            ];
-          };
-        };
-        perMktxpCluster =
-          f: lib.mapAttrs' (name: c: lib.nameValuePair "base_mktxp_${name}" (f name c)) mktxpClusters;
       in
       {
         # For the first apply after an empty reset that ran the device's bootstrap.rsc: admin,
@@ -199,25 +185,22 @@ in
           default = false;
         };
 
-        data.onepassword_vault = perMktxpCluster (_: c: { name = c.secrets.onepasswordVault; });
+        data.onepassword_vault.base_mktxp = {
+          for_each = "\${local.base_mktxp_clusters}";
+          name = "\${each.value.vault}";
+        };
 
         data.onepassword_item = {
           routeros = {
             vault = inputs.op_vault;
             title = inputs.op_item_routeros;
           };
-        }
-        // (
-          users
-          |> lib.filterAttrs (_: u: u.password_item != null)
-          |> lib.mapAttrs' (
-            name: u:
-            lib.nameValuePair "base_user_${name}" {
-              vault = inputs.op_vault;
-              title = u.password_item;
-            }
-          )
-        );
+          base_user = {
+            for_each = "\${local.base_user_items}";
+            vault = inputs.op_vault;
+            title = "\${each.value}";
+          };
+        };
 
         provider.routeros.default = {
           hosturl = "\${var.bootstrap ? \"http://${bootstrap.host}\" : \"https://${routerosDevice.routerosEndpoint}\"}";
@@ -233,7 +216,7 @@ in
         # Imports of resources already in the state are no-ops.
         import = [
           {
-            to = "routeros_system_user.base_admin";
+            to = "routeros_system_user.base[\"admin\"]";
             id = "name=admin";
           }
         ]
@@ -242,9 +225,100 @@ in
         data.routeros_interfaces.base = { };
         data.routeros_ip_services.base.filter.dynamic = "false";
 
+        # Every object carries every field, null when unset, so for_each sees one type.
         locals = {
           # The bridge takes its first port's MAC, so it keeps it across reboots.
           base_bridge_macs = "\${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains(${builtins.toJSON (lib.attrNames bridgePorts)}, ifce.default_name)]}";
+
+          base_ethernets = lib.mapAttrs (port: e: {
+            name = if e.name != "" then e.name else port;
+            inherit (e) comment;
+            mtu = if e.mtu != null then toString e.mtu else null;
+            l2mtu =
+              if e.l2mtu != null then
+                e.l2mtu
+              else if jumboPorts ? ${port} then
+                "\${local.base_ethernet_max_l2mtu[\"${port}\"]}"
+              else
+                null;
+          }) ethernets;
+
+          base_bridge_ports = lib.mapAttrs (_: e: {
+            inherit (e) comment;
+            pvid = e.untagged;
+            frame_types =
+              if e.untagged != null && e.tagged != [ ] then
+                "admit-all"
+              else if e.untagged != null then
+                "admit-only-untagged-and-priority-tagged"
+              else
+                "admit-only-vlan-tagged";
+          }) bridgePorts;
+
+          base_vlans = lib.mapAttrs (_: v: {
+            inherit (v) name vlan_id;
+            mtu = toString v.mtu;
+          }) vlans;
+
+          # The bridge itself is tagged on every VLAN; added in the resource.
+          base_bridge_vlans =
+            vlanIds
+            |> map (
+              id:
+              lib.nameValuePair (toString id) {
+                tagged = lib.attrNames (lib.filterAttrs (_: e: lib.elem id e.tagged) ethernets);
+                untagged = lib.attrNames (lib.filterAttrs (_: e: e.untagged == id) ethernets);
+              }
+            )
+            |> lib.listToAttrs;
+
+          base_list_members =
+            listMembers |> map (m: lib.nameValuePair "${m.list}-${m.interface}" m) |> lib.listToAttrs;
+
+          base_ip_addresses = inputs.ip_addresses or { };
+
+          base_dhcp_clients =
+            inputs.dhcp_clients or [ ]
+            |> map (
+              c:
+              lib.nameValuePair c.interface {
+                use_peer_dns = c.use_peer_dns or true;
+                use_peer_ntp = c.use_peer_ntp or true;
+                script = c.script or null;
+              }
+            )
+            |> lib.listToAttrs;
+
+          base_dhcp_servers = lib.mapAttrs (_: s: {
+            inherit (s) cidr;
+            ranges = s.dhcp_pool or [ "\${cidrhost(\"${s.cidr}\", 200)}-\${cidrhost(\"${s.cidr}\", 254)}" ];
+            domain = s.domain or null;
+            gateway = s.gateway or null;
+            ntp_servers = s.ntp_servers or null;
+            dns_servers = s.dns_servers or null;
+            dns_none = (s.dns_servers or [ ]) == [ ];
+          }) dhcpServers;
+
+          base_dhcp_leases = lib.mapAttrs (_: l: {
+            inherit (l) server address mac;
+            comment = l.name;
+          }) staticLeases;
+
+          base_user_groups = lib.mapAttrs (_: g: g.policies) routeros_groups;
+
+          base_users = lib.mapAttrs (_: u: {
+            inherit (u) group comment disabled;
+          }) users;
+          # Users left without a password (and so blank) have no item.
+          base_user_items =
+            users |> lib.filterAttrs (_: u: u.password_item != null) |> lib.mapAttrs (_: u: u.password_item);
+
+          base_ssh_keys = lib.mapAttrs (_: k: { inherit (k) user key; }) sshKeys;
+
+          base_mktxp_clusters = lib.mapAttrs (_: c: {
+            vault = c.secrets.onepasswordVault;
+            address = config.den.fleet.networks.${c.network}.cidr;
+          }) mktxpClusters;
         }
         // lib.optionalAttrs (jumboPorts != { }) {
           base_ethernet_max_l2mtu = "\${{ for _, ifce in data.routeros_interfaces.base.interfaces : ifce.default_name => ifce.max_l2mtu if ifce.type == \"ether\" }}";
@@ -266,15 +340,15 @@ in
           };
 
           routeros_tool_mac_server.base = {
-            depends_on = listRefs;
+            depends_on = [ "routeros_interface_list.base" ];
             allowed_interface_list = inputs.mgmt_interface_list or "all";
           };
           routeros_tool_mac_server_winbox.base = {
-            depends_on = listRefs;
+            depends_on = [ "routeros_interface_list.base" ];
             allowed_interface_list = inputs.mgmt_interface_list or "all";
           };
           routeros_ip_neighbor_discovery_settings.base = {
-            depends_on = listRefs;
+            depends_on = [ "routeros_interface_list.base" ];
             discover_interface_list = inputs.mgmt_interface_list or "all";
           };
           routeros_tool_bandwidth_server.base.enabled = false;
@@ -339,86 +413,68 @@ in
             admin_mac = "\${try(local.base_bridge_macs[0], null)}";
           };
 
-          routeros_interface_ethernet = lib.mapAttrs' (
-            port: e:
-            lib.nameValuePair "base_${port}" (nonNull {
-              factory_name = port;
-              name = if e.name != "" then e.name else port;
-              inherit (e) comment;
-              mtu = if e.mtu != null then toString e.mtu else null;
-              l2mtu =
-                if e.l2mtu != null then
-                  e.l2mtu
-                else if jumboPorts ? ${port} then
-                  "\${local.base_ethernet_max_l2mtu[\"${port}\"]}"
-                else
-                  null;
-            })
-          ) ethernets;
+          routeros_interface_ethernet.base = {
+            for_each = "\${local.base_ethernets}";
+            factory_name = "\${each.key}";
+            name = "\${each.value.name}";
+            comment = "\${each.value.comment}";
+            mtu = "\${each.value.mtu}";
+            l2mtu = "\${each.value.l2mtu}";
+          };
 
-          routeros_interface_bridge_port = lib.mapAttrs' (
-            port: e:
-            lib.nameValuePair "base_${port}" (nonNull {
-              inherit bridge;
-              interface = port;
-              inherit (e) comment;
-              pvid = e.untagged;
-              frame_types =
-                if e.untagged != null && e.tagged != [ ] then
-                  "admit-all"
-                else if e.untagged != null then
-                  "admit-only-untagged-and-priority-tagged"
-                else
-                  "admit-only-vlan-tagged";
-            })
-          ) bridgePorts;
+          routeros_interface_bridge_port.base = {
+            for_each = "\${local.base_bridge_ports}";
+            inherit bridge;
+            interface = "\${each.key}";
+            comment = "\${each.value.comment}";
+            pvid = "\${each.value.pvid}";
+            frame_types = "\${each.value.frame_types}";
+          };
 
-          routeros_interface_vlan = lib.mapAttrs' (
-            key: v:
-            lib.nameValuePair "base_${key}" {
-              interface = bridge;
-              inherit (v) name vlan_id;
-              mtu = toString v.mtu;
-            }
-          ) vlans;
+          routeros_interface_vlan.base = {
+            for_each = "\${local.base_vlans}";
+            interface = bridge;
+            name = "\${each.value.name}";
+            vlan_id = "\${each.value.vlan_id}";
+            mtu = "\${each.value.mtu}";
+          };
 
-          routeros_interface_bridge_vlan =
-            vlanIds
-            |> map (
-              id:
-              lib.nameValuePair "base_${toString id}" {
-                inherit bridge;
-                vlan_ids = [ (toString id) ];
-                tagged = [ bridge ] ++ lib.attrNames (lib.filterAttrs (_: e: lib.elem id e.tagged) ethernets);
-                untagged = lib.attrNames (lib.filterAttrs (_: e: e.untagged == id) ethernets);
-              }
-            )
-            |> lib.listToAttrs;
+          routeros_interface_bridge_vlan.base = {
+            for_each = "\${local.base_bridge_vlans}";
+            inherit bridge;
+            vlan_ids = [ "\${each.key}" ];
+            tagged = "\${concat([routeros_interface_bridge.base.name], each.value.tagged)}";
+            untagged = "\${each.value.untagged}";
+          };
 
-          routeros_interface_list =
-            interfaceLists |> map (list: lib.nameValuePair "base_${list}" { name = list; }) |> lib.listToAttrs;
-          routeros_interface_list_member =
-            listMembers
-            |> map (
-              m:
-              lib.nameValuePair "base_${m.list}-${m.interface}" {
-                depends_on = listRefs ++ ethernetRefs ++ vlanRefs;
-                inherit (m) interface list;
-              }
-            )
-            |> lib.listToAttrs;
+          routeros_interface_list.base = {
+            for_each = "\${toset(${builtins.toJSON interfaceLists})}";
+            name = "\${each.key}";
+          };
+          routeros_interface_list_member.base = {
+            for_each = "\${local.base_list_members}";
+            depends_on = [
+              "routeros_interface_list.base"
+              "routeros_interface_ethernet.base"
+              "routeros_interface_vlan.base"
+            ];
+            interface = "\${each.value.interface}";
+            list = "\${each.value.list}";
+          };
 
-          routeros_ip_address = lib.mapAttrs' (
-            interface: address:
-            lib.nameValuePair "base_${interface}" {
-              depends_on = ethernetRefs ++ vlanRefs;
-              inherit interface address;
-            }
-          ) (inputs.ip_addresses or { });
+          routeros_ip_address.base = {
+            for_each = "\${local.base_ip_addresses}";
+            depends_on = [
+              "routeros_interface_ethernet.base"
+              "routeros_interface_vlan.base"
+            ];
+            interface = "\${each.key}";
+            address = "\${each.value}";
+          };
 
           routeros_ip_route = lib.optionalAttrs (inputs.gateway or null != null) {
             base_default = {
-              depends_on = refs "routeros_ip_address" (lib.attrNames (inputs.ip_addresses or { }));
+              depends_on = [ "routeros_ip_address.base" ];
               dst_address = "0.0.0.0/0";
               inherit (inputs) gateway;
             };
@@ -433,134 +489,129 @@ in
                 inputs.dns_servers;
           };
 
-          routeros_ip_dhcp_client =
-            inputs.dhcp_clients or [ ]
-            |> map (
-              c:
-              lib.nameValuePair "base_${c.interface}" (nonNull {
-                depends_on = ethernetRefs ++ [ "routeros_interface_bridge.base" ];
-                inherit (c) interface;
-                use_peer_dns = c.use_peer_dns or true;
-                use_peer_ntp = c.use_peer_ntp or true;
-                script = c.script or null;
-              })
-            )
-            |> lib.listToAttrs;
+          routeros_ip_dhcp_client.base = {
+            for_each = "\${local.base_dhcp_clients}";
+            depends_on = [
+              "routeros_interface_ethernet.base"
+              "routeros_interface_vlan.base"
+              "routeros_interface_bridge.base"
+            ];
+            interface = "\${each.key}";
+            use_peer_dns = "\${each.value.use_peer_dns}";
+            use_peer_ntp = "\${each.value.use_peer_ntp}";
+            script = "\${each.value.script}";
+          };
 
-          routeros_ip_pool = lib.mapAttrs' (
-            server: s:
-            lib.nameValuePair "base_dhcp_${server}" {
-              depends_on = refs "routeros_ip_address" (lib.attrNames (inputs.ip_addresses or { }));
-              comment = "${server} DHCP Pool";
-              name = "${server}-dhcp-pool";
-              ranges = s.dhcp_pool or [ "\${cidrhost(\"${s.cidr}\", 200)}-\${cidrhost(\"${s.cidr}\", 254)}" ];
-            }
-          ) dhcpServers;
-          routeros_ip_dhcp_server_network = lib.mapAttrs' (
-            server: s:
-            lib.nameValuePair "base_dhcp_${server}" (nonNull {
-              depends_on = refs "routeros_ip_address" (lib.attrNames (inputs.ip_addresses or { }));
-              comment = "${server} DHCP Network";
-              address = s.cidr;
-              domain = s.domain or null;
-              gateway = s.gateway or null;
-              ntp_server = s.ntp_servers or null;
-              dns_server = s.dns_servers or null;
-              dns_none = (s.dns_servers or [ ]) == [ ];
-            })
-          ) dhcpServers;
-          routeros_ip_dhcp_server = lib.mapAttrs' (
-            server: _:
-            lib.nameValuePair "base_dhcp_${server}" {
-              depends_on = refs "routeros_ip_address" (lib.attrNames (inputs.ip_addresses or { }));
-              comment = "${server} DHCP Server";
-              name = server;
-              interface = server;
-              address_pool = "\${routeros_ip_pool.base_dhcp_${server}.name}";
-              client_mac_limit = 1;
-              conflict_detection = false;
-              dynamic_lease_identifiers = "client-mac,client-id";
-              lease_time = "1d";
-            }
-          ) dhcpServers;
-          routeros_ip_dhcp_server_lease = lib.mapAttrs' (
-            key: lease:
-            lib.nameValuePair "base_dhcp_${key}" {
-              server = "\${routeros_ip_dhcp_server.base_dhcp_${lease.server}.name}";
-              inherit (lease) address;
-              mac_address = lease.mac;
-              comment = lease.name;
-            }
-          ) staticLeases;
+          routeros_ip_pool.base = {
+            for_each = "\${local.base_dhcp_servers}";
+            depends_on = [ "routeros_ip_address.base" ];
+            comment = "\${each.key} DHCP Pool";
+            name = "\${each.key}-dhcp-pool";
+            ranges = "\${each.value.ranges}";
+          };
+          routeros_ip_dhcp_server_network.base = {
+            for_each = "\${local.base_dhcp_servers}";
+            depends_on = [ "routeros_ip_address.base" ];
+            comment = "\${each.key} DHCP Network";
+            address = "\${each.value.cidr}";
+            domain = "\${each.value.domain}";
+            gateway = "\${each.value.gateway}";
+            ntp_server = "\${each.value.ntp_servers}";
+            dns_server = "\${each.value.dns_servers}";
+            dns_none = "\${each.value.dns_none}";
+          };
+          routeros_ip_dhcp_server.base = {
+            for_each = "\${local.base_dhcp_servers}";
+            depends_on = [ "routeros_ip_address.base" ];
+            comment = "\${each.key} DHCP Server";
+            name = "\${each.key}";
+            interface = "\${each.key}";
+            address_pool = "\${routeros_ip_pool.base[each.key].name}";
+            client_mac_limit = 1;
+            conflict_detection = false;
+            dynamic_lease_identifiers = "client-mac,client-id";
+            lease_time = "1d";
+          };
+          routeros_ip_dhcp_server_lease.base = {
+            for_each = "\${local.base_dhcp_leases}";
+            server = "\${routeros_ip_dhcp_server.base[each.value.server].name}";
+            address = "\${each.value.address}";
+            mac_address = "\${each.value.mac}";
+            comment = "\${each.value.comment}";
+          };
 
-          routeros_system_user_group =
-            lib.mapAttrs' (
-              name: g:
-              lib.nameValuePair "base_${name}" {
-                inherit name;
-                policy = g.policies;
-              }
-            ) routeros_groups
-            // mktxpGroup;
-          routeros_system_user =
-            lib.mapAttrs' (
-              name: u:
-              lib.nameValuePair "base_${name}" (nonNull {
-                depends_on = refs "routeros_system_user_group" (lib.attrNames routeros_groups);
-                inherit name;
-                # Left unset (and so blank) without a password_item.
-                password =
-                  if u.password_item != null then "\${data.onepassword_item.base_user_${name}.password}" else null;
-                inherit (u) group comment disabled;
-                lifecycle.prevent_destroy = true;
-              })
-            ) users
-            // perMktxpCluster (
-              name: c: {
-                name = "mktxp-${name}";
-                group = "\${routeros_system_user_group.base_mktxp.name}";
-                password = "\${random_password.base_mktxp_${name}.result}";
-                address = config.den.fleet.networks.${c.network}.cidr;
-              }
-            );
-          routeros_system_user_sshkeys = lib.mapAttrs' (
-            key: k:
-            lib.nameValuePair "base_${key}" {
-              user = "\${routeros_system_user.base_${k.user}.name}";
-              inherit (k) key;
-            }
-          ) sshKeys;
-
-          random_password = perMktxpCluster (
-            _: _: {
-              length = 32;
-              special = false;
-            }
-          );
-          onepassword_item = perMktxpCluster (
-            name: _: {
-              vault = "\${data.onepassword_vault.base_mktxp_${name}.uuid}";
-              title = "mktxp-${routerosDevice.name}";
-              category = "secure_note";
-              section = [
-                {
-                  label = "credentials";
-                  field = [
-                    {
-                      label = "username";
-                      type = "STRING";
-                      value = "\${routeros_system_user.base_mktxp_${name}.name}";
-                    }
-                    {
-                      label = "password";
-                      type = "CONCEALED";
-                      value = "\${random_password.base_mktxp_${name}.result}";
-                    }
-                  ];
-                }
+          routeros_system_user_group = {
+            base = {
+              for_each = "\${local.base_user_groups}";
+              name = "\${each.key}";
+              policy = "\${each.value}";
+            };
+          }
+          // lib.optionalAttrs (mktxpClusters != { }) {
+            base_mktxp = {
+              name = "mktxp";
+              policy = [
+                "api"
+                "read"
               ];
-            }
-          );
+            };
+          };
+          routeros_system_user = {
+            base = {
+              for_each = "\${local.base_users}";
+              depends_on = [ "routeros_system_user_group.base" ];
+              name = "\${each.key}";
+              # Left unset (and so blank) for a user without an item.
+              password = "\${try(data.onepassword_item.base_user[each.key].password, null)}";
+              group = "\${each.value.group}";
+              comment = "\${each.value.comment}";
+              disabled = "\${each.value.disabled}";
+              lifecycle.prevent_destroy = true;
+            };
+          }
+          // lib.optionalAttrs (mktxpClusters != { }) {
+            base_mktxp = {
+              for_each = "\${local.base_mktxp_clusters}";
+              name = "mktxp-\${each.key}";
+              group = "\${routeros_system_user_group.base_mktxp.name}";
+              password = "\${random_password.base_mktxp[each.key].result}";
+              address = "\${each.value.address}";
+            };
+          };
+          routeros_system_user_sshkeys.base = {
+            for_each = "\${local.base_ssh_keys}";
+            user = "\${routeros_system_user.base[each.value.user].name}";
+            key = "\${each.value.key}";
+          };
+
+          random_password.base_mktxp = {
+            for_each = "\${local.base_mktxp_clusters}";
+            length = 32;
+            special = false;
+          };
+          onepassword_item.base_mktxp = {
+            for_each = "\${local.base_mktxp_clusters}";
+            vault = "\${data.onepassword_vault.base_mktxp[each.key].uuid}";
+            title = "mktxp-${routerosDevice.name}";
+            category = "secure_note";
+            section = [
+              {
+                label = "credentials";
+                field = [
+                  {
+                    label = "username";
+                    type = "STRING";
+                    value = "\${routeros_system_user.base_mktxp[each.key].name}";
+                  }
+                  {
+                    label = "password";
+                    type = "CONCEALED";
+                    value = "\${random_password.base_mktxp[each.key].result}";
+                  }
+                ];
+              }
+            ];
+          };
         };
       };
   };

@@ -2,8 +2,9 @@
   "data": {
     "onepassword_item": [
       {
-        "base_user_kid": {
-          "title": "RouterOS - user - kid",
+        "base_user": {
+          "for_each": "${local.base_user_items}",
+          "title": "${each.value}",
           "vault": "home-ops"
         }
       },
@@ -16,8 +17,9 @@
     ],
     "onepassword_vault": [
       {
-        "base_mktxp_prd": {
-          "name": "home-ops-prd"
+        "base_mktxp": {
+          "for_each": "${local.base_mktxp_clusters}",
+          "name": "${each.value.vault}"
         }
       }
     ],
@@ -39,11 +41,11 @@
   "import": [
     {
       "id": "name=admin",
-      "to": "routeros_system_user.base_admin"
+      "to": "routeros_system_user.base[\"admin\"]"
     },
     {
       "id": "interface=ether17",
-      "to": "routeros_ip_address.base_ether17"
+      "to": "routeros_ip_address.base[\"ether17\"]"
     },
     {
       "id": "dst_address=0.0.0.0/0",
@@ -51,7 +53,272 @@
     }
   ],
   "locals": {
-    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\",\"ether10\",\"ether11\",\"ether14\",\"ether16\",\"ether2\",\"sfp-sfpplus1\",\"sfp-sfpplus3\",\"sfp-sfpplus4\"], ifce.default_name)]}"
+    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\",\"ether10\",\"ether11\",\"ether14\",\"ether16\",\"ether2\",\"sfp-sfpplus1\",\"sfp-sfpplus3\",\"sfp-sfpplus4\"], ifce.default_name)]}",
+    "base_bridge_ports": {
+      "ether1": {
+        "comment": "vulkan",
+        "frame_types": "admit-all",
+        "pvid": 100
+      },
+      "ether10": {
+        "comment": "doorbell",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "pvid": 50
+      },
+      "ether11": {
+        "comment": "petdoor",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "pvid": 51
+      },
+      "ether14": {
+        "comment": "node1-ipmi",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "pvid": 99
+      },
+      "ether16": {
+        "comment": "k3s-prd-0-kvm",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "pvid": 99
+      },
+      "ether2": {
+        "comment": "rb5009",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "pvid": 99
+      },
+      "sfp-sfpplus1": {
+        "comment": "uplink to rb5009",
+        "frame_types": "admit-only-vlan-tagged",
+        "pvid": null
+      },
+      "sfp-sfpplus3": {
+        "comment": "node1",
+        "frame_types": "admit-only-untagged-and-priority-tagged",
+        "pvid": 10
+      },
+      "sfp-sfpplus4": {
+        "comment": "spare",
+        "frame_types": "admit-only-vlan-tagged",
+        "pvid": null
+      }
+    },
+    "base_bridge_vlans": {
+      "10": {
+        "tagged": [
+          "sfp-sfpplus1",
+          "sfp-sfpplus4"
+        ],
+        "untagged": [
+          "sfp-sfpplus3"
+        ]
+      },
+      "100": {
+        "tagged": [
+          "sfp-sfpplus1",
+          "sfp-sfpplus4"
+        ],
+        "untagged": [
+          "ether1"
+        ]
+      },
+      "101": {
+        "tagged": [
+          "sfp-sfpplus1",
+          "sfp-sfpplus4"
+        ],
+        "untagged": []
+      },
+      "40": {
+        "tagged": [
+          "sfp-sfpplus1",
+          "sfp-sfpplus4"
+        ],
+        "untagged": []
+      },
+      "50": {
+        "tagged": [
+          "sfp-sfpplus1",
+          "sfp-sfpplus4"
+        ],
+        "untagged": [
+          "ether10"
+        ]
+      },
+      "51": {
+        "tagged": [
+          "sfp-sfpplus1",
+          "sfp-sfpplus4"
+        ],
+        "untagged": [
+          "ether11"
+        ]
+      },
+      "99": {
+        "tagged": [
+          "ether1",
+          "sfp-sfpplus1",
+          "sfp-sfpplus4"
+        ],
+        "untagged": [
+          "ether14",
+          "ether16",
+          "ether2"
+        ]
+      }
+    },
+    "base_dhcp_clients": {},
+    "base_dhcp_leases": {},
+    "base_dhcp_servers": {
+      "ether17": {
+        "cidr": "192.168.88.0/24",
+        "dns_none": true,
+        "dns_servers": [],
+        "domain": null,
+        "gateway": null,
+        "ntp_servers": null,
+        "ranges": [
+          "${cidrhost(\"192.168.88.0/24\", 200)}-${cidrhost(\"192.168.88.0/24\", 254)}"
+        ]
+      }
+    },
+    "base_ethernets": {
+      "ether1": {
+        "comment": "vulkan",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "ether1"
+      },
+      "ether10": {
+        "comment": "doorbell",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "ether10"
+      },
+      "ether11": {
+        "comment": "petdoor",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "ether11"
+      },
+      "ether14": {
+        "comment": "node1-ipmi",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "ether14"
+      },
+      "ether16": {
+        "comment": "k3s-prd-0-kvm",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "ether16"
+      },
+      "ether17": {
+        "comment": "oob",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "ether17"
+      },
+      "ether2": {
+        "comment": "rb5009",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "ether2"
+      },
+      "sfp-sfpplus1": {
+        "comment": "uplink to rb5009",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "sfp-sfpplus1"
+      },
+      "sfp-sfpplus3": {
+        "comment": "node1",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "sfp-sfpplus3"
+      },
+      "sfp-sfpplus4": {
+        "comment": "spare",
+        "l2mtu": null,
+        "mtu": null,
+        "name": "sfp-sfpplus4"
+      }
+    },
+    "base_ip_addresses": {
+      "Management": "10.99.0.2/16",
+      "ether17": "192.168.88.1/24"
+    },
+    "base_list_members": {
+      "MANAGEMENT-Management": {
+        "interface": "Management",
+        "list": "MANAGEMENT"
+      },
+      "MANAGEMENT-ether17": {
+        "interface": "ether17",
+        "list": "MANAGEMENT"
+      }
+    },
+    "base_mktxp_clusters": {
+      "prd": {
+        "address": "10.0.40.0/24",
+        "vault": "home-ops-prd"
+      }
+    },
+    "base_ssh_keys": {
+      "kid-0c7e26b3": {
+        "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHIM3nsk3HxvEcplSqwynh9V2NzlYdI10mrR746SiJZb kid@fw13",
+        "user": "kid"
+      },
+      "kid-4b32efa3": {
+        "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcnmLrPeTJeKsasfU0qn4sP4lBNeOUgRG4iZDS8nyEo kid@vulkan",
+        "user": "kid"
+      }
+    },
+    "base_user_groups": {},
+    "base_user_items": {
+      "kid": "RouterOS - user - kid"
+    },
+    "base_users": {
+      "admin": {
+        "comment": null,
+        "disabled": "${!var.bootstrap}",
+        "group": "full"
+      },
+      "kid": {
+        "comment": null,
+        "disabled": false,
+        "group": "full"
+      }
+    },
+    "base_vlans": {
+      "Management": {
+        "mtu": "1500",
+        "name": "Management",
+        "vlan_id": 99
+      }
+    },
+    "logging_gateways": {
+      "prd": {
+        "address": "10.0.42.3",
+        "name": "syslogprd"
+      }
+    },
+    "logging_rules": {
+      "prd-critical": {
+        "cluster": "prd",
+        "topic": "critical"
+      },
+      "prd-error": {
+        "cluster": "prd",
+        "topic": "error"
+      },
+      "prd-info": {
+        "cluster": "prd",
+        "topic": "info"
+      },
+      "prd-warning": {
+        "cluster": "prd",
+        "topic": "warning"
+      }
+    }
   },
   "provider": {
     "routeros": [
@@ -67,33 +334,35 @@
   "resource": {
     "onepassword_item": [
       {
-        "base_mktxp_prd": {
+        "base_mktxp": {
           "category": "secure_note",
+          "for_each": "${local.base_mktxp_clusters}",
           "section": [
             {
               "field": [
                 {
                   "label": "username",
                   "type": "STRING",
-                  "value": "${routeros_system_user.base_mktxp_prd.name}"
+                  "value": "${routeros_system_user.base_mktxp[each.key].name}"
                 },
                 {
                   "label": "password",
                   "type": "CONCEALED",
-                  "value": "${random_password.base_mktxp_prd.result}"
+                  "value": "${random_password.base_mktxp[each.key].result}"
                 }
               ],
               "label": "credentials"
             }
           ],
           "title": "mktxp-crs320",
-          "vault": "${data.onepassword_vault.base_mktxp_prd.uuid}"
+          "vault": "${data.onepassword_vault.base_mktxp[each.key].uuid}"
         }
       }
     ],
     "random_password": [
       {
-        "base_mktxp_prd": {
+        "base_mktxp": {
+          "for_each": "${local.base_mktxp_clusters}",
           "length": 32,
           "special": false
         }
@@ -113,398 +382,146 @@
     ],
     "routeros_interface_bridge_port": [
       {
-        "base_ether1": {
+        "base": {
           "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "vulkan",
-          "frame_types": "admit-all",
-          "interface": "ether1",
-          "pvid": 100
-        }
-      },
-      {
-        "base_ether10": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "doorbell",
-          "frame_types": "admit-only-untagged-and-priority-tagged",
-          "interface": "ether10",
-          "pvid": 50
-        }
-      },
-      {
-        "base_ether11": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "petdoor",
-          "frame_types": "admit-only-untagged-and-priority-tagged",
-          "interface": "ether11",
-          "pvid": 51
-        }
-      },
-      {
-        "base_ether14": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "node1-ipmi",
-          "frame_types": "admit-only-untagged-and-priority-tagged",
-          "interface": "ether14",
-          "pvid": 99
-        }
-      },
-      {
-        "base_ether16": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "k3s-prd-0-kvm",
-          "frame_types": "admit-only-untagged-and-priority-tagged",
-          "interface": "ether16",
-          "pvid": 99
-        }
-      },
-      {
-        "base_ether2": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "rb5009",
-          "frame_types": "admit-only-untagged-and-priority-tagged",
-          "interface": "ether2",
-          "pvid": 99
-        }
-      },
-      {
-        "base_sfp-sfpplus1": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "uplink to rb5009",
-          "frame_types": "admit-only-vlan-tagged",
-          "interface": "sfp-sfpplus1"
-        }
-      },
-      {
-        "base_sfp-sfpplus3": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "node1",
-          "frame_types": "admit-only-untagged-and-priority-tagged",
-          "interface": "sfp-sfpplus3",
-          "pvid": 10
-        }
-      },
-      {
-        "base_sfp-sfpplus4": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "comment": "spare",
-          "frame_types": "admit-only-vlan-tagged",
-          "interface": "sfp-sfpplus4"
+          "comment": "${each.value.comment}",
+          "for_each": "${local.base_bridge_ports}",
+          "frame_types": "${each.value.frame_types}",
+          "interface": "${each.key}",
+          "pvid": "${each.value.pvid}"
         }
       }
     ],
     "routeros_interface_bridge_vlan": [
       {
-        "base_10": {
+        "base": {
           "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "sfp-sfpplus1",
-            "sfp-sfpplus4"
-          ],
-          "untagged": [
-            "sfp-sfpplus3"
-          ],
+          "for_each": "${local.base_bridge_vlans}",
+          "tagged": "${concat([routeros_interface_bridge.base.name], each.value.tagged)}",
+          "untagged": "${each.value.untagged}",
           "vlan_ids": [
-            "10"
-          ]
-        }
-      },
-      {
-        "base_100": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "sfp-sfpplus1",
-            "sfp-sfpplus4"
-          ],
-          "untagged": [
-            "ether1"
-          ],
-          "vlan_ids": [
-            "100"
-          ]
-        }
-      },
-      {
-        "base_101": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "sfp-sfpplus1",
-            "sfp-sfpplus4"
-          ],
-          "untagged": [],
-          "vlan_ids": [
-            "101"
-          ]
-        }
-      },
-      {
-        "base_40": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "sfp-sfpplus1",
-            "sfp-sfpplus4"
-          ],
-          "untagged": [],
-          "vlan_ids": [
-            "40"
-          ]
-        }
-      },
-      {
-        "base_50": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "sfp-sfpplus1",
-            "sfp-sfpplus4"
-          ],
-          "untagged": [
-            "ether10"
-          ],
-          "vlan_ids": [
-            "50"
-          ]
-        }
-      },
-      {
-        "base_51": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "sfp-sfpplus1",
-            "sfp-sfpplus4"
-          ],
-          "untagged": [
-            "ether11"
-          ],
-          "vlan_ids": [
-            "51"
-          ]
-        }
-      },
-      {
-        "base_99": {
-          "bridge": "${routeros_interface_bridge.base.name}",
-          "tagged": [
-            "${routeros_interface_bridge.base.name}",
-            "ether1",
-            "sfp-sfpplus1",
-            "sfp-sfpplus4"
-          ],
-          "untagged": [
-            "ether14",
-            "ether16",
-            "ether2"
-          ],
-          "vlan_ids": [
-            "99"
+            "${each.key}"
           ]
         }
       }
     ],
     "routeros_interface_ethernet": [
       {
-        "base_ether1": {
-          "comment": "vulkan",
-          "factory_name": "ether1",
-          "name": "ether1"
-        }
-      },
-      {
-        "base_ether10": {
-          "comment": "doorbell",
-          "factory_name": "ether10",
-          "name": "ether10"
-        }
-      },
-      {
-        "base_ether11": {
-          "comment": "petdoor",
-          "factory_name": "ether11",
-          "name": "ether11"
-        }
-      },
-      {
-        "base_ether14": {
-          "comment": "node1-ipmi",
-          "factory_name": "ether14",
-          "name": "ether14"
-        }
-      },
-      {
-        "base_ether16": {
-          "comment": "k3s-prd-0-kvm",
-          "factory_name": "ether16",
-          "name": "ether16"
-        }
-      },
-      {
-        "base_ether17": {
-          "comment": "oob",
-          "factory_name": "ether17",
-          "name": "ether17"
-        }
-      },
-      {
-        "base_ether2": {
-          "comment": "rb5009",
-          "factory_name": "ether2",
-          "name": "ether2"
-        }
-      },
-      {
-        "base_sfp-sfpplus1": {
-          "comment": "uplink to rb5009",
-          "factory_name": "sfp-sfpplus1",
-          "name": "sfp-sfpplus1"
-        }
-      },
-      {
-        "base_sfp-sfpplus3": {
-          "comment": "node1",
-          "factory_name": "sfp-sfpplus3",
-          "name": "sfp-sfpplus3"
-        }
-      },
-      {
-        "base_sfp-sfpplus4": {
-          "comment": "spare",
-          "factory_name": "sfp-sfpplus4",
-          "name": "sfp-sfpplus4"
+        "base": {
+          "comment": "${each.value.comment}",
+          "factory_name": "${each.key}",
+          "for_each": "${local.base_ethernets}",
+          "l2mtu": "${each.value.l2mtu}",
+          "mtu": "${each.value.mtu}",
+          "name": "${each.value.name}"
         }
       }
     ],
     "routeros_interface_list": [
       {
-        "base_MANAGEMENT": {
-          "name": "MANAGEMENT"
+        "base": {
+          "for_each": "${toset([\"MANAGEMENT\"])}",
+          "name": "${each.key}"
         }
       }
     ],
     "routeros_interface_list_member": [
       {
-        "base_MANAGEMENT-Management": {
+        "base": {
           "depends_on": [
-            "routeros_interface_list.base_MANAGEMENT",
-            "routeros_interface_ethernet.base_ether1",
-            "routeros_interface_ethernet.base_ether10",
-            "routeros_interface_ethernet.base_ether11",
-            "routeros_interface_ethernet.base_ether14",
-            "routeros_interface_ethernet.base_ether16",
-            "routeros_interface_ethernet.base_ether17",
-            "routeros_interface_ethernet.base_ether2",
-            "routeros_interface_ethernet.base_sfp-sfpplus1",
-            "routeros_interface_ethernet.base_sfp-sfpplus3",
-            "routeros_interface_ethernet.base_sfp-sfpplus4",
-            "routeros_interface_vlan.base_Management"
+            "routeros_interface_list.base",
+            "routeros_interface_ethernet.base",
+            "routeros_interface_vlan.base"
           ],
-          "interface": "Management",
-          "list": "MANAGEMENT"
-        }
-      },
-      {
-        "base_MANAGEMENT-ether17": {
-          "depends_on": [
-            "routeros_interface_list.base_MANAGEMENT",
-            "routeros_interface_ethernet.base_ether1",
-            "routeros_interface_ethernet.base_ether10",
-            "routeros_interface_ethernet.base_ether11",
-            "routeros_interface_ethernet.base_ether14",
-            "routeros_interface_ethernet.base_ether16",
-            "routeros_interface_ethernet.base_ether17",
-            "routeros_interface_ethernet.base_ether2",
-            "routeros_interface_ethernet.base_sfp-sfpplus1",
-            "routeros_interface_ethernet.base_sfp-sfpplus3",
-            "routeros_interface_ethernet.base_sfp-sfpplus4",
-            "routeros_interface_vlan.base_Management"
-          ],
-          "interface": "ether17",
-          "list": "MANAGEMENT"
+          "for_each": "${local.base_list_members}",
+          "interface": "${each.value.interface}",
+          "list": "${each.value.list}"
         }
       }
     ],
     "routeros_interface_vlan": [
       {
-        "base_Management": {
+        "base": {
+          "for_each": "${local.base_vlans}",
           "interface": "${routeros_interface_bridge.base.name}",
-          "mtu": "1500",
-          "name": "Management",
-          "vlan_id": 99
+          "mtu": "${each.value.mtu}",
+          "name": "${each.value.name}",
+          "vlan_id": "${each.value.vlan_id}"
         }
       }
     ],
     "routeros_ip_address": [
       {
-        "base_Management": {
-          "address": "10.99.0.2/16",
+        "base": {
+          "address": "${each.value}",
           "depends_on": [
-            "routeros_interface_ethernet.base_ether1",
-            "routeros_interface_ethernet.base_ether10",
-            "routeros_interface_ethernet.base_ether11",
-            "routeros_interface_ethernet.base_ether14",
-            "routeros_interface_ethernet.base_ether16",
-            "routeros_interface_ethernet.base_ether17",
-            "routeros_interface_ethernet.base_ether2",
-            "routeros_interface_ethernet.base_sfp-sfpplus1",
-            "routeros_interface_ethernet.base_sfp-sfpplus3",
-            "routeros_interface_ethernet.base_sfp-sfpplus4",
-            "routeros_interface_vlan.base_Management"
+            "routeros_interface_ethernet.base",
+            "routeros_interface_vlan.base"
           ],
-          "interface": "Management"
+          "for_each": "${local.base_ip_addresses}",
+          "interface": "${each.key}"
         }
-      },
+      }
+    ],
+    "routeros_ip_dhcp_client": [
       {
-        "base_ether17": {
-          "address": "192.168.88.1/24",
+        "base": {
           "depends_on": [
-            "routeros_interface_ethernet.base_ether1",
-            "routeros_interface_ethernet.base_ether10",
-            "routeros_interface_ethernet.base_ether11",
-            "routeros_interface_ethernet.base_ether14",
-            "routeros_interface_ethernet.base_ether16",
-            "routeros_interface_ethernet.base_ether17",
-            "routeros_interface_ethernet.base_ether2",
-            "routeros_interface_ethernet.base_sfp-sfpplus1",
-            "routeros_interface_ethernet.base_sfp-sfpplus3",
-            "routeros_interface_ethernet.base_sfp-sfpplus4",
-            "routeros_interface_vlan.base_Management"
+            "routeros_interface_ethernet.base",
+            "routeros_interface_vlan.base",
+            "routeros_interface_bridge.base"
           ],
-          "interface": "ether17"
+          "for_each": "${local.base_dhcp_clients}",
+          "interface": "${each.key}",
+          "script": "${each.value.script}",
+          "use_peer_dns": "${each.value.use_peer_dns}",
+          "use_peer_ntp": "${each.value.use_peer_ntp}"
         }
       }
     ],
     "routeros_ip_dhcp_server": [
       {
-        "base_dhcp_ether17": {
-          "address_pool": "${routeros_ip_pool.base_dhcp_ether17.name}",
+        "base": {
+          "address_pool": "${routeros_ip_pool.base[each.key].name}",
           "client_mac_limit": 1,
-          "comment": "ether17 DHCP Server",
+          "comment": "${each.key} DHCP Server",
           "conflict_detection": false,
           "depends_on": [
-            "routeros_ip_address.base_Management",
-            "routeros_ip_address.base_ether17"
+            "routeros_ip_address.base"
           ],
           "dynamic_lease_identifiers": "client-mac,client-id",
-          "interface": "ether17",
+          "for_each": "${local.base_dhcp_servers}",
+          "interface": "${each.key}",
           "lease_time": "1d",
-          "name": "ether17"
+          "name": "${each.key}"
+        }
+      }
+    ],
+    "routeros_ip_dhcp_server_lease": [
+      {
+        "base": {
+          "address": "${each.value.address}",
+          "comment": "${each.value.comment}",
+          "for_each": "${local.base_dhcp_leases}",
+          "mac_address": "${each.value.mac}",
+          "server": "${routeros_ip_dhcp_server.base[each.value.server].name}"
         }
       }
     ],
     "routeros_ip_dhcp_server_network": [
       {
-        "base_dhcp_ether17": {
-          "address": "192.168.88.0/24",
-          "comment": "ether17 DHCP Network",
+        "base": {
+          "address": "${each.value.cidr}",
+          "comment": "${each.key} DHCP Network",
           "depends_on": [
-            "routeros_ip_address.base_Management",
-            "routeros_ip_address.base_ether17"
+            "routeros_ip_address.base"
           ],
-          "dns_none": true,
-          "dns_server": []
+          "dns_none": "${each.value.dns_none}",
+          "dns_server": "${each.value.dns_servers}",
+          "domain": "${each.value.domain}",
+          "for_each": "${local.base_dhcp_servers}",
+          "gateway": "${each.value.gateway}",
+          "ntp_server": "${each.value.ntp_servers}"
         }
       }
     ],
@@ -521,7 +538,7 @@
       {
         "base": {
           "depends_on": [
-            "routeros_interface_list.base_MANAGEMENT"
+            "routeros_interface_list.base"
           ],
           "discover_interface_list": "MANAGEMENT"
         }
@@ -529,16 +546,14 @@
     ],
     "routeros_ip_pool": [
       {
-        "base_dhcp_ether17": {
-          "comment": "ether17 DHCP Pool",
+        "base": {
+          "comment": "${each.key} DHCP Pool",
           "depends_on": [
-            "routeros_ip_address.base_Management",
-            "routeros_ip_address.base_ether17"
+            "routeros_ip_address.base"
           ],
-          "name": "ether17-dhcp-pool",
-          "ranges": [
-            "${cidrhost(\"192.168.88.0/24\", 200)}-${cidrhost(\"192.168.88.0/24\", 254)}"
-          ]
+          "for_each": "${local.base_dhcp_servers}",
+          "name": "${each.key}-dhcp-pool",
+          "ranges": "${each.value.ranges}"
         }
       }
     ],
@@ -546,8 +561,7 @@
       {
         "base_default": {
           "depends_on": [
-            "routeros_ip_address.base_Management",
-            "routeros_ip_address.base_ether17"
+            "routeros_ip_address.base"
           ],
           "dst_address": "0.0.0.0/0",
           "gateway": "10.99.0.1"
@@ -647,43 +661,21 @@
     ],
     "routeros_system_logging": [
       {
-        "logging_prd_critical": {
-          "action": "${routeros_system_logging_action.logging_prd.name}",
+        "logging": {
+          "action": "${routeros_system_logging_action.logging[each.value.cluster].name}",
+          "for_each": "${local.logging_rules}",
           "topics": [
-            "critical"
-          ]
-        }
-      },
-      {
-        "logging_prd_error": {
-          "action": "${routeros_system_logging_action.logging_prd.name}",
-          "topics": [
-            "error"
-          ]
-        }
-      },
-      {
-        "logging_prd_info": {
-          "action": "${routeros_system_logging_action.logging_prd.name}",
-          "topics": [
-            "info"
-          ]
-        }
-      },
-      {
-        "logging_prd_warning": {
-          "action": "${routeros_system_logging_action.logging_prd.name}",
-          "topics": [
-            "warning"
+            "${each.value.topic}"
           ]
         }
       }
     ],
     "routeros_system_logging_action": [
       {
-        "logging_prd": {
-          "name": "syslogprd",
-          "remote": "10.0.42.3",
+        "logging": {
+          "for_each": "${local.logging_gateways}",
+          "name": "${each.value.name}",
+          "remote": "${each.value.address}",
           "remote_log_format": "syslog",
           "remote_port": 5514,
           "remote_protocol": "udp",
@@ -713,38 +705,39 @@
     ],
     "routeros_system_user": [
       {
-        "base_admin": {
-          "depends_on": [],
-          "disabled": "${!var.bootstrap}",
-          "group": "full",
+        "base": {
+          "comment": "${each.value.comment}",
+          "depends_on": [
+            "routeros_system_user_group.base"
+          ],
+          "disabled": "${each.value.disabled}",
+          "for_each": "${local.base_users}",
+          "group": "${each.value.group}",
           "lifecycle": {
             "prevent_destroy": true
           },
-          "name": "admin"
+          "name": "${each.key}",
+          "password": "${try(data.onepassword_item.base_user[each.key].password, null)}"
         }
       },
       {
-        "base_kid": {
-          "depends_on": [],
-          "disabled": false,
-          "group": "full",
-          "lifecycle": {
-            "prevent_destroy": true
-          },
-          "name": "kid",
-          "password": "${data.onepassword_item.base_user_kid.password}"
-        }
-      },
-      {
-        "base_mktxp_prd": {
-          "address": "10.0.40.0/24",
+        "base_mktxp": {
+          "address": "${each.value.address}",
+          "for_each": "${local.base_mktxp_clusters}",
           "group": "${routeros_system_user_group.base_mktxp.name}",
-          "name": "mktxp-prd",
-          "password": "${random_password.base_mktxp_prd.result}"
+          "name": "mktxp-${each.key}",
+          "password": "${random_password.base_mktxp[each.key].result}"
         }
       }
     ],
     "routeros_system_user_group": [
+      {
+        "base": {
+          "for_each": "${local.base_user_groups}",
+          "name": "${each.key}",
+          "policy": "${each.value}"
+        }
+      },
       {
         "base_mktxp": {
           "name": "mktxp",
@@ -757,15 +750,10 @@
     ],
     "routeros_system_user_sshkeys": [
       {
-        "base_kid_0": {
-          "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAcnmLrPeTJeKsasfU0qn4sP4lBNeOUgRG4iZDS8nyEo kid@vulkan",
-          "user": "${routeros_system_user.base_kid.name}"
-        }
-      },
-      {
-        "base_kid_1": {
-          "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHIM3nsk3HxvEcplSqwynh9V2NzlYdI10mrR746SiJZb kid@fw13",
-          "user": "${routeros_system_user.base_kid.name}"
+        "base": {
+          "for_each": "${local.base_ssh_keys}",
+          "key": "${each.value.key}",
+          "user": "${routeros_system_user.base[each.value.user].name}"
         }
       }
     ],
@@ -781,7 +769,7 @@
         "base": {
           "allowed_interface_list": "MANAGEMENT",
           "depends_on": [
-            "routeros_interface_list.base_MANAGEMENT"
+            "routeros_interface_list.base"
           ]
         }
       }
@@ -791,7 +779,7 @@
         "base": {
           "allowed_interface_list": "MANAGEMENT",
           "depends_on": [
-            "routeros_interface_list.base_MANAGEMENT"
+            "routeros_interface_list.base"
           ]
         }
       }

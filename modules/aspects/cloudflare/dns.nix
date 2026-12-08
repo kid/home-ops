@@ -1,5 +1,5 @@
 # Cloudflare DNS records no cluster owns.
-{ config, lib, ... }:
+{ config, ... }:
 let
   zoneId = "dba2b63221015f1957d718defbf6b871";
   # rb5009's IP Cloud DDNS name, hand-copied from the rb5009 stack's output.
@@ -16,21 +16,20 @@ let
       comment = "WireGuard endpoint on rb5009";
     };
   };
-
-  resourceName = lib.replaceStrings [ "." ] [ "_" ];
 in
 {
   den.aspects.cloudflare.dns.tofu = {
-    resource.cloudflare_dns_record = lib.mapAttrs' (
-      name: record:
-      lib.nameValuePair (resourceName name) {
-        zone_id = zoneId;
-        inherit name;
-        inherit (record) content comment;
-        type = "CNAME";
-        proxied = false;
-        ttl = 300;
-      }
-    ) records;
+    locals.cloudflare_dns_records = records;
+
+    resource.cloudflare_dns_record.dns = {
+      for_each = "\${local.cloudflare_dns_records}";
+      zone_id = zoneId;
+      name = "\${each.key}";
+      content = "\${each.value.content}";
+      comment = "\${each.value.comment}";
+      type = "CNAME";
+      proxied = false;
+      ttl = 300;
+    };
   };
 }

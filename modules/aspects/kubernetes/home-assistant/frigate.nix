@@ -293,39 +293,35 @@ in
       data.onepassword_vault.home_ops.name = "home-ops";
       data.onepassword_vault.home_ops_prd.name = cluster.secrets.onepasswordVault;
 
-      data.onepassword_item = lib.mapAttrs' (
-        cam: _:
-        lib.nameValuePair "frigate_camera_${cam}" {
-          vault = "\${data.onepassword_vault.home_ops.uuid}";
-          title = "reolink-${cam}";
-        }
-      ) cameras;
+      data.onepassword_item.frigate_camera = {
+        for_each = "\${toset(${builtins.toJSON (lib.attrNames cameras)})}";
+        vault = "\${data.onepassword_vault.home_ops.uuid}";
+        title = "reolink-\${each.key}";
+      };
 
-      resource.onepassword_item = lib.mapAttrs' (
-        cam: _:
-        lib.nameValuePair "frigate_camera_${cam}" {
-          vault = "\${data.onepassword_vault.home_ops_prd.uuid}";
-          title = "reolink-${cam}";
-          category = "secure_note";
-          section = [
-            {
-              label = "credentials";
-              field = [
-                {
-                  label = "username";
-                  type = "STRING";
-                  value = "\${data.onepassword_item.frigate_camera_${cam}.username}";
-                }
-                {
-                  label = "password";
-                  type = "CONCEALED";
-                  value = "\${data.onepassword_item.frigate_camera_${cam}.password}";
-                }
-              ];
-            }
-          ];
-        }
-      ) cameras;
+      resource.onepassword_item.frigate_camera = {
+        for_each = "\${toset(${builtins.toJSON (lib.attrNames cameras)})}";
+        vault = "\${data.onepassword_vault.home_ops_prd.uuid}";
+        title = "reolink-\${each.key}";
+        category = "secure_note";
+        section = [
+          {
+            label = "credentials";
+            field = [
+              {
+                label = "username";
+                type = "STRING";
+                value = "\${data.onepassword_item.frigate_camera[each.key].username}";
+              }
+              {
+                label = "password";
+                type = "CONCEALED";
+                value = "\${data.onepassword_item.frigate_camera[each.key].password}";
+              }
+            ];
+          }
+        ];
+      };
     };
 
   den.aspects.kubernetes.home-assistant.frigate.k8s-manifests =
