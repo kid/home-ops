@@ -62,8 +62,182 @@
   ],
   "locals": {
     "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\",\"ether2\",\"ether3\",\"ether4\",\"ether5\",\"ether6\",\"sfp-sfpplus1\"], ifce.default_name)]}",
+    "capsman_channels": {
+      "U-NII-1": {
+        "frequency": [
+          "5180-5240"
+        ],
+        "name": "U-NII-1",
+        "skip_dfs_channels": "10min-cac",
+        "width": "20/40/80mhz"
+      },
+      "U-NII-2C": {
+        "frequency": [
+          "5480-5720"
+        ],
+        "name": "U-NII-2C",
+        "skip_dfs_channels": "10min-cac",
+        "width": "20/40/80mhz"
+      },
+      "capxr0": {
+        "frequency": [
+          "5500-5720"
+        ],
+        "name": "capxr0",
+        "skip_dfs_channels": "10min-cac",
+        "width": "20/40/80mhz"
+      },
+      "capxr1": {
+        "frequency": [
+          "5180-5340"
+        ],
+        "name": "capxr1",
+        "skip_dfs_channels": "10min-cac",
+        "width": "20/40/80mhz"
+      },
+      "channel_11": {
+        "frequency": [
+          "2462"
+        ],
+        "name": "channel-11",
+        "skip_dfs_channels": null,
+        "width": "20mhz"
+      },
+      "channel_6": {
+        "frequency": [
+          "2437"
+        ],
+        "name": "channel-6",
+        "skip_dfs_channels": null,
+        "width": "20mhz"
+      }
+    },
+    "capsman_configurations": {
+      "capxr0-2g": {
+        "channel": "channel_6",
+        "ssid": "${local.capsman_wifi_ssid}",
+        "tx_power": 10
+      },
+      "capxr0-5g": {
+        "channel": "U-NII-2C",
+        "ssid": "${local.capsman_wifi_ssid}",
+        "tx_power": 23
+      },
+      "capxr0-5g-only": {
+        "channel": "U-NII-2C",
+        "ssid": "${local.capsman_wifi_ssid}-5Ghz",
+        "tx_power": 23
+      },
+      "capxr1-2g": {
+        "channel": "channel_11",
+        "ssid": "${local.capsman_wifi_ssid}",
+        "tx_power": 10
+      },
+      "capxr1-5g": {
+        "channel": "U-NII-1",
+        "ssid": "${local.capsman_wifi_ssid}",
+        "tx_power": 23
+      },
+      "capxr1-5g-only": {
+        "channel": "U-NII-1",
+        "ssid": "${local.capsman_wifi_ssid}-5Ghz",
+        "tx_power": 23
+      }
+    },
+    "capsman_passphrase_groups": {
+      "Guest": {
+        "isolated": true,
+        "vlan_id": 101
+      },
+      "IotInternet": {
+        "isolated": true,
+        "vlan_id": 51
+      },
+      "IotLocal": {
+        "isolated": true,
+        "vlan_id": 50
+      },
+      "Trusted": {
+        "isolated": false,
+        "vlan_id": 100
+      }
+    },
+    "capsman_provisionings": {
+      "capxr0-2g": {
+        "ap": "capxr0",
+        "band": "2g",
+        "master": "capxr0-2g",
+        "slaves": null
+      },
+      "capxr0-5g": {
+        "ap": "capxr0",
+        "band": "5g",
+        "master": "capxr0-5g",
+        "slaves": [
+          "capxr0-5g-only"
+        ]
+      },
+      "capxr1-2g": {
+        "ap": "capxr1",
+        "band": "2g",
+        "master": "capxr1-2g",
+        "slaves": null
+      },
+      "capxr1-5g": {
+        "ap": "capxr1",
+        "band": "5g",
+        "master": "capxr1-5g",
+        "slaves": [
+          "capxr1-5g-only"
+        ]
+      }
+    },
     "capsman_wifi_fields": "${{ for field in flatten([for section in data.onepassword_item.capsman_wifi.section : section.field]) : field.label => field.value }}",
     "capsman_wifi_ssid": "${local.capsman_wifi_fields[\"ssid\"]}",
+    "dns_static_records": {
+      "doorbell.iot-local.home.kidibox.net": {
+        "address": "10.0.50.10",
+        "comment": null,
+        "disabled": false,
+        "type": "A"
+      },
+      "fw13.lan.home.kidibox.net": {
+        "address": "10.0.100.21",
+        "comment": null,
+        "disabled": false,
+        "type": "A"
+      },
+      "k3s-prd-0.k3s.home.kidibox.net": {
+        "address": "10.0.40.40",
+        "comment": null,
+        "disabled": false,
+        "type": "A"
+      },
+      "node1.srv.home.kidibox.net": {
+        "address": "10.0.10.11",
+        "comment": null,
+        "disabled": false,
+        "type": "A"
+      },
+      "sma-inverter.iot-local.home.kidibox.net": {
+        "address": "10.0.50.41",
+        "comment": null,
+        "disabled": false,
+        "type": "A"
+      },
+      "vulkan.lan.home.kidibox.net": {
+        "address": "10.0.100.20",
+        "comment": null,
+        "disabled": false,
+        "type": "A"
+      },
+      "vulkan.mgmt.home.kidibox.net": {
+        "address": "10.99.0.20",
+        "comment": null,
+        "disabled": false,
+        "type": "A"
+      }
+    },
     "firewall_rules": {
       "forward-074d64b7": {
         "action": "jump",
@@ -1720,6 +1894,116 @@
       }
     }
   },
+  "moved": [
+    {
+      "from": "routeros_ip_dns_record.dns_doorbell_iot-local_home_kidibox_net",
+      "to": "routeros_ip_dns_record.dns[\"doorbell.iot-local.home.kidibox.net\"]"
+    },
+    {
+      "from": "routeros_ip_dns_record.dns_fw13_lan_home_kidibox_net",
+      "to": "routeros_ip_dns_record.dns[\"fw13.lan.home.kidibox.net\"]"
+    },
+    {
+      "from": "routeros_ip_dns_record.dns_k3s-prd-0_k3s_home_kidibox_net",
+      "to": "routeros_ip_dns_record.dns[\"k3s-prd-0.k3s.home.kidibox.net\"]"
+    },
+    {
+      "from": "routeros_ip_dns_record.dns_node1_srv_home_kidibox_net",
+      "to": "routeros_ip_dns_record.dns[\"node1.srv.home.kidibox.net\"]"
+    },
+    {
+      "from": "routeros_ip_dns_record.dns_sma-inverter_iot-local_home_kidibox_net",
+      "to": "routeros_ip_dns_record.dns[\"sma-inverter.iot-local.home.kidibox.net\"]"
+    },
+    {
+      "from": "routeros_ip_dns_record.dns_vulkan_lan_home_kidibox_net",
+      "to": "routeros_ip_dns_record.dns[\"vulkan.lan.home.kidibox.net\"]"
+    },
+    {
+      "from": "routeros_ip_dns_record.dns_vulkan_mgmt_home_kidibox_net",
+      "to": "routeros_ip_dns_record.dns[\"vulkan.mgmt.home.kidibox.net\"]"
+    },
+    {
+      "from": "routeros_wifi_channel.capsman_U-NII-1",
+      "to": "routeros_wifi_channel.capsman[\"U-NII-1\"]"
+    },
+    {
+      "from": "routeros_wifi_channel.capsman_U-NII-2C",
+      "to": "routeros_wifi_channel.capsman[\"U-NII-2C\"]"
+    },
+    {
+      "from": "routeros_wifi_channel.capsman_capxr0",
+      "to": "routeros_wifi_channel.capsman[\"capxr0\"]"
+    },
+    {
+      "from": "routeros_wifi_channel.capsman_capxr1",
+      "to": "routeros_wifi_channel.capsman[\"capxr1\"]"
+    },
+    {
+      "from": "routeros_wifi_channel.capsman_channel_11",
+      "to": "routeros_wifi_channel.capsman[\"channel_11\"]"
+    },
+    {
+      "from": "routeros_wifi_channel.capsman_channel_6",
+      "to": "routeros_wifi_channel.capsman[\"channel_6\"]"
+    },
+    {
+      "from": "routeros_wifi_security_multi_passphrase.capsman_Guest",
+      "to": "routeros_wifi_security_multi_passphrase.capsman[\"Guest\"]"
+    },
+    {
+      "from": "routeros_wifi_security_multi_passphrase.capsman_IotInternet",
+      "to": "routeros_wifi_security_multi_passphrase.capsman[\"IotInternet\"]"
+    },
+    {
+      "from": "routeros_wifi_security_multi_passphrase.capsman_IotLocal",
+      "to": "routeros_wifi_security_multi_passphrase.capsman[\"IotLocal\"]"
+    },
+    {
+      "from": "routeros_wifi_security_multi_passphrase.capsman_Trusted",
+      "to": "routeros_wifi_security_multi_passphrase.capsman[\"Trusted\"]"
+    },
+    {
+      "from": "routeros_wifi_configuration.capsman_capxr0-2g",
+      "to": "routeros_wifi_configuration.capsman[\"capxr0-2g\"]"
+    },
+    {
+      "from": "routeros_wifi_configuration.capsman_capxr0-5g",
+      "to": "routeros_wifi_configuration.capsman[\"capxr0-5g\"]"
+    },
+    {
+      "from": "routeros_wifi_configuration.capsman_capxr0-5g-only",
+      "to": "routeros_wifi_configuration.capsman[\"capxr0-5g-only\"]"
+    },
+    {
+      "from": "routeros_wifi_configuration.capsman_capxr1-2g",
+      "to": "routeros_wifi_configuration.capsman[\"capxr1-2g\"]"
+    },
+    {
+      "from": "routeros_wifi_configuration.capsman_capxr1-5g",
+      "to": "routeros_wifi_configuration.capsman[\"capxr1-5g\"]"
+    },
+    {
+      "from": "routeros_wifi_configuration.capsman_capxr1-5g-only",
+      "to": "routeros_wifi_configuration.capsman[\"capxr1-5g-only\"]"
+    },
+    {
+      "from": "routeros_wifi_provisioning.capsman_capxr0-2g",
+      "to": "routeros_wifi_provisioning.capsman[\"capxr0-2g\"]"
+    },
+    {
+      "from": "routeros_wifi_provisioning.capsman_capxr0-5g",
+      "to": "routeros_wifi_provisioning.capsman[\"capxr0-5g\"]"
+    },
+    {
+      "from": "routeros_wifi_provisioning.capsman_capxr1-2g",
+      "to": "routeros_wifi_provisioning.capsman[\"capxr1-2g\"]"
+    },
+    {
+      "from": "routeros_wifi_provisioning.capsman_capxr1-5g",
+      "to": "routeros_wifi_provisioning.capsman[\"capxr1-5g\"]"
+    }
+  ],
   "output": {
     "ip_cloud_dns_name": {
       "precondition": [
@@ -3053,59 +3337,13 @@
     ],
     "routeros_ip_dns_record": [
       {
-        "dns_doorbell_iot-local_home_kidibox_net": {
-          "address": "10.0.50.10",
-          "disabled": false,
-          "name": "doorbell.iot-local.home.kidibox.net",
-          "type": "A"
-        }
-      },
-      {
-        "dns_fw13_lan_home_kidibox_net": {
-          "address": "10.0.100.21",
-          "disabled": false,
-          "name": "fw13.lan.home.kidibox.net",
-          "type": "A"
-        }
-      },
-      {
-        "dns_k3s-prd-0_k3s_home_kidibox_net": {
-          "address": "10.0.40.40",
-          "disabled": false,
-          "name": "k3s-prd-0.k3s.home.kidibox.net",
-          "type": "A"
-        }
-      },
-      {
-        "dns_node1_srv_home_kidibox_net": {
-          "address": "10.0.10.11",
-          "disabled": false,
-          "name": "node1.srv.home.kidibox.net",
-          "type": "A"
-        }
-      },
-      {
-        "dns_sma-inverter_iot-local_home_kidibox_net": {
-          "address": "10.0.50.41",
-          "disabled": false,
-          "name": "sma-inverter.iot-local.home.kidibox.net",
-          "type": "A"
-        }
-      },
-      {
-        "dns_vulkan_lan_home_kidibox_net": {
-          "address": "10.0.100.20",
-          "disabled": false,
-          "name": "vulkan.lan.home.kidibox.net",
-          "type": "A"
-        }
-      },
-      {
-        "dns_vulkan_mgmt_home_kidibox_net": {
-          "address": "10.99.0.20",
-          "disabled": false,
-          "name": "vulkan.mgmt.home.kidibox.net",
-          "type": "A"
+        "dns": {
+          "address": "${each.value.address}",
+          "comment": "${each.value.comment}",
+          "disabled": "${each.value.disabled}",
+          "for_each": "${local.dns_static_records}",
+          "name": "${each.key}",
+          "type": "${each.value.type}"
         }
       }
     ],
@@ -3774,195 +4012,37 @@
     ],
     "routeros_wifi_channel": [
       {
-        "capsman_U-NII-1": {
-          "frequency": [
-            "5180-5240"
-          ],
-          "name": "U-NII-1",
-          "skip_dfs_channels": "10min-cac",
-          "width": "20/40/80mhz"
-        }
-      },
-      {
-        "capsman_U-NII-2C": {
-          "frequency": [
-            "5480-5720"
-          ],
-          "name": "U-NII-2C",
-          "skip_dfs_channels": "10min-cac",
-          "width": "20/40/80mhz"
-        }
-      },
-      {
-        "capsman_capxr0": {
-          "frequency": [
-            "5500-5720"
-          ],
-          "name": "capxr0",
-          "skip_dfs_channels": "10min-cac",
-          "width": "20/40/80mhz"
-        }
-      },
-      {
-        "capsman_capxr1": {
-          "frequency": [
-            "5180-5340"
-          ],
-          "name": "capxr1",
-          "skip_dfs_channels": "10min-cac",
-          "width": "20/40/80mhz"
-        }
-      },
-      {
-        "capsman_channel_11": {
-          "frequency": [
-            "2462"
-          ],
-          "name": "channel-11",
-          "width": "20mhz"
-        }
-      },
-      {
-        "capsman_channel_6": {
-          "frequency": [
-            "2437"
-          ],
-          "name": "channel-6",
-          "width": "20mhz"
+        "capsman": {
+          "for_each": "${local.capsman_channels}",
+          "frequency": "${each.value.frequency}",
+          "name": "${each.value.name}",
+          "skip_dfs_channels": "${each.value.skip_dfs_channels}",
+          "width": "${each.value.width}"
         }
       }
     ],
     "routeros_wifi_configuration": [
       {
-        "capsman_capxr0-2g": {
+        "capsman": {
           "channel": {
-            "config": "${routeros_wifi_channel.capsman_channel_6.name}"
+            "config": "${routeros_wifi_channel.capsman[each.value.channel].name}"
           },
           "country": "Belgium",
           "datapath": {
             "config": "${routeros_wifi_datapath.capsman_default.name}"
           },
           "dtim_period": 4,
+          "for_each": "${local.capsman_configurations}",
           "multicast_enhance": "enabled",
-          "name": "capxr0-2g",
+          "name": "${each.key}",
           "security": {
             "config": "${routeros_wifi_security.capsman_wpa2.name}"
           },
-          "ssid": "${local.capsman_wifi_ssid}",
+          "ssid": "${each.value.ssid}",
           "steering": {
             "config": "${routeros_wifi_steering.capsman.name}"
           },
-          "tx_power": 10
-        }
-      },
-      {
-        "capsman_capxr0-5g": {
-          "channel": {
-            "config": "${routeros_wifi_channel.capsman_U-NII-2C.name}"
-          },
-          "country": "Belgium",
-          "datapath": {
-            "config": "${routeros_wifi_datapath.capsman_default.name}"
-          },
-          "dtim_period": 4,
-          "multicast_enhance": "enabled",
-          "name": "capxr0-5g",
-          "security": {
-            "config": "${routeros_wifi_security.capsman_wpa2.name}"
-          },
-          "ssid": "${local.capsman_wifi_ssid}",
-          "steering": {
-            "config": "${routeros_wifi_steering.capsman.name}"
-          },
-          "tx_power": 23
-        }
-      },
-      {
-        "capsman_capxr0-5g-only": {
-          "channel": {
-            "config": "${routeros_wifi_channel.capsman_U-NII-2C.name}"
-          },
-          "country": "Belgium",
-          "datapath": {
-            "config": "${routeros_wifi_datapath.capsman_default.name}"
-          },
-          "dtim_period": 4,
-          "multicast_enhance": "enabled",
-          "name": "capxr0-5g-only",
-          "security": {
-            "config": "${routeros_wifi_security.capsman_wpa2.name}"
-          },
-          "ssid": "${local.capsman_wifi_ssid}-5Ghz",
-          "steering": {
-            "config": "${routeros_wifi_steering.capsman.name}"
-          },
-          "tx_power": 23
-        }
-      },
-      {
-        "capsman_capxr1-2g": {
-          "channel": {
-            "config": "${routeros_wifi_channel.capsman_channel_11.name}"
-          },
-          "country": "Belgium",
-          "datapath": {
-            "config": "${routeros_wifi_datapath.capsman_default.name}"
-          },
-          "dtim_period": 4,
-          "multicast_enhance": "enabled",
-          "name": "capxr1-2g",
-          "security": {
-            "config": "${routeros_wifi_security.capsman_wpa2.name}"
-          },
-          "ssid": "${local.capsman_wifi_ssid}",
-          "steering": {
-            "config": "${routeros_wifi_steering.capsman.name}"
-          },
-          "tx_power": 10
-        }
-      },
-      {
-        "capsman_capxr1-5g": {
-          "channel": {
-            "config": "${routeros_wifi_channel.capsman_U-NII-1.name}"
-          },
-          "country": "Belgium",
-          "datapath": {
-            "config": "${routeros_wifi_datapath.capsman_default.name}"
-          },
-          "dtim_period": 4,
-          "multicast_enhance": "enabled",
-          "name": "capxr1-5g",
-          "security": {
-            "config": "${routeros_wifi_security.capsman_wpa2.name}"
-          },
-          "ssid": "${local.capsman_wifi_ssid}",
-          "steering": {
-            "config": "${routeros_wifi_steering.capsman.name}"
-          },
-          "tx_power": 23
-        }
-      },
-      {
-        "capsman_capxr1-5g-only": {
-          "channel": {
-            "config": "${routeros_wifi_channel.capsman_U-NII-1.name}"
-          },
-          "country": "Belgium",
-          "datapath": {
-            "config": "${routeros_wifi_datapath.capsman_default.name}"
-          },
-          "dtim_period": 4,
-          "multicast_enhance": "enabled",
-          "name": "capxr1-5g-only",
-          "security": {
-            "config": "${routeros_wifi_security.capsman_wpa2.name}"
-          },
-          "ssid": "${local.capsman_wifi_ssid}-5Ghz",
-          "steering": {
-            "config": "${routeros_wifi_steering.capsman.name}"
-          },
-          "tx_power": 23
+          "tx_power": "${each.value.tx_power}"
         }
       }
     ],
@@ -3983,52 +4063,15 @@
     ],
     "routeros_wifi_provisioning": [
       {
-        "capsman_capxr0-2g": {
+        "capsman": {
           "action": "create-dynamic-enabled",
-          "identity_regexp": "capxr0",
-          "master_configuration": "${routeros_wifi_configuration.capsman_capxr0-2g.name}",
-          "name_format": "wifi2g-%I",
+          "for_each": "${local.capsman_provisionings}",
+          "identity_regexp": "${each.value.ap}",
+          "master_configuration": "${routeros_wifi_configuration.capsman[each.value.master].name}",
+          "name_format": "wifi${each.value.band}-%I",
+          "slave_configurations": "${each.value.slaves == null ? null : [for s in each.value.slaves : routeros_wifi_configuration.capsman[s].name]}",
           "supported_bands": [
-            "2ghz-ax"
-          ]
-        }
-      },
-      {
-        "capsman_capxr0-5g": {
-          "action": "create-dynamic-enabled",
-          "identity_regexp": "capxr0",
-          "master_configuration": "${routeros_wifi_configuration.capsman_capxr0-5g.name}",
-          "name_format": "wifi5g-%I",
-          "slave_configurations": [
-            "${routeros_wifi_configuration.capsman_capxr0-5g-only.name}"
-          ],
-          "supported_bands": [
-            "5ghz-ax"
-          ]
-        }
-      },
-      {
-        "capsman_capxr1-2g": {
-          "action": "create-dynamic-enabled",
-          "identity_regexp": "capxr1",
-          "master_configuration": "${routeros_wifi_configuration.capsman_capxr1-2g.name}",
-          "name_format": "wifi2g-%I",
-          "supported_bands": [
-            "2ghz-ax"
-          ]
-        }
-      },
-      {
-        "capsman_capxr1-5g": {
-          "action": "create-dynamic-enabled",
-          "identity_regexp": "capxr1",
-          "master_configuration": "${routeros_wifi_configuration.capsman_capxr1-5g.name}",
-          "name_format": "wifi5g-%I",
-          "slave_configurations": [
-            "${routeros_wifi_configuration.capsman_capxr1-5g-only.name}"
-          ],
-          "supported_bands": [
-            "5ghz-ax"
+            "${each.value.band == \"2g\" ? \"2\" : \"5\"}ghz-ax"
           ]
         }
       }
@@ -4041,10 +4084,7 @@
           ],
           "connect_priority": "0/1",
           "depends_on": [
-            "routeros_wifi_security_multi_passphrase.capsman_Guest",
-            "routeros_wifi_security_multi_passphrase.capsman_IotInternet",
-            "routeros_wifi_security_multi_passphrase.capsman_IotLocal",
-            "routeros_wifi_security_multi_passphrase.capsman_Trusted"
+            "routeros_wifi_security_multi_passphrase.capsman"
           ],
           "disable_pmkid": true,
           "encryption": [
@@ -4061,35 +4101,12 @@
     ],
     "routeros_wifi_security_multi_passphrase": [
       {
-        "capsman_Guest": {
+        "capsman": {
+          "for_each": "${local.capsman_passphrase_groups}",
           "group": "${local.capsman_wifi_ssid}",
-          "isolation": true,
-          "passphrase": "${local.capsman_wifi_fields[\"Guest\"]}",
-          "vlan_id": 101
-        }
-      },
-      {
-        "capsman_IotInternet": {
-          "group": "${local.capsman_wifi_ssid}",
-          "isolation": true,
-          "passphrase": "${local.capsman_wifi_fields[\"IotInternet\"]}",
-          "vlan_id": 51
-        }
-      },
-      {
-        "capsman_IotLocal": {
-          "group": "${local.capsman_wifi_ssid}",
-          "isolation": true,
-          "passphrase": "${local.capsman_wifi_fields[\"IotLocal\"]}",
-          "vlan_id": 50
-        }
-      },
-      {
-        "capsman_Trusted": {
-          "group": "${local.capsman_wifi_ssid}",
-          "isolation": false,
-          "passphrase": "${local.capsman_wifi_fields[\"Trusted\"]}",
-          "vlan_id": 100
+          "isolation": "${each.value.isolated}",
+          "passphrase": "${local.capsman_wifi_fields[each.key]}",
+          "vlan_id": "${each.value.vlan_id}"
         }
       }
     ],
