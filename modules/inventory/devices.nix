@@ -36,6 +36,26 @@
         }
       ];
     };
+    node1-ipmi = {
+      interfaces = [
+        {
+          network = "Management";
+          hostNum = (den.networks.Servers.vlanId * 256) + 11;
+          mac = "d0:50:99:f7:ee:15";
+        }
+      ];
+    };
+
+    # K3s
+    node1 = {
+      interfaces = [
+        {
+          network = "K3s";
+          hostNum = 11;
+          mac = "d0:50:99:fe:51:b5";
+        }
+      ];
+    };
 
     # IotLocal
     doorbell = {

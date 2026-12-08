@@ -253,6 +253,12 @@
         "mac": "74:56:3c:69:1e:30",
         "server": "K3s"
       },
+      "K3s/d0:50:99:fe:51:b5": {
+        "address": "10.0.40.11",
+        "comment": "node1",
+        "mac": "d0:50:99:fe:51:b5",
+        "server": "K3s"
+      },
       "Management/10:ff:e0:8a:b8:cc": {
         "address": "10.99.0.20",
         "comment": "vulkan",
@@ -288,12 +294,6 @@
         "comment": "crs320",
         "mac": "f4:1e:57:d1:75:94",
         "server": "Management"
-      },
-      "Servers/d0:50:99:fe:51:b5": {
-        "address": "10.0.10.11",
-        "comment": "node1",
-        "mac": "d0:50:99:fe:51:b5",
-        "server": "Servers"
       },
       "Trusted/10:ff:e0:8a:b8:cc": {
         "address": "10.0.100.20",
@@ -726,12 +726,6 @@
       },
       "k3s-prd-0.k3s.home.kidibox.net": {
         "address": "10.0.40.40",
-        "comment": null,
-        "disabled": false,
-        "type": "A"
-      },
-      "node1.srv.home.kidibox.net": {
-        "address": "10.0.10.11",
         "comment": null,
         "disabled": false,
         "type": "A"

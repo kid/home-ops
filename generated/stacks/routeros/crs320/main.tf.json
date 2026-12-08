@@ -93,7 +93,7 @@
       "sfp-sfpplus3": {
         "comment": "node1",
         "frame_types": "admit-only-untagged-and-priority-tagged",
-        "pvid": 10
+        "pvid": 40
       },
       "sfp-sfpplus4": {
         "comment": "spare",
@@ -107,9 +107,7 @@
           "sfp-sfpplus1",
           "sfp-sfpplus4"
         ],
-        "untagged": [
-          "sfp-sfpplus3"
-        ]
+        "untagged": []
       },
       "100": {
         "tagged": [
@@ -132,7 +130,9 @@
           "sfp-sfpplus1",
           "sfp-sfpplus4"
         ],
-        "untagged": []
+        "untagged": [
+          "sfp-sfpplus3"
+        ]
       },
       "50": {
         "tagged": [

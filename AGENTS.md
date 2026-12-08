@@ -43,7 +43,7 @@ flowchart LR
 | `modules/flake/` | Flake outputs: devshell, formatter, checks, charts loader, flake-file write hooks, `provision-*` apps, colmena, images, integration-test wiring |
 | `modules/den/` | den schema, policies, quirks, `lib/` (cidr arithmetic), and the `batteries/` for kubernetes (nixidy) and tofu |
 | `modules/inventory/` | Plain data: `fleet`, `networks`, `devices`, `accessGroups`, `routerosGroups` |
-| `modules/fleet/hosts/<host>.nix` | One file per host (a folder when it has helpers). `node1.nix` is the minimal server example; `test-vm.nix` is a local VM |
+| `modules/fleet/hosts/<host>.nix` | One file per host (a folder when it has helpers). `k3s-prd-0.nix` is the server example |
 | `modules/fleet/clusters/prd.nix` | Cluster definition. `den.aspects.prd.includes` lists the apps that are enabled |
 | `modules/fleet/routeros/*.nix` | One file per RouterOS device, with `routerosInputs.<stack>` |
 | `modules/fleet/users/*.nix` | `den.users.registry` entries and each user's own aspect |
@@ -86,9 +86,6 @@ nix run .#rehash-changed-pins                # refresh hashes next to Renovate-b
 colmena apply --on <host> [switch|boot]      # tags: k3s, k3s-<cluster>, k3s-server|k3s-agent
 colmena apply-local --sudo [switch|boot]     # the host you're on, if it sets allowLocalDeployment (fw13, vulkan)
 just tofu clusters-prd plan                  # a tofu stack, keyed by its dir under generated/stacks/, dashed (also routeros-rb5009, routeros-crs320, cloudflare, github); wraps `secretspec run nix run .#tofu-<key>`
-
-# Local VM
-nix build .#nixosConfigurations.test-vm.config.system.build.vmWithDisko
 ```
 
 To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhere wiring in `modules/flake/nixos-anywhere.nix`. Cluster bootstrap secrets come from `provision-k3s-token` and `provision-cluster-ca`.
@@ -102,7 +99,7 @@ To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhe
 - **Aspect naming** follows the folder path below `modules/aspects/`, joined with dots, except that `system/`, `services/` and `home/` only group. The files in a folder define that folder's aspect and its children: `system/disk/zfs.nix` is `den.aspects.disk.zfs`, `system/users/define.nix` is `den.aspects.users.define`, `services/k3s/` holds `den.aspects.k3s.*`, `desktop/plasma.nix` is `den.aspects.desktop.plasma`, `kubernetes/media/prowlarr.nix` is `den.aspects.kubernetes.media.prowlarr`.
     - Settings are declared inside the aspect as `settings.<opt> = lib.mkOption`, and read back as `host.settings.<aspect>.<opt>`.
     - Gate optional behaviour with `host.hasAspect den.aspects.X`.
-- **New host.** Create `modules/fleet/hosts/<name>.nix` and set the following (`node1.nix` is the example to copy):
+- **New host.** Create `modules/fleet/hosts/<name>.nix` and set the following (`k3s-prd-0.nix` is the example to copy):
     - `den.hosts.x86_64-linux.<name>` with `system-access-groups` and `settings.*`
     - `den.devices.<name>.interfaces`
     - `den.aspects.<name>.{nixos,includes}`

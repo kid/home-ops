@@ -36,9 +36,6 @@ subgraph s_fleet_fleet__host_k3s_prd_0["host: k3s-prd-0"]
   a_fleet_fleet__host_k3s_prd_0__k3s_prd_0["k3s-prd-0"]
   a_fleet_fleet__host_k3s_prd_0__k3s_server["k3s/server"]
 end
-subgraph s_fleet_fleet__host_test_vm["host: test-vm"]
-  a_fleet_fleet__host_test_vm__k3s_server["k3s/server"]
-end
 subgraph s_fleet_fleet__network_Guest["network: Guest"]
   a_fleet_fleet__network_Guest__routeros_internet_access["routeros/internet-access"]
 end
@@ -61,7 +58,6 @@ subgraph s_fleet_fleet__network_Trusted["network: Trusted"]
   a_fleet_fleet__network_Trusted__routeros_internet_access["routeros/internet-access"]
 end
 s_fleet_fleet__host_fw13["host: fw13"]
-s_fleet_fleet__host_node1["host: node1"]
 s_fleet_fleet__host_vulkan["host: vulkan"]
 s_fleet_fleet__routerosDevice_capxr0["routerosDevice: capxr0"]
 s_fleet_fleet__routerosDevice_capxr1["routerosDevice: capxr1"]
@@ -82,7 +78,6 @@ a_cluster_prd__fleet_fleet__kubernetes_home_assistant_frigate --> p_firewall
 a_cluster_prd__fleet_fleet__kubernetes_media_plex --> p_firewall
 a_fleet_fleet__host_k3s_prd_0__k3s_prd_0 --> p_firewall_ports
 a_fleet_fleet__host_k3s_prd_0__k3s_server --> p_k3s_nodes
-a_fleet_fleet__host_test_vm__k3s_server --> p_k3s_nodes
 a_fleet_fleet__network_Guest__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_IotInternet__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_IotLocal__routeros_internet_access --> p_firewall
@@ -96,10 +91,6 @@ p_app_datasets --> s_fleet_fleet__host_fw13
 p_k3s_nodes --> s_fleet_fleet__host_fw13
 p_app_datasets --> s_fleet_fleet__host_k3s_prd_0
 p_k3s_nodes --> s_fleet_fleet__host_k3s_prd_0
-p_app_datasets --> s_fleet_fleet__host_node1
-p_k3s_nodes --> s_fleet_fleet__host_node1
-p_app_datasets --> s_fleet_fleet__host_test_vm
-p_k3s_nodes --> s_fleet_fleet__host_test_vm
 p_app_datasets --> s_fleet_fleet__host_vulkan
 p_k3s_nodes --> s_fleet_fleet__host_vulkan
 p_firewall --> s_fleet_fleet__routerosDevice_capxr0
@@ -124,7 +115,6 @@ style a_cluster_prd__fleet_fleet__kubernetes_home_assistant_frigate fill:#a475f9
 style a_cluster_prd__fleet_fleet__kubernetes_media_plex fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_fleet_fleet__host_k3s_prd_0__k3s_prd_0 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style a_fleet_fleet__host_k3s_prd_0__k3s_server fill:#2da44e,stroke:#2da44e,color:#1f2328
-style a_fleet_fleet__host_test_vm__k3s_server fill:#2da44e,stroke:#2da44e,color:#1f2328
 style a_fleet_fleet__network_Guest__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_IotInternet__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_IotLocal__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
@@ -133,7 +123,6 @@ style a_fleet_fleet__network_Management__routeros_internet_access fill:#bf8700,s
 style a_fleet_fleet__network_Servers__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_Trusted__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style s_fleet_fleet__host_fw13 fill:#2da44e,stroke:#2da44e,color:#1f2328
-style s_fleet_fleet__host_node1 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__host_vulkan fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__routerosDevice_capxr0 fill:#fa4549,stroke:#fa4549,color:#1f2328
 style s_fleet_fleet__routerosDevice_capxr1 fill:#fa4549,stroke:#fa4549,color:#1f2328
@@ -155,9 +144,7 @@ scope an arrow reaches.
 graph LR
 s_fleet_fleet__host_k3s_prd_0["host: k3s-prd-0"]
 s_cluster_prd__fleet_fleet["cluster: prd"]
-s_fleet_fleet__host_test_vm["host: test-vm"]
 s_fleet_fleet__host_fw13["host: fw13"]
-s_fleet_fleet__host_node1["host: node1"]
 s_fleet_fleet__host_vulkan["host: vulkan"]
 s_fleet_fleet__network_Guest["network: Guest"]
 s_fleet_fleet__routerosDevice_capxr0["routerosDevice: capxr0"]
@@ -172,19 +159,10 @@ s_fleet_fleet__routerosDevice_crs320["routerosDevice: crs320"]
 s_fleet_fleet__routerosDevice_rb5009["routerosDevice: rb5009"]
 s_fleet_fleet__host_k3s_prd_0 -->|firewall-ports| s_cluster_prd__fleet_fleet
 s_fleet_fleet__host_k3s_prd_0 -->|k3s-nodes| s_cluster_prd__fleet_fleet
-s_fleet_fleet__host_test_vm -->|k3s-nodes| s_cluster_prd__fleet_fleet
 s_fleet_fleet__host_k3s_prd_0 -->|k3s-nodes| s_fleet_fleet__host_fw13
-s_fleet_fleet__host_test_vm -->|k3s-nodes| s_fleet_fleet__host_fw13
-s_fleet_fleet__host_test_vm -->|k3s-nodes| s_fleet_fleet__host_k3s_prd_0
-s_fleet_fleet__host_k3s_prd_0 -->|k3s-nodes| s_fleet_fleet__host_node1
-s_fleet_fleet__host_test_vm -->|k3s-nodes| s_fleet_fleet__host_node1
-s_fleet_fleet__host_k3s_prd_0 -->|k3s-nodes| s_fleet_fleet__host_test_vm
 s_fleet_fleet__host_k3s_prd_0 -->|k3s-nodes| s_fleet_fleet__host_vulkan
-s_fleet_fleet__host_test_vm -->|k3s-nodes| s_fleet_fleet__host_vulkan
 s_cluster_prd__fleet_fleet -->|app-datasets| s_fleet_fleet__host_fw13
 s_cluster_prd__fleet_fleet -->|app-datasets| s_fleet_fleet__host_k3s_prd_0
-s_cluster_prd__fleet_fleet -->|app-datasets| s_fleet_fleet__host_node1
-s_cluster_prd__fleet_fleet -->|app-datasets| s_fleet_fleet__host_test_vm
 s_cluster_prd__fleet_fleet -->|app-datasets| s_fleet_fleet__host_vulkan
 s_fleet_fleet__network_Guest -->|firewall| s_fleet_fleet__routerosDevice_capxr0
 s_fleet_fleet__network_IotInternet -->|firewall| s_fleet_fleet__routerosDevice_capxr0
@@ -222,18 +200,18 @@ linkStyle 0 stroke:#fa4549,stroke-width:2px
 linkStyle 1 stroke:#2da44e,stroke-width:2px
 linkStyle 2 stroke:#2da44e,stroke-width:2px
 linkStyle 3 stroke:#2da44e,stroke-width:2px
-linkStyle 4 stroke:#2da44e,stroke-width:2px
-linkStyle 5 stroke:#2da44e,stroke-width:2px
-linkStyle 6 stroke:#2da44e,stroke-width:2px
-linkStyle 7 stroke:#2da44e,stroke-width:2px
-linkStyle 8 stroke:#2da44e,stroke-width:2px
-linkStyle 9 stroke:#2da44e,stroke-width:2px
-linkStyle 10 stroke:#2da44e,stroke-width:2px
-linkStyle 11 stroke:#a475f9,stroke-width:2px
-linkStyle 12 stroke:#a475f9,stroke-width:2px
-linkStyle 13 stroke:#a475f9,stroke-width:2px
-linkStyle 14 stroke:#a475f9,stroke-width:2px
-linkStyle 15 stroke:#a475f9,stroke-width:2px
+linkStyle 4 stroke:#a475f9,stroke-width:2px
+linkStyle 5 stroke:#a475f9,stroke-width:2px
+linkStyle 6 stroke:#a475f9,stroke-width:2px
+linkStyle 7 stroke:#e16f24,stroke-width:2px
+linkStyle 8 stroke:#e16f24,stroke-width:2px
+linkStyle 9 stroke:#e16f24,stroke-width:2px
+linkStyle 10 stroke:#e16f24,stroke-width:2px
+linkStyle 11 stroke:#e16f24,stroke-width:2px
+linkStyle 12 stroke:#e16f24,stroke-width:2px
+linkStyle 13 stroke:#e16f24,stroke-width:2px
+linkStyle 14 stroke:#e16f24,stroke-width:2px
+linkStyle 15 stroke:#e16f24,stroke-width:2px
 linkStyle 16 stroke:#e16f24,stroke-width:2px
 linkStyle 17 stroke:#e16f24,stroke-width:2px
 linkStyle 18 stroke:#e16f24,stroke-width:2px
@@ -257,20 +235,9 @@ linkStyle 35 stroke:#e16f24,stroke-width:2px
 linkStyle 36 stroke:#e16f24,stroke-width:2px
 linkStyle 37 stroke:#e16f24,stroke-width:2px
 linkStyle 38 stroke:#e16f24,stroke-width:2px
-linkStyle 39 stroke:#e16f24,stroke-width:2px
-linkStyle 40 stroke:#e16f24,stroke-width:2px
-linkStyle 41 stroke:#e16f24,stroke-width:2px
-linkStyle 42 stroke:#e16f24,stroke-width:2px
-linkStyle 43 stroke:#e16f24,stroke-width:2px
-linkStyle 44 stroke:#e16f24,stroke-width:2px
-linkStyle 45 stroke:#e16f24,stroke-width:2px
-linkStyle 46 stroke:#e16f24,stroke-width:2px
-linkStyle 47 stroke:#e16f24,stroke-width:2px
 style s_fleet_fleet__host_k3s_prd_0 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_cluster_prd__fleet_fleet fill:#a475f9,stroke:#a475f9,color:#1f2328
-style s_fleet_fleet__host_test_vm fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__host_fw13 fill:#2da44e,stroke:#2da44e,color:#1f2328
-style s_fleet_fleet__host_node1 fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__host_vulkan fill:#2da44e,stroke:#2da44e,color:#1f2328
 style s_fleet_fleet__network_Guest fill:#bf8700,stroke:#bf8700,color:#1f2328
 style s_fleet_fleet__routerosDevice_capxr0 fill:#fa4549,stroke:#fa4549,color:#1f2328
