@@ -2,7 +2,7 @@
 _:
 let
   # renovate: datasource=docker depName=ghcr.io/home-operations/prowlarr
-  tag = "3.1.0.5799@sha256:15b68a6e69f893a3ede6fed405594d3f5d9e9d13648246a0fefbafe4fd7f595b";
+  tag = "3.2.0.5840@sha256:736df3c558c88ead5bcb132e7325855c58434ff3254a9dbc514a3501788a7a3c";
 in
 {
   den.aspects.kubernetes.media.prowlarr.generated-secrets = { cluster, ... }: [
