@@ -298,6 +298,12 @@
         "comment": "fw13",
         "mac": "40:d1:33:cd:0a:fa",
         "server": "Trusted"
+      },
+      "Trusted/6a:1e:06:38:e9:f6": {
+        "address": "10.0.100.50",
+        "comment": "bazzite",
+        "mac": "6a:1e:06:38:e9:f6",
+        "server": "Trusted"
       }
     },
     "base_dhcp_servers": {
