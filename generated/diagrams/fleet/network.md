@@ -72,10 +72,12 @@ subgraph n_vlan_Trusted["Trusted · VLAN 100 · 10.0.100.0/24"]
   direction TB
   n_Trusted_vulkan["vulkan<br/>10.0.100.20"]
   n_Trusted_fw13["fw13<br/>10.0.100.21"]
+  n_Trusted_bazzite["bazzite<br/>10.0.100.50"]
 end
 style n_vlan_Trusted stroke:#339D9B
 style n_Trusted_vulkan fill:#339D9B,stroke:#339D9B,color:#1f2328
 style n_Trusted_fw13 fill:#339D9B,stroke:#339D9B,color:#1f2328
+style n_Trusted_bazzite fill:#339D9B,stroke:#339D9B,color:#1f2328
 subgraph n_vlan_Guest["Guest · VLAN 101 · 10.0.101.0/24"]
   direction TB
   n_Guest_mbp["mbp<br/>10.0.101.50"]
@@ -147,6 +149,8 @@ c_LGwebOSTV["LGwebOSTV<br/>IotLocal 10.0.50.20"]
 style c_LGwebOSTV fill:#e16f24,stroke:#e16f24,color:#1f2328
 c_Somfy_Box["Somfy Box<br/>IotLocal 10.0.50.30"]
 style c_Somfy_Box fill:#e16f24,stroke:#e16f24,color:#1f2328
+c_bazzite["bazzite<br/>Trusted 10.0.100.50"]
+style c_bazzite fill:#339D9B,stroke:#339D9B,color:#1f2328
 c_coreelec["coreelec<br/>IotInternet 10.0.51.20"]
 style c_coreelec fill:#bf8700,stroke:#bf8700,color:#1f2328
 c_denon["denon<br/>IotLocal 10.0.50.21"]
@@ -181,6 +185,7 @@ c_capxr0 -.- wifi
 c_capxr1 -.- wifi
 wifi -.-|IotLocal| c_LGwebOSTV
 wifi -.-|IotLocal| c_Somfy_Box
+wifi -.-|Trusted| c_bazzite
 wifi -.-|IotInternet| c_coreelec
 wifi -.-|IotLocal| c_denon
 wifi -.-|IotInternet| c_dreame_vacuum_r2465a
@@ -205,14 +210,15 @@ linkStyle 12 stroke:#424a53,stroke-width:2px
 linkStyle 13 stroke:#424a53,stroke-width:2px
 linkStyle 14 stroke:#e16f24,stroke-width:2px
 linkStyle 15 stroke:#e16f24,stroke-width:2px
-linkStyle 16 stroke:#bf8700,stroke-width:2px
-linkStyle 17 stroke:#e16f24,stroke-width:2px
-linkStyle 18 stroke:#bf8700,stroke-width:2px
-linkStyle 19 stroke:#339D9B,stroke-width:2px
-linkStyle 20 stroke:#e16f24,stroke-width:2px
-linkStyle 21 stroke:#218bff,stroke-width:2px
-linkStyle 22 stroke:#bf8700,stroke-width:2px
+linkStyle 16 stroke:#339D9B,stroke-width:2px
+linkStyle 17 stroke:#bf8700,stroke-width:2px
+linkStyle 18 stroke:#e16f24,stroke-width:2px
+linkStyle 19 stroke:#bf8700,stroke-width:2px
+linkStyle 20 stroke:#339D9B,stroke-width:2px
+linkStyle 21 stroke:#e16f24,stroke-width:2px
+linkStyle 22 stroke:#218bff,stroke-width:2px
 linkStyle 23 stroke:#bf8700,stroke-width:2px
+linkStyle 24 stroke:#bf8700,stroke-width:2px
 ```
 
 ## VLANs

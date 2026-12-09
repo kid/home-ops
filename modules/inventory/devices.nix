@@ -47,6 +47,18 @@
       ];
     };
 
+    # Trusted
+    bazzite = {
+      interfaces = [
+        {
+          network = "Trusted";
+          hostNum = 50;
+          mac = "6a:1e:06:38:e9:f6";
+          wifi = true;
+        }
+      ];
+    };
+
     # IotLocal
     doorbell = {
       interfaces = [
