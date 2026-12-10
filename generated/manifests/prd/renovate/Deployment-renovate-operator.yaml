@@ -81,7 +81,7 @@ spec:
               value: '{}'
             - name: LOG_STORE_MODE
               value: disabled
-          image: ghcr.io/mogenius/renovate-operator:7.1.0
+          image: ghcr.io/mogenius/renovate-operator:7.2.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
