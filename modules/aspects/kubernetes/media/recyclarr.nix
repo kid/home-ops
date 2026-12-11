@@ -54,6 +54,7 @@ let
     ];
   radarrFrench = "1fef28c8c919f31cd86283b1baf527d4"; # [French MULTi.VO] UHD Remux (2160p)
   sonarrFrench = "6fa7364373e8f06206871d9c20a4fb3e"; # [French MULTi.VO] UHD Bluray + WEB (2160p)
+  animeRemux = "20e0fc959f1f1704bed501f23bdae76f"; # [Anime] Remux-1080p
   sonarrNaming = {
     series = "plex-tvdb";
     season = "default";
@@ -204,7 +205,19 @@ let
         quality_definition.type = "anime";
         media_naming = sonarrNaming;
         # [Anime] Remux-1080p
-        quality_profiles = [ (profile "20e0fc959f1f1704bed501f23bdae76f") ];
+        quality_profiles = [ (profile animeRemux) ];
+        custom_formats = [
+          {
+            # Anime Dual Audio: 2000 outranks every tier, so the tiers only order dual-audio releases.
+            trash_ids = [ "418f50b10f1907201b6cfdf881f467b7" ];
+            assign_scores_to = [
+              {
+                trash_id = animeRemux;
+                score = 2000;
+              }
+            ];
+          }
+        ];
       };
     };
   };

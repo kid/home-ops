@@ -49,6 +49,12 @@ data:
       animarr:
         api_key: !env_var ANIMARR_API_KEY
         base_url: http://animarr.media.svc.cluster.local:8989
+        custom_formats:
+        - assign_scores_to:
+          - score: 2000
+            trash_id: 20e0fc959f1f1704bed501f23bdae76f
+          trash_ids:
+          - 418f50b10f1907201b6cfdf881f467b7
         delete_old_custom_formats: true
         media_management:
           propers_and_repacks: do_not_prefer
