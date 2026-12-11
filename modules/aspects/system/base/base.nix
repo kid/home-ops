@@ -1,10 +1,12 @@
 # Settings common to every NixOS host.
-{ inputs, ... }:
+{ den, inputs, ... }:
 {
   flake-file.inputs.srvos = {
     url = "github:nix-community/srvos";
     inputs.nixpkgs.follows = "nixpkgs";
   };
+
+  den.aspects.base.includes = [ den.aspects.determinate ];
 
   den.aspects.base.nixos =
     { lib, ... }:

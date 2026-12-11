@@ -1,4 +1,4 @@
-# Nix on personal machines: caches, srvos desktop on NixOS, Determinate Nix on the Mac.
+# Nix on personal machines: caches, srvos desktop on NixOS, Determinate Nix settings on the Mac.
 {
   inputs,
   lib,
@@ -25,21 +25,15 @@ let
   };
 in
 {
-  # No nixpkgs follows: Determinate recommends against it (FlakeHub Cache misses).
-  flake-file.inputs.determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
-
   den.aspects.workstation.os = {
     srvos.update-diff.enable = false;
   };
 
   # Determinate forces nix.enable = false, so settings go to nix.custom.conf as extra-*.
   den.aspects.workstation.darwin =
-    { config, lib, ... }:
+    { lib, ... }:
     {
-      imports = [
-        inputs.srvos.darwinModules.desktop
-        inputs.determinate.darwinModules.default
-      ];
+      imports = [ inputs.srvos.darwinModules.desktop ];
 
       determinateNix.customSettings = lib.mapAttrs' (name: lib.nameValuePair "extra-${name}") (
         settings
@@ -47,15 +41,6 @@ in
           trusted-users = [ "@admin" ];
         }
       );
-
-      # The installer's comment-only file; anything else aborts activation.
-      environment.etc."nix/nix.custom.conf".knownSha256Hashes = [
-        "6787fade1cf934f82db554e78e1fc788705c2c5257fddf9b59bdd963ca6fec63"
-        "3bd68ef979a42070a44f8d82c205cfd8e8cca425d91253ec2c10a88179bb34aa"
-      ];
-
-      # srvos enables this unconditionally; nix-darwin asserts it needs nix.enable.
-      nix.optimise.automatic = lib.mkIf (!config.nix.enable) false;
     };
 
   den.aspects.workstation.nixos = {
