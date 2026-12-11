@@ -164,9 +164,9 @@ data:
         - 'merge_maps(log.cache, ExtractPatterns(log.cache["kr_msg"], "^(?P<kr_logger>[\\w.]+):
           (?P<kr_text>[\\s\\S]*)$"), "upsert") where log.cache["kr_msg"] != nil and log.cache["kr_proc"]
           != "supervisor"'
-        - merge_maps(log.cache, ExtractPatterns(log.cache["kr_rest"], "^\\[(?P<kr_group>[a-z_]+)\\]
-          ?(?P<kr_text>[\\s\\S]*)$"), "upsert") where log.cache["kr_rest"] != nil and
-          log.cache["kr_lvl"] == nil
+        - merge_maps(log.cache, ExtractPatterns(log.cache["kr_rest"], "^\\[(?P<kr_group>[a-z_]+)
+          *\\] ?(?P<kr_text>[\\s\\S]*)$"), "upsert") where log.cache["kr_rest"] != nil
+          and log.cache["kr_lvl"] == nil
         - set(log.attributes["process.title"], log.cache["kr_proc"]) where log.cache["kr_proc"]
           != nil
         - set(log.attributes["process.pid"], Int(log.cache["kr_pid"])) where log.cache["kr_pid"]

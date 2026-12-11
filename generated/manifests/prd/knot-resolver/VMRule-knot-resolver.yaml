@@ -1,0 +1,16 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: knot-resolver
+  namespace: dns
+spec:
+  groups:
+    - name: knot-resolver
+      rules:
+        - alert: DnsResolverFallback
+          annotations:
+            summary: '{{ $labels.routerboard_name }} fell back to Quad9: its dns-resolver Netwatch probe can''t resolve through Knot Resolver'
+          expr: mktxp_netwatch_status{name="dns-resolver"} == 0
+          for: 2m
+          labels:
+            severity: warning

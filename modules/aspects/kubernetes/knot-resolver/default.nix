@@ -304,6 +304,22 @@ in
             allowCrossNamespaceImport = true;
             json = dashboard;
           };
+
+          # mktxp exports the router's Netwatch probes (routeros/dns.nix); 0 means it switched to Quad9.
+          vmRules.${name}.spec.groups = [
+            {
+              inherit name;
+              rules = [
+                {
+                  alert = "DnsResolverFallback";
+                  expr = ''mktxp_netwatch_status{name="dns-resolver"} == 0'';
+                  for = "2m";
+                  labels.severity = "warning";
+                  annotations.summary = "{{ $labels.routerboard_name }} fell back to Quad9: its dns-resolver Netwatch probe can't resolve through Knot Resolver";
+                }
+              ];
+            }
+          ];
         };
       };
     };

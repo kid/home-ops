@@ -215,8 +215,9 @@ in
           // {
             dns_resolver = {
               address = config.den.clusters.prd.networks.loadBalancer.assignments.knot-resolver;
-              # Served by the root server operators themselves: the most redundant name there is.
-              probe_host = "a.root-servers.net";
+              # A 60s TTL on Meta's anycast DNS: once recursion breaks, kresd's copy expires within a
+              # minute and the probe times out (serve-stale only answers after the 2s Netwatch timeout).
+              probe_host = "facebook.com";
             };
 
             dns_static_records = {

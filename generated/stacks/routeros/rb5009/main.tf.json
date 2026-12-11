@@ -3033,10 +3033,10 @@
     "routeros_tool_netwatch": [
       {
         "dns_resolver": {
-          "comment": "Use 10.0.42.5 as the DNS upstream while it resolves a.root-servers.net",
+          "comment": "Use 10.0.42.5 as the DNS upstream while it resolves facebook.com",
           "dns_server": "10.0.42.5",
           "down_script": "/ip dns set servers=9.9.9.9,149.112.112.112\n:log warning \"dns-resolver: 10.0.42.5 is down, falling back to 9.9.9.9,149.112.112.112\"\n",
-          "host": "a.root-servers.net",
+          "host": "facebook.com",
           "interval": "10s",
           "name": "dns-resolver",
           "provider": "routeros-ebogdum",

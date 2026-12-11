@@ -12,7 +12,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: c523f446db230434bd9b6bb87824fb765ce9a46c37693392ca215638214ae43d
+        checksum/config: 5f47f255162bca6c7c96ec388f4ef07d2b69f0b7f20544ce952ea32b6698b324
       labels:
         app.kubernetes.io/name: mktxp
     spec:

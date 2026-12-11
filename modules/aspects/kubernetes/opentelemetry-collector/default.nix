@@ -107,7 +107,8 @@ let
       ''merge_maps(log.cache, ExtractPatterns(log.body, "^\\d{4}-\\d\\d-\\d\\d [0-9:]+,\\d+ (?P<kr_proc>[\\w.-]+)\\[(?P<kr_pid>\\d+)\\](?: ?\\(stderr\\))?: (?P<kr_rest>[\\s\\S]*)$"), "upsert") where resource.attributes["k8s.container.name"] == "knot-resolver" and IsString(log.body)''
       ''merge_maps(log.cache, ExtractPatterns(log.cache["kr_rest"], "^\\[(?P<kr_lvl>[A-Z]{4})\\] (?P<kr_msg>[\\s\\S]*)$"), "upsert") where log.cache["kr_rest"] != nil''
       ''merge_maps(log.cache, ExtractPatterns(log.cache["kr_msg"], "^(?P<kr_logger>[\\w.]+): (?P<kr_text>[\\s\\S]*)$"), "upsert") where log.cache["kr_msg"] != nil and log.cache["kr_proc"] != "supervisor"''
-      ''merge_maps(log.cache, ExtractPatterns(log.cache["kr_rest"], "^\\[(?P<kr_group>[a-z_]+)\\] ?(?P<kr_text>[\\s\\S]*)$"), "upsert") where log.cache["kr_rest"] != nil and log.cache["kr_lvl"] == nil''
+      # kresd pads the group to 6 characters: "[io    ]".
+      ''merge_maps(log.cache, ExtractPatterns(log.cache["kr_rest"], "^\\[(?P<kr_group>[a-z_]+) *\\] ?(?P<kr_text>[\\s\\S]*)$"), "upsert") where log.cache["kr_rest"] != nil and log.cache["kr_lvl"] == nil''
       ''set(log.attributes["process.title"], log.cache["kr_proc"]) where log.cache["kr_proc"] != nil''
       ''set(log.attributes["process.pid"], Int(log.cache["kr_pid"])) where log.cache["kr_pid"] != nil''
       ''set(log.attributes["logger.name"], log.cache["kr_logger"]) where log.cache["kr_logger"] != nil''
