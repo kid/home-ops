@@ -86,6 +86,7 @@ nix run .#rehash-changed-pins                # refresh hashes next to Renovate-b
 colmena apply --on <host> [switch|boot]      # tags: k3s, k3s-<cluster>, k3s-server|k3s-agent
 colmena apply-local --sudo [switch|boot]     # the host you're on, if it sets allowLocalDeployment (fw13, vulkan)
 just tofu clusters-prd plan                  # a tofu stack, keyed by its dir under generated/stacks/, dashed (also routeros-rb5009, routeros-crs320, cloudflare, github); wraps `secretspec run nix run .#tofu-<key>`
+just tofu-all plan                           # every tofu stack, in the order of their `tofu.dependsOn`; stops at the first failure
 ```
 
 To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhere wiring in `modules/flake/nixos-anywhere.nix`. Cluster bootstrap secrets come from `provision-k3s-token` and `provision-cluster-ca`.

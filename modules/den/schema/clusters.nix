@@ -127,6 +127,12 @@
               description = "Render this cluster's own tofu stack (generated/stacks/clusters/<name>/main.tf.json, modules/den/batteries/tofu). Off for a cluster that reuses another one's cloud resources and 1Password items.";
             };
 
+            tofu.dependsOn = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              description = "Stack keys (dir under generated/stacks/, dashed) that `just tofu-all` runs before this cluster's";
+            };
+
             egressGateways = lib.mkOption {
               type = lib.types.attrsOf (lib.types.attrsOf lib.types.str);
               default = { };

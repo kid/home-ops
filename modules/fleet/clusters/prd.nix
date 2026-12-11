@@ -23,6 +23,9 @@ in
 
     k3s.datastore = "sqlite";
 
+    # Its BGP resources are on rb5009.
+    tofu.dependsOn = [ "routeros-rb5009" ];
+
     cloudflare = {
       accountId = "fadfc390b1e5fb0ce019b9f7a8917d42";
       zoneId = "dba2b63221015f1957d718defbf6b871";

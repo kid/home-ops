@@ -3,6 +3,11 @@
 tofu stack *args:
     shift; secretspec run nix run ".#tofu-{{ stack }}" -- "$@"
 
+# OpenTofu on every tofu stack, in the order their `tofu.dependsOn` sets.
+[positional-arguments]
+tofu-all *args:
+    secretspec run nix run ".#tofu-all" -- "$@"
+
 hostname := `hostname -s`
 nh := if os() == "macos" { "nh darwin" } else { "nh os" }
 # kid/home-ops-private, when checked out.
