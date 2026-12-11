@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: knot-resolver
+  namespace: dns
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: knot-resolver
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      annotations:
+        checksum/config: c10e60cbeeb14cbceae06e5d6e013cda484d57911ab3298b83b57f7266439665
+      labels:
+        app.kubernetes.io/name: knot-resolver
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - image: docker.io/cznic/knot-resolver:v6.5.1@sha256:f612abe1200a1f685493d1f95dd04a56e0f602007be97c6460db30070d7afec1
+          livenessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            tcpSocket:
+              port: dns-tcp
+          name: knot-resolver
+          ports:
+            - containerPort: 5353
+              name: dns-tcp
+              protocol: TCP
+            - containerPort: 5353
+              name: dns-udp
+              protocol: UDP
+            - containerPort: 5000
+              name: metrics
+          readinessProbe:
+            periodSeconds: 5
+            tcpSocket:
+              port: dns-tcp
+          resources:
+            limits:
+              memory: 384Mi
+            requests:
+              cpu: 20m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /etc/knot-resolver
+              name: config
+            - mountPath: /run/knot-resolver
+              name: run
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /var/cache/knot-resolver
+              name: cache
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - emptyDir:
+            medium: Memory
+            sizeLimit: 128Mi
+          name: cache
+        - configMap:
+            name: knot-resolver
+          name: config
+        - emptyDir: {}
+          name: run
+        - emptyDir: {}
+          name: tmp

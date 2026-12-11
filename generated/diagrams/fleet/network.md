@@ -100,6 +100,7 @@ subgraph n_pool_prd["LoadBalancer pool · 10.0.42.0/24"]
   n_pool_prd_apps_gateway["apps-gateway<br/>10.0.42.2"]
   n_pool_prd_syslog["syslog<br/>10.0.42.3"]
   n_pool_prd_logs["logs<br/>10.0.42.4"]
+  n_pool_prd_knot_resolver["knot-resolver<br/>10.0.42.5"]
 end
 n_cluster_prd -->|advertises| n_pool_prd
 style n_pool_prd stroke:#339D9B
@@ -107,6 +108,7 @@ style n_pool_prd_kube_api fill:#339D9B,stroke:#339D9B,color:#1f2328
 style n_pool_prd_apps_gateway fill:#339D9B,stroke:#339D9B,color:#1f2328
 style n_pool_prd_syslog fill:#339D9B,stroke:#339D9B,color:#1f2328
 style n_pool_prd_logs fill:#339D9B,stroke:#339D9B,color:#1f2328
+style n_pool_prd_knot_resolver fill:#339D9B,stroke:#339D9B,color:#1f2328
 internet -.->|Cloudflare Tunnel| n_cluster_prd
 ```
 
@@ -236,7 +238,7 @@ linkStyle 24 stroke:#bf8700,stroke-width:2px
 
 | Cluster | Network | CIDR | Purpose | Pinned addresses |
 | --- | --- | --- | --- | --- |
-| prd | loadBalancer | 10.0.42.0/24 | Cilium BGP-advertised LoadBalancer IP pool | apps-gateway 10.0.42.2, kube-api 10.0.42.1, logs 10.0.42.4, syslog 10.0.42.3 |
+| prd | loadBalancer | 10.0.42.0/24 | Cilium BGP-advertised LoadBalancer IP pool | apps-gateway 10.0.42.2, knot-resolver 10.0.42.5, kube-api 10.0.42.1, logs 10.0.42.4, syslog 10.0.42.3 |
 | prd | pods | 172.40.0.0/16 | k3s pod overlay network | — |
 | prd | services | 172.42.0.0/16 | k3s service overlay network | coredns 172.42.0.10, vlsingle-hosts 172.42.0.12 |
 

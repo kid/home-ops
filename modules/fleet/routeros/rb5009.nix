@@ -213,6 +213,12 @@ in
           sharedInputs
           // commonInputs
           // {
+            dns_resolver = {
+              address = config.den.clusters.prd.networks.loadBalancer.assignments.knot-resolver;
+              # Short TTL and DNSSEC-signed: the probe exercises recursion and validation.
+              probe_host = "nic.cz";
+            };
+
             dns_static_records = {
               "doorbell.${networks.IotLocal.domain}" = {
                 inherit (config.den.devices.doorbell) address;

@@ -52,6 +52,7 @@ in
           apps-gateway = "10.0.42.2";
           syslog = "10.0.42.3";
           logs = "10.0.42.4";
+          knot-resolver = "10.0.42.5";
         };
       };
     };
@@ -133,6 +134,7 @@ in
     actions-runner-controller
     renovate
     atuin
+    knot-resolver
   ];
 
   den.aspects.prd.firewall = { cluster, ... }: [

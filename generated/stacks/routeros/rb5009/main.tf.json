@@ -2530,6 +2530,11 @@
           "allow_remote_requests": true,
           "cache_max_ttl": "1d",
           "cache_size": 1048576,
+          "lifecycle": {
+            "ignore_changes": [
+              "servers"
+            ]
+          },
           "max_concurrent_queries": 200,
           "max_concurrent_tcp_sessions": 40,
           "servers": [
@@ -3014,6 +3019,23 @@
           "depends_on": [
             "routeros_interface_list.base"
           ]
+        }
+      }
+    ],
+    "routeros_tool_netwatch": [
+      {
+        "dns_resolver": {
+          "comment": "Use 10.0.42.5 as the DNS upstream while it resolves nic.cz",
+          "dns_server": "10.0.42.5",
+          "down_script": "/ip dns set servers=9.9.9.9,149.112.112.112\n:log warning \"dns-resolver: 10.0.42.5 is down, falling back to 9.9.9.9,149.112.112.112\"\n",
+          "host": "nic.cz",
+          "interval": "10s",
+          "name": "dns-resolver",
+          "record_type": "A",
+          "startup_delay": "30s",
+          "timeout": "2s",
+          "type": "dns",
+          "up_script": "/ip dns set servers=10.0.42.5\n:log warning \"dns-resolver: 10.0.42.5 is up, using it as the DNS upstream\"\n"
         }
       }
     ],
