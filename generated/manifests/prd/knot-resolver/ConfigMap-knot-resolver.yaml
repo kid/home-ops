@@ -1,6 +1,6 @@
 apiVersion: v1
 data:
-  config.yaml: '{"cache":{"prefetch":{"expiring":true},"size-max":"100M"},"logging":{"level":"notice"},"management":{"interface":"0.0.0.0@5000"},"network":{"do-ipv6":false,"listen":[{"interface":"0.0.0.0@5353"}]},"options":{"serve-stale":true},"workers":2}'
+  config.yaml: '{"cache":{"prefetch":{"expiring":true},"size-max":"100M"},"logging":{"level":"notice"},"management":{"interface":"0.0.0.0@5000"},"monitoring":{"metrics":"always"},"network":{"do-ipv6":false,"listen":[{"interface":"0.0.0.0@5353"}]},"options":{"serve-stale":true},"workers":2}'
 kind: ConfigMap
 metadata:
   name: knot-resolver

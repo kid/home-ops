@@ -1,6 +1,6 @@
 # Knot Resolver: the fleet's recursive resolver, so DNS depends on no public resolver.
 # rb5009 forwards to its LoadBalancer IP and falls back to Quad9 through Netwatch (routeros/dns.nix).
-_:
+{ lib, ... }:
 let
   name = "knot-resolver";
   namespace = "dns";
@@ -32,7 +32,116 @@ let
       prefetch.expiring = true;
     };
     logging.level = "notice";
+    # The default, lazy, only starts counting at the first scrape after each start.
+    monitoring.metrics = "always";
   };
+
+  # Grafana.com's Knot Resolver dashboards query 5.x metric names; these are 6.x's.
+  dashboard =
+    let
+      datasource = {
+        type = "victoriametrics-metrics-datasource";
+        uid = "vm-metrics";
+      };
+      rate = metric: "sum(rate(${metric}[$__rate_interval]))";
+      # resolver_request_total also counts kresd's own sub-requests (priming, trust anchors, prefetch).
+      clientRequests =
+        by:
+        "sum${by} (rate(resolver_request_udp_total[$__rate_interval]) + rate(resolver_request_tcp_total[$__rate_interval]))";
+      ratio = metric: "${rate metric} / ${rate "resolver_answer_total"}";
+      quantile =
+        q:
+        "histogram_quantile(${q}, sum by (le) (rate(resolver_response_latency_bucket[$__rate_interval])))";
+      target = expr: legendFormat: { inherit datasource expr legendFormat; };
+      panel =
+        {
+          id,
+          title,
+          type,
+          unit,
+          gridPos,
+          targets,
+        }:
+        {
+          inherit
+            id
+            title
+            type
+            datasource
+            gridPos
+            ;
+          targets = lib.imap0 (i: t: t // { refId = lib.elemAt [ "A" "B" "C" "D" ] i; }) targets;
+          fieldConfig = {
+            defaults.unit = unit;
+            overrides = [ ];
+          };
+        };
+      stat =
+        id: title: unit: x: expr:
+        panel {
+          inherit id title unit;
+          type = "stat";
+          gridPos = {
+            inherit x;
+            y = 0;
+            w = 6;
+            h = 4;
+          };
+          targets = [ (target expr title) ];
+        };
+      graph =
+        id: title: unit: x: y: targets:
+        panel {
+          inherit
+            id
+            title
+            unit
+            targets
+            ;
+          type = "timeseries";
+          gridPos = {
+            inherit x y;
+            w = 12;
+            h = 8;
+          };
+        };
+    in
+    builtins.toJSON {
+      uid = name;
+      title = "Knot Resolver";
+      tags = [ "dns" ];
+      schemaVersion = 39;
+      time = {
+        from = "now-24h";
+        to = "now";
+      };
+      panels = [
+        (stat 1 "Client requests" "reqps" 0 (clientRequests ""))
+        (stat 2 "Cache hits" "percentunit" 6 (ratio "resolver_answer_cached_total"))
+        (stat 3 "SERVFAIL" "percentunit" 12 (ratio "resolver_answer_rcode_servfail_total"))
+        (stat 4 "Latency p95" "s" 18 (quantile "0.95"))
+        (graph 5 "Requests by pod" "reqps" 0 4 [
+          (target (clientRequests " by (pod)") "{{pod}}")
+        ])
+        (graph 6 "Answers by rcode" "reqps" 12 4 [
+          (target (rate "resolver_answer_rcode_noerror_total") "NOERROR")
+          (target (rate "resolver_answer_rcode_nodata_total") "NODATA")
+          (target (rate "resolver_answer_rcode_nxdomain_total") "NXDOMAIN")
+          (target (rate "resolver_answer_rcode_servfail_total") "SERVFAIL")
+        ])
+        (graph 7 "Latency" "s" 0 12 [
+          (target (quantile "0.5") "p50")
+          (target (quantile "0.95") "p95")
+          (target (quantile "0.99") "p99")
+        ])
+        # Stale answers mean upstream resolution is failing and serve-stale is covering for it.
+        (graph 8 "Cached, stale and DNSSEC-validated answers" "percentunit" 12 12 [
+          (target (ratio "resolver_answer_cached_total") "cached")
+          (target (ratio "resolver_answer_stale_total") "stale")
+          (target (ratio "resolver_answer_flag_ad_total") "validated (AD)")
+        ])
+      ];
+    };
 in
 {
   den.aspects.kubernetes.knot-resolver.k8s-manifests =
@@ -40,6 +149,10 @@ in
     {
       applications.${name} = {
         inherit namespace;
+        flux.dependsOn = [
+          "victoria-metrics"
+          "grafana-operator"
+        ];
 
         resources = {
           configMaps.${name}.data."config.yaml" = config;
@@ -184,6 +297,12 @@ in
                 path = "/metrics/prometheus";
               }
             ];
+          };
+
+          grafanaDashboards.${name}.spec = {
+            instanceSelector.matchLabels.dashboards = "grafana";
+            allowCrossNamespaceImport = true;
+            json = dashboard;
           };
         };
       };

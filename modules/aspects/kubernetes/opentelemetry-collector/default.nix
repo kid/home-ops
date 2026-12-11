@@ -102,6 +102,26 @@ let
       # Its console lines, "<ts>: <message>".
       ''replace_pattern(log.body, "^\\d{4}-\\d\\d-\\d\\d [0-9:]+Z: ", "") where resource.attributes["k8s.container.name"] == "runner" and log.cache["gh_msg"] == nil and IsString(log.body)''
 
+      # Knot Resolver: "<ts> <process>[<pid>]: <rest>". The manager and supervisord prefix rest with
+      # "[LEVL] ", the manager also with its logger; kresd's own lines carry only "[group] ", no level.
+      ''merge_maps(log.cache, ExtractPatterns(log.body, "^\\d{4}-\\d\\d-\\d\\d [0-9:]+,\\d+ (?P<kr_proc>[\\w.-]+)\\[(?P<kr_pid>\\d+)\\](?: ?\\(stderr\\))?: (?P<kr_rest>[\\s\\S]*)$"), "upsert") where resource.attributes["k8s.container.name"] == "knot-resolver" and IsString(log.body)''
+      ''merge_maps(log.cache, ExtractPatterns(log.cache["kr_rest"], "^\\[(?P<kr_lvl>[A-Z]{4})\\] (?P<kr_msg>[\\s\\S]*)$"), "upsert") where log.cache["kr_rest"] != nil''
+      ''merge_maps(log.cache, ExtractPatterns(log.cache["kr_msg"], "^(?P<kr_logger>[\\w.]+): (?P<kr_text>[\\s\\S]*)$"), "upsert") where log.cache["kr_msg"] != nil and log.cache["kr_proc"] != "supervisor"''
+      ''merge_maps(log.cache, ExtractPatterns(log.cache["kr_rest"], "^\\[(?P<kr_group>[a-z_]+)\\] ?(?P<kr_text>[\\s\\S]*)$"), "upsert") where log.cache["kr_rest"] != nil and log.cache["kr_lvl"] == nil''
+      ''set(log.attributes["process.title"], log.cache["kr_proc"]) where log.cache["kr_proc"] != nil''
+      ''set(log.attributes["process.pid"], Int(log.cache["kr_pid"])) where log.cache["kr_pid"] != nil''
+      ''set(log.attributes["logger.name"], log.cache["kr_logger"]) where log.cache["kr_logger"] != nil''
+      ''set(log.attributes["logger.name"], Concat(["kresd", log.cache["kr_group"]], ".")) where log.cache["kr_group"] != nil''
+      ''set(log.body, log.cache["kr_rest"]) where log.cache["kr_rest"] != nil''
+      ''set(log.body, log.cache["kr_msg"]) where log.cache["kr_msg"] != nil''
+      ''set(log.body, log.cache["kr_text"]) where log.cache["kr_text"] != nil''
+      ''set(log.cache["lvl"], ToLowerCase(log.cache["kr_lvl"])) where log.cache["kr_lvl"] != nil''
+      ''set(log.cache["lvl"], "notice") where log.cache["kr_lvl"] != nil and log.cache["lvl"] == "noti"''
+      ''set(log.cache["lvl"], "debug") where log.cache["kr_lvl"] != nil and log.cache["lvl"] == "debg"''
+      ''set(log.cache["lvl"], "trace") where log.cache["kr_lvl"] != nil and (log.cache["lvl"] == "trac" or log.cache["lvl"] == "blat")''
+      # supervisord logs its unauthenticated control socket as CRIT; it's the pod's own rundir.
+      ''set(log.cache["lvl"], "info") where log.cache["kr_proc"] == "supervisor" and IsMatch(log.body, "^Server 'unix_http_server' running without any HTTP authentication checking")''
+
       # Level → cache["lvl"], lower case. klog JSON has none: derived from v/err.
       ''set(log.cache["lvl"], ToLowerCase(log.attributes["level"])) where log.cache["lvl"] == nil and IsString(log.attributes["level"])''
       ''delete_key(log.attributes, "level") where IsString(log.attributes["level"])''

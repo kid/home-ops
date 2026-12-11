@@ -136,6 +136,8 @@ k_kaniop --> k_kanidm
 k_kopiur_config --> k_kanidm
 k_cert_manager --> k_kanidm
 k_cert_manager --> k_kaniop
+k_victoria_metrics --> k_knot_resolver
+k_grafana_operator --> k_knot_resolver
 k_kopiur --> k_kopiur_config
 k_external_secrets_config --> k_kopiur_config
 k_external_secrets_config --> k_mktxp

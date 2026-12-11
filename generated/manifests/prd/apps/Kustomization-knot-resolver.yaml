@@ -4,6 +4,9 @@ metadata:
   name: knot-resolver
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: victoria-metrics
+    - name: grafana-operator
   interval: 10m
   path: ./generated/manifests/prd/knot-resolver
   prune: true

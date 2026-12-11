@@ -15,7 +15,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: c10e60cbeeb14cbceae06e5d6e013cda484d57911ab3298b83b57f7266439665
+        checksum/config: 769d2380a0a6bd2ce01a61f37f2e61aec19635394b52f9460642394c4417da15
       labels:
         app.kubernetes.io/name: knot-resolver
     spec:
