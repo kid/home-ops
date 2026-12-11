@@ -1,13 +1,13 @@
 # Kernel, tooling and kubelet settings every k3s node needs.
 { den, ... }:
 {
-  den.aspects.k3s.node-base.includes = [
-    den.aspects.k3s.cordon-on-shutdown
+  den.aspects.services.k3s.node-base.includes = [
+    den.aspects.services.k3s.cordon-on-shutdown
     den.aspects.system.logs
-    den.aspects.k3s.disk-power-mode
+    den.aspects.services.k3s.disk-power-mode
   ];
 
-  den.aspects.k3s.node-base.nixos =
+  den.aspects.services.k3s.node-base.nixos =
     { pkgs, ... }:
     let
       shutdownGracePeriod = 180;

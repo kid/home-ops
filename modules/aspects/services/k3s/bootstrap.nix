@@ -1,7 +1,7 @@
 # k3s bootstrap: oneshot services applying the image's baked manifests, in waves.
 { self, den, ... }:
 {
-  den.aspects.k3s.bootstrap = {
+  den.aspects.services.k3s.bootstrap = {
     nixos =
       {
         host,
@@ -9,7 +9,7 @@
         ...
       }:
       let
-        inherit (host.settings.k3s) clusterName;
+        inherit (host.settings.services.k3s) clusterName;
         inherit (den.clusters.${clusterName}.nixidy) rootPath;
         manifestPath =
           name:
@@ -27,7 +27,7 @@
           path = self + "/${rootPath}";
           name = "k3s-${clusterName}-all";
         };
-        hasCilium = host.hasAspect den.aspects.k3s.cilium;
+        hasCilium = host.hasAspect den.aspects.services.k3s.cilium;
         waitForApi = ''
           echo "Waiting for k3s API server..."
           until kubectl get nodes >/dev/null 2>&1; do
@@ -157,7 +157,7 @@
               ExecStart = pkgs.writeShellScript "k3s-bootstrap-cilium" (
                 if !hasCilium then
                   ''
-                    echo "This host has no den.aspects.k3s.cilium — Cilium isn't its CNI, skipping bootstrap."
+                    echo "This host has no den.aspects.services.k3s.cilium — Cilium isn't its CNI, skipping bootstrap."
                   ''
                 else
                   ''

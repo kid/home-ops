@@ -1,7 +1,7 @@
 # srvos server profile and housekeeping for the headless fleet hosts.
 { inputs, ... }:
 {
-  den.aspects.server.nixos =
+  den.aspects.system.server.nixos =
     { lib, ... }:
     {
       imports = [ inputs.srvos.nixosModules.server ];

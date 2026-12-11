@@ -5,7 +5,7 @@
     ucodenix.url = "github:e-tho/ucodenix";
   };
 
-  den.aspects.workstation.nixos = {
+  den.aspects.system.workstation.nixos = {
     imports = [ inputs.ucodenix.nixosModules.default ];
 
     services.ucodenix.enable = true;

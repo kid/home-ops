@@ -12,10 +12,10 @@ in
 {
   den.hosts.x86_64-linux.k3s-prd-0 = {
     system-access-groups = [ "admins" ];
-    settings.disk.zfs.device = "/dev/disk/by-id/nvme-WD_BLACK_SN850X_1000GB_22518J459213";
+    settings.system.disk.zfs.device = "/dev/disk/by-id/nvme-WD_BLACK_SN850X_1000GB_22518J459213";
     # `power` pins it at 1.2 GHz, too slow for the whole cluster.
-    settings.power-saving.cpuEpp = "balance_power";
-    settings.k3s.clusterName = "prd";
+    settings.system.power-saving.cpuEpp = "balance_power";
+    settings.services.k3s.clusterName = "prd";
   };
 
   den.devices.k3s-prd-0.interfaces = [
@@ -45,14 +45,14 @@ in
         protocol = "TCP";
         description = "NFS";
         fromCIDR = [ k3sCidr ];
-        cluster = host.settings.k3s.clusterName;
+        cluster = host.settings.services.k3s.clusterName;
       }
       {
         port = 631;
         protocol = "TCP";
         description = "IPP";
         fromCIDR = [ trustedCidr ];
-        cluster = host.settings.k3s.clusterName;
+        cluster = host.settings.services.k3s.clusterName;
       }
       {
         port = 5000;
@@ -62,7 +62,7 @@ in
           trustedCidr
           "${fw13WireguardAddress}/32"
         ];
-        cluster = host.settings.k3s.clusterName;
+        cluster = host.settings.services.k3s.clusterName;
       }
     ];
 
@@ -420,15 +420,15 @@ in
 
   den.aspects.k3s-prd-0.includes = [
     den.aspects.profiles.server
-    den.aspects.disk.zfs
-    den.aspects.impermanence
-    den.aspects.power-saving
-    den.aspects.k3s.server
-    den.aspects.k3s.token
-    den.aspects.k3s.cilium
-    den.aspects.k3s.bootstrap
-    den.aspects.k3s.external-secrets
-    den.aspects.k3s.zfs-localpv-node
+    den.aspects.system.disk.zfs
+    den.aspects.system.impermanence
+    den.aspects.system.power-saving
+    den.aspects.services.k3s.server
+    den.aspects.services.k3s.token
+    den.aspects.services.k3s.cilium
+    den.aspects.services.k3s.bootstrap
+    den.aspects.services.k3s.external-secrets
+    den.aspects.services.k3s.zfs-localpv
   ];
 
   fleet.colmena.deployment.k3s-prd-0 = {

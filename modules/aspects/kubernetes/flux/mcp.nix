@@ -1,6 +1,6 @@
 # The Flux Operator MCP server behind Kanidm JWT auth, with read-only RBAC.
 _: {
-  den.aspects.kubernetes.flux-mcp.k8s-manifests =
+  den.aspects.kubernetes.flux.mcp.k8s-manifests =
     { charts, cluster, ... }:
     let
       name = "flux-operator-mcp";

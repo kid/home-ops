@@ -1,14 +1,14 @@
 # Creates the base NixOS account for a resolved { host, user } scope.
 { acl, lib, ... }:
 {
-  den.aspects.users.define.includes = [
+  den.aspects.system.users.define.includes = [
     (
       { host, user }:
       let
         posixGroups = user.groups |> acl.closure |> acl.labelled "posix";
       in
       {
-        name = "users.define/${user.userName}@${host.name}";
+        name = "system.users.define/${user.userName}@${host.name}";
         nixos = {
           users.users.${user.userName} = {
             isNormalUser = true;

@@ -1,7 +1,7 @@
 # WezTerm with smart-splits.nvim's WezTerm backend.
 { inputs, ... }:
 {
-  den.aspects.apps.wezterm = {
+  den.aspects.home.apps.wezterm = {
     homeManager =
       { pkgs, ... }:
       let

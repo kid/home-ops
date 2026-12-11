@@ -1,7 +1,7 @@
 # System containerd for k3s, so image layers use the zfs snapshotter.
 { den, ... }:
 {
-  den.aspects.k3s.containerd = {
+  den.aspects.services.k3s.containerd = {
     # /var/lib/containerd is its own dataset: a bind-mount would shadow it.
     persist.directories = [ "/var/lib/cni" ];
 
@@ -32,7 +32,7 @@
         ...
       }:
       let
-        hasCilium = host.hasAspect den.aspects.k3s.cilium;
+        hasCilium = host.hasAspect den.aspects.services.k3s.cilium;
         hasZfs = config.boot.zfs.enabled;
       in
       {
@@ -61,7 +61,7 @@
         };
       }
       # The snapshotter's datasets, which disko-zfs would otherwise destroy.
-      // lib.optionalAttrs (host.hasAspect den.aspects.disk.zfs) {
+      // lib.optionalAttrs (host.hasAspect den.aspects.system.disk.zfs) {
         disko.zfs.settings.ignoredDatasets = [ "zroot/local/containerd/snapshotter/*" ];
       };
   };

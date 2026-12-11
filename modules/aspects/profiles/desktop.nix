@@ -3,7 +3,7 @@
   # Linux graphical desktop: everything vulkan and fw13 share. Host-included only.
   den.aspects.profiles.desktop.includes = with den.aspects; [
     profiles.workstation
-    stylix
+    home.stylix
     desktop.xdg
     desktop.plasma
     desktop.umbriel
@@ -11,11 +11,11 @@
     desktop.noctalia-greeter
     desktop.gaming
     desktop.personal
-    apps.firefox
-    apps.ghostty
-    apps.neovim
-    apps.wezterm
-    ai
+    home.apps.firefox
+    home.apps.ghostty
+    home.apps.neovim
+    home.apps.wezterm
+    home.ai
     games.kitten-space-agency
     dev.arduino
   ];

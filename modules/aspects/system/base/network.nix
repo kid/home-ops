@@ -2,7 +2,7 @@
 # MTU in the .network: a matching .link replaces 99-default.link and the predictable name.
 { config, ... }:
 {
-  den.aspects.base.network.nixos =
+  den.aspects.system.base.network.nixos =
     { host, lib, ... }:
     let
       inherit (config.den.devices.${host.name} or { interfaces = [ ]; }) interfaces;

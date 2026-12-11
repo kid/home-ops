@@ -18,7 +18,7 @@ in
     homebrew-cask.flake = false;
   };
 
-  den.aspects.darwin.homebrew =
+  den.aspects.system.macos.homebrew =
     { user }:
     {
       darwin =

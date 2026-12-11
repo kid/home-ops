@@ -2,10 +2,10 @@
 # `K10<ca-hash>::…` token: a rebuilt server has a new CA.
 { inputs, ... }:
 {
-  den.aspects.k3s.token.nixos =
+  den.aspects.services.k3s.token.nixos =
     { host, config, ... }:
     let
-      inherit (host.settings.k3s) clusterName;
+      inherit (host.settings.services.k3s) clusterName;
     in
     {
       imports = [ inputs.sops-nix.nixosModules.sops ];

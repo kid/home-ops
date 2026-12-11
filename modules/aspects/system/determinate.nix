@@ -4,7 +4,7 @@
   # No nixpkgs follows: Determinate recommends against it (FlakeHub Cache misses).
   flake-file.inputs.determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
 
-  den.aspects.determinate = {
+  den.aspects.system.determinate = {
     nixos = {
       imports = [ inputs.determinate.nixosModules.default ];
 

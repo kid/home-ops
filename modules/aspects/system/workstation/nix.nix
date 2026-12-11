@@ -25,12 +25,12 @@ let
   };
 in
 {
-  den.aspects.workstation.os = {
+  den.aspects.system.workstation.os = {
     srvos.update-diff.enable = false;
   };
 
   # Determinate forces nix.enable = false, so settings go to nix.custom.conf as extra-*.
-  den.aspects.workstation.darwin =
+  den.aspects.system.workstation.darwin =
     { lib, ... }:
     {
       imports = [ inputs.srvos.darwinModules.desktop ];
@@ -43,7 +43,7 @@ in
       );
     };
 
-  den.aspects.workstation.nixos = {
+  den.aspects.system.workstation.nixos = {
     imports = with inputs.srvos.nixosModules; [
       desktop
       mixins-trusted-nix-caches

@@ -57,7 +57,7 @@ in
 
   # Content aspects need { host, user } context, which only exists at the user scope.
   config.den.schema.user.includes = [
-    den.aspects.users.define
-    den.aspects.users.ssh-keys
+    den.aspects.system.users.define
+    den.aspects.system.users.ssh-keys
   ];
 }

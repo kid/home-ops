@@ -17,7 +17,7 @@ in
     den.policies.routeros-device-collect-firewall
   ];
 
-  # Filtered after collecting: settings.k3s.clusterName is null on a non-k3s host.
+  # Filtered after collecting: settings.services.k3s.clusterName is null on a non-k3s host.
   den.policies.cluster-collect-k3s-nodes =
     { cluster, ... }:
     [
@@ -41,7 +41,7 @@ in
       den.policies.host-collect-app-datasets
       den.policies.host-collect-k3s-nodes
     ]
-    |> map (den.lib.policy.when ({ host, ... }: host.settings.k3s.clusterName != null));
+    |> map (den.lib.policy.when ({ host, ... }: host.settings.services.k3s.clusterName != null));
 
   den.schema.cluster.includes = [
     den.policies.cluster-collect-k3s-nodes

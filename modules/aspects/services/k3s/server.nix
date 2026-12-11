@@ -22,17 +22,17 @@ let
       let
         host = allHosts.${name};
       in
-      host.hasAspect den.aspects.k3s.node-base
-      && !(host.hasAspect den.aspects.k3s.agent)
-      && host.settings.k3s.clusterName == clusterName
+      host.hasAspect den.aspects.services.k3s.node-base
+      && !(host.hasAspect den.aspects.services.k3s.agent)
+      && host.settings.services.k3s.clusterName == clusterName
       && config.den.devices ? ${name}
     );
 in
 {
-  den.aspects.k3s.server = {
+  den.aspects.services.k3s.server = {
     includes = [
-      den.aspects.k3s.containerd
-      den.aspects.k3s.node-base
+      den.aspects.services.k3s.containerd
+      den.aspects.services.k3s.node-base
     ];
 
     k3s-nodes =
@@ -41,7 +41,7 @@ in
         hostname = host.name;
         address = (config.den.devices.${host.name} or { }).address or null;
         role = "server";
-        cluster = host.settings.k3s.clusterName;
+        cluster = host.settings.services.k3s.clusterName;
       };
 
     persist.directories = [
@@ -57,7 +57,7 @@ in
         ...
       }:
       let
-        inherit (host.settings.k3s) clusterName;
+        inherit (host.settings.services.k3s) clusterName;
         cluster = clusters.${clusterName};
         podCIDR = cluster.networks.pods.cidr;
         serviceCIDR = cluster.networks.services.cidr;

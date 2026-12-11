@@ -1,15 +1,16 @@
 # Empties the btrfs root subvolume on every boot.
 { den, ... }:
 {
-  den.aspects.impermanence.rollback-btrfs.nixos =
+  den.aspects.system.impermanence.rollback-btrfs.nixos =
     { host, lib, ... }:
     let
-      cfg = host.settings.disk.btrfs;
+      cfg = host.settings.system.disk.btrfs;
       root = lib.removePrefix "/" "${cfg.subvolumePrefix}root";
     in
     {
       config =
-        lib.mkIf (host.hasAspect den.aspects.disk.btrfs && host.settings.impermanence.wipeRootOnBoot)
+        lib.mkIf
+          (host.hasAspect den.aspects.system.disk.btrfs && host.settings.system.impermanence.wipeRootOnBoot)
           {
             # Root gets nested subvolumes a plain delete refuses with ENOTEMPTY.
             boot.initrd.systemd.services.rollback-root = {

@@ -1,7 +1,7 @@
 # A personal machine, Linux or Mac: desktop services, packages, sudo, printing.
 { lib, ... }:
 {
-  den.aspects.workstation.persist.directories = [
+  den.aspects.system.workstation.persist.directories = [
     "/var/lib/bluetooth"
     "/var/lib/power-profiles-daemon"
     "/var/lib/fwupd"
@@ -13,15 +13,15 @@
     "/var/lib/systemd/timers"
   ];
 
-  den.aspects.workstation.os.nixpkgs.config = {
+  den.aspects.system.workstation.os.nixpkgs.config = {
     allowUnfree = true;
     allowBroken = false;
   };
 
-  den.aspects.workstation.homeManager.home.stateVersion = lib.mkDefault "25.05";
-  den.aspects.workstation.darwin.system.stateVersion = lib.mkDefault 6;
+  den.aspects.system.workstation.homeManager.home.stateVersion = lib.mkDefault "25.05";
+  den.aspects.system.workstation.darwin.system.stateVersion = lib.mkDefault 6;
 
-  den.aspects.workstation.nixos =
+  den.aspects.system.workstation.nixos =
     { pkgs, ... }:
     {
       users.mutableUsers = false;

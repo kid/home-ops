@@ -20,8 +20,8 @@ let
         |> builtins.attrNames
         |> builtins.filter (
           host:
-          allHosts.${host}.hasAspect den.aspects.k3s.node-base
-          && allHosts.${host}.settings.k3s.clusterName == name
+          allHosts.${host}.hasAspect den.aspects.services.k3s.node-base
+          && allHosts.${host}.settings.services.k3s.clusterName == name
         );
     in
     config.den.devices.${builtins.head members}.address;

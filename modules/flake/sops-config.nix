@@ -43,8 +43,8 @@ let
     provisionedHosts
     |> builtins.filter (
       host:
-      allHosts.${host}.hasAspect den.aspects.k3s.node-base
-      && allHosts.${host}.settings.k3s.clusterName == cluster
+      allHosts.${host}.hasAspect den.aspects.services.k3s.node-base
+      && allHosts.${host}.settings.services.k3s.clusterName == cluster
     )
     |> map hostAgePubKey;
 

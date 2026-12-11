@@ -49,7 +49,7 @@ let
       den.hosts.x86_64-linux = lib.genAttrs names (name: {
         # Only a test node, not a nixosConfigurations output.
         intoAttr = [ ];
-        settings.k3s = {
+        settings.services.k3s = {
           clusterName = "test";
         }
         // lib.optionalAttrs (lib.elem name agents) { agent.serverHost = lib.head servers; };
@@ -67,9 +67,9 @@ let
 
       den.aspects = lib.genAttrs names (name: {
         includes = [
-          (if lib.elem name agents then den.aspects.k3s.agent else den.aspects.k3s.server)
-          den.aspects.k3s.token
-          den.aspects.k3s.cilium
+          (if lib.elem name agents then den.aspects.services.k3s.agent else den.aspects.services.k3s.server)
+          den.aspects.services.k3s.token
+          den.aspects.services.k3s.cilium
         ];
 
         nixos = {
@@ -257,7 +257,7 @@ in
         '';
     };
 
-  # den.aspects.k3s.cordon-on-shutdown: a manual cordon survives a reboot.
+  # den.aspects.services.k3s.cordon-on-shutdown: a manual cordon survives a reboot.
   k3s-cordon-on-shutdown = pkgs.testers.runNixOSTest {
     name = "k3s-cordon-on-shutdown";
     nodes = hostModules {

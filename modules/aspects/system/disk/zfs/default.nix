@@ -1,5 +1,5 @@
 # Single-disk ZFS layout: an ESP and the zroot pool, with the @empty snapshot
-# den.aspects.impermanence rolls back to.
+# den.aspects.system.impermanence rolls back to.
 {
   den,
   inputs,
@@ -25,8 +25,8 @@ in
     inputs.disko.follows = "disko";
   };
 
-  den.aspects.disk.zfs = {
-    includes = [ den.aspects.disk.zfs.collect ];
+  den.aspects.system.disk.zfs = {
+    includes = [ den.aspects.system.disk.zfs.collect ];
 
     settings.device = lib.mkOption {
       type = lib.types.str;
@@ -57,7 +57,7 @@ in
         disko.devices = {
           disk.disk0 = {
             type = "disk";
-            inherit (host.settings.disk.zfs) device;
+            inherit (host.settings.system.disk.zfs) device;
             content = {
               type = "gpt";
               partitions = {

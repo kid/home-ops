@@ -11,7 +11,7 @@ let
     |> map (p: "${p.address}/32");
 in
 {
-  den.aspects.kubernetes.victoria-metrics-hosts.k8s-manifests =
+  den.aspects.kubernetes.victoria-metrics.hosts.k8s-manifests =
     { cluster, ... }:
     {
       # Untyped: the VMAuth type would re-merge the chart's VMAuth and lose targetRefs entries.

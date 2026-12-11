@@ -9,11 +9,11 @@
 {
   flake-file.inputs.impermanence.url = "github:nix-community/impermanence";
 
-  den.aspects.impermanence = {
+  den.aspects.system.impermanence = {
     includes = [
-      den.aspects.impermanence.collect
-      den.aspects.impermanence.rollback-zfs
-      den.aspects.impermanence.rollback-btrfs
+      den.aspects.system.impermanence.collect
+      den.aspects.system.impermanence.rollback-zfs
+      den.aspects.system.impermanence.rollback-btrfs
     ];
 
     persist.files = [

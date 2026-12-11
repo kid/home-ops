@@ -1,7 +1,7 @@
 # git and gh with kid's identity, SSH commit signing and aliases.
 { config, ... }:
 {
-  den.aspects.apps.git = {
+  den.aspects.home.apps.git = {
     homeManager =
       { lib, pkgs, ... }:
       {

@@ -1,8 +1,8 @@
 # zsh as kid's interactive shell: vi mode, history and aliases.
 { den, ... }:
 {
-  den.aspects.shell.zsh = {
-    includes = [ den.aspects.shell ];
+  den.aspects.home.shell.zsh = {
+    includes = [ den.aspects.home.shell ];
 
     homeManager =
       { config, pkgs, ... }:

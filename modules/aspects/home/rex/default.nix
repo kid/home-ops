@@ -1,7 +1,7 @@
 # Rex terminal multiplexer, with what `rex skill setup` would install into the
 # coding agents: it can't write home-manager's read-only files.
 _: {
-  den.aspects.rex = {
+  den.aspects.home.rex = {
     darwin.homebrew.casks = [ "rex-app" ];
 
     homeManager =

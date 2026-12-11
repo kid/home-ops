@@ -7,7 +7,7 @@
     inputs.nur.follows = "nur";
   };
 
-  den.aspects.stylix = {
+  den.aspects.home.stylix = {
     os =
       { pkgs, ... }:
       {

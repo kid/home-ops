@@ -6,9 +6,9 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  den.aspects.base.includes = [ den.aspects.determinate ];
+  den.aspects.system.base.includes = [ den.aspects.system.determinate ];
 
-  den.aspects.base.nixos =
+  den.aspects.system.base.nixos =
     { lib, ... }:
     {
       imports = with inputs.srvos.nixosModules; [

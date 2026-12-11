@@ -1,6 +1,6 @@
 # Node side of zfs-localpv: the parent dataset its StorageClass names.
 _: {
-  den.aspects.k3s.zfs-localpv-node = {
+  den.aspects.services.k3s.zfs-localpv = {
     datasets."zroot/k8s".properties = {
       canmount = "off";
       mountpoint = "none";

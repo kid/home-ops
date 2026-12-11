@@ -1,7 +1,7 @@
 # Atuin shell history, local unless shell.atuin.sync. For the coding agents, also
 # thread capture, MCP and command hooks (`atuin hook install` can't write them).
 _: {
-  den.aspects.shell.atuin.homeManager =
+  den.aspects.home.shell.atuin.homeManager =
     {
       config,
       lib,

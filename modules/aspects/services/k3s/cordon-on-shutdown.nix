@@ -2,7 +2,7 @@
 # Otherwise pods tolerating not-ready are rescheduled onto it in a loop
 # (kubernetes/kubernetes#139246). The annotation keeps boot from undoing a manual cordon.
 _: {
-  den.aspects.k3s.cordon-on-shutdown.nixos =
+  den.aspects.services.k3s.cordon-on-shutdown.nixos =
     {
       config,
       lib,

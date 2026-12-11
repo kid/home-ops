@@ -6,7 +6,7 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  den.aspects.apps.firefox = {
+  den.aspects.home.apps.firefox = {
     nixos = {
       imports = [ inputs.nur.modules.nixos.default ];
     };
