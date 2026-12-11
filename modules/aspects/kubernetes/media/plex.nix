@@ -60,6 +60,8 @@ in
         # Scheduled tasks read the library: run them while tank's disks spin anyway (UTC).
         PLEX_PREFERENCE_10 = "ButlerStartHour=19";
         PLEX_PREFERENCE_11 = "ButlerEndHour=23";
+        # TRaSH's suggestion; the default 40 MB is too small for this library.
+        PLEX_PREFERENCE_12 = "DatabaseCacheSize=1024";
       };
       uid = 100490;
       # Fixed: the library's database refers to these paths.
