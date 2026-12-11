@@ -74,7 +74,8 @@ data:
         quality_definition:
           type: anime
         quality_profiles:
-        - qualities:
+        - name: '[Anime] Remux-2160p'
+          qualities:
           - name: Bluray-2160p Remux
           - name: Bluray-2160p
           - name: WEB 2160p
