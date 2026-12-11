@@ -26,6 +26,8 @@ spec:
               value: ButlerStartHour=19
             - name: PLEX_PREFERENCE_11
               value: ButlerEndHour=23
+            - name: PLEX_PREFERENCE_12
+              value: DatabaseCacheSize=1024
             - name: PLEX_PREFERENCE_2
               value: TranscoderTempDirectory=/tmp
             - name: PLEX_PREFERENCE_3
