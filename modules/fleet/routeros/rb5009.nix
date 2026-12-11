@@ -215,8 +215,8 @@ in
           // {
             dns_resolver = {
               address = config.den.clusters.prd.networks.loadBalancer.assignments.knot-resolver;
-              # Short TTL and DNSSEC-signed: the probe exercises recursion and validation.
-              probe_host = "nic.cz";
+              # Served by the root server operators themselves: the most redundant name there is.
+              probe_host = "a.root-servers.net";
             };
 
             dns_static_records = {
