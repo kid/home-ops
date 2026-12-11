@@ -30,7 +30,7 @@
       appId = 389;
       # Tracks kaniop's kanidm_client; the custom datasource has no digest.
       # renovate: datasource=custom.kaniop-kanidm depName=docker.io/kanidm/server
-      serverTag = "1.12.1";
+      serverTag = "1.12.2";
       tlsSecretName = "${ref.name}-tls";
       serviceHostname = "${ref.name}.${namespace}.svc.cluster.local";
       # kaniop names the StatefulSet <Kanidm>-<replica group>.
