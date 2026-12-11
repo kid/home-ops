@@ -213,6 +213,13 @@ in
           sharedInputs
           // commonInputs
           // {
+            dns_resolver = {
+              address = config.den.clusters.prd.networks.loadBalancer.assignments.knot-resolver;
+              # A 60s TTL on Meta's anycast DNS: once recursion breaks, kresd's copy expires within a
+              # minute and the probe times out (serve-stale only answers after the 2s Netwatch timeout).
+              probe_host = "facebook.com";
+            };
+
             dns_static_records = {
               "doorbell.${networks.IotLocal.domain}" = {
                 inherit (config.den.devices.doorbell) address;

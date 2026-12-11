@@ -64,6 +64,8 @@ let
       wireguard_peers = has "wireguard";
       dns = has "dns";
       bgp = lib.any (peer: peer.name == device.name) cluster.bgp.peers;
+      # For the dns-resolver probe's fallback alert (knot-resolver).
+      netwatch = (device.aspect.routerosInputs.dns.inputs.dns_resolver or null) != null;
     };
 
   configFiles = cluster: {

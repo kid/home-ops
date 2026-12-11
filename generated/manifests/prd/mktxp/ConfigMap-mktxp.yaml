@@ -17,6 +17,7 @@ data:
     dns = False
     firewall = False
     hostname = 10.99.0.10
+    netwatch = False
     queue = False
     wireguard_peers = False
 
@@ -31,6 +32,7 @@ data:
     dns = False
     firewall = False
     hostname = 10.99.0.11
+    netwatch = False
     queue = False
     wireguard_peers = False
 
@@ -45,6 +47,7 @@ data:
     dns = False
     firewall = False
     hostname = 10.99.0.2
+    netwatch = False
     queue = False
     wireguard_peers = False
 
@@ -73,6 +76,7 @@ data:
     dns = True
     firewall = True
     hostname = 10.99.0.1
+    netwatch = True
     queue = True
     wireguard_peers = True
 kind: ConfigMap
