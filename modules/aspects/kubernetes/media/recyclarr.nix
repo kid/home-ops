@@ -209,6 +209,7 @@ let
           (
             profile animeRemux
             // {
+              name = "[Anime] Remux-2160p";
               upgrade = {
                 allowed = true;
                 until_quality = "Bluray-2160p Remux";
