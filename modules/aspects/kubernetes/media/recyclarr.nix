@@ -204,8 +204,64 @@ let
       animarr = instance "animarr" 8989 // {
         quality_definition.type = "anime";
         media_naming = sonarrNaming;
-        # [Anime] Remux-1080p
-        quality_profiles = [ (profile animeRemux) ];
+        quality_profiles = [
+          # [Anime] Remux-1080p, plus 2160p ranked above 1080p.
+          (
+            profile animeRemux
+            // {
+              upgrade = {
+                allowed = true;
+                until_quality = "Bluray-2160p Remux";
+              };
+              qualities = [
+                { name = "Bluray-2160p Remux"; }
+                { name = "Bluray-2160p"; }
+                {
+                  name = "WEB 2160p";
+                  qualities = [
+                    "HDTV-2160p"
+                    "WEBRip-2160p"
+                    "WEBDL-2160p"
+                  ];
+                }
+                {
+                  name = "Bluray 1080p";
+                  qualities = [
+                    "Bluray-1080p Remux"
+                    "Bluray-1080p"
+                  ];
+                }
+                {
+                  name = "WEB 1080p";
+                  qualities = [
+                    "HDTV-1080p"
+                    "WEBRip-1080p"
+                    "WEBDL-1080p"
+                  ];
+                }
+                { name = "Bluray-720p"; }
+                {
+                  name = "WEB 720p";
+                  qualities = [
+                    "HDTV-720p"
+                    "WEBRip-720p"
+                    "WEBDL-720p"
+                  ];
+                }
+                { name = "Bluray-480p"; }
+                {
+                  name = "WEB 480p";
+                  qualities = [
+                    "WEBRip-480p"
+                    "WEBDL-480p"
+                  ];
+                }
+                { name = "DVD"; }
+                { name = "SDTV"; }
+              ];
+            }
+          )
+        ];
         custom_formats = [
           {
             # Anime Dual Audio: 2000 outranks every tier, so the tiers only order dual-audio releases.
@@ -214,6 +270,16 @@ let
               {
                 trash_id = animeRemux;
                 score = 2000;
+              }
+            ];
+          }
+          {
+            # Upscaled: most 2160p anime releases are upscales of the 1080p master.
+            trash_ids = [ "23297a736ca77c0fc8e70f8edd7ee56c" ];
+            assign_scores_to = [
+              {
+                trash_id = animeRemux;
+                score = -10000;
               }
             ];
           }
