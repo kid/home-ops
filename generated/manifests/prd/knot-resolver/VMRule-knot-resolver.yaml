@@ -14,3 +14,10 @@ spec:
           for: 2m
           labels:
             severity: warning
+        - alert: DnsResolverProbeMissing
+          annotations:
+            summary: 'rb5009 has no dns-resolver Netwatch probe: it can''t fall back to Quad9'
+          expr: absent_over_time(mktxp_netwatch_status{routerboard_name="rb5009",name="dns-resolver"}[10m]) and on () mktxp_system_uptime{routerboard_name="rb5009"}
+          labels:
+            routerboard_name: rb5009
+            severity: warning

@@ -1,6 +1,6 @@
 # Knot Resolver: the fleet's recursive resolver, so DNS depends on no public resolver.
 # rb5009 forwards to its LoadBalancer IP and falls back to Quad9 through Netwatch (routeros/dns.nix).
-{ lib, ... }:
+{ config, lib, ... }:
 let
   name = "knot-resolver";
   namespace = "dns";
@@ -17,7 +17,7 @@ let
   image = "docker.io/cznic/knot-resolver:${tag}";
 
   # JSON is YAML; the manager validates it on start.
-  config = builtins.toJSON {
+  resolverConfig = builtins.toJSON {
     workers = 2;
     # The management API also serves /metrics; the policy below only lets vmagent reach it.
     management.interface = "0.0.0.0@${toString managementPort}";
@@ -155,7 +155,7 @@ in
         ];
 
         resources = {
-          configMaps.${name}.data."config.yaml" = config;
+          configMaps.${name}.data."config.yaml" = resolverConfig;
 
           ciliumNetworkPolicies.${name} =
             with cluster.methods.netpol;
@@ -187,7 +187,7 @@ in
             template = {
               metadata = {
                 inherit labels;
-                annotations."checksum/config" = builtins.hashString "sha256" config;
+                annotations."checksum/config" = builtins.hashString "sha256" resolverConfig;
               };
               spec = {
                 automountServiceAccountToken = false;
@@ -305,7 +305,7 @@ in
             json = dashboard;
           };
 
-          # mktxp exports the router's Netwatch probes (routeros/dns.nix); 0 means it switched to Quad9.
+          # mktxp exports the routers' Netwatch probes (routeros/dns.nix); 0 means one switched to Quad9.
           vmRules.${name}.spec.groups = [
             {
               inherit name;
@@ -317,7 +317,23 @@ in
                   labels.severity = "warning";
                   annotations.summary = "{{ $labels.routerboard_name }} fell back to Quad9: its dns-resolver Netwatch probe can't resolve through Knot Resolver";
                 }
-              ];
+              ]
+              # Otherwise a missing probe (not applied, or deleted by hand) keeps the alert above silent.
+              # Gated on the device's own metrics: MikrotikDeviceDown covers an unreachable device.
+              ++ (
+                config.den.routerosDevices
+                |> lib.filterAttrs (_: d: (d.aspect.routerosInputs.dns.inputs.dns_resolver or null) != null)
+                |> lib.attrNames
+                |> map (device: {
+                  alert = "DnsResolverProbeMissing";
+                  expr = ''absent_over_time(mktxp_netwatch_status{routerboard_name="${device}",name="dns-resolver"}[10m]) and on () mktxp_system_uptime{routerboard_name="${device}"}'';
+                  labels = {
+                    severity = "warning";
+                    routerboard_name = device;
+                  };
+                  annotations.summary = "${device} has no dns-resolver Netwatch probe: it can't fall back to Quad9";
+                })
+              );
             }
           ];
         };
