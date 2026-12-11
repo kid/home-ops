@@ -21,6 +21,7 @@ in
     system-access-groups = [ "admins" ];
     hostname = "crs320";
     routerosEndpoint = "10.99.0.2";
+    tofu.dependsOn = [ "routeros-rb5009" ];
     certificateAltNames = [
       "DNS:crs320"
       "DNS:crs320.kidibox.net"

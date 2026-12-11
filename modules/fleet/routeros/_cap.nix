@@ -30,6 +30,8 @@ in
     hostname = name;
     routerosEndpoint = address;
     inherit certificateAltNames;
+    # Cabled to rb5009, whose CAPsMAN provisions its radios.
+    tofu.dependsOn = [ "routeros-rb5009" ];
   };
 
   den.aspects.${name} = {

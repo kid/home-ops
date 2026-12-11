@@ -15,6 +15,12 @@
               description = "Stack name: its directory under generated/stacks/ and its `just tofu` key";
             };
 
+            tofu.dependsOn = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              description = "Stack keys (dir under generated/stacks/, dashed) that `just tofu-all` runs before this one";
+            };
+
             aspect = lib.mkOption {
               type = lib.types.raw;
               default = den.aspects.${name} or { };

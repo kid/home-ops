@@ -158,7 +158,11 @@ let
     };
 
   instantiateStack =
-    { name, path }:
+    {
+      name,
+      path,
+      dependsOn,
+    }:
     let
       dir = "generated/stacks/${path}";
     in
@@ -186,7 +190,7 @@ let
               ];
             }
             // {
-              inherit dir;
+              inherit dir dependsOn;
             }
           )
         );
@@ -213,6 +217,7 @@ in
       (instantiateStack {
         name = "${cluster.name}-tofu";
         path = "clusters/${cluster.name}";
+        inherit (cluster.tofu) dependsOn;
       })
     ];
 
@@ -222,6 +227,7 @@ in
       (instantiateStack {
         name = "${routerosDevice.name}-tofu";
         path = "routeros/${routerosDevice.name}";
+        inherit (routerosDevice.tofu) dependsOn;
       })
     ];
 
@@ -231,6 +237,7 @@ in
       (instantiateStack {
         name = "${tofuStack.name}-tofu";
         path = tofuStack.name;
+        inherit (tofuStack.tofu) dependsOn;
       })
     ];
 
@@ -267,6 +274,60 @@ in
     { pkgs, system, ... }:
     let
       inherit (tofunixFor pkgs) tfx cliPlugins tf-pkg;
+
+      stackApps = lib.mapAttrs (
+        app: stack:
+        let
+          module = stack.${system};
+        in
+        pkgs.writeShellApplication {
+          name = app;
+          runtimeInputs = [ pkgs.git ];
+          text = ''
+            root=$(git rev-parse --show-toplevel)
+            # terraform-routeros warns once per unknown field on every resource read.
+            export TF_CLI_ARGS_plan="-compact-warnings" TF_CLI_ARGS_apply="-compact-warnings"
+            cd "$root/${module.dir}"
+            tofu=${
+              lib.getExe (
+                tfx.mkCli {
+                  inherit tf-pkg module;
+                  plugins = cliPlugins;
+                }
+              )
+            }
+            # tofu replaces tofunix's lock symlink rather than writing through it,
+            # so an existing lock never picks up a new or bumped provider.
+            rm -f .terraform.lock.hcl
+            if [ "''${1:-}" != init ]; then
+              if ! log=$("$tofu" init -input=false -upgrade 2>&1); then
+                echo "$log" >&2
+                exit 1
+              fi
+            fi
+            exec "$tofu" "$@"
+          '';
+        }
+      ) stacks;
+
+      # Stack keys, each after the stacks its `tofu.dependsOn` names.
+      stackOrder =
+        let
+          keys = builtins.attrNames (config.flake.tofuStacks or { });
+          dependsOn = key: config.flake.tofuStacks.${key}.${system}.dependsOn;
+          unknown =
+            keys
+            |> lib.concatMap (
+              key: dependsOn key |> lib.filter (dep: !lib.elem dep keys) |> map (dep: "${key} -> ${dep}")
+            );
+          sorted = lib.toposort (a: b: lib.elem a (dependsOn b)) keys;
+        in
+        if unknown != [ ] then
+          throw "tofu.dependsOn names unknown stacks: ${lib.concatStringsSep ", " unknown}"
+        else if sorted ? cycle then
+          throw "tofu.dependsOn cycle: ${lib.concatStringsSep " -> " sorted.cycle}"
+        else
+          sorted.result;
     in
     {
       config = lib.mkMerge [
@@ -315,40 +376,18 @@ in
         }
 
         {
-          packages = lib.mapAttrs (
-            app: stack:
-            let
-              module = stack.${system};
-            in
-            pkgs.writeShellApplication {
-              name = app;
-              runtimeInputs = [ pkgs.git ];
-              text = ''
-                root=$(git rev-parse --show-toplevel)
-                # terraform-routeros warns once per unknown field on every resource read.
-                export TF_CLI_ARGS_plan="-compact-warnings" TF_CLI_ARGS_apply="-compact-warnings"
-                cd "$root/${module.dir}"
-                tofu=${
-                  lib.getExe (
-                    tfx.mkCli {
-                      inherit tf-pkg module;
-                      plugins = cliPlugins;
-                    }
-                  )
-                }
-                # tofu replaces tofunix's lock symlink rather than writing through it,
-                # so an existing lock never picks up a new or bumped provider.
-                rm -f .terraform.lock.hcl
-                if [ "''${1:-}" != init ]; then
-                  if ! log=$("$tofu" init -input=false -upgrade 2>&1); then
-                    echo "$log" >&2
-                    exit 1
-                  fi
-                fi
-                exec "$tofu" "$@"
-              '';
-            }
-          ) stacks;
+          packages = stackApps // {
+            tofu-all = pkgs.writeShellApplication {
+              name = "tofu-all";
+              text =
+                stackOrder
+                |> map (key: ''
+                  echo "==> ${key}" >&2
+                  ${lib.getExe stackApps."tofu-${key}"} "$@"
+                '')
+                |> lib.concatStrings;
+            };
+          };
 
           checks.tofu = pkgs.runCommandLocal "tofu-check" { nativeBuildInputs = [ pkgs.diffutils ]; } (
             (
