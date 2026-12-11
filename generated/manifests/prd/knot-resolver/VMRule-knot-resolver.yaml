@@ -10,14 +10,14 @@ spec:
         - alert: DnsResolverFallback
           annotations:
             summary: '{{ $labels.routerboard_name }} fell back to Quad9: its dns-resolver Netwatch probe can''t resolve through Knot Resolver'
-          expr: mktxp_netwatch_status{name="dns-resolver"} == 0
+          expr: mktxp_netwatch_status{name=~"dns-resolver( \\(.*\\))?"} == 0
           for: 2m
           labels:
             severity: warning
         - alert: DnsResolverProbeMissing
           annotations:
             summary: 'rb5009 has no dns-resolver Netwatch probe: it can''t fall back to Quad9'
-          expr: absent_over_time(mktxp_netwatch_status{routerboard_name="rb5009",name="dns-resolver"}[10m]) and on () mktxp_system_uptime{routerboard_name="rb5009"}
+          expr: absent_over_time(mktxp_netwatch_status{routerboard_name="rb5009",name=~"dns-resolver( \\(.*\\))?"}[10m]) and on () mktxp_system_uptime{routerboard_name="rb5009"}
           labels:
             routerboard_name: rb5009
             severity: warning

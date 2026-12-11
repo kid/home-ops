@@ -306,13 +306,14 @@ in
           };
 
           # mktxp exports the routers' Netwatch probes (routeros/dns.nix); 0 means one switched to Quad9.
+          # Its interface_name_format = combined appends the comment: "dns-resolver (Use 10.0.42.5 as the)".
           vmRules.${name}.spec.groups = [
             {
               inherit name;
               rules = [
                 {
                   alert = "DnsResolverFallback";
-                  expr = ''mktxp_netwatch_status{name="dns-resolver"} == 0'';
+                  expr = ''mktxp_netwatch_status{name=~"dns-resolver( \\(.*\\))?"} == 0'';
                   for = "2m";
                   labels.severity = "warning";
                   annotations.summary = "{{ $labels.routerboard_name }} fell back to Quad9: its dns-resolver Netwatch probe can't resolve through Knot Resolver";
@@ -326,7 +327,7 @@ in
                 |> lib.attrNames
                 |> map (device: {
                   alert = "DnsResolverProbeMissing";
-                  expr = ''absent_over_time(mktxp_netwatch_status{routerboard_name="${device}",name="dns-resolver"}[10m]) and on () mktxp_system_uptime{routerboard_name="${device}"}'';
+                  expr = ''absent_over_time(mktxp_netwatch_status{routerboard_name="${device}",name=~"dns-resolver( \\(.*\\))?"}[10m]) and on () mktxp_system_uptime{routerboard_name="${device}"}'';
                   labels = {
                     severity = "warning";
                     routerboard_name = device;
