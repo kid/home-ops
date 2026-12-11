@@ -38,7 +38,7 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: spec.serviceAccountName
-          image: ghcr.io/victoriametrics/sync-job:v0.0.19
+          image: ghcr.io/victoriametrics/sync-job:v0.0.20
           imagePullPolicy: IfNotPresent
           name: sync-job
           resources:
