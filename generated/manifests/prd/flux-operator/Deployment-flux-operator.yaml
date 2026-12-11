@@ -48,7 +48,7 @@ spec:
               value: 5m
             - name: WEB_SERVER_PORT
               value: "9080"
-          image: ghcr.io/controlplaneio-fluxcd/flux-operator:v0.64.1
+          image: ghcr.io/controlplaneio-fluxcd/flux-operator:v0.65.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
