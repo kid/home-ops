@@ -1,6 +1,6 @@
 {
   repo = "oci://ghcr.io/mogenius/helm-charts";
   chart = "renovate-operator";
-  version = "7.1.0";
-  chartHash = "sha256-J8AyT5tGvWfPCQIBwsCDz5ctnosalCm+CtgiE9Hk7+k=";
+  version = "7.2.0";
+  chartHash = "sha256-iCK/37WgSKrabLCEq5E431tcnWNX4pinPLR6fiVYEF8=";
 }
