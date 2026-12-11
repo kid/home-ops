@@ -54,6 +54,7 @@ let
     ];
   radarrFrench = "1fef28c8c919f31cd86283b1baf527d4"; # [French MULTi.VO] UHD Remux (2160p)
   sonarrFrench = "6fa7364373e8f06206871d9c20a4fb3e"; # [French MULTi.VO] UHD Bluray + WEB (2160p)
+  animeRemux = "20e0fc959f1f1704bed501f23bdae76f"; # [Anime] Remux-1080p
   sonarrNaming = {
     series = "plex-tvdb";
     season = "default";
@@ -203,8 +204,86 @@ let
       animarr = instance "animarr" 8989 // {
         quality_definition.type = "anime";
         media_naming = sonarrNaming;
-        # [Anime] Remux-1080p
-        quality_profiles = [ (profile "20e0fc959f1f1704bed501f23bdae76f") ];
+        quality_profiles = [
+          # [Anime] Remux-1080p, plus 2160p ranked above 1080p.
+          (
+            profile animeRemux
+            // {
+              upgrade = {
+                allowed = true;
+                until_quality = "Bluray-2160p Remux";
+              };
+              qualities = [
+                { name = "Bluray-2160p Remux"; }
+                { name = "Bluray-2160p"; }
+                {
+                  name = "WEB 2160p";
+                  qualities = [
+                    "HDTV-2160p"
+                    "WEBRip-2160p"
+                    "WEBDL-2160p"
+                  ];
+                }
+                {
+                  name = "Bluray 1080p";
+                  qualities = [
+                    "Bluray-1080p Remux"
+                    "Bluray-1080p"
+                  ];
+                }
+                {
+                  name = "WEB 1080p";
+                  qualities = [
+                    "HDTV-1080p"
+                    "WEBRip-1080p"
+                    "WEBDL-1080p"
+                  ];
+                }
+                { name = "Bluray-720p"; }
+                {
+                  name = "WEB 720p";
+                  qualities = [
+                    "HDTV-720p"
+                    "WEBRip-720p"
+                    "WEBDL-720p"
+                  ];
+                }
+                { name = "Bluray-480p"; }
+                {
+                  name = "WEB 480p";
+                  qualities = [
+                    "WEBRip-480p"
+                    "WEBDL-480p"
+                  ];
+                }
+                { name = "DVD"; }
+                { name = "SDTV"; }
+              ];
+            }
+          )
+        ];
+        custom_formats = [
+          {
+            # Anime Dual Audio: 2000 outranks every tier, so the tiers only order dual-audio releases.
+            trash_ids = [ "418f50b10f1907201b6cfdf881f467b7" ];
+            assign_scores_to = [
+              {
+                trash_id = animeRemux;
+                score = 2000;
+              }
+            ];
+          }
+          {
+            # Upscaled: most 2160p anime releases are upscales of the 1080p master.
+            trash_ids = [ "23297a736ca77c0fc8e70f8edd7ee56c" ];
+            assign_scores_to = [
+              {
+                trash_id = animeRemux;
+                score = -10000;
+              }
+            ];
+          }
+        ];
       };
     };
   };
