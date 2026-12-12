@@ -2,7 +2,7 @@
 { inputs, ... }:
 {
   # Pinned by rev so Renovate bumps it in its own PR.
-  flake-file.inputs.neovim-flake.url = "github:kid/neovim/3811406fd6cad0967266b594285ef034d7da6ed4";
+  flake-file.inputs.neovim-flake.url = "github:kid/neovim/c62b444f5944569d58506d93c4bc354440caf07d";
 
   den.aspects.home.apps.neovim = {
     os.nixpkgs.overlays = [ inputs.neovim-flake.overlays.default ];
