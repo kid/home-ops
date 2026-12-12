@@ -1,7 +1,7 @@
-# Single-disk btrfs layout with the same mount points as den.aspects.disk.zfs.
+# Single-disk btrfs layout with the same mount points as den.aspects.system.disk.zfs.
 { inputs, lib, ... }:
 {
-  den.aspects.disk.btrfs = {
+  den.aspects.system.disk.btrfs = {
     settings = {
       device = lib.mkOption {
         type = lib.types.str;
@@ -27,7 +27,7 @@
     nixos =
       { host, lib, ... }:
       let
-        cfg = host.settings.disk.btrfs;
+        cfg = host.settings.system.disk.btrfs;
         sub = n: "${cfg.subvolumePrefix}${n}";
         parent = cfg.subvolumePrefix |> lib.removePrefix "/" |> lib.removeSuffix "/";
         mountOptions = [

@@ -5,7 +5,7 @@ let
   dir = "/run/node-exporter";
 in
 {
-  den.aspects.k3s.disk-power-mode.nixos =
+  den.aspects.services.k3s.disk-power-mode.nixos =
     {
       host,
       lib,
@@ -13,7 +13,7 @@ in
       ...
     }:
     let
-      cluster = config.den.clusters.${host.settings.k3s.clusterName};
+      cluster = config.den.clusters.${host.settings.services.k3s.clusterName};
     in
     lib.mkIf (cluster.includesAspect den.aspects.kubernetes.victoria-metrics) {
       # Every node, disks or not: a missing directory is a scrape error.

@@ -1,6 +1,6 @@
 # k3s flags and firewall settings for hosts whose CNI is Cilium.
 _: {
-  den.aspects.k3s.cilium.nixos =
+  den.aspects.services.k3s.cilium.nixos =
     {
       config,
       lib,

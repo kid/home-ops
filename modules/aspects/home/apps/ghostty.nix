@@ -1,6 +1,6 @@
 # Ghostty terminal, with split navigation shared with smart-splits.nvim on macOS.
 _: {
-  den.aspects.apps.ghostty = {
+  den.aspects.home.apps.ghostty = {
     homeManager =
       { pkgs, lib, ... }:
       let

@@ -67,7 +67,7 @@ let
 in
 {
   # CoreELEC is on IotInternet; Management already forwards everywhere.
-  den.aspects.kubernetes.opentelemetry-collector-syslog.firewall =
+  den.aspects.kubernetes.opentelemetry-collector.syslog.firewall =
     { cluster, ... }:
     hostSenders
     |> map (
@@ -94,7 +94,7 @@ in
       }
     );
 
-  den.aspects.kubernetes.opentelemetry-collector-syslog.k8s-manifests =
+  den.aspects.kubernetes.opentelemetry-collector.syslog.k8s-manifests =
     { charts, cluster, ... }:
     {
       applications.${name} = {

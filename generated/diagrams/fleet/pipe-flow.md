@@ -21,20 +21,20 @@ p_firewall(("firewall"))
 subgraph s_cluster_prd__fleet_fleet["cluster: prd"]
   a_cluster_prd__fleet_fleet__prd["prd"]
   a_cluster_prd__fleet_fleet__kubernetes_cilium["kubernetes/cilium"]
-  a_cluster_prd__fleet_fleet__kubernetes_cilium_bgp["kubernetes/cilium-bgp"]
+  a_cluster_prd__fleet_fleet__kubernetes_cilium_bgp["kubernetes/cilium/bgp"]
   a_cluster_prd__fleet_fleet__kubernetes_external_dns["kubernetes/external-dns"]
   a_cluster_prd__fleet_fleet__kubernetes_kopiur["kubernetes/kopiur"]
   a_cluster_prd__fleet_fleet__kubernetes_victoria_metrics["kubernetes/victoria-metrics"]
-  a_cluster_prd__fleet_fleet__kubernetes_opentelemetry_collector_syslog["kubernetes/opentelemetry-collector-syslog"]
+  a_cluster_prd__fleet_fleet__kubernetes_opentelemetry_collector_syslog["kubernetes/opentelemetry-collector/syslog"]
   a_cluster_prd__fleet_fleet__kubernetes_mktxp["kubernetes/mktxp"]
-  a_cluster_prd__fleet_fleet__kubernetes_home_assistant_home_assistant["kubernetes/home-assistant/home-assistant"]
+  a_cluster_prd__fleet_fleet__kubernetes_home_assistant["kubernetes/home-assistant"]
   a_cluster_prd__fleet_fleet__kubernetes_home_assistant_zigbee2mqtt["kubernetes/home-assistant/zigbee2mqtt"]
   a_cluster_prd__fleet_fleet__kubernetes_home_assistant_frigate["kubernetes/home-assistant/frigate"]
   a_cluster_prd__fleet_fleet__kubernetes_media_plex["kubernetes/media/plex"]
 end
 subgraph s_fleet_fleet__host_k3s_prd_0["host: k3s-prd-0"]
   a_fleet_fleet__host_k3s_prd_0__k3s_prd_0["k3s-prd-0"]
-  a_fleet_fleet__host_k3s_prd_0__k3s_server["k3s/server"]
+  a_fleet_fleet__host_k3s_prd_0__services_k3s_server["services/k3s/server"]
 end
 subgraph s_fleet_fleet__network_Guest["network: Guest"]
   a_fleet_fleet__network_Guest__routeros_internet_access["routeros/internet-access"]
@@ -66,13 +66,13 @@ a_cluster_prd__fleet_fleet__kubernetes_kopiur --> p_app_datasets
 a_cluster_prd__fleet_fleet__kubernetes_victoria_metrics --> p_firewall_ports
 a_cluster_prd__fleet_fleet__kubernetes_opentelemetry_collector_syslog --> p_firewall
 a_cluster_prd__fleet_fleet__kubernetes_mktxp --> p_firewall
-a_cluster_prd__fleet_fleet__kubernetes_home_assistant_home_assistant --> p_firewall
+a_cluster_prd__fleet_fleet__kubernetes_home_assistant --> p_firewall
 a_cluster_prd__fleet_fleet__kubernetes_home_assistant_zigbee2mqtt --> p_firewall
 a_cluster_prd__fleet_fleet__kubernetes_home_assistant_frigate --> p_app_datasets
 a_cluster_prd__fleet_fleet__kubernetes_home_assistant_frigate --> p_firewall
 a_cluster_prd__fleet_fleet__kubernetes_media_plex --> p_firewall
 a_fleet_fleet__host_k3s_prd_0__k3s_prd_0 --> p_firewall_ports
-a_fleet_fleet__host_k3s_prd_0__k3s_server --> p_k3s_nodes
+a_fleet_fleet__host_k3s_prd_0__services_k3s_server --> p_k3s_nodes
 a_fleet_fleet__network_Guest__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_IotInternet__routeros_internet_access --> p_firewall
 a_fleet_fleet__network_IotLocal__routeros_internet_access --> p_firewall
@@ -99,12 +99,12 @@ style a_cluster_prd__fleet_fleet__kubernetes_kopiur fill:#a475f9,stroke:#a475f9,
 style a_cluster_prd__fleet_fleet__kubernetes_victoria_metrics fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_cluster_prd__fleet_fleet__kubernetes_opentelemetry_collector_syslog fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_cluster_prd__fleet_fleet__kubernetes_mktxp fill:#a475f9,stroke:#a475f9,color:#1f2328
-style a_cluster_prd__fleet_fleet__kubernetes_home_assistant_home_assistant fill:#a475f9,stroke:#a475f9,color:#1f2328
+style a_cluster_prd__fleet_fleet__kubernetes_home_assistant fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_cluster_prd__fleet_fleet__kubernetes_home_assistant_zigbee2mqtt fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_cluster_prd__fleet_fleet__kubernetes_home_assistant_frigate fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_cluster_prd__fleet_fleet__kubernetes_media_plex fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_fleet_fleet__host_k3s_prd_0__k3s_prd_0 fill:#2da44e,stroke:#2da44e,color:#1f2328
-style a_fleet_fleet__host_k3s_prd_0__k3s_server fill:#2da44e,stroke:#2da44e,color:#1f2328
+style a_fleet_fleet__host_k3s_prd_0__services_k3s_server fill:#2da44e,stroke:#2da44e,color:#1f2328
 style a_fleet_fleet__network_Guest__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_IotInternet__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328
 style a_fleet_fleet__network_IotLocal__routeros_internet_access fill:#bf8700,stroke:#bf8700,color:#1f2328

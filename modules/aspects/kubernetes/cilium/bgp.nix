@@ -38,7 +38,7 @@ in
     };
 
   # Untyped through ebogdum/routeros: RouterOS rejects terraform-routeros's BGP creates.
-  den.aspects.kubernetes.cilium-bgp.tofu =
+  den.aspects.kubernetes.cilium.bgp.tofu =
     {
       cluster,
       k3s-nodes,
@@ -124,7 +124,7 @@ in
     };
 
   # Clusters sharing a network emit the same rule; routeros/firewall.nix keeps one.
-  den.aspects.kubernetes.cilium-bgp.firewall = { cluster, ... }: [
+  den.aspects.kubernetes.cilium.bgp.firewall = { cluster, ... }: [
     {
       inherit (cluster) network;
       input = [
@@ -139,7 +139,7 @@ in
     }
   ];
 
-  den.aspects.kubernetes.cilium-bgp.k8s-manifests =
+  den.aspects.kubernetes.cilium.bgp.k8s-manifests =
     { cluster, ... }:
     let
       inherit (cluster.bgp)

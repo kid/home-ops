@@ -1,7 +1,7 @@
 # Applies the `datasets` quirk through disko-zfs, plus fileSystems entries for
 # datasets with a mountpoint (disko-zfs makes none), mirrored into vmWithDisko.
 {
-  den.aspects.disk.zfs.collect.nixos =
+  den.aspects.system.disk.zfs.collect.nixos =
     { datasets, lib, ... }:
     let
       merged = lib.foldl' lib.recursiveUpdate { } datasets;

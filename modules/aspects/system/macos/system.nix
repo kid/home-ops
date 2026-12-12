@@ -6,7 +6,7 @@ _: {
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  den.aspects.darwin.system.darwin = {
+  den.aspects.system.macos.system.darwin = {
     security.pam.services.sudo_local.touchIdAuth = true;
     system = {
       defaults = {

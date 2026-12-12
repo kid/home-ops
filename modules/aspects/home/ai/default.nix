@@ -3,7 +3,7 @@
 {
   flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
 
-  den.aspects.ai = {
+  den.aspects.home.ai = {
     os = {
       nix.settings = {
         extra-substituters = [ "https://cache.numtide.com" ];

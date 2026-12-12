@@ -1,8 +1,8 @@
 # Shell tools every interactive user gets: search, pagers, direnv, prompt.
 { den, ... }:
 {
-  den.aspects.shell = {
-    includes = [ den.aspects.shell.fzf ];
+  den.aspects.home.shell = {
+    includes = [ den.aspects.home.shell.fzf ];
 
     homeManager =
       { pkgs, ... }:

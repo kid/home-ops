@@ -37,7 +37,7 @@ in
   # Its egress IP on the cluster's only node: k3s-prd-0 (.40) leaves through .41.
   den.clusters.prd.egressGateways.${name}.k3s-prd-0 = config.den.fleet.networks.K3s.methods.host 41;
 
-  den.aspects.kubernetes.home-assistant.home-assistant.firewall =
+  den.aspects.kubernetes.home-assistant.firewall =
     { cluster, ... }:
     [
       {
@@ -56,7 +56,7 @@ in
       }
     ];
 
-  den.aspects.kubernetes.home-assistant.home-assistant.k8s-manifests =
+  den.aspects.kubernetes.home-assistant.k8s-manifests =
     { cluster, ... }:
     {
       applications.cloudflare-tunnel-gateway.resources.ciliumNetworkPolicies.cloudflare-tunnel-home-assistant =

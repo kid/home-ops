@@ -2,7 +2,7 @@
 # keeps the CA its clients pin.
 { inputs, den, ... }:
 {
-  den.aspects.k3s.cluster-ca.nixos =
+  den.aspects.services.k3s.cluster-ca.nixos =
     {
       host,
       pkgs,
@@ -10,7 +10,7 @@
       ...
     }:
     let
-      inherit (host.settings.k3s) clusterName;
+      inherit (host.settings.services.k3s) clusterName;
       sopsFile = ../../../../secrets/clusters/${clusterName}/cluster-ca.sops;
       secret = key: {
         inherit sopsFile key;
@@ -86,5 +86,5 @@
       };
     };
 
-  den.aspects.k3s.bootstrap.includes = [ den.aspects.k3s.cluster-ca ];
+  den.aspects.services.k3s.bootstrap.includes = [ den.aspects.services.k3s.cluster-ca ];
 }

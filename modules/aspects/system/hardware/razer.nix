@@ -1,6 +1,6 @@
 # Razer Basilisk V3 Pro through openrazer, forced into driver mode so its clutch button reaches xremap.
 _: {
-  den.aspects.hardware.razer = {
+  den.aspects.system.hardware.razer = {
     nixos =
       {
         config,

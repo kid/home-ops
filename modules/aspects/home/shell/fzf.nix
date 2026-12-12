@@ -1,7 +1,7 @@
 # fzf, its zsh key bindings and fzf-tab. The file widget is on Ctrl-F: shell.atuin
 # takes Ctrl-T.
 _: {
-  den.aspects.shell.fzf.homeManager =
+  den.aspects.home.shell.fzf.homeManager =
     {
       config,
       lib,

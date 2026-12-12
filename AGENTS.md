@@ -48,9 +48,9 @@ flowchart LR
 | `modules/fleet/routeros/*.nix` | One file per RouterOS device, with `routerosInputs.<stack>` |
 | `modules/fleet/users/*.nix` | `den.users.registry` entries and each user's own aspect |
 | `modules/aspects/profiles/` | Include-only aspects composed by hosts and users: `server`, `desktop`, `workstation` (hosts), `cli` (users) |
-| `modules/aspects/system/` | OS aspects: `base`, `server`, `disk`, `impermanence`, `users`, `workstation`, `darwin`, `hardware` |
-| `modules/aspects/services/` | Service aspects, e.g. `k3s/` (`den.aspects.k3s.*`) |
-| `modules/aspects/home/` | User-environment aspects: `shell`, `apps`, `ai`, `stylix` |
+| `modules/aspects/system/` | OS aspects (`system.*`): `base`, `server`, `determinate`, `disk`, `impermanence`, `users`, `workstation`, `macos`, `hardware` |
+| `modules/aspects/services/` | Service aspects, e.g. `k3s/` (`den.aspects.services.k3s.*`) |
+| `modules/aspects/home/` | User-environment aspects (`home.*`): `shell`, `apps`, `ai`, `stylix` |
 | `modules/aspects/desktop/` | Linux desktop aspects (`desktop.*`) |
 | `modules/aspects/games/`, `modules/aspects/dev/` | `games.*` and `dev.*` aspects |
 | `modules/aspects/kubernetes/<app>/` | Cluster apps as `den.aspects.kubernetes.<app>.k8s-manifests`, plus `.tofu` for the cloud resources they need |
@@ -94,10 +94,11 @@ To provision a new host, use `nix run .#provision-host-key` and the nixos-anywhe
 ## Code Conventions & Common Patterns
 
 - **Never hand-edit generated files.** These are `flake.nix`, `generated/**` and `.sops.yaml`. Edit the Nix source, run `nix run .#write-flake` (flake-file write hooks regenerate every one of them), and commit the source change together with its regenerated output. A check fails if they drift.
-- **Flake inputs** are declared next to the module that uses them, as `flake-file.inputs.<name>` (e.g. `modules/aspects/system/disk/zfs.nix`). Core inputs are in `modules/flake/inputs.nix`.
+- **Flake inputs** are declared next to the module that uses them, as `flake-file.inputs.<name>` (e.g. `modules/aspects/system/disk/zfs/default.nix`). Core inputs are in `modules/flake/inputs.nix`.
 - **Module shape.** A module that takes no arguments is written `_: { ... }`. Start each file with a comment explaining why the module exists. Use `lib.`-qualified calls, and `let` bindings for local constants such as pinned tags.
 - **Pipe operator.** Write every data pipeline of two or more stages with `|>`: `x |> f |> g a`, never `g a (f x)`. Single applications, `lib.types.*`, and `mkIf`/`optionals`-style wrappers stay plain calls.
-- **Aspect naming** follows the folder path below `modules/aspects/`, joined with dots, except that `system/`, `services/` and `home/` only group. The files in a folder define that folder's aspect and its children: `system/disk/zfs.nix` is `den.aspects.disk.zfs`, `system/users/define.nix` is `den.aspects.users.define`, `services/k3s/` holds `den.aspects.k3s.*`, `desktop/plasma.nix` is `den.aspects.desktop.plasma`, `kubernetes/media/prowlarr.nix` is `den.aspects.kubernetes.media.prowlarr`.
+- **Aspect naming** follows the path below `modules/aspects/`, joined with dots. A lone file `<dir>/<name>.nix` is `<dir>.<name>`. In a folder, `default.nix` or the file named after the folder defines the folder's aspect, and every other file either adds to it (`workstation/nix.nix`, `cert-manager/tofu.nix`) or defines the child named after the file. `system/disk/zfs/default.nix` is `den.aspects.system.disk.zfs`, `system/disk/zfs/collect.nix` is `den.aspects.system.disk.zfs.collect`, `services/k3s/server.nix` is `den.aspects.services.k3s.server`, `kubernetes/cilium/bgp.nix` is `den.aspects.kubernetes.cilium.bgp`, `kubernetes/home-assistant/home-assistant.nix` is `den.aspects.kubernetes.home-assistant`.
+    - A path segment can't be a den class or quirk name (`darwin`, `nixos`, `firewall`, `persist`, …): den reads that key as content, not a child. That's why the nix-darwin aspects live in `system/macos/`.
     - Settings are declared inside the aspect as `settings.<opt> = lib.mkOption`, and read back as `host.settings.<aspect>.<opt>`.
     - Gate optional behaviour with `host.hasAspect den.aspects.X`.
 - **New host.** Create `modules/fleet/hosts/<name>.nix` and set the following (`k3s-prd-0.nix` is the example to copy):

@@ -1,7 +1,7 @@
 # The cluster a k3s node belongs to.
 { lib, ... }:
 {
-  den.aspects.k3s.settings.clusterName = lib.mkOption {
+  den.aspects.services.k3s.settings.clusterName = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;
     # Read by host policies, which can't use hasAspect: resolving it needs those policies.

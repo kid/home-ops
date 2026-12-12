@@ -21,7 +21,7 @@ in
     let
       gateways =
         config.den.clusters
-        |> lib.filterAttrs (_: c: c.includesAspect den.aspects.kubernetes.opentelemetry-collector-syslog)
+        |> lib.filterAttrs (_: c: c.includesAspect den.aspects.kubernetes.opentelemetry-collector.syslog)
         |> lib.mapAttrs (_: c: c.networks.loadBalancer.assignments.syslog);
     in
     {

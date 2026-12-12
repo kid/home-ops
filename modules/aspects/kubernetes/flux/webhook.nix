@@ -9,7 +9,7 @@ let
   hostname = cluster: cluster.methods.mkAppHostname "flux-webhook";
 in
 {
-  den.aspects.kubernetes.flux-webhook = {
+  den.aspects.kubernetes.flux.webhook = {
     k8s-manifests =
       {
         cluster,

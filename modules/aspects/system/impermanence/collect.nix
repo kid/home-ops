@@ -1,6 +1,6 @@
 # Wires the `persist`/`cache` quirks of a host's aspects into environment.persistence.
 {
-  den.aspects.impermanence.collect = {
+  den.aspects.system.impermanence.collect = {
     nixos =
       {
         persist,

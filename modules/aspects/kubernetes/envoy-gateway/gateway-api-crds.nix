@@ -1,7 +1,7 @@
 # Typed nixidy options for Gateway API resources, read from the Envoy Gateway
 # chart that installs the CRDs.
 _: {
-  den.aspects.kubernetes.gateway-api-crds.k8s-manifests =
+  den.aspects.kubernetes.envoy-gateway.gateway-api-crds.k8s-manifests =
     { charts, generators, ... }:
     {
       nixidy.applicationImports = [

@@ -1,6 +1,6 @@
 # Log in through Kanidm. Separate from default.nix so that file doesn't depend on Kanidm.
 _: {
-  den.aspects.kubernetes.grafana-oidc.k8s-manifests =
+  den.aspects.kubernetes.grafana-operator.oidc.k8s-manifests =
     { cluster, ... }:
     let
       inherit (cluster.methods) kanidm;

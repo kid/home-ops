@@ -4,15 +4,15 @@
 
 - **3** hosts, **1** users
 - Scope chain: flake → flake-system; flake → fleet → cluster; flake → fleet → host → user; flake → fleet → network; flake → fleet → routerosDevice; flake → fleet → tofuStack
-- Trace entries: 379
+- Trace entries: 382
 
 ## Aspects by Host
 
 | Host | Aspect Count | Aspects |
 | ------ | -------------- | --------- |
-| fw13 | 7 | base, fw13, host/resolve(xremap), hostname/os, impermanence, stylix, workstation |
-| k3s-prd-0 | 5 | base, impermanence, k3s-prd-0, power-saving, server |
-| vulkan | 7 | base, host/resolve(xremap), hostname/os, impermanence, stylix, vulkan, workstation |
+| fw13 | 3 | fw13, host/resolve(xremap), hostname/os |
+| k3s-prd-0 | 1 | k3s-prd-0 |
+| vulkan | 3 | host/resolve(xremap), hostname/os, vulkan |
 
 ## Pipes
 

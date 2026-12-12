@@ -89,18 +89,18 @@ in
 
   # cert-manager issues the certs: Helm's own cert generation isn't idempotent across renders.
   den.aspects.prd.includes = with den.aspects.kubernetes; [
-    gateway-api-crds
+    envoy-gateway.gateway-api-crds
     cilium
-    cilium-bgp
-    cilium-host-firewall
-    cilium-network-policy
+    cilium.bgp
+    cilium.host-firewall
+    cilium.network-policy
     envoy-gateway
     cert-manager
     trust-manager
     coredns
     flux
-    flux-mcp
-    flux-webhook
+    flux.mcp
+    flux.webhook
     apiserver
     snapshot-controller
     generic-device-plugin
@@ -111,16 +111,16 @@ in
     kanidm
     prometheus-operator-crds
     victoria-metrics
-    victoria-metrics-mcp
-    victoria-metrics-hosts
+    victoria-metrics.mcp
+    victoria-metrics.hosts
     opentelemetry-collector
-    opentelemetry-collector-syslog
+    opentelemetry-collector.syslog
     mktxp
     grafana-operator
-    grafana-oidc
+    grafana-operator.oidc
     cloudflared
     external-dns-cloudflare
-    home-assistant.home-assistant
+    home-assistant
     home-assistant.mosquitto
     home-assistant.zigbee2mqtt
     home-assistant.frigate

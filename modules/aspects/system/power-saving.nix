@@ -1,7 +1,7 @@
 # Host power-saving; no NIC energy-efficient-ethernet (compatibility risk on trunk NICs).
 { lib, ... }:
 {
-  den.aspects.power-saving = {
+  den.aspects.system.power-saving = {
     settings.cpuEpp = lib.mkOption {
       type = lib.types.enum [
         "power"
@@ -28,13 +28,13 @@
         powerManagement.cpuFreqGovernor = "powersave";
 
         systemd.services.cpu-epp = {
-          description = "Set the CPU energy/performance preference to ${host.settings.power-saving.cpuEpp}";
+          description = "Set the CPU energy/performance preference to ${host.settings.system.power-saving.cpuEpp}";
           after = [ "cpufreq.service" ];
           wantedBy = [ "multi-user.target" ];
           serviceConfig.Type = "oneshot";
           script = ''
             for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
-              echo ${host.settings.power-saving.cpuEpp} > "$f"
+              echo ${host.settings.system.power-saving.cpuEpp} > "$f"
             done
           '';
         };

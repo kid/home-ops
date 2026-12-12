@@ -90,7 +90,7 @@ in
 {
   den.clusterMethods.netpol = _: netpol;
 
-  den.aspects.kubernetes.cilium-network-policy.k8s-manifests =
+  den.aspects.kubernetes.cilium.network-policy.k8s-manifests =
     { generators, pkgs, ... }:
     {
       nixidy.applicationImports = [

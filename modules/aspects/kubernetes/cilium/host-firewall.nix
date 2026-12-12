@@ -1,7 +1,7 @@
 # builtins.toJSON (valid YAML) avoids hand-indented YAML silently nesting `ingress`/`toPorts` wrong.
 { lib, ... }:
 {
-  den.aspects.kubernetes.cilium-host-firewall.k8s-manifests =
+  den.aspects.kubernetes.cilium.host-firewall.k8s-manifests =
     {
       cluster,
       firewall-ports ? [ ],

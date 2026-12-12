@@ -1,7 +1,7 @@
 # VictoriaMetrics and VictoriaLogs MCP servers, and the cluster's public `mcp`
 # Kanidm client every MCP server's tokens come from.
 _: {
-  den.aspects.kubernetes.victoria-metrics-mcp.k8s-manifests =
+  den.aspects.kubernetes.victoria-metrics.mcp.k8s-manifests =
     {
       cluster,
       lib,

@@ -1,4 +1,4 @@
-# VM tests of den.aspects.impermanence on both disk layouts (zfs and btrfs),
+# VM tests of den.aspects.system.impermanence on both disk layouts (zfs and btrfs),
 # installed by disko's installTest and booted twice.
 {
   pkgs,
@@ -76,12 +76,12 @@ let
           # Only a test node, not a nixosConfigurations output.
           intoAttr = [ ];
           # installTest swaps in the test VM's own disks.
-          settings.disk.zfs.device = "/dev/disk/by-id/fixture";
+          settings.system.disk.zfs.device = "/dev/disk/by-id/fixture";
         };
 
         impb = {
           intoAttr = [ ];
-          settings.disk.btrfs = {
+          settings.system.disk.btrfs = {
             device = "/dev/disk/by-id/fixture";
             subvolumePrefix = "@/";
           };
@@ -91,8 +91,8 @@ let
       den.aspects.imp = {
         includes = [
           den.aspects.profiles.server
-          den.aspects.disk.zfs
-          den.aspects.impermanence
+          den.aspects.system.disk.zfs
+          den.aspects.system.impermanence
         ];
 
         persist.directories = [ "/var/lib/kept" ];
@@ -109,8 +109,8 @@ let
       den.aspects.impb = {
         includes = [
           den.aspects.profiles.server
-          den.aspects.disk.btrfs
-          den.aspects.impermanence
+          den.aspects.system.disk.btrfs
+          den.aspects.system.impermanence
         ];
 
         persist.directories = [ "/var/lib/kept" ];

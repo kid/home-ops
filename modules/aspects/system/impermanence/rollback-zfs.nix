@@ -1,7 +1,7 @@
 # Empties the root on every boot: rolls zroot/local/root back to @empty.
 { den, ... }:
 {
-  den.aspects.impermanence.rollback-zfs.nixos =
+  den.aspects.system.impermanence.rollback-zfs.nixos =
     {
       host,
       config,
@@ -10,7 +10,8 @@
     }:
     {
       config =
-        lib.mkIf (host.hasAspect den.aspects.disk.zfs && host.settings.impermanence.wipeRootOnBoot)
+        lib.mkIf
+          (host.hasAspect den.aspects.system.disk.zfs && host.settings.system.impermanence.wipeRootOnBoot)
           {
             boot.initrd.systemd.services.rollback-root = {
               description = "Roll the root dataset back to @empty";

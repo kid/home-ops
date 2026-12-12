@@ -23,8 +23,8 @@
   den.aspects.kid = {
     includes = [
       den.batteries.host-aspects
-      den.aspects.users.privileged
-      den.aspects.users.hm-defaults
+      den.aspects.system.users.privileged
+      den.aspects.system.users.hm-defaults
       den.aspects.profiles.cli
     ];
 

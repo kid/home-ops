@@ -41,13 +41,13 @@ in
         ...
       }:
       let
-        isNode = host.hasAspect den.aspects.k3s.node-base;
+        isNode = host.hasAspect den.aspects.services.k3s.node-base;
         receiving =
           config.den.clusters
-          |> lib.filterAttrs (_: c: c.includesAspect den.aspects.kubernetes.victoria-metrics-hosts);
+          |> lib.filterAttrs (_: c: c.includesAspect den.aspects.kubernetes.victoria-metrics.hosts);
         cluster =
           if isNode then
-            config.den.clusters.${host.settings.k3s.clusterName}
+            config.den.clusters.${host.settings.services.k3s.clusterName}
           else if lib.length (lib.attrNames receiving) == 1 then
             lib.head (lib.attrValues receiving)
           else
@@ -84,7 +84,7 @@ in
           ) " and log.severity_number < SEVERITY_NUMBER_${upper}"
         ) severityTexts;
       in
-      lib.mkIf (cluster.includesAspect den.aspects.kubernetes.victoria-metrics-hosts) {
+      lib.mkIf (cluster.includesAspect den.aspects.kubernetes.victoria-metrics.hosts) {
         services.opentelemetry-collector = {
           enable = true;
           package = pkgs.opentelemetry-collector-contrib;

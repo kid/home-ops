@@ -1,10 +1,10 @@
 # Lets host-included aspects add groups to the privileged user without naming it.
 _: {
-  den.aspects.users.privileged.includes = [
+  den.aspects.system.users.privileged.includes = [
     (
       { host, user }:
       {
-        name = "users.privileged/${user.userName}@${host.name}";
+        name = "system.users.privileged/${user.userName}@${host.name}";
         nixos =
           { config, lib, ... }:
           {

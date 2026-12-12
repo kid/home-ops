@@ -15,7 +15,7 @@ in
 
   den.hosts.x86_64-linux.vulkan = {
     system-access-groups = [ "admins" ];
-    settings.disk.btrfs = {
+    settings.system.disk.btrfs = {
       device = "/dev/disk/by-id/nvme-WD_BLACK_SN8100_2000GB_25264U800487";
       partitionName = "NIXOS";
       subvolumePrefix = "@/";
@@ -40,16 +40,16 @@ in
     includes = with den.aspects; [
       den.batteries.hostname
       profiles.desktop
-      disk.btrfs
-      impermanence
+      system.disk.btrfs
+      system.impermanence
       system.logs
-      base.network
+      system.base.network
       dev.libvirt
       dev.docker
-      hardware.razer
-      hardware.openrgb
+      system.hardware.razer
+      system.hardware.openrgb
       games.helldivers2
-      shell.atuin.sync
+      home.shell.atuin.sync
     ];
 
     nixos =
