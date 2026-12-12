@@ -7,7 +7,7 @@ let
   # The image's `atuin` user.
   uid = 1000;
   # renovate: datasource=docker depName=ghcr.io/atuinsh/atuin
-  tag = "18.27.0@sha256:0650b2bc8706699b6c4f463b33150079e71aca8b298ab87837b74daf875de69d";
+  tag = "18.28.0@sha256:a48cb1a4821244db2e6c5dd05016acacc95fa0a0f2a4c0083c6e879bee28d80a";
   probe = {
     path = "/healthz";
     port = "http";
