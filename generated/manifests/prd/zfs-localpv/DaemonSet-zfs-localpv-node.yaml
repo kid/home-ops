@@ -80,7 +80,7 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
             - name: ALLOWED_TOPOLOGIES
-              value: All
+              value: kubernetes.io/hostname
           image: docker.io/openebs/zfs-driver:2.11.2
           imagePullPolicy: IfNotPresent
           name: openebs-zfs-plugin

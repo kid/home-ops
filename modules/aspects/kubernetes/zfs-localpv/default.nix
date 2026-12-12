@@ -38,6 +38,10 @@ in
           chart = charts.openebs.zfs-localpv;
           values = {
             zfs.bin = "/etc/zfs-localpv/zfs";
+            # The default "All" makes every node label a CSI topology key, deprecated
+            # beta.kubernetes.io/* ones included. PVs only pin openebs.io/nodeid, which
+            # the driver always adds (with openebs.io/nodename).
+            zfsNode.allowedTopologyKeys = "kubernetes.io/hostname";
             analytics.enabled = false;
             crds.csi.volumeSnapshots.enabled = false;
             zfsController.snapshotController.enabled = false;
