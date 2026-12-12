@@ -107,7 +107,6 @@ in
         users.privilegedGroups = [
           "networkmanager"
           "uinput"
-          "realtime"
         ];
 
         environment = {
@@ -197,11 +196,6 @@ in
               settings.user.default = "kid";
             };
           };
-
-          udev.extraRules = ''
-            KERNEL=="cpu_dma_latency", GROUP="realtime"
-          '';
-
         };
 
         boot = {
