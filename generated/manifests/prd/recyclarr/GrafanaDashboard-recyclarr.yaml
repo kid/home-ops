@@ -1,0 +1,16 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  labels:
+    app.kubernetes.io/instance: recyclarr
+    app.kubernetes.io/name: recyclarr
+  name: recyclarr
+  namespace: media
+spec:
+  allowCrossNamespaceImport: true
+  configMapRef:
+    key: recyclarr.json
+    name: recyclarr-dashboard
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana

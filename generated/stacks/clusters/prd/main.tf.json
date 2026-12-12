@@ -180,19 +180,6 @@
         "special": false,
         "upper": false
       },
-      "recyclarr-api-key": {
-        "field": "api-key",
-        "length": 32,
-        "lower": null,
-        "min_lower": null,
-        "min_numeric": 10,
-        "min_special": null,
-        "min_upper": null,
-        "numeric": null,
-        "override_special": null,
-        "special": false,
-        "upper": false
-      },
       "sabnzbd-api-key": {
         "field": "api-key",
         "length": 32,
