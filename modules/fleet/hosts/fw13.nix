@@ -107,7 +107,6 @@ in
         users.privilegedGroups = [
           "networkmanager"
           "uinput"
-          "realtime"
         ];
 
         environment = {
@@ -186,29 +185,6 @@ in
           };
         };
 
-        security = {
-          pam.loginLimits = [
-            {
-              domain = "@realtime";
-              type = "-";
-              item = "rtprio";
-              value = 98;
-            }
-            {
-              domain = "@realtime";
-              type = "-";
-              item = "memlock";
-              value = "unlimited";
-            }
-            {
-              domain = "@realtime";
-              type = "-";
-              item = "nice";
-              value = -11;
-            }
-          ];
-        };
-
         services = {
           displayManager = {
             autoLogin = {
@@ -220,11 +196,6 @@ in
               settings.user.default = "kid";
             };
           };
-
-          udev.extraRules = ''
-            KERNEL=="cpu_dma_latency", GROUP="realtime"
-          '';
-
         };
 
         boot = {
