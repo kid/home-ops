@@ -1,5 +1,6 @@
 # Atuin shell history, local unless shell.atuin.sync. For the coding agents, also
-# thread capture, MCP and command hooks (`atuin hook install` can't write them).
+# thread capture, MCP and command hooks, declared here: Home Manager owns the
+# agents' config files `atuin setup` would edit.
 _: {
   den.aspects.home.shell.atuin.homeManager =
     {
@@ -51,7 +52,7 @@ _: {
       # omp loads an extension instead of a hook command; it needs the .ts name.
       ompExtension = pkgs.runCommand "atuin-omp-extension.ts" { nativeBuildInputs = [ atuin ]; } ''
         export HOME=$TMPDIR
-        atuin hook install omp
+        atuin setup --only --agent-history --agents omp
         install -Dm644 $HOME/.omp/agent/extensions/atuin.ts $out
       '';
     in
