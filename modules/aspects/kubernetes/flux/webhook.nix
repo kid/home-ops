@@ -25,8 +25,8 @@ in
               owner = "fluxcd";
               repo = "notification-controller";
               # renovate: datasource=github-releases depName=fluxcd/notification-controller
-              rev = "v1.10.1";
-              hash = "sha256-ctrOmEpStwfOkOb9uMaKvBZawTaT9GMsRZEKUYuJ0OI=";
+              rev = "v1.10.2";
+              hash = "sha256-4pUk7tNLE6Bp5dj+9qzY1rk9SsPHKSOr394c3W1oUO0=";
             };
             crdFiles = [ "config/crd/bases/notification.toolkit.fluxcd.io_receivers.yaml" ];
             kindFilter = [ "Receiver" ];

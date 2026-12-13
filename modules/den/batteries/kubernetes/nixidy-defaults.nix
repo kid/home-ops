@@ -219,8 +219,8 @@ let
                 owner = "fluxcd";
                 repo = "kustomize-controller";
                 # renovate: datasource=github-releases depName=fluxcd/kustomize-controller
-                rev = "v1.10.2";
-                hash = "sha256-YTFo+P+WVJz2rwvoRfx0bnzfbRgBWVPQQrEse+bt2J8=";
+                rev = "v1.10.3";
+                hash = "sha256-MLxkw/6M7YJ9YTgnO42rqMc2+kXnjNGIVQp6T1ElCnM=";
               };
               crdFiles = [ "config/crd/bases/kustomize.toolkit.fluxcd.io_kustomizations.yaml" ];
             })
