@@ -17,7 +17,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: c9ad568d1a120db617361d0d58938d0406e177eb11c343604f399601bdb17241
+        checksum/config: e2f72daa9cb65f66c92ef4dcd82a6c183b920a9b186baedf816a097b560008db
         checksum/secret: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
       labels:
         app.kubernetes.io/instance: recyclarr
@@ -49,7 +49,7 @@ spec:
                 secretKeyRef:
                   key: api-key
                   name: sonarr-api-key
-          image: ghcr.io/recyclarr/recyclarr:9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
+          image: ghcr.io/recyclarr/recyclarr:9.1.0@sha256:65ddc1e37d3c85c19ac2fc0aacffe02595c805264014754060c418c1bf431691
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
@@ -88,7 +88,7 @@ spec:
             periodSeconds: 2
           volumeMounts:
             - mountPath: /secrets
-              name: api-key
+              name: secrets
               readOnly: true
             - mountPath: /data
               name: data
@@ -113,12 +113,14 @@ spec:
           type: RuntimeDefault
       serviceAccountName: recyclarr
       volumes:
-        - name: api-key
-          secret:
-            items:
-              - key: api-key
-                path: api-key
-            secretName: recyclarr-api-key
+        - name: secrets
+          projected:
+            sources:
+              - secret:
+                  items:
+                    - key: api-key
+                      path: api-key
+                  name: recyclarr-api-key
         - emptyDir: {}
           name: data
         - name: state
