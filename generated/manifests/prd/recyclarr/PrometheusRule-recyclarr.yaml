@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    app.kubernetes.io/instance: recyclarr
+    app.kubernetes.io/name: recyclarr
+  name: recyclarr
+  namespace: media
+spec:
+  groups:
+    - name: recyclarr
+      rules:
+        - alert: RecyclarrDown
+          annotations:
+            description: Prometheus has not reached the Recyclarr server in {{ $labels.namespace }} for 5 minutes.
+            summary: Recyclarr is down
+          expr: up{service="recyclarr", namespace="media"} == 0 or absent(up{service="recyclarr", namespace="media"})
+          for: 5m
+          labels:
+            severity: warning
+        - alert: RecyclarrSyncFailed
+          annotations:
+            description: A sync in {{ $labels.namespace }} ended with status {{ $labels.recyclarr_sync_job_status }}. The server log names the instances and errors.
+            summary: A Recyclarr sync did not finish
+          expr: sum by (namespace, service, recyclarr_sync_job_status) (increase(recyclarr_sync_job_duration_seconds_count{service="recyclarr", namespace="media", recyclarr_sync_job_status=~"failed|partial"}[1h]) or label_replace(min_over_time(recyclarr_sync_job_duration_seconds_count{service="recyclarr", namespace="media", recyclarr_sync_job_status=~"failed|partial"}[1h]) unless last_over_time(recyclarr_sync_job_duration_seconds_count{service="recyclarr", namespace="media", recyclarr_sync_job_status=~"failed|partial"}[1d] offset 1h), "first_sample", "true", "", "")) > 0
+          labels:
+            severity: warning

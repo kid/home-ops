@@ -291,11 +291,6 @@ let
   instances = recyclarrConfig.radarr // recyclarrConfig.sonarr |> lib.attrNames;
 in
 {
-  # The server wants at least 32 characters.
-  den.aspects.kubernetes.media.recyclarr.generated-secrets =
-    { cluster, ... }:
-    [ (cluster.methods.mkMediaApiKey name) ];
-
   den.aspects.kubernetes.media.recyclarr.k8s-manifests =
     {
       charts,
@@ -305,30 +300,61 @@ in
       ...
     }:
     let
-      apiKey = cluster.methods.mkMediaApiKey name;
       yaml = pkgs.formats.yaml { };
+      hostname = cluster.methods.mkAppHostname name;
     in
     {
+      applications.envoy-gateway.resources.httpRoutes."${name}-public" =
+        cluster.methods.mkGatewayTunnelRoute hostname;
+
       applications.recyclarr = {
         namespace = "media";
-        flux.dependsOn = instances ++ [ "external-secrets-config" ];
+        flux.dependsOn = instances;
+
+        # auth.disabled also drops the API key, so Kanidm and the network policy are the only gates.
+        imports = [
+          (cluster.methods.mkOidcAuth {
+            inherit name hostname;
+            httpRouteName = name;
+            group = "admins";
+          })
+        ];
 
         helm.releases.recyclarr = {
           chart = charts.recyclarr.recyclarr;
           # The chart's connection test can't be disabled otherwise.
           extraOpts = [ "--skip-tests" ];
-          # The chart leaves the ServiceMonitor's namespace unset.
+          # The chart leaves the ServiceMonitor's and PrometheusRule's namespace unset.
           transformer =
             manifests:
             config.nixidy.defaults.helm.transformer manifests
             |> map (
-              m: if m.kind == "ServiceMonitor" then lib.recursiveUpdate m { metadata.namespace = "media"; } else m
+              m:
+              if
+                lib.elem m.kind [
+                  "ServiceMonitor"
+                  "PrometheusRule"
+                ]
+              then
+                lib.recursiveUpdate m { metadata.namespace = "media"; }
+              else
+                m
             );
           values = {
             image.tag = tag;
-            apiKey = {
-              existingSecret = apiKey.item;
-              existingSecretKey = apiKey.field;
+            auth.disabled = true;
+            httpRoute = {
+              enabled = true;
+              parentRefs = [
+                {
+                  group = "gateway.networking.k8s.io";
+                  kind = "Gateway";
+                  name = "apps";
+                  namespace = "envoy-gateway-system";
+                  sectionName = "https";
+                }
+              ];
+              hostnames = [ hostname ];
             };
             configs.files."recyclarr.yml" =
               yaml.generate "recyclarr.yml" recyclarrConfig
@@ -357,6 +383,15 @@ in
             # The server migrates its state/ from this volume on first start.
             persistence.state.existingClaim = name;
             serviceMonitor.enabled = true;
+            prometheusRule.enabled = true;
+            grafanaDashboard = {
+              enabled = true;
+              grafanaOperator = {
+                enabled = true;
+                matchLabels.dashboards = "grafana";
+                allowCrossNamespaceImport = true;
+              };
+            };
             resources = {
               requests = {
                 cpu = "50m";
@@ -368,8 +403,6 @@ in
         };
 
         resources = {
-          externalSecrets.${apiKey.item}.spec = cluster.methods.mkGeneratedSecret apiKey;
-
           # delete_old_custom_formats needs its state.
           persistentVolumeClaims.${name}.spec = {
             storageClassName = cluster.storage.replicatedClass;
@@ -380,7 +413,10 @@ in
           ciliumNetworkPolicies.${name} =
             with cluster.methods.netpol;
             mkPolicy labels {
-              ingress = [ (scrapeIngress [ 7983 ]) ];
+              ingress = [
+                (gatewayIngress 7982)
+                (scrapeIngress [ 7983 ])
+              ];
               egress = [
                 (toPods { } [
                   7878

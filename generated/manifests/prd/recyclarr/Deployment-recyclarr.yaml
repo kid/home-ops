@@ -28,12 +28,12 @@ spec:
         - env:
             - name: RECYCLARR_API_KEY
               value: ""
-            - name: RECYCLARR_API_KEY_FILE
-              value: /secrets/api-key
             - name: RECYCLARR_DATA_DIR
               value: /data
             - name: RECYCLARR_STATE_DIR
               value: /state
+            - name: RECYCLARR_AUTH_DISABLED
+              value: "true"
             - name: ANIMARR_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -87,9 +87,6 @@ spec:
               port: management
             periodSeconds: 2
           volumeMounts:
-            - mountPath: /secrets
-              name: secrets
-              readOnly: true
             - mountPath: /data
               name: data
             - mountPath: /state
@@ -113,14 +110,6 @@ spec:
           type: RuntimeDefault
       serviceAccountName: recyclarr
       volumes:
-        - name: secrets
-          projected:
-            sources:
-              - secret:
-                  items:
-                    - key: api-key
-                      path: api-key
-                  name: recyclarr-api-key
         - emptyDir: {}
           name: data
         - name: state
