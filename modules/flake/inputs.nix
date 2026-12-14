@@ -10,7 +10,9 @@ _: {
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
-    den.url = "github:denful/den";
+    # Pinned by rev so Renovate bumps it in its own PR: a den regression then
+    # doesn't hold back the rest of lock file maintenance.
+    den.url = "github:denful/den/6f929546c361bf6d89cb22bc0c27f97340f6337e";
 
     flake-file.url = "github:denful/flake-file";
 
