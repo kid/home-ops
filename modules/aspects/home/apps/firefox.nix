@@ -55,6 +55,7 @@
                 onepassword-password-manager
                 proton-pass
                 french-dictionary
+                refined-github
               ])
               ++ lib.optionals isNixOS (
                 with pkgs.nur.repos.rycee.firefox-addons;
