@@ -1,6 +1,6 @@
 {
   repo = "https://open-telemetry.github.io/opentelemetry-helm-charts";
   chart = "opentelemetry-collector";
-  version = "0.184.3";
-  chartHash = "sha256-Xf3RShzvRdf2rFkf+2w7Gy3MPwuaIdyxwXdeib4eHAU=";
+  version = "0.185.0";
+  chartHash = "sha256-ryi4Zp1SgIJdy9QpPnjn3nZZc86xVx7xP6Rd0/JsxVY=";
 }
