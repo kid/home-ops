@@ -12,12 +12,6 @@ let
       width = "20mhz";
       frequency = [ "2462" ];
     };
-    capxr0 = {
-      name = "capxr0";
-      width = "20/40/80mhz";
-      frequency = [ "5500-5720" ];
-      skip_dfs_channels = "10min-cac";
-    };
     U-NII-1 = {
       name = "U-NII-1";
       width = "20/40/80mhz";
@@ -29,12 +23,6 @@ let
       name = "U-NII-2C";
       width = "20/40/80mhz";
       frequency = [ "5500-5640" ];
-      skip_dfs_channels = "10min-cac";
-    };
-    capxr1 = {
-      name = "capxr1";
-      width = "20/40/80mhz";
-      frequency = [ "5180-5340" ];
       skip_dfs_channels = "10min-cac";
     };
   };

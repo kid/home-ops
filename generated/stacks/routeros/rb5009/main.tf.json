@@ -573,22 +573,6 @@
         "skip_dfs_channels": "10min-cac",
         "width": "20/40/80mhz"
       },
-      "capxr0": {
-        "frequency": [
-          "5500-5720"
-        ],
-        "name": "capxr0",
-        "skip_dfs_channels": "10min-cac",
-        "width": "20/40/80mhz"
-      },
-      "capxr1": {
-        "frequency": [
-          "5180-5340"
-        ],
-        "name": "capxr1",
-        "skip_dfs_channels": "10min-cac",
-        "width": "20/40/80mhz"
-      },
       "channel_11": {
         "frequency": [
           "2462"
