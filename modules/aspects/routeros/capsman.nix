@@ -1,73 +1,61 @@
 # CAPsMAN: the Wi-Fi of the cAP XR access points the device provisions.
 { lib, ... }:
 let
-  channels = {
-    channel_6 = {
-      name = "channel-6";
-      width = "20mhz";
-      frequency = [ "2437" ];
-    };
-    channel_11 = {
-      name = "channel-11";
-      width = "20mhz";
-      frequency = [ "2462" ];
-    };
-    capxr0 = {
-      name = "capxr0";
-      width = "20/40/80mhz";
-      frequency = [ "5500-5720" ];
-      skip_dfs_channels = "10min-cac";
-    };
-    U-NII-1 = {
-      name = "U-NII-1";
-      width = "20/40/80mhz";
-      frequency = [ "5180-5240" ];
-      skip_dfs_channels = "10min-cac";
-    };
-    U-NII-2C = {
-      name = "U-NII-2C";
-      width = "20/40/80mhz";
-      frequency = [ "5480-5720" ];
-      skip_dfs_channels = "10min-cac";
-    };
-    capxr1 = {
-      name = "capxr1";
-      width = "20/40/80mhz";
-      frequency = [ "5180-5340" ];
-      skip_dfs_channels = "10min-cac";
-    };
-  };
-
   # Its 5 GHz radio also serves <ssid>-5Ghz.
   accessPoints = {
     capxr0 = {
-      "2g" = "channel_6";
-      "5g" = "U-NII-2C";
+      "2g" = {
+        width = "20mhz";
+        frequency = [ "2437" ];
+      };
+      # Ends at 5640: the 80 MHz block 132-144 includes channel 144, not allowed in BE.
+      "5g" = {
+        width = "20/40/80mhz";
+        frequency = [ "5500-5640" ];
+        skip_dfs_channels = "10min-cac";
+      };
     };
     capxr1 = {
-      "2g" = "channel_11";
-      "5g" = "U-NII-1";
+      "2g" = {
+        width = "20mhz";
+        frequency = [ "2462" ];
+      };
+      "5g" = {
+        width = "20/40/80mhz";
+        frequency = [ "5180-5240" ];
+        skip_dfs_channels = "10min-cac";
+      };
     };
   };
+
+  # One per radio, named <ap>-<band> like its configuration.
+  channels =
+    accessPoints
+    |> lib.concatMapAttrs (
+      ap: bands:
+      lib.mapAttrs' (
+        band: channel: lib.nameValuePair "${ap}-${band}" (channel // { name = "${ap}-${band}"; })
+      ) bands
+    );
 
   ssid = "\${local.capsman_wifi_ssid}";
 
   configurations =
     accessPoints
     |> lib.concatMapAttrs (
-      ap: bands: {
+      ap: _: {
         "${ap}-2g" = {
-          channel = bands."2g";
+          channel = "${ap}-2g";
           tx_power = 10;
           inherit ssid;
         };
         "${ap}-5g" = {
-          channel = bands."5g";
+          channel = "${ap}-5g";
           tx_power = 23;
           inherit ssid;
         };
         "${ap}-5g-only" = {
-          channel = bands."5g";
+          channel = "${ap}-5g";
           tx_power = 23;
           ssid = "${ssid}-5Ghz";
         };
@@ -115,6 +103,21 @@ in
         capsman_configurations = configurations;
         capsman_provisionings = lib.mapAttrs (_: p: { slaves = null; } // p) provisionings;
       };
+
+      # The band-named channels these were; drop once applied.
+      moved =
+        {
+          channel_6 = "capxr0-2g";
+          channel_11 = "capxr1-2g";
+          U-NII-1 = "capxr1-5g";
+          U-NII-2C = "capxr0-5g";
+        }
+        |> lib.mapAttrsToList (
+          from: to: {
+            from = "routeros_wifi_channel.capsman[\"${from}\"]";
+            to = "routeros_wifi_channel.capsman[\"${to}\"]";
+          }
+        );
 
       resource.routeros_wifi_capsman.capsman = {
         enabled = true;

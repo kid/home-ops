@@ -557,83 +557,67 @@
       }
     },
     "capsman_channels": {
-      "U-NII-1": {
-        "frequency": [
-          "5180-5240"
-        ],
-        "name": "U-NII-1",
-        "skip_dfs_channels": "10min-cac",
-        "width": "20/40/80mhz"
-      },
-      "U-NII-2C": {
-        "frequency": [
-          "5480-5720"
-        ],
-        "name": "U-NII-2C",
-        "skip_dfs_channels": "10min-cac",
-        "width": "20/40/80mhz"
-      },
-      "capxr0": {
-        "frequency": [
-          "5500-5720"
-        ],
-        "name": "capxr0",
-        "skip_dfs_channels": "10min-cac",
-        "width": "20/40/80mhz"
-      },
-      "capxr1": {
-        "frequency": [
-          "5180-5340"
-        ],
-        "name": "capxr1",
-        "skip_dfs_channels": "10min-cac",
-        "width": "20/40/80mhz"
-      },
-      "channel_11": {
-        "frequency": [
-          "2462"
-        ],
-        "name": "channel-11",
-        "skip_dfs_channels": null,
-        "width": "20mhz"
-      },
-      "channel_6": {
+      "capxr0-2g": {
         "frequency": [
           "2437"
         ],
-        "name": "channel-6",
+        "name": "capxr0-2g",
         "skip_dfs_channels": null,
         "width": "20mhz"
+      },
+      "capxr0-5g": {
+        "frequency": [
+          "5500-5640"
+        ],
+        "name": "capxr0-5g",
+        "skip_dfs_channels": "10min-cac",
+        "width": "20/40/80mhz"
+      },
+      "capxr1-2g": {
+        "frequency": [
+          "2462"
+        ],
+        "name": "capxr1-2g",
+        "skip_dfs_channels": null,
+        "width": "20mhz"
+      },
+      "capxr1-5g": {
+        "frequency": [
+          "5180-5240"
+        ],
+        "name": "capxr1-5g",
+        "skip_dfs_channels": "10min-cac",
+        "width": "20/40/80mhz"
       }
     },
     "capsman_configurations": {
       "capxr0-2g": {
-        "channel": "channel_6",
+        "channel": "capxr0-2g",
         "ssid": "${local.capsman_wifi_ssid}",
         "tx_power": 10
       },
       "capxr0-5g": {
-        "channel": "U-NII-2C",
+        "channel": "capxr0-5g",
         "ssid": "${local.capsman_wifi_ssid}",
         "tx_power": 23
       },
       "capxr0-5g-only": {
-        "channel": "U-NII-2C",
+        "channel": "capxr0-5g",
         "ssid": "${local.capsman_wifi_ssid}-5Ghz",
         "tx_power": 23
       },
       "capxr1-2g": {
-        "channel": "channel_11",
+        "channel": "capxr1-2g",
         "ssid": "${local.capsman_wifi_ssid}",
         "tx_power": 10
       },
       "capxr1-5g": {
-        "channel": "U-NII-1",
+        "channel": "capxr1-5g",
         "ssid": "${local.capsman_wifi_ssid}",
         "tx_power": 23
       },
       "capxr1-5g-only": {
-        "channel": "U-NII-1",
+        "channel": "capxr1-5g",
         "ssid": "${local.capsman_wifi_ssid}-5Ghz",
         "tx_power": 23
       }
@@ -2261,6 +2245,24 @@
       }
     }
   },
+  "moved": [
+    {
+      "from": "routeros_wifi_channel.capsman[\"U-NII-1\"]",
+      "to": "routeros_wifi_channel.capsman[\"capxr1-5g\"]"
+    },
+    {
+      "from": "routeros_wifi_channel.capsman[\"U-NII-2C\"]",
+      "to": "routeros_wifi_channel.capsman[\"capxr0-5g\"]"
+    },
+    {
+      "from": "routeros_wifi_channel.capsman[\"channel_11\"]",
+      "to": "routeros_wifi_channel.capsman[\"capxr1-2g\"]"
+    },
+    {
+      "from": "routeros_wifi_channel.capsman[\"channel_6\"]",
+      "to": "routeros_wifi_channel.capsman[\"capxr0-2g\"]"
+    }
+  ],
   "output": {
     "ip_cloud_dns_name": {
       "precondition": [
