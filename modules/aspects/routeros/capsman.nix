@@ -24,10 +24,11 @@ let
       frequency = [ "5180-5240" ];
       skip_dfs_channels = "10min-cac";
     };
+    # Ends at 5640: the 80 MHz block 132-144 includes channel 144, not allowed in BE.
     U-NII-2C = {
       name = "U-NII-2C";
       width = "20/40/80mhz";
-      frequency = [ "5480-5720" ];
+      frequency = [ "5500-5640" ];
       skip_dfs_channels = "10min-cac";
     };
     capxr1 = {

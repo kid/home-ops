@@ -567,7 +567,7 @@
       },
       "U-NII-2C": {
         "frequency": [
-          "5480-5720"
+          "5500-5640"
         ],
         "name": "U-NII-2C",
         "skip_dfs_channels": "10min-cac",
