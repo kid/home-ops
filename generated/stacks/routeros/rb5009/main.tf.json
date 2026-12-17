@@ -2993,35 +2993,32 @@
           "channel": "${each.value.channel}",
           "country": "Belgium",
           "datapath": {
-            "config": "${routeros_wifi_datapath.capsman_default.name}"
+            "bridge": "bridge1"
           },
+          "depends_on": [
+            "routeros_wifi_security_multi_passphrase.capsman"
+          ],
           "dtim_period": 4,
           "for_each": "${local.capsman_radios}",
           "multicast_enhance": "enabled",
           "name": "${each.key}",
           "security": {
-            "config": "${routeros_wifi_security.capsman_wpa2.name}"
+            "authentication_types": "wpa2-psk",
+            "connect_priority": "0/1",
+            "disable_pmkid": "true",
+            "encryption": "ccmp",
+            "ft": "true",
+            "ft_over_ds": "true",
+            "ft_preserve_vlanid": "true",
+            "management_protection": "allowed",
+            "multi_passphrase_group": "${local.capsman_wifi_ssid}"
           },
           "ssid": "${local.capsman_wifi_ssid}",
           "steering": {
-            "config": "${routeros_wifi_steering.capsman.name}"
+            "rrm": "true",
+            "wnm": "true"
           },
           "tx_power": "${each.value.tx_power}"
-        }
-      }
-    ],
-    "routeros_wifi_datapath": [
-      {
-        "capsman_default": {
-          "bridge": "bridge1",
-          "name": "default"
-        }
-      },
-      {
-        "capsman_lan": {
-          "bridge": "bridge1",
-          "name": "lan",
-          "vlan_id": 100
         }
       }
     ],
@@ -3039,29 +3036,6 @@
         }
       }
     ],
-    "routeros_wifi_security": [
-      {
-        "capsman_wpa2": {
-          "authentication_types": [
-            "wpa2-psk"
-          ],
-          "connect_priority": "0/1",
-          "depends_on": [
-            "routeros_wifi_security_multi_passphrase.capsman"
-          ],
-          "disable_pmkid": true,
-          "encryption": [
-            "ccmp"
-          ],
-          "ft": true,
-          "ft_over_ds": true,
-          "ft_preserve_vlanid": true,
-          "management_protection": "allowed",
-          "multi_passphrase_group": "${local.capsman_wifi_ssid}",
-          "name": "wpa2"
-        }
-      }
-    ],
     "routeros_wifi_security_multi_passphrase": [
       {
         "capsman": {
@@ -3070,15 +3044,6 @@
           "isolation": "${each.value.isolated}",
           "passphrase": "${local.capsman_wifi_fields[each.key]}",
           "vlan_id": "${each.value.vlan_id}"
-        }
-      }
-    ],
-    "routeros_wifi_steering": [
-      {
-        "capsman": {
-          "name": "default",
-          "rrm": true,
-          "wnm": true
         }
       }
     ]

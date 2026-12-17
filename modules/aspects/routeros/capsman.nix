@@ -1,7 +1,7 @@
 # CAPsMAN: the Wi-Fi of the cAP XR access points the device provisions.
 { lib, ... }:
 let
-  # Set on each configuration, not as /interface/wifi/channel profiles: the
+  # Set on each configuration, not as channel/security/... profiles: the
   # provider writes a referenced profile's values back onto the configuration,
   # where they then override the profile.
   accessPoints = {
@@ -80,40 +80,10 @@ in
         passphrase = "\${local.capsman_wifi_fields[each.key]}";
       };
 
-      resource.routeros_wifi_security.capsman_wpa2 = {
-        depends_on = [ "routeros_wifi_security_multi_passphrase.capsman" ];
-        name = "wpa2";
-        authentication_types = [ "wpa2-psk" ];
-        encryption = [ "ccmp" ];
-        ft = true;
-        ft_over_ds = true;
-        ft_preserve_vlanid = true;
-        disable_pmkid = true;
-        connect_priority = "0/1";
-        management_protection = "allowed";
-        multi_passphrase_group = ssid;
-      };
-
-      resource.routeros_wifi_steering.capsman = {
-        name = "default";
-        rrm = true;
-        wnm = true;
-      };
-
-      resource.routeros_wifi_datapath = {
-        capsman_default = {
-          name = "default";
-          bridge = inputs.bridge_name;
-        };
-        capsman_lan = {
-          name = "lan";
-          bridge = "bridge1";
-          vlan_id = 100;
-        };
-      };
-
+      # Booleans are strings, as the provider reads them back.
       resource.routeros_wifi_configuration.capsman = {
         for_each = "\${local.capsman_radios}";
+        depends_on = [ "routeros_wifi_security_multi_passphrase.capsman" ];
         name = "\${each.key}";
         inherit ssid;
         tx_power = "\${each.value.tx_power}";
@@ -121,9 +91,22 @@ in
         multicast_enhance = "enabled";
         dtim_period = 4;
         channel = "\${each.value.channel}";
-        datapath.config = "\${routeros_wifi_datapath.capsman_default.name}";
-        security.config = "\${routeros_wifi_security.capsman_wpa2.name}";
-        steering.config = "\${routeros_wifi_steering.capsman.name}";
+        datapath.bridge = inputs.bridge_name;
+        security = {
+          authentication_types = "wpa2-psk";
+          encryption = "ccmp";
+          ft = "true";
+          ft_over_ds = "true";
+          ft_preserve_vlanid = "true";
+          disable_pmkid = "true";
+          connect_priority = "0/1";
+          management_protection = "allowed";
+          multi_passphrase_group = ssid;
+        };
+        steering = {
+          rrm = "true";
+          wnm = "true";
+        };
       };
 
       resource.routeros_wifi_provisioning.capsman = {
