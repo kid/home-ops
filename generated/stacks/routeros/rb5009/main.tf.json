@@ -556,72 +556,6 @@
         "vlan_id": 100
       }
     },
-    "capsman_channels": {
-      "capxr0-2g": {
-        "frequency": [
-          "2437"
-        ],
-        "name": "capxr0-2g",
-        "skip_dfs_channels": null,
-        "width": "20mhz"
-      },
-      "capxr0-5g": {
-        "frequency": [
-          "5500-5640"
-        ],
-        "name": "capxr0-5g",
-        "skip_dfs_channels": "10min-cac",
-        "width": "20/40/80mhz"
-      },
-      "capxr1-2g": {
-        "frequency": [
-          "2462"
-        ],
-        "name": "capxr1-2g",
-        "skip_dfs_channels": null,
-        "width": "20mhz"
-      },
-      "capxr1-5g": {
-        "frequency": [
-          "5180-5240"
-        ],
-        "name": "capxr1-5g",
-        "skip_dfs_channels": "10min-cac",
-        "width": "20/40/80mhz"
-      }
-    },
-    "capsman_configurations": {
-      "capxr0-2g": {
-        "channel": "capxr0-2g",
-        "ssid": "${local.capsman_wifi_ssid}",
-        "tx_power": 10
-      },
-      "capxr0-5g": {
-        "channel": "capxr0-5g",
-        "ssid": "${local.capsman_wifi_ssid}",
-        "tx_power": 23
-      },
-      "capxr0-5g-only": {
-        "channel": "capxr0-5g",
-        "ssid": "${local.capsman_wifi_ssid}-5Ghz",
-        "tx_power": 23
-      },
-      "capxr1-2g": {
-        "channel": "capxr1-2g",
-        "ssid": "${local.capsman_wifi_ssid}",
-        "tx_power": 10
-      },
-      "capxr1-5g": {
-        "channel": "capxr1-5g",
-        "ssid": "${local.capsman_wifi_ssid}",
-        "tx_power": 23
-      },
-      "capxr1-5g-only": {
-        "channel": "capxr1-5g",
-        "ssid": "${local.capsman_wifi_ssid}-5Ghz",
-        "tx_power": 23
-      }
-    },
     "capsman_passphrase_groups": {
       "Guest": {
         "isolated": true,
@@ -640,34 +574,44 @@
         "vlan_id": 100
       }
     },
-    "capsman_provisionings": {
+    "capsman_radios": {
       "capxr0-2g": {
         "ap": "capxr0",
         "band": "2g",
-        "master": "capxr0-2g",
-        "slaves": null
+        "channel": {
+          "frequency": "2437",
+          "width": "20mhz"
+        },
+        "tx_power": 10
       },
       "capxr0-5g": {
         "ap": "capxr0",
         "band": "5g",
-        "master": "capxr0-5g",
-        "slaves": [
-          "capxr0-5g-only"
-        ]
+        "channel": {
+          "frequency": "5500-5640",
+          "skip_dfs_channels": "10min-cac",
+          "width": "20/40/80mhz"
+        },
+        "tx_power": 23
       },
       "capxr1-2g": {
         "ap": "capxr1",
         "band": "2g",
-        "master": "capxr1-2g",
-        "slaves": null
+        "channel": {
+          "frequency": "2462",
+          "width": "20mhz"
+        },
+        "tx_power": 10
       },
       "capxr1-5g": {
         "ap": "capxr1",
         "band": "5g",
-        "master": "capxr1-5g",
-        "slaves": [
-          "capxr1-5g-only"
-        ]
+        "channel": {
+          "frequency": "5180-5240",
+          "skip_dfs_channels": "10min-cac",
+          "width": "20/40/80mhz"
+        },
+        "tx_power": 23
       }
     },
     "capsman_wifi_fields": "${{ for field in flatten([for section in data.onepassword_item.capsman_wifi.section : section.field]) : field.label => field.value }}",
@@ -2245,24 +2189,6 @@
       }
     }
   },
-  "moved": [
-    {
-      "from": "routeros_wifi_channel.capsman[\"U-NII-1\"]",
-      "to": "routeros_wifi_channel.capsman[\"capxr1-5g\"]"
-    },
-    {
-      "from": "routeros_wifi_channel.capsman[\"U-NII-2C\"]",
-      "to": "routeros_wifi_channel.capsman[\"capxr0-5g\"]"
-    },
-    {
-      "from": "routeros_wifi_channel.capsman[\"channel_11\"]",
-      "to": "routeros_wifi_channel.capsman[\"capxr1-2g\"]"
-    },
-    {
-      "from": "routeros_wifi_channel.capsman[\"channel_6\"]",
-      "to": "routeros_wifi_channel.capsman[\"capxr0-2g\"]"
-    }
-  ],
   "output": {
     "ip_cloud_dns_name": {
       "precondition": [
@@ -3061,35 +2987,22 @@
         }
       }
     ],
-    "routeros_wifi_channel": [
-      {
-        "capsman": {
-          "for_each": "${local.capsman_channels}",
-          "frequency": "${each.value.frequency}",
-          "name": "${each.value.name}",
-          "skip_dfs_channels": "${each.value.skip_dfs_channels}",
-          "width": "${each.value.width}"
-        }
-      }
-    ],
     "routeros_wifi_configuration": [
       {
         "capsman": {
-          "channel": {
-            "config": "${routeros_wifi_channel.capsman[each.value.channel].name}"
-          },
+          "channel": "${each.value.channel}",
           "country": "Belgium",
           "datapath": {
             "config": "${routeros_wifi_datapath.capsman_default.name}"
           },
           "dtim_period": 4,
-          "for_each": "${local.capsman_configurations}",
+          "for_each": "${local.capsman_radios}",
           "multicast_enhance": "enabled",
           "name": "${each.key}",
           "security": {
             "config": "${routeros_wifi_security.capsman_wpa2.name}"
           },
-          "ssid": "${each.value.ssid}",
+          "ssid": "${local.capsman_wifi_ssid}",
           "steering": {
             "config": "${routeros_wifi_steering.capsman.name}"
           },
@@ -3116,11 +3029,10 @@
       {
         "capsman": {
           "action": "create-dynamic-enabled",
-          "for_each": "${local.capsman_provisionings}",
+          "for_each": "${local.capsman_radios}",
           "identity_regexp": "${each.value.ap}",
-          "master_configuration": "${routeros_wifi_configuration.capsman[each.value.master].name}",
+          "master_configuration": "${routeros_wifi_configuration.capsman[each.key].name}",
           "name_format": "wifi${each.value.band}-%I",
-          "slave_configurations": "${each.value.slaves == null ? null : [for s in each.value.slaves : routeros_wifi_configuration.capsman[s].name]}",
           "supported_bands": [
             "${each.value.band == \"2g\" ? \"2\" : \"5\"}ghz-ax"
           ]
