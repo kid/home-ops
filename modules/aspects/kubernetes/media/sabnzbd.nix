@@ -15,6 +15,8 @@ _: {
       port = 8080;
       env = {
         SABNZBD__HOST_WHITELIST_ENTRIES = "sabnzbd.kidibox.net, sabnzbd.media.svc.cluster.local";
+        # Envoy forwards from the pod network, outside the RFC 1918 ranges SABnzbd trusts by default.
+        SABNZBD__XFF_TRUSTED_HOSTS = cluster.networks.pods.cidr;
       };
       probePath = "/api?mode=version";
       uid = 100330;

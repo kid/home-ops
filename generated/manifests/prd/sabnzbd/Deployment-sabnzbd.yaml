@@ -69,6 +69,8 @@ spec:
                   name: sabnzbd-api-key
             - name: SABNZBD__HOST_WHITELIST_ENTRIES
               value: sabnzbd.kidibox.net, sabnzbd.media.svc.cluster.local
+            - name: SABNZBD__XFF_TRUSTED_HOSTS
+              value: 172.40.0.0/16
           image: ghcr.io/home-operations/sabnzbd:5.2.0@sha256:ad31f86a7bcbdb6503ccef8e1df94b02271106de9d857de4ce9f303f3a46b810
           livenessProbe:
             httpGet:
