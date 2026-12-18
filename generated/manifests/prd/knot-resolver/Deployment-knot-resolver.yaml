@@ -21,7 +21,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-        - image: docker.io/cznic/knot-resolver:v6.5.1@sha256:f612abe1200a1f685493d1f95dd04a56e0f602007be97c6460db30070d7afec1
+        - image: docker.io/cznic/knot-resolver:v6.5.1@sha256:5d7deac5c7c718ffce3cac6ac407dcea3a5f3d146f41a36cbfe467cc3ac249b0
           livenessProbe:
             failureThreshold: 6
             initialDelaySeconds: 10
