@@ -13,7 +13,7 @@ let
   managementPort = 5000;
   uid = 1000;
   # renovate: datasource=docker depName=docker.io/cznic/knot-resolver
-  tag = "v6.5.1@sha256:f612abe1200a1f685493d1f95dd04a56e0f602007be97c6460db30070d7afec1";
+  tag = "v6.5.1@sha256:5d7deac5c7c718ffce3cac6ac407dcea3a5f3d146f41a36cbfe467cc3ac249b0";
   image = "docker.io/cznic/knot-resolver:${tag}";
 
   # JSON is YAML; the manager validates it on start.
