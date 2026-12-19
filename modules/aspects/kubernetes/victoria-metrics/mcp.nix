@@ -31,7 +31,7 @@ _: {
         mcp-victorialogs = {
           host = "logs";
           # renovate: datasource=docker depName=ghcr.io/victoriametrics/mcp-victorialogs
-          tag = "v1.11.0@sha256:0b3acd058159adc196ace66b2168895d4fbe6cb2ed75bbad49799863ac4dc56e";
+          tag = "v1.12.0@sha256:ff1850217a3ce09f27a07497f1aea54306959f151c6020139368ec340d448fd8";
           env = {
             VL_INSTANCE_ENTRYPOINT = "http://vlsingle-victoria-metrics.monitoring.svc:9428";
             # Skips the docs resources, whose index outgrows the 128Mi limit.
