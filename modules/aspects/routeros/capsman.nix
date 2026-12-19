@@ -95,8 +95,10 @@ in
         security = {
           authentication_types = "wpa2-psk";
           encryption = "ccmp";
-          ft = "true";
-          ft_over_ds = "true";
+          # Off for now: clients behind capxr0's pillar ping-pong between the
+          # two weak APs every few seconds; FT makes each hop cheap.
+          ft = "false";
+          ft_over_ds = "false";
           ft_preserve_vlanid = "true";
           disable_pmkid = "true";
           connect_priority = "0/1";
