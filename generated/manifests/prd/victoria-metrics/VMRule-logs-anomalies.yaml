@@ -1,0 +1,30 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: logs-anomalies
+  namespace: monitoring
+spec:
+  groups:
+    - name: logs-anomalies
+      rules:
+        - alert: LogErrorSpike
+          annotations:
+            summary: '{{ if $labels.host }}{{ $labels.host }}{{ else }}{{ $labels.namespace }}/{{ $labels.container }}{{ end }} logs errors {{ $value | humanize }} standard deviations above its last day'
+          expr: (avg_over_time(logs:errors:1m[10m]) - avg_over_time(logs:errors:1m[1d])) / stddev_over_time(logs:errors:1m[1d]) > 3 and sum_over_time(logs:errors:1m[10m]) > 20
+          for: 5m
+          labels:
+            severity: warning
+        - alert: LogVolumeSpike
+          annotations:
+            summary: '{{ if $labels.host }}{{ $labels.host }}{{ else }}{{ $labels.namespace }}/{{ $labels.container }}{{ end }} logs {{ $value | humanize }} standard deviations more lines than over its last day'
+          expr: (avg_over_time(logs:lines:1m[10m]) - avg_over_time(logs:lines:1m[1d])) / stddev_over_time(logs:lines:1m[1d]) > 4 and sum_over_time(logs:lines:1m[10m]) > 1000
+          for: 5m
+          labels:
+            severity: warning
+        - alert: LogStreamStopped
+          annotations:
+            summary: '{{ if $labels.host }}{{ $labels.host }}{{ else }}{{ $labels.namespace }}/{{ $labels.container }}{{ end }} has logged nothing for 30 minutes'
+          expr: (count_over_time(logs:lines:1m{namespace!=""}[6h] offset 30m) > 300 unless count_over_time(logs:lines:1m[30m])) and on () count(count_over_time(logs:lines:1m[30m])) > 0
+          for: 5m
+          labels:
+            severity: warning

@@ -1,0 +1,17 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  labels:
+    vmalert: logs
+  name: logs-recording
+  namespace: monitoring
+spec:
+  groups:
+    - interval: 1m
+      name: logs-recording
+      rules:
+        - expr: '* | rename k8s.namespace.name as namespace, k8s.container.name as container, host.name as host | stats by (namespace, container, host) count() as lines'
+          record: logs:lines:1m
+        - expr: '* | rename k8s.namespace.name as namespace, k8s.container.name as container, host.name as host | stats by (namespace, container, host) count() if (severity_text:in(ERROR,FATAL)) as errors'
+          record: logs:errors:1m
+      type: vlogs

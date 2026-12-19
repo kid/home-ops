@@ -420,6 +420,15 @@
                 logFormat = "json";
                 extraArgs."external.alert.source" = alertSource;
                 configReloaderExtraArgs.loggerFormat = "json";
+                # LogsQL rules (logs.nix) run on their own VMAlert. A nil
+                # namespace selector would limit discovery to `monitoring`.
+                ruleSelector.matchExpressions = [
+                  {
+                    key = "vmalert";
+                    operator = "DoesNotExist";
+                  }
+                ];
+                ruleNamespaceSelector = { };
                 resources = {
                   requests = {
                     cpu = "10m";
