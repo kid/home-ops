@@ -1,0 +1,27 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAlert
+metadata:
+  name: logs
+  namespace: monitoring
+spec:
+  configReloaderExtraArgs:
+    loggerFormat: json
+  datasource:
+    url: http://vlsingle-victoria-metrics.monitoring.svc:9428
+  evaluationInterval: 1m
+  logFormat: json
+  notifiers:
+    - url: http://vmalertmanager-victoria-metrics-0.vmalertmanager-victoria-metrics.monitoring.svc:9093
+  remoteRead:
+    url: http://vmsingle-victoria-metrics.monitoring.svc:8428
+  remoteWrite:
+    url: http://vmsingle-victoria-metrics.monitoring.svc:8428
+  resources:
+    limits:
+      memory: 128Mi
+    requests:
+      cpu: 10m
+      memory: 64Mi
+  ruleSelector:
+    matchLabels:
+      vmalert: logs

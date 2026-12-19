@@ -113,6 +113,7 @@ in
     victoria-metrics
     victoria-metrics.mcp
     victoria-metrics.hosts
+    victoria-metrics.logs
     opentelemetry-collector
     opentelemetry-collector.syslog
     mktxp
