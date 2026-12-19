@@ -62,7 +62,7 @@ spec:
                   fieldPath: status.podIP
             - name: GOMEMLIMIT
               value: 102MiB
-          image: otel/opentelemetry-collector-contrib:0.166.0
+          image: otel/opentelemetry-collector-contrib:0.167.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
