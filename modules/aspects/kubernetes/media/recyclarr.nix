@@ -5,7 +5,7 @@ let
   name = "recyclarr";
   labels."app.kubernetes.io/name" = name;
   # renovate: datasource=docker depName=ghcr.io/recyclarr/recyclarr
-  tag = "9.1.0@sha256:65ddc1e37d3c85c19ac2fc0aacffe02595c805264014754060c418c1bf431691";
+  tag = "9.2.0@sha256:943f593c32a28ef808a29e376adee475ec3fd17bfa85289285e3c5c18a4a1d9b";
 
   apiKeyEnv = instance: "${lib.toUpper instance}_API_KEY";
   instance = instance: port: {
