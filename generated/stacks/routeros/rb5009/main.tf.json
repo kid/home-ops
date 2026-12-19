@@ -3007,8 +3007,8 @@
             "connect_priority": "0/1",
             "disable_pmkid": "true",
             "encryption": "ccmp",
-            "ft": "true",
-            "ft_over_ds": "true",
+            "ft": "false",
+            "ft_over_ds": "false",
             "ft_preserve_vlanid": "true",
             "management_protection": "allowed",
             "multi_passphrase_group": "${local.capsman_wifi_ssid}"
