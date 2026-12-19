@@ -11,7 +11,7 @@ spec:
     installationIdSecretKey: installation-id
     pemSecretKey: private-key
     secretName: renovate-github-app
-  image: ghcr.io/kid/home-ops-renovate:5b9czwmg2a49zk5ikanvv51jlypjpz32
+  image: ghcr.io/kid/home-ops-renovate:jp5b2cqnnd8nif6xyasxvb6wdwxck638
   metadata:
     labels:
       app.kubernetes.io/name: renovate
