@@ -95,8 +95,8 @@ in
             owner = "cilium";
             repo = "cilium";
             # renovate: datasource=github-releases depName=cilium/cilium
-            rev = "v1.20.5";
-            hash = "sha256-b6iM3b0wcadFOKzfi8kbliQbOk31YoHp/CFgYu0ycL4=";
+            rev = "v1.20.6";
+            hash = "sha256-ogRgiGKREDe60dByngYDMPkY9WnR8qcG2+UiH0m3SvM=";
           };
           crdFiles = [
             "pkg/k8s/apis/cilium.io/client/crds/v2/ciliumnetworkpolicies.yaml"
