@@ -85,10 +85,7 @@ in
           scale = 1.5;
           workspaces = umbrielWorkspaces;
         };
-        output."DP-2" = {
-          vrr = "fullscreen";
-          workspaces = umbrielWorkspaces;
-        };
+        output."DP-2".vrr = "fullscreen";
       };
     };
 
