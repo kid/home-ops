@@ -277,13 +277,11 @@
                       (lib.nameValuePair "Mod+${s}" "workspace-switch ${s}")
                       (lib.nameValuePair "Mod+Shift+${s}" "window-move-to-workspace ${s}")
                     ]
-                  ) (lib.range 1 9)
+                  ) (lib.range 1 9 ++ [ 0 ])
                 );
               in
               ws
               // {
-                "Mod+0" = "workspace-switch --name 0";
-                "Mod+Shift+0" = "window-move-to-workspace --name 0";
                 # Fallback when xremap is not running.
                 "Mod+Return" = once "spawn wezterm";
                 "Mod+B" = once "spawn firefox";
