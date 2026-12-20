@@ -316,6 +316,30 @@
         }
       }
     ],
+    "cloudflare_ruleset": [
+      {
+        "cloudflared_waf": {
+          "kind": "zone",
+          "name": "home-ops WAF",
+          "phase": "http_request_firewall_custom",
+          "rules": [
+            {
+              "action": "block",
+              "description": "Block scanner paths",
+              "enabled": true,
+              "expression": "lower(http.request.uri.path) contains \"/wp-\" or lower(http.request.uri.path) contains \"/xmlrpc.php\" or lower(http.request.uri.path) contains \"/.env\" or lower(http.request.uri.path) contains \"/.git\" or lower(http.request.uri.path) contains \"phpmyadmin\" or lower(http.request.uri.path) contains \"/cgi-bin\""
+            },
+            {
+              "action": "block",
+              "description": "Block countries other than BE, FR, except the webhooks",
+              "enabled": true,
+              "expression": "not ip.src.country in {\"BE\" \"FR\"} and not http.host in {\"flux-webhook.kidibox.net\" \"renovate-webhook.kidibox.net\"}"
+            }
+          ],
+          "zone_id": "dba2b63221015f1957d718defbf6b871"
+        }
+      }
+    ],
     "cloudflare_zero_trust_tunnel_cloudflared": [
       {
         "cloudflared": {

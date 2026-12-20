@@ -5,8 +5,7 @@ metadata:
   namespace: home-assistant
 spec:
   ports:
-    - appProtocol: kubernetes.io/ws
-      name: http
+    - name: http
       port: 8123
       protocol: TCP
   selector:

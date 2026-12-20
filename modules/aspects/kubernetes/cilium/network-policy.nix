@@ -71,11 +71,6 @@ let
       ];
       toPorts = tcp [ 10443 ];
     };
-    tunnelIngress =
-      port:
-      fromNamespace "cloudflare-tunnel-system" {
-        "app.kubernetes.io/name" = "cloudflare-tunnel-gateway-controller-proxy";
-      } [ port ];
     fqdnEgress = names: ports: {
       toFQDNs = map (matchName: { inherit matchName; }) names;
       toPorts = tcp ports;

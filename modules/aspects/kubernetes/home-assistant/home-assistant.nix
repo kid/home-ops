@@ -21,8 +21,6 @@ let
     name = "http";
     inherit port;
     protocol = "TCP";
-    # The tunnel only passes WebSocket upgrades to a Service port with a ws appProtocol.
-    appProtocol = "kubernetes.io/ws";
   };
   backendRefs = [
     {
@@ -59,22 +57,9 @@ in
   den.aspects.kubernetes.home-assistant.k8s-manifests =
     { cluster, ... }:
     {
-      applications.cloudflare-tunnel-gateway.resources.ciliumNetworkPolicies.cloudflare-tunnel-home-assistant =
-        with cluster.methods.netpol;
-        mkPolicy { "app.kubernetes.io/name" = "cloudflare-tunnel-gateway-controller-proxy"; } {
-          egress = [
-            {
-              toEndpoints = [
-                {
-                  matchLabels = labels // {
-                    "k8s:io.kubernetes.pod.namespace" = namespace;
-                  };
-                }
-              ];
-              toPorts = tcp [ port ];
-            }
-          ];
-        };
+      # Through the apps Gateway, so Envoy logs the visitor's address.
+      applications.envoy-gateway.resources.httpRoutes."${name}-public" =
+        cluster.methods.mkGatewayTunnelRoute hostname;
 
       applications.home-assistant = {
         inherit namespace;
@@ -103,44 +88,25 @@ in
               ports = [ servicePort ];
             };
 
-            httpRoutes = {
-              ${name} = {
-                metadata.labels."home-ops.dev/public-dns" = "true";
-                spec = {
-                  parentRefs = [
-                    {
-                      group = "gateway.networking.k8s.io";
-                      kind = "Gateway";
-                      name = "cloudflare-tunnel";
-                      namespace = "cloudflare-tunnel-system";
-                      sectionName = "http";
-                    }
-                  ];
-                  hostnames = [ hostname ];
-                  rules = [ { inherit backendRefs; } ];
-                };
-              };
-              # LAN route: the internal external-dns skips the public one.
-              "${name}-internal".spec = {
-                parentRefs = [
-                  {
-                    group = "gateway.networking.k8s.io";
-                    kind = "Gateway";
-                    name = "apps";
-                    namespace = "envoy-gateway-system";
-                    sectionName = "https";
-                  }
-                ];
-                hostnames = [ hostname ];
-                rules = [ { inherit backendRefs; } ];
-              };
+            # LAN route: the internal external-dns skips the public one.
+            httpRoutes."${name}-internal".spec = {
+              parentRefs = [
+                {
+                  group = "gateway.networking.k8s.io";
+                  kind = "Gateway";
+                  name = "apps";
+                  namespace = "envoy-gateway-system";
+                  sectionName = "https";
+                }
+              ];
+              hostnames = [ hostname ];
+              rules = [ { inherit backendRefs; } ];
             };
 
             ciliumNetworkPolicies.${name} =
               with cluster.methods.netpol;
               mkPolicy labels {
                 ingress = [
-                  (tunnelIngress port)
                   (gatewayIngress port)
                   # rb5009's reply for offline devices; dropped, connections hang.
                   {

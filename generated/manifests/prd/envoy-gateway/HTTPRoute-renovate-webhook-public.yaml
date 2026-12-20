@@ -3,11 +3,11 @@ kind: HTTPRoute
 metadata:
   labels:
     home-ops.dev/public-dns: "true"
-  name: home-assistant
-  namespace: home-assistant
+  name: renovate-webhook-public
+  namespace: envoy-gateway-system
 spec:
   hostnames:
-    - ha.kidibox.net
+    - renovate-webhook.kidibox.net
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
@@ -18,6 +18,6 @@ spec:
     - backendRefs:
         - group: ""
           kind: Service
-          name: home-assistant
-          port: 8123
+          name: apps-tunnel
+          port: 443
           weight: 1

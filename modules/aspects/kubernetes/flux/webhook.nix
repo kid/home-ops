@@ -71,43 +71,44 @@ in
             ];
           };
 
-          resources.httpRoutes.flux-webhook = {
-            metadata.labels."home-ops.dev/public-dns" = "true";
-            spec = {
-              parentRefs = [
-                {
-                  group = "gateway.networking.k8s.io";
-                  kind = "Gateway";
-                  name = "cloudflare-tunnel";
-                  namespace = "cloudflare-tunnel-system";
-                  sectionName = "http";
-                }
-              ];
-              hostnames = [ (hostname cluster) ];
-              rules = [
-                {
-                  matches = [
-                    {
-                      path = {
-                        type = "PathPrefix";
-                        value = "/hook/";
-                      };
-                    }
-                  ];
-                  backendRefs = [
-                    {
-                      group = "";
-                      kind = "Service";
-                      name = "webhook-receiver";
-                      port = 80;
-                      weight = 1;
-                    }
-                  ];
-                }
-              ];
-            };
+          resources.httpRoutes.flux-webhook.spec = {
+            parentRefs = [
+              {
+                group = "gateway.networking.k8s.io";
+                kind = "Gateway";
+                name = "apps";
+                namespace = "envoy-gateway-system";
+                sectionName = "https";
+              }
+            ];
+            hostnames = [ (hostname cluster) ];
+            rules = [
+              {
+                matches = [
+                  {
+                    path = {
+                      type = "PathPrefix";
+                      value = "/hook/";
+                    };
+                  }
+                ];
+                backendRefs = [
+                  {
+                    group = "";
+                    kind = "Service";
+                    name = "webhook-receiver";
+                    port = 80;
+                    weight = 1;
+                  }
+                ];
+              }
+            ];
           };
         };
+
+        # Through the apps Gateway, so Envoy logs GitHub's deliveries like any other request.
+        applications.envoy-gateway.resources.httpRoutes.flux-webhook-public =
+          cluster.methods.mkGatewayTunnelRoute (hostname cluster);
       };
 
     tofu =

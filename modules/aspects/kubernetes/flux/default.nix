@@ -68,7 +68,7 @@
               ingress = [
                 (fromPods (controller "source-controller") [ 9090 ])
                 (fromPods (controller "kustomize-controller") [ 9090 ])
-                (tunnelIngress 9292)
+                (gatewayIngress 9292)
               ];
               egress = [ apiserverEgress ];
             };

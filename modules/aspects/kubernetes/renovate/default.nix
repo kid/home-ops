@@ -70,8 +70,10 @@ in
           })
         ];
 
-        applications.envoy-gateway.resources.httpRoutes.renovate-public =
-          cluster.methods.mkGatewayTunnelRoute (uiHost cluster);
+        applications.envoy-gateway.resources.httpRoutes = {
+          renovate-public = cluster.methods.mkGatewayTunnelRoute (uiHost cluster);
+          renovate-webhook-public = cluster.methods.mkGatewayTunnelRoute (webhookHost cluster);
+        };
 
         applications.renovate = {
           inherit namespace;
@@ -217,47 +219,44 @@ in
               ];
             };
 
-            renovate-webhook = {
-              metadata.labels."home-ops.dev/public-dns" = "true";
-              spec = {
-                parentRefs = [
-                  {
-                    group = "gateway.networking.k8s.io";
-                    kind = "Gateway";
-                    name = "cloudflare-tunnel";
-                    namespace = "cloudflare-tunnel-system";
-                    sectionName = "http";
-                  }
-                ];
-                hostnames = [ (webhookHost cluster) ];
-                rules = [
-                  {
-                    matches = [
-                      {
-                        path = {
-                          type = "Exact";
-                          value = "/webhook/v1/github";
-                        };
-                      }
-                      {
-                        path = {
-                          type = "Exact";
-                          value = "/webhook/v1/schedule";
-                        };
-                      }
-                    ];
-                    backendRefs = [
-                      {
-                        group = "";
-                        kind = "Service";
-                        name = "renovate-operator";
-                        port = 8082;
-                        weight = 1;
-                      }
-                    ];
-                  }
-                ];
-              };
+            renovate-webhook.spec = {
+              parentRefs = [
+                {
+                  group = "gateway.networking.k8s.io";
+                  kind = "Gateway";
+                  name = "apps";
+                  namespace = "envoy-gateway-system";
+                  sectionName = "https";
+                }
+              ];
+              hostnames = [ (webhookHost cluster) ];
+              rules = [
+                {
+                  matches = [
+                    {
+                      path = {
+                        type = "Exact";
+                        value = "/webhook/v1/github";
+                      };
+                    }
+                    {
+                      path = {
+                        type = "Exact";
+                        value = "/webhook/v1/schedule";
+                      };
+                    }
+                  ];
+                  backendRefs = [
+                    {
+                      group = "";
+                      kind = "Service";
+                      name = "renovate-operator";
+                      port = 8082;
+                      weight = 1;
+                    }
+                  ];
+                }
+              ];
             };
           };
 
@@ -265,7 +264,7 @@ in
             renovate-operator = mkPolicy { app = "renovate-operator"; } {
               ingress = [
                 (gatewayIngress 8081)
-                (tunnelIngress 8082)
+                (gatewayIngress 8082)
                 (scrapeIngress [ 8080 ])
               ];
               egress = [

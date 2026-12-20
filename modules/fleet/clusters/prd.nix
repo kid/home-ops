@@ -120,6 +120,7 @@ in
     grafana-operator
     grafana-operator.oidc
     cloudflared
+    cloudflared.waf
     external-dns-cloudflare
     home-assistant
     home-assistant.mosquitto
