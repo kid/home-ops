@@ -13,7 +13,6 @@ spec:
       kind: Gateway
       name: cloudflare-tunnel
       namespace: cloudflare-tunnel-system
-      sectionName: http
   rules:
     - backendRefs:
         - group: ""
