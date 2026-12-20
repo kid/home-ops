@@ -82,6 +82,14 @@ in
           "--mango"
         ];
 
+        # The firmware marks the Granite Ridge iGPU as boot VGA, so wlroots composites on it and
+        # copies every frame to the Navi 31 dGPU driving DP-3. The by-path name has colons, which
+        # WLR_DRM_DEVICES uses as its separator, hence the symlink.
+        services.udev.extraRules = ''
+          SUBSYSTEM=="drm", KERNEL=="card[0-9]*", KERNELS=="0000:03:00.0", SYMLINK+="dri/dgpu"
+        '';
+        systemd.user.services.umbriel.environment.WLR_DRM_DEVICES = "/dev/dri/dgpu";
+
         services.smartd.enable = true;
 
         boot = {
