@@ -2,7 +2,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.22.0
+    controller-gen.kubebuilder.io/version: v0.23.0
   name: gatewayclassconfigs.cf.k8s.lex.la
 spec:
   group: cf.k8s.lex.la
@@ -120,8 +120,9 @@ spec:
                     Gateway opting in later, since the order is by creation timestamp rather
                     than by when the plane was asked for.
 
-                    Counted per namespace over every Gateway carrying
-                    spec.infrastructure.parametersRef, including ones already refused for
+                    Counted per namespace over every Gateway with a dedicated data plane,
+                    whether it carries spec.infrastructure.parametersRef or gets one from
+                    PerGatewayDataPlanes, including ones already refused for
                     something else and ones whose configuration does not currently resolve.
                     Counting only the ones that resolve would let a tenant make a token
                     unreadable to slip another Gateway under the cap.
@@ -134,6 +135,56 @@ spec:
                   format: int32
                   minimum: 1
                   type: integer
+                perGatewayDataPlanes:
+                  description: |-
+                    PerGatewayDataPlanes makes a dedicated data plane the default for every
+                    Gateway of this class. Omitted, a Gateway without
+                    spec.infrastructure.parametersRef is served by the shared data plane.
+                  properties:
+                    defaultGatewayConfigName:
+                      description: |-
+                        DefaultGatewayConfigName gives every Gateway of the class without
+                        spec.infrastructure.parametersRef a dedicated data plane, configured as
+                        if it referenced the GatewayConfig of this name in the Gateway's own
+                        namespace. Its connector token decides the tunnel, so Gateways in one
+                        namespace share a tunnel unless one names its own GatewayConfig.
+
+                        A Gateway whose namespace has no GatewayConfig of this name is refused
+                        with Accepted=False/InvalidParameters rather than served by the shared
+                        data plane. A Gateway's own parametersRef replaces this default; the
+                        two are never merged. Tunnel arbitration, AllowSharedTunnels and
+                        MaxDataPlanesPerNamespace apply to these Gateways as to any other with
+                        a dedicated data plane.
+                      maxLength: 253
+                      minLength: 1
+                      pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                      type: string
+                  type: object
+                restrictPerGatewayEgress:
+                  description: |-
+                    RestrictPerGatewayEgress narrows the egress of the per-Gateway data
+                    planes of this class, and only those: the shared proxy's egress is set
+                    by the chart value proxy.networkPolicy.egressRestricted, which this
+                    field neither reads nor changes. The planes get the rules that value
+                    gives the shared proxy: DNS on port 53, the controller's Cloudflare IP
+                    ranges on TCP 443 and TCP and UDP 7844, and TCP to pods in any
+                    namespace.
+
+                    Backends and authorization services outside the cluster stop being
+                    reachable from these planes. NetworkPolicies are additive, so a tenant
+                    allowed to create NetworkPolicies in its namespace can open egress for
+                    its own plane again.
+
+                    While the controller cannot render the policy, because it runs with
+                    --render-network-policy=false or has no usable Cloudflare IP ranges, turning
+                    this on restricts nothing: the class's Gateways with a dedicated data
+                    plane are refused with Accepted=False/InvalidParameters, no new plane is
+                    rendered, and a plane already running keeps the NetworkPolicy it had,
+                    so one rendered before the field was set stays unrestricted.
+                    Check the Gateways' Accepted condition after turning it on. It lives
+                    here, on the cluster-scoped GatewayClassConfig, so a tenant cannot
+                    switch it off.
+                  type: boolean
                 tunnelID:
                   description: TunnelID is the Cloudflare Tunnel UUID.
                   pattern: ^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$
