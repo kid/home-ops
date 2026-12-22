@@ -112,9 +112,9 @@ in
     prometheus-operator-crds
     victoria-metrics
     victoria-metrics.mcp
+    victoria-metrics.host-audit
     victoria-metrics.hosts
     victoria-metrics.logs
-    victoria-metrics.host-audit
     opentelemetry-collector
     opentelemetry-collector.syslog
     mktxp
