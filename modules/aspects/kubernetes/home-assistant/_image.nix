@@ -6,7 +6,7 @@
   lib,
 }:
 dockerTools.streamLayeredImage {
-  name = "home-ops-home-assistant-plugins";
+  name = "home-ops/home-assistant-plugins";
   # Copies, not store symlinks: a subPath mount can't follow a link out of the volume.
   extraCommands =
     import ./_plugins.nix { inherit callPackage fetchFromGitHub; }

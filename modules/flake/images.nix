@@ -1,4 +1,4 @@
-# Nix-built container images, pushed by CI to ghcr.io/kid/home-ops-<name> tagged by Nix hash.
+# Nix-built container images, pushed by CI to ghcr.io/kid/home-ops/<name> tagged by Nix hash.
 { flake-parts-lib, lib, ... }:
 {
   options.perSystem = flake-parts-lib.mkPerSystemOption {
@@ -15,7 +15,7 @@
       legacyPackages = {
         inherit (config) images;
         imageRefs =
-          config.images |> lib.mapAttrs (name: image: "ghcr.io/kid/home-ops-${name}:${image.imageTag}");
+          config.images |> lib.mapAttrs (name: image: "ghcr.io/kid/home-ops/${name}:${image.imageTag}");
       };
     };
 }

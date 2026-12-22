@@ -17,7 +17,7 @@ let
   });
 in
 dockerTools.streamLayeredImage {
-  name = "home-ops-exportarr";
+  name = "home-ops/exportarr";
   contents = [ package ];
   config = {
     Entrypoint = [ "/bin/exportarr" ];
