@@ -1,0 +1,37 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  labels:
+    vmalert: logs
+  name: apiserver-audit
+  namespace: monitoring
+spec:
+  groups:
+    - interval: 5m
+      name: apiserver-audit
+      rules:
+        - alert: KubeExecByNonHuman
+          annotations:
+            summary: '{{ $labels.user }} ran {{ $labels.subresource }} on {{ $labels.namespace }}/{{ $labels.name }}'
+          expr: service.name:kube-apiserver-audit | objectRef.subresource:in(exec,attach,portforward) -user.username:oidc:* | rename user.username as user, objectRef.namespace as namespace, objectRef.resource as resource, objectRef.subresource as subresource, objectRef.name as name | stats by (user, namespace, name, subresource) count() as requests
+          labels:
+            severity: warning
+        - alert: KubeForbiddenRequests
+          annotations:
+            summary: '{{ $labels.user }} got {{ $value }} forbidden responses from the API in 5m'
+          expr: service.name:kube-apiserver-audit | responseStatus.code:403 | rename user.username as user, objectRef.namespace as namespace, objectRef.resource as resource, objectRef.subresource as subresource, objectRef.name as name | stats by (user) count() as denied | filter denied:>=10
+          labels:
+            severity: warning
+        - alert: KubeAnonymousRequest
+          annotations:
+            summary: Anonymous API request to {{ $labels.requestURI }} succeeded
+          expr: service.name:kube-apiserver-audit | user.username:"system:anonymous" responseStatus.code:<400 | rename user.username as user | stats by (requestURI) count() as requests
+          labels:
+            severity: warning
+        - alert: KubeRBACModified
+          annotations:
+            summary: '{{ $labels.user }} {{ $labels.verb }} {{ $labels.resource }} {{ $labels.namespace }}/{{ $labels.name }} outside of Flux'
+          expr: service.name:kube-apiserver-audit | objectRef.resource:in(roles,rolebindings,clusterroles,clusterrolebindings) verb:in(create,update,patch,delete) -user.username:"system:kube-controller-manager" | rename user.username as user, objectRef.namespace as namespace, objectRef.resource as resource, objectRef.subresource as subresource, objectRef.name as name | stats by (user, verb, resource, namespace, name) count() as requests
+          labels:
+            severity: warning
+      type: vlogs

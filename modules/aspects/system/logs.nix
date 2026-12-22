@@ -68,6 +68,10 @@ in
           ''set(log.attributes["process.pid"], Int(log.cache["_PID"])) where log.cache["_PID"] != nil''
           ''set(log.attributes["process.executable.name"], log.cache["_COMM"])''
           ''set(log.attributes["journald.transport"], log.cache["_TRANSPORT"])''
+          # The API server's audit events (k3s server.nix): fields, their own stream, a short body.
+          ''merge_maps(log.attributes, ParseJSON(log.body), "upsert") where log.attributes["service.name"] == "k3s" and IsMatch(log.body, "^\\{\"kind\":\"Event\"")''
+          ''set(log.attributes["service.name"], "kube-apiserver-audit") where log.attributes["service.name"] == "k3s" and log.attributes["auditID"] != nil''
+          ''set(log.body, Concat([log.attributes["verb"], log.attributes["requestURI"], log.attributes["user"]["username"]], " ")) where log.attributes["service.name"] == "kube-apiserver-audit"''
         ]
         ++ lib.mapAttrsToList (
           priority: severity:

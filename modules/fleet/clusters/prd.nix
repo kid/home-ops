@@ -102,6 +102,7 @@ in
     flux.mcp
     flux.webhook
     apiserver
+    apiserver.audit
     snapshot-controller
     generic-device-plugin
     zfs-localpv

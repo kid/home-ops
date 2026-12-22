@@ -1,0 +1,79 @@
+# Alerts on the API server's audit log (policy in services/k3s/server.nix, shipped by the
+# servers' journal collectors as service.name kube-apiserver-audit). LogsQL rules for the
+# logs VMAlert (victoria-metrics/logs.nix); the group interval is each rule's window.
+{ lib, ... }:
+let
+  audit = "service.name:kube-apiserver-audit";
+
+  rule =
+    {
+      alert,
+      expr,
+      summary,
+    }:
+    {
+      inherit alert;
+      expr = lib.concatStringsSep " | " ([ audit ] ++ expr);
+      labels.severity = "warning";
+      annotations.summary = summary;
+    };
+
+  # Alert labels can't hold dots.
+  renameUser = "rename user.username as user, objectRef.namespace as namespace, objectRef.resource as resource, objectRef.subresource as subresource, objectRef.name as name";
+in
+{
+  den.aspects.kubernetes.apiserver.audit.k8s-manifests = _: {
+    applications.victoria-metrics.resources.vmRules.apiserver-audit = {
+      metadata.labels.vmalert = "logs";
+      spec.groups = [
+        {
+          name = "apiserver-audit";
+          type = "vlogs";
+          interval = "5m";
+          rules = [
+            (rule {
+              # People (OIDC users) exec into pods while debugging; anything else doing it is not.
+              alert = "KubeExecByNonHuman";
+              expr = [
+                "objectRef.subresource:in(exec,attach,portforward) -user.username:oidc:*"
+                renameUser
+                "stats by (user, namespace, name, subresource) count() as requests"
+              ];
+              summary = "{{ $labels.user }} ran {{ $labels.subresource }} on {{ $labels.namespace }}/{{ $labels.name }}";
+            })
+            (rule {
+              # A stolen token probing what it may do.
+              alert = "KubeForbiddenRequests";
+              expr = [
+                "responseStatus.code:403"
+                renameUser
+                "stats by (user) count() as denied"
+                "filter denied:>=10"
+              ];
+              summary = "{{ $labels.user }} got {{ $value }} forbidden responses from the API in 5m";
+            })
+            (rule {
+              alert = "KubeAnonymousRequest";
+              expr = [
+                ''user.username:"system:anonymous" responseStatus.code:<400''
+                "rename user.username as user"
+                "stats by (requestURI) count() as requests"
+              ];
+              summary = "Anonymous API request to {{ $labels.requestURI }} succeeded";
+            })
+            (rule {
+              # Flux's appliers aren't audited; the RBAC controller keeps aggregated roles current.
+              alert = "KubeRBACModified";
+              expr = [
+                ''objectRef.resource:in(roles,rolebindings,clusterroles,clusterrolebindings) verb:in(create,update,patch,delete) -user.username:"system:kube-controller-manager"''
+                renameUser
+                "stats by (user, verb, resource, namespace, name) count() as requests"
+              ];
+              summary = "{{ $labels.user }} {{ $labels.verb }} {{ $labels.resource }} {{ $labels.namespace }}/{{ $labels.name }} outside of Flux";
+            })
+          ];
+        }
+      ];
+    };
+  };
+}
