@@ -177,6 +177,8 @@ in
               |> lib.filter (m: (m.metadata.annotations."helm.sh/hook" or "") != "test")
               |> config.nixidy.defaults.helm.transformer;
             values = {
+              # The chart's `docker` default mounts a hostPath, which the baseline namespace rejects.
+              container_runtime = "containerd";
               secrets.externalSecret = {
                 name = "crowdsec-lapi";
                 csLapiSecretKey = "csLapiSecret";
