@@ -19,7 +19,7 @@ in
           kind = "Gateway";
           name = "cloudflare-tunnel";
           namespace = "cloudflare-tunnel-system";
-          sectionName = "http";
+          # Unpinned: binds to both listeners, the controller matches by scheme since v6.
         }
       ];
       hostnames = [ hostname ];
@@ -106,6 +106,8 @@ in
                     toEntities = [ "world" ];
                     toPorts = tcpUdp [ 7844 ];
                   }
+                  # cloudflared bootstrap (v6): edge trust and server names, before connecting.
+                  (fqdnEgress [ "api.cftunnel.com" ] [ 443 ])
                   clusterEgress
                 ];
               };
@@ -146,6 +148,12 @@ in
                 name = "http";
                 protocol = "HTTP";
                 port = 80;
+                allowedRoutes.namespaces.from = "All";
+              }
+              {
+                name = "https";
+                protocol = "HTTPS";
+                port = 443;
                 allowedRoutes.namespaces.from = "All";
               }
             ];

@@ -13,6 +13,12 @@ spec:
               protocol: UDP
             - port: "7844"
               protocol: TCP
+    - toFQDNs:
+        - matchName: api.cftunnel.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     - toEntities:
         - cluster
   endpointSelector:
