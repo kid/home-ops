@@ -54,6 +54,7 @@ data:
     [default]
     certificate = True
     enabled = True
+    ethernet_stats = True
     interface_name_format = combined
     netwatch = False
     port = 8729
