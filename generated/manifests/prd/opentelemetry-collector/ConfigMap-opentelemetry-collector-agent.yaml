@@ -189,6 +189,12 @@ data:
         - set(log.cache["lvl"], "info") where log.cache["kr_proc"] == "supervisor" and
           IsMatch(log.body, "^Server 'unix_http_server' running without any HTTP authentication
           checking")
+        - set(log.body, log.attributes["output"]) where resource.attributes["k8s.container.name"]
+          == "falco" and IsString(log.attributes["output"])
+        - delete_key(log.attributes, "output") where resource.attributes["k8s.container.name"]
+          == "falco" and IsString(log.attributes["output"])
+        - set(log.cache["lvl"], ToLowerCase(log.attributes["priority"])) where resource.attributes["k8s.container.name"]
+          == "falco" and IsString(log.attributes["priority"])
         - set(log.cache["lvl"], ToLowerCase(log.attributes["level"])) where log.cache["lvl"]
           == nil and IsString(log.attributes["level"])
         - delete_key(log.attributes, "level") where IsString(log.attributes["level"])

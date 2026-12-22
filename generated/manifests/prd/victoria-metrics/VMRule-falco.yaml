@@ -1,0 +1,20 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  labels:
+    vmalert: logs
+  name: falco
+  namespace: monitoring
+spec:
+  groups:
+    - eval_alignment: false
+      interval: 5m
+      name: falco
+      rules:
+        - alert: FalcoAlert
+          annotations:
+            summary: '{{ $labels.host }}: {{ $labels.rule }} ({{ $labels.priority }}) in {{ $labels.pod_namespace }}/{{ $labels.pod }}, {{ $labels.exe }}, {{ $value }} events in 5m'
+          expr: k8s.namespace.name:=falco k8s.container.name:=falco priority:in(Emergency,Alert,Critical,Error,Warning) | rename hostname as host, output_fields.k8s.ns.name as pod_namespace, output_fields.k8s.pod.name as pod, output_fields.proc.exepath as exe | stats by (rule, priority, host, pod_namespace, pod, exe) count() as events
+          labels:
+            severity: warning
+      type: vlogs
