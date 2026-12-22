@@ -62,12 +62,17 @@
                 name = "policy-denied-flows";
                 type = "vlogs";
                 interval = "5m";
+                # Aligned to the interval plus vmalert's 30s eval delay, ALERTS samples land over
+                # vmsingle's 5m cache offset, and its warnings fire TooManyLogs.
+                eval_alignment = false;
                 rules = [
                   {
                     alert = "PolicyDeniedFlows";
                     expr = lib.concatStringsSep " | " [
-                      # Replies to a flow whose conntrack entry expired, and multicast discovery (SSDP, mDNS), are noise.
-                      ''k8s.namespace.name:kube-system k8s.container.name:cilium-agent flow.verdict:DROPPED -flow.is_reply:true -flow.IP.destination:ipv4_range("224.0.0.0/4")''
+                      # Noise: replies to a flow whose conntrack entry expired, multicast discovery
+                      # (SSDP, mDNS), and the kernel's ICMP unreachables (e.g. knot-resolver's for
+                      # answers arriving after it gave up on a query).
+                      ''k8s.namespace.name:kube-system k8s.container.name:cilium-agent flow.verdict:DROPPED -flow.is_reply:true -flow.IP.destination:ipv4_range("224.0.0.0/4") -flow.l4.ICMPv4.type:3''
                       ''extract_regexp "\"name\":\"(?P<src>[^\"]+)\"" from flow.source.workloads''
                       ''extract_regexp "\"name\":\"(?P<dst>[^\"]+)\"" from flow.destination.workloads''
                       ''format if (src:"") "<flow.source.pod_name>" as src''

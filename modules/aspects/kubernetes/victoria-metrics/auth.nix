@@ -56,6 +56,8 @@ in
           name = "auth-alerts";
           type = "vlogs";
           interval = "5m";
+          # See cilium's policy-denied-flows: aligned timestamps trip vmsingle's cache offset.
+          eval_alignment = false;
           rules = [
             (rule {
               alert = "SudoAuthFailures";
