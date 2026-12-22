@@ -12,7 +12,7 @@ _: {
 
     # Pinned by rev so Renovate bumps it in its own PR: a den regression then
     # doesn't hold back the rest of lock file maintenance.
-    den.url = "github:denful/den/dd1467c9218e0b8aaf78de2c67180431e881e30c";
+    den.url = "github:denful/den/dcf1c4fcc3d1c3421e4b88438754a9446a8b40fc";
 
     flake-file.url = "github:denful/flake-file";
 
