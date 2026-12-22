@@ -42,6 +42,8 @@ in
           name = "host-audit";
           type = "vlogs";
           interval = "5m";
+          # See cilium's policy-denied-flows: aligned timestamps trip vmsingle's cache offset.
+          eval_alignment = false;
           rules = [
             (rule {
               # The kernel's own autoloads run modprobe outside any session, and so does
