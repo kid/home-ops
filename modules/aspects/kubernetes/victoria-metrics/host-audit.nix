@@ -14,7 +14,7 @@ let
       inherit alert;
       expr = lib.concatStringsSep " | " (
         [
-          "service.name:audit audit.type:SYSCALL ${key}"
+          "service.name:=audit audit.type:SYSCALL ${key}"
           ''extract "auid=<auid> "''
           ''extract "comm=\"<comm>\""''
           ''extract "exe=\"<exe>\""''

@@ -13,25 +13,25 @@ spec:
         - alert: HostKernelModuleLoaded
           annotations:
             summary: '{{ $labels.host }}: kernel module (un)loaded by {{ $labels.comm }} ({{ $labels.exe }}, login uid {{ $labels.auid }})'
-          expr: service.name:audit audit.type:SYSCALL "key=\"modules\"" | extract "auid=<auid> " | extract "comm=\"<comm>\"" | extract "exe=\"<exe>\"" | extract "key=\"<key>\"" | filter -(comm:in(modprobe,"systemd-modules") auid:4294967295) | rename host.name as host | stats by (host, key, comm, exe, auid) count() as records
+          expr: service.name:=audit audit.type:SYSCALL "key=\"modules\"" | extract "auid=<auid> " | extract "comm=\"<comm>\"" | extract "exe=\"<exe>\"" | extract "key=\"<key>\"" | filter -(comm:in(modprobe,"systemd-modules") auid:4294967295) | rename host.name as host | stats by (host, key, comm, exe, auid) count() as records
           labels:
             severity: warning
         - alert: HostPtrace
           annotations:
             summary: '{{ $labels.host }}: ptrace by {{ $labels.comm }} ({{ $labels.exe }}, login uid {{ $labels.auid }})'
-          expr: service.name:audit audit.type:SYSCALL "key=\"ptrace\"" | extract "auid=<auid> " | extract "comm=\"<comm>\"" | extract "exe=\"<exe>\"" | extract "key=\"<key>\"" | rename host.name as host | stats by (host, key, comm, exe, auid) count() as records
+          expr: service.name:=audit audit.type:SYSCALL "key=\"ptrace\"" | extract "auid=<auid> " | extract "comm=\"<comm>\"" | extract "exe=\"<exe>\"" | extract "key=\"<key>\"" | rename host.name as host | stats by (host, key, comm, exe, auid) count() as records
           labels:
             severity: warning
         - alert: HostExecFromTmp
           annotations:
             summary: '{{ $labels.host }}: {{ $labels.exe }} executed from a temporary directory, login uid {{ $labels.auid }}'
-          expr: service.name:audit audit.type:SYSCALL "key=\"exec-tmp\"" | extract "auid=<auid> " | extract "comm=\"<comm>\"" | extract "exe=\"<exe>\"" | extract "key=\"<key>\"" | rename host.name as host | stats by (host, key, comm, exe, auid) count() as records
+          expr: service.name:=audit audit.type:SYSCALL "key=\"exec-tmp\"" | extract "auid=<auid> " | extract "comm=\"<comm>\"" | extract "exe=\"<exe>\"" | extract "key=\"<key>\"" | rename host.name as host | stats by (host, key, comm, exe, auid) count() as records
           labels:
             severity: warning
         - alert: HostSensitiveFileChanged
           annotations:
             summary: '{{ $labels.host }}: {{ $labels.key }} files changed by {{ $labels.comm }} ({{ $labels.exe }}, login uid {{ $labels.auid }})'
-          expr: service.name:audit audit.type:SYSCALL ("key=\"identity\"" OR "key=\"sudoers\"" OR "key=\"ssh\"") | extract "auid=<auid> " | extract "comm=\"<comm>\"" | extract "exe=\"<exe>\"" | extract "key=\"<key>\"" | filter -exe:~"/bin/perl$" | rename host.name as host | stats by (host, key, comm, exe, auid) count() as records
+          expr: service.name:=audit audit.type:SYSCALL ("key=\"identity\"" OR "key=\"sudoers\"" OR "key=\"ssh\"") | extract "auid=<auid> " | extract "comm=\"<comm>\"" | extract "exe=\"<exe>\"" | extract "key=\"<key>\"" | filter -exe:~"/bin/perl$" | rename host.name as host | stats by (host, key, comm, exe, auid) count() as records
           labels:
             severity: warning
       type: vlogs
