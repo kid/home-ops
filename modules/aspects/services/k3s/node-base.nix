@@ -26,6 +26,10 @@
       # logind caps at this (5s by default).
       services.logind.settings.Login.InhibitDelayMaxSec = shutdownGracePeriod;
 
+      # On cgroup v2 the kubelet otherwise sets memory.oom.group, so one
+      # child exceeding the limit (e.g. a Plex Transcoder) kills the whole container.
+      services.k3s.extraKubeletConfig.singleProcessOOMKill = true;
+
       boot.kernelModules = [
         "br_netfilter"
         "overlay"
