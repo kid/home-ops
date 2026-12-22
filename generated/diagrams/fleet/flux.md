@@ -116,6 +116,7 @@ k_kaniop --> k_cilium
 k_cert_manager --> k_cilium
 k_external_secrets_config --> k_cloudflare_tunnel_gateway
 k_external_secrets_config --> k_crowdsec
+k_grafana_operator --> k_crowdsec
 k_cert_manager --> k_envoy_gateway
 k_external_secrets --> k_envoy_gateway
 k_victoria_metrics --> k_exportarr
