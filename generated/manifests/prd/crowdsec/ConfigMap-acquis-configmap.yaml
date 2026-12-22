@@ -1,0 +1,20 @@
+apiVersion: v1
+data:
+  acquis.yaml: |-
+    ---
+    labels:
+      type: envoy
+    mode: tail
+    query: k8s.namespace.name:envoy-gateway-system k8s.container.name:envoy http.response.status_code:*
+      -client.address:ipv4_range("10.0.0.0/9") -client.address:ipv4_range("172.40.0.0/16")
+      | rename client.address as remote_addr, http.request.method as verb, server.address
+      as target_fqdn, url.path as request, http.response.status_code as status, user_agent.original
+      as http_user_agent, http.response.body.size as body_bytes_sent | pack_json fields
+      (_time, remote_addr, verb, target_fqdn, request, status, http_user_agent, body_bytes_sent)
+      as _msg
+    source: victorialogs
+    url: http://vlsingle-victoria-metrics.monitoring.svc:9428/
+kind: ConfigMap
+metadata:
+  name: acquis-configmap
+  namespace: crowdsec

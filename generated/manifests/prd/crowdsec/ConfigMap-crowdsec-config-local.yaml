@@ -1,0 +1,8 @@
+apiVersion: v1
+data:
+  config.yaml.local: |
+    {"api":{"server":{"auto_registration":{"allowed_ranges":["172.40.0.0/16"],"enabled":true,"token":"${REGISTRATION_TOKEN}"}}}}
+kind: ConfigMap
+metadata:
+  name: crowdsec-config-local
+  namespace: crowdsec

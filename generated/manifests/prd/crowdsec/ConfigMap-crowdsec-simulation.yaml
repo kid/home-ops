@@ -1,0 +1,8 @@
+apiVersion: v1
+data:
+  simulation.yaml: |
+    simulation: true
+kind: ConfigMap
+metadata:
+  name: crowdsec-simulation
+  namespace: crowdsec
