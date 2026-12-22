@@ -56,6 +56,98 @@ in
 
       applications.falco = {
         inherit namespace;
+        flux.dependsOn = [ "grafana-operator" ];
+
+        resources.grafanaDashboards =
+          let
+            dashboard = json: {
+              instanceSelector.matchLabels.dashboards = "grafana";
+              allowCrossNamespaceImport = true;
+              inherit json;
+            };
+            logsDatasource = {
+              type = "victoriametrics-logs-datasource";
+              uid = "vm-logs";
+            };
+            events = "k8s.namespace.name:=${namespace} k8s.container.name:=falco priority:*";
+          in
+          {
+            # The chart's own: event and drop rates, rule matches, Falco's CPU and memory. It was
+            # exported from Grafana Cloud: point its defaults at this Grafana's Prometheus.
+            falco.spec =
+              builtins.readFile "${charts.falcosecurity.falco}/dashboards/falco-dashboard.json"
+              |>
+                builtins.replaceStrings
+                  [ ''"uid": "prometheus"'' ''"grafanacloud-issif-prom"'' ''"grafanacloud-prom"'' ]
+                  [ ''"uid": "''${datasource}"'' ''"Prometheus"'' ''"VictoriaMetrics"'' ]
+              |> dashboard;
+
+            # What fired, from the alerts in VictoriaLogs.
+            falco-events.spec = dashboard (
+              builtins.toJSON {
+                title = "Falco events";
+                uid = "falco-events";
+                time = {
+                  from = "now-24h";
+                  to = "now";
+                };
+                panels = [
+                  {
+                    type = "timeseries";
+                    title = "Events by rule";
+                    datasource = logsDatasource;
+                    gridPos = {
+                      h = 8;
+                      w = 24;
+                      x = 0;
+                      y = 0;
+                    };
+                    targets = [
+                      {
+                        refId = "A";
+                        datasource = logsDatasource;
+                        editorMode = "code";
+                        queryType = "statsRange";
+                        expr = "${events} | stats by (rule, priority) count() as events";
+                        legendFormat = "{{rule}} ({{priority}})";
+                      }
+                    ];
+                    fieldConfig.defaults.custom = {
+                      drawStyle = "bars";
+                      fillOpacity = 80;
+                      stacking.mode = "normal";
+                    };
+                  }
+                  {
+                    type = "logs";
+                    title = "Events";
+                    datasource = logsDatasource;
+                    gridPos = {
+                      h = 16;
+                      w = 24;
+                      x = 0;
+                      y = 8;
+                    };
+                    targets = [
+                      {
+                        refId = "A";
+                        datasource = logsDatasource;
+                        editorMode = "code";
+                        queryType = "instant";
+                        expr = events;
+                      }
+                    ];
+                    options = {
+                      showTime = true;
+                      wrapLogMessage = true;
+                      enableLogDetails = true;
+                      sortOrder = "Descending";
+                    };
+                  }
+                ];
+              }
+            );
+          };
 
         helm.releases.${release} = {
           chart = charts.falcosecurity.falco;

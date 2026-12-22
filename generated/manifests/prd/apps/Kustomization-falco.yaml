@@ -4,6 +4,8 @@ metadata:
   name: falco
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: grafana-operator
   interval: 10m
   path: ./generated/manifests/prd/falco
   prune: true

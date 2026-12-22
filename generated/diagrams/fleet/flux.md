@@ -127,6 +127,7 @@ k_grafana_operator --> k_exportarr
 k_external_secrets_config --> k_external_dns
 k_external_secrets_config --> k_external_dns_cloudflare
 k_external_secrets --> k_external_secrets_config
+k_grafana_operator --> k_falco
 k_flux_web_client --> k_flux_web
 k_kaniop --> k_flux_web_client
 k_flux_operator --> k_flux_webhook

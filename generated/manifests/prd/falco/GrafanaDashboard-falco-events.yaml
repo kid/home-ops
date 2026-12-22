@@ -1,0 +1,11 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: falco-events
+  namespace: falco
+spec:
+  allowCrossNamespaceImport: true
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  json: '{"panels":[{"datasource":{"type":"victoriametrics-logs-datasource","uid":"vm-logs"},"fieldConfig":{"defaults":{"custom":{"drawStyle":"bars","fillOpacity":80,"stacking":{"mode":"normal"}}}},"gridPos":{"h":8,"w":24,"x":0,"y":0},"targets":[{"datasource":{"type":"victoriametrics-logs-datasource","uid":"vm-logs"},"editorMode":"code","expr":"k8s.namespace.name:=falco k8s.container.name:=falco priority:* | stats by (rule, priority) count() as events","legendFormat":"{{rule}} ({{priority}})","queryType":"statsRange","refId":"A"}],"title":"Events by rule","type":"timeseries"},{"datasource":{"type":"victoriametrics-logs-datasource","uid":"vm-logs"},"gridPos":{"h":16,"w":24,"x":0,"y":8},"options":{"enableLogDetails":true,"showTime":true,"sortOrder":"Descending","wrapLogMessage":true},"targets":[{"datasource":{"type":"victoriametrics-logs-datasource","uid":"vm-logs"},"editorMode":"code","expr":"k8s.namespace.name:=falco k8s.container.name:=falco priority:*","queryType":"instant","refId":"A"}],"title":"Events","type":"logs"}],"time":{"from":"now-24h","to":"now"},"title":"Falco events","uid":"falco-events"}'
