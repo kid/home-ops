@@ -70,9 +70,10 @@
                     alert = "PolicyDeniedFlows";
                     expr = lib.concatStringsSep " | " [
                       # Noise: replies to a flow whose conntrack entry expired, multicast discovery
-                      # (SSDP, mDNS), and the kernel's ICMP unreachables (e.g. knot-resolver's for
-                      # answers arriving after it gave up on a query).
-                      ''k8s.namespace.name:kube-system k8s.container.name:cilium-agent flow.verdict:DROPPED -flow.is_reply:true -flow.IP.destination:ipv4_range("224.0.0.0/4") -flow.l4.ICMPv4.type:3''
+                      # (SSDP, mDNS), the kernel's ICMP unreachables (e.g. knot-resolver's for
+                      # answers arriving after it gave up on a query), and flows to a pod IP no
+                      # endpoint holds (world identity), i.e. a client still on a replaced pod.
+                      ''k8s.namespace.name:kube-system k8s.container.name:cilium-agent flow.verdict:DROPPED -flow.is_reply:true -flow.IP.destination:ipv4_range("224.0.0.0/4") -flow.l4.ICMPv4.type:3 -(flow.destination.identity:=2 flow.IP.destination:ipv4_range("${cluster.networks.pods.cidr}"))''
                       ''extract_regexp "\"name\":\"(?P<src>[^\"]+)\"" from flow.source.workloads''
                       ''extract_regexp "\"name\":\"(?P<dst>[^\"]+)\"" from flow.destination.workloads''
                       ''format if (src:"") "<flow.source.pod_name>" as src''
