@@ -55,7 +55,16 @@ in
     ];
 
   den.aspects.kubernetes.home-assistant.k8s-manifests =
-    { cluster, ... }:
+    {
+      cluster,
+      images,
+      pkgs,
+      ...
+    }:
+    let
+      # Only their paths: the files come from the plugins image.
+      plugins = import ./_plugins.nix { inherit (pkgs) callPackage fetchFromGitHub; } |> lib.attrNames;
+    in
     {
       # Through the apps Gateway, so Envoy logs the visitor's address.
       applications.envoy-gateway.resources.httpRoutes."${name}-public" =
@@ -208,11 +217,23 @@ in
                     volumeMounts = {
                       "/config".name = "config";
                       "/tmp".name = "tmp";
-                    };
+                    }
+                    // lib.genAttrs' plugins (
+                      path:
+                      lib.nameValuePair "/config/${path}" {
+                        name = "plugins";
+                        subPath = path;
+                      }
+                    );
                   };
                   volumes = {
                     config.persistentVolumeClaim.claimName = name;
                     tmp.emptyDir = { };
+                    # Read-only: Renovate, not the Marketplace, updates these.
+                    plugins.image = {
+                      reference = images.home-assistant-plugins;
+                      pullPolicy = "IfNotPresent";
+                    };
                   };
                 };
               };

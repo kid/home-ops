@@ -133,7 +133,7 @@ flowchart TD
 ```
 
 - Manifests are rendered at build time: nixidy evaluates every app's Helm chart and resources, and `write-flake` commits the YAML under `generated/manifests/prd/`. Flux never runs Helm; it applies plain YAML, and every change is reviewable as a diff in the PR.
-- `nix flake check` fails when any generated file is stale, so a PR always carries the output of its source change. Custom images are built by Nix and referenced by their Nix hash (`ghcr.io/kid/home-ops-<name>:<hash>`); CI pushes the missing ones before merge.
+- `nix flake check` fails when any generated file is stale, so a PR always carries the output of its source change. Custom images are built by Nix and referenced by their Nix hash (`ghcr.io/kid/home-ops/<name>:<hash>`); CI pushes the missing ones before merge.
 - Flux reconciles on GitHub's push webhook, which reaches a Receiver through the Cloudflare Tunnel; tofu creates the GitHub webhook itself. Apps' Kustomizations also resync every 10 minutes.
 - Hosts and tofu stacks are deployed by hand after merge: `colmena apply --on <host>`, `just tofu <stack> apply`.
 

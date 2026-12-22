@@ -49,9 +49,27 @@ spec:
           volumeMounts:
             - mountPath: /config
               name: config
+            - mountPath: /config/custom_components/dreame_vacuum
+              name: plugins
+              subPath: custom_components/dreame_vacuum
+            - mountPath: /config/custom_components/frigate
+              name: plugins
+              subPath: custom_components/frigate
+            - mountPath: /config/custom_components/roborock_custom_map
+              name: plugins
+              subPath: custom_components/roborock_custom_map
             - mountPath: /config/packages
               name: packages
               readOnly: true
+            - mountPath: /config/www/community/dreame-vacuum-map-card
+              name: plugins
+              subPath: www/community/dreame-vacuum-map-card
+            - mountPath: /config/www/community/lovelace-xiaomi-vacuum-map-card
+              name: plugins
+              subPath: www/community/lovelace-xiaomi-vacuum-map-card
+            - mountPath: /config/www/community/vacuum-card
+              name: plugins
+              subPath: www/community/vacuum-card
             - mountPath: /tmp
               name: tmp
       securityContext:
@@ -76,5 +94,9 @@ spec:
                   name: alertmanager-homeassistant
               - secret:
                   name: alertmanager-homeassistant
+        - image:
+            pullPolicy: IfNotPresent
+            reference: ghcr.io/kid/home-ops/home-assistant-plugins:6afmghk7zz649zl0iha7110jihiynl8n
+          name: plugins
         - emptyDir: {}
           name: tmp

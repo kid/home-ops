@@ -19,7 +19,7 @@ let
   gid = 12021;
 in
 dockerTools.streamLayeredImage {
-  name = "home-ops-renovate";
+  name = "home-ops/renovate";
   inherit uid gid;
   uname = "renovate";
   gname = "renovate";
