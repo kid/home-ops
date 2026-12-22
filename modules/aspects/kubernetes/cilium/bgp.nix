@@ -79,7 +79,9 @@ in
             as = peer.asn;
             instance = "\${routeros_routing_bgp_instance.${id}.name}";
             templates = "\${routeros_routing_bgp_template.${id}.name}";
-            connect = "true";
+            # Passive: Cilium dials out and never listens on 179, so the router's own attempts
+            # only hit the node's policy (PolicyDeniedFlows).
+            connect = "false";
             listen = "true";
             afi = "ip";
             routing_table = "main";

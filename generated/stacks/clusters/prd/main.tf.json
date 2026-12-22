@@ -715,7 +715,7 @@
         "cilium_bgp_rb5009": {
           "afi": "ip",
           "as": 64512,
-          "connect": "true",
+          "connect": "false",
           "for_each": {
             "k3s-prd-0": "10.0.40.40"
           },
