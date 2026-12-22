@@ -62,6 +62,24 @@ in
         # auditd) and shipped with the rest of the journal. Both ABIs: a 32-bit syscall
         # skips a b64-only rule. Workstations skip the rules their nix builds and desktop
         # apps would flood: exec from /tmp, ptrace, and every command of a login session.
+        # The receiver always passes `--priority`, and audit records carry no PRIORITY, so
+        # they never matched. `--priority` can't be OR-ed with a match: spell its levels out
+        # (info and up, the receiver's default) and add the audit transport.
+        journalctl = pkgs.writeShellScript "journalctl-with-audit" ''
+          args=()
+          while [ $# -gt 0 ]; do
+            if [ "$1" = --priority ]; then
+              shift 2
+              continue
+            fi
+            args+=("$1")
+            shift
+          done
+          exec ${pkgs.systemd}/bin/journalctl "''${args[@]}" \
+            PRIORITY=0 PRIORITY=1 PRIORITY=2 PRIORITY=3 PRIORITY=4 PRIORITY=5 PRIORITY=6 \
+            + _TRANSPORT=audit
+        '';
+
         bothArches =
           rule:
           map (arch: "-a always,exit -F arch=${arch} ${rule}") [
@@ -144,7 +162,7 @@ in
 
             receivers.journald = {
               start_at = "end";
-              journalctl_path = "${pkgs.systemd}/bin/journalctl";
+              journalctl_path = journalctl;
               convert_message_bytes = true;
               storage = "file_storage";
             };
@@ -159,6 +177,11 @@ in
                   }
                 ];
               };
+              # With no audit daemon registered the kernel also printks each record, rate-limited;
+              # the audit transport above already has them all.
+              "filter/audit-printk".logs.log_record = [
+                ''attributes["service.name"] == "kernel" and IsString(body) and IsMatch(body, "^audit: type=")''
+              ];
               batch = { };
             };
 
@@ -179,6 +202,7 @@ in
                 receivers = [ "journald" ];
                 processors = [
                   "transform/journal"
+                  "filter/audit-printk"
                   "batch"
                 ];
                 exporters = [ "otlphttp/victorialogs" ];
