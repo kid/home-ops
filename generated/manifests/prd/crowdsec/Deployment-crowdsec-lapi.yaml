@@ -1,0 +1,128 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    k8s-app: crowdsec
+    type: lapi
+    version: v1
+  name: crowdsec-lapi
+  namespace: crowdsec
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      k8s-app: crowdsec
+      type: lapi
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        checksum/lapi-configmap: 4ba57a0e29c136eed2e71e9a8587c7b2340f7d9cb330ae7d4f7ad698e810e2cc
+        checksum/lapi-secret: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+      labels:
+        k8s-app: crowdsec
+        type: lapi
+        version: v1
+    spec:
+      containers:
+        - command:
+            - sh
+            - -c
+            - cp -nR /staging/etc/crowdsec/* /etc/crowdsec_data/ && ln -s /etc/crowdsec_data /etc/crowdsec && bash /docker_start.sh
+          env:
+            - name: LOCAL_API_URL
+              value: http://localhost:8080
+            - name: DISABLE_AGENT
+              value: "true"
+            - name: INSECURE_SKIP_VERIFY
+              value: "false"
+            - name: CS_LAPI_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: csLapiSecret
+                  name: crowdsec-lapi
+            - name: REGISTRATION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: registrationToken
+                  name: crowdsec-lapi
+            - name: CUSTOM_HOSTNAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: DISABLE_ONLINE_API
+              value: "true"
+          image: crowdsecurity/crowdsec:v1.8.2
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: lapi
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          name: crowdsec-lapi
+          ports:
+            - containerPort: 8080
+              name: lapi
+              protocol: TCP
+            - containerPort: 6060
+              name: metrics
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: lapi
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 10m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+          startupProbe:
+            failureThreshold: 30
+            httpGet:
+              path: /health
+              port: lapi
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: /docker_start.sh
+              name: crowdsec-docker-start-script
+              subPath: docker_start.sh
+            - mountPath: /var/lib/crowdsec/data
+              name: crowdsec-db
+              subPath: crowdsec
+            - mountPath: /etc/crowdsec_data
+              name: crowdsec-config
+            - mountPath: /etc/crowdsec_data/config.yaml.local
+              name: crowdsec-config-local-volume
+              subPath: config.yaml.local
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - configMap:
+            name: crowdsec-docker-start-script-configmap
+          name: crowdsec-docker-start-script
+        - name: crowdsec-db
+          persistentVolumeClaim:
+            claimName: crowdsec-db-pvc
+        - name: crowdsec-config
+          persistentVolumeClaim:
+            claimName: crowdsec-config-pvc
+        - configMap:
+            name: crowdsec-config-local
+          name: crowdsec-config-local-volume

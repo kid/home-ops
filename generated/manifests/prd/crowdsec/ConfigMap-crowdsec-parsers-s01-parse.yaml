@@ -1,0 +1,8 @@
+apiVersion: v1
+data:
+  envoy-access.yaml: |
+    {"description":"Parse the Envoy Gateway access log lines repacked as JSON","filter":"evt.Parsed.program == 'envoy'","name":"home-ops/envoy-access","onsuccess":"next_stage","statics":[{"expression":"JsonExtract(evt.Parsed.message, \"remote_addr\")","parsed":"remote_addr"},{"expression":"JsonExtract(evt.Parsed.message, \"verb\")","parsed":"verb"},{"expression":"JsonExtract(evt.Parsed.message, \"target_fqdn\")","parsed":"target_fqdn"},{"expression":"JsonExtract(evt.Parsed.message, \"request\")","parsed":"request"},{"expression":"JsonExtract(evt.Parsed.message, \"status\")","parsed":"status"},{"expression":"JsonExtract(evt.Parsed.message, \"http_user_agent\")","parsed":"http_user_agent"},{"expression":"JsonExtract(evt.Parsed.message, \"body_bytes_sent\")","parsed":"body_bytes_sent"},{"expression":"JsonExtract(evt.Parsed.message, \"_time\")","target":"evt.StrTime"},{"meta":"log_type","value":"http_access-log"},{"meta":"service","value":"http"},{"expression":"evt.Parsed.remote_addr","meta":"source_ip"},{"expression":"evt.Parsed.status","meta":"http_status"},{"expression":"evt.Parsed.request","meta":"http_path"},{"expression":"evt.Parsed.verb","meta":"http_verb"},{"expression":"evt.Parsed.http_user_agent","meta":"http_user_agent"},{"expression":"evt.Parsed.target_fqdn","meta":"target_fqdn"}]}
+kind: ConfigMap
+metadata:
+  name: crowdsec-parsers-s01-parse
+  namespace: crowdsec

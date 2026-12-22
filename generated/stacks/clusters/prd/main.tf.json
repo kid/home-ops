@@ -102,6 +102,32 @@
         "special": false,
         "upper": false
       },
+      "crowdsec-lapi-secret": {
+        "field": "secret",
+        "length": 80,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": null,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": null
+      },
+      "crowdsec-registration-token": {
+        "field": "token",
+        "length": 64,
+        "lower": null,
+        "min_lower": null,
+        "min_numeric": null,
+        "min_special": null,
+        "min_upper": null,
+        "numeric": null,
+        "override_special": null,
+        "special": false,
+        "upper": null
+      },
       "envoy-oidc-hmac": {
         "field": "hmac-secret",
         "length": 32,

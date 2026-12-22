@@ -1,0 +1,8 @@
+apiVersion: v1
+data:
+  envoy-raw.yaml: |
+    {"description":"Mark the VictoriaLogs-acquired Envoy access log lines","filter":"evt.Line.Labels.type == 'envoy'","name":"home-ops/envoy-raw","onsuccess":"next_stage","statics":[{"parsed":"program","value":"envoy"},{"expression":"evt.Line.Raw","parsed":"message"}]}
+kind: ConfigMap
+metadata:
+  name: crowdsec-parsers-s00-raw
+  namespace: crowdsec
