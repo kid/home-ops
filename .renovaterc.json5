@@ -208,7 +208,10 @@
     },
     {
       // Never unattended: Home Assistant, and Kanidm, which gates every login.
-      matchFileNames: ["modules/aspects/kubernetes/home-assistant/**"],
+      matchFileNames: [
+        "modules/aspects/kubernetes/home-assistant/**",
+        "pkgs/home-assistant-*/**",
+      ],
       automerge: false,
     },
     {
