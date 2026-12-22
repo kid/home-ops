@@ -58,12 +58,50 @@ in
           else
             "http://${cluster.networks.loadBalancer.assignments.logs}:8427";
 
+        # Kernel audit records for intrusion detection, read by journald's audit socket (no
+        # auditd) and shipped with the rest of the journal. Both ABIs: a 32-bit syscall
+        # skips a b64-only rule. Workstations skip the rules their nix builds and desktop
+        # apps would flood: exec from /tmp, ptrace, and every command of a login session.
+        bothArches =
+          rule:
+          map (arch: "-a always,exit -F arch=${arch} ${rule}") [
+            "b64"
+            "b32"
+          ];
+        auditRules = [
+          # Every BPF program load (Cilium regenerates its endpoints' all day) and systemd's
+          # unit starts and stops, which the journal already has.
+          "-a always,exclude -F msgtype=BPF"
+          "-a always,exclude -F msgtype=SERVICE_START"
+          "-a always,exclude -F msgtype=SERVICE_STOP"
+        ]
+        ++ bothArches "-S init_module,finit_module,delete_module -k modules"
+        ++ [
+          "-w /etc/passwd -p wa -k identity"
+          "-w /etc/shadow -p wa -k identity"
+          "-w /etc/group -p wa -k identity"
+          "-w /etc/sudoers -p wa -k sudoers"
+          "-w /etc/ssh -p wa -k ssh"
+        ]
+        ++ lib.optionals isNode (
+          bothArches "-S ptrace -k ptrace"
+          ++ bothArches "-S execve -F auid>=1000 -F auid!=unset -k user-exec"
+          ++ [
+            "-w /tmp -p x -k exec-tmp"
+            "-w /var/tmp -p x -k exec-tmp"
+            "-w /dev/shm -p x -k exec-tmp"
+          ]
+        );
+
         statements = [
           ''merge_maps(log.cache, log.body, "upsert") where IsMap(log.body)''
           ''set(log.body, log.cache["MESSAGE"])''
           ''set(log.attributes["host.name"], log.cache["_HOSTNAME"])''
           ''set(log.attributes["service.name"], log.cache["SYSLOG_IDENTIFIER"])''
           ''set(log.attributes["service.name"], log.cache["_COMM"]) where log.attributes["service.name"] == nil''
+          # Kernel audit records (SYSLOG_IDENTIFIER audit): the record's fields stay in the body.
+          ''set(log.attributes["audit.type"], log.cache["_AUDIT_TYPE_NAME"]) where log.cache["_TRANSPORT"] == "audit"''
+          ''set(log.attributes["audit.id"], log.cache["_AUDIT_ID"]) where log.cache["_TRANSPORT"] == "audit"''
           ''set(log.attributes["systemd.unit"], log.cache["_SYSTEMD_UNIT"])''
           ''set(log.attributes["process.pid"], Int(log.cache["_PID"])) where log.cache["_PID"] != nil''
           ''set(log.attributes["process.executable.name"], log.cache["_COMM"])''
@@ -89,6 +127,11 @@ in
         ) severityTexts;
       in
       lib.mkIf (cluster.includesAspect den.aspects.kubernetes.victoria-metrics.hosts) {
+        security.audit = {
+          enable = true;
+          rules = auditRules;
+        };
+
         services.opentelemetry-collector = {
           enable = true;
           package = pkgs.opentelemetry-collector-contrib;

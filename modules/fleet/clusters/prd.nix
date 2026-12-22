@@ -113,6 +113,7 @@ in
     prometheus-operator-crds
     victoria-metrics
     victoria-metrics.mcp
+    victoria-metrics.host-audit
     victoria-metrics.hosts
     victoria-metrics.logs
     victoria-metrics.auth
