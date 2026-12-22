@@ -99,7 +99,9 @@ in
           "-w /etc/shadow -p wa -k identity"
           "-w /etc/group -p wa -k identity"
           "-w /etc/sudoers -p wa -k sudoers"
-          "-w /etc/ssh -p wa -k ssh"
+          # Writes only: impermanence's activation resets /etc/ssh's owner and mode from
+          # /persist (chown/chmod --reference) on every switch. Keys and config are writes.
+          "-w /etc/ssh -p w -k ssh"
         ]
         ++ lib.optionals isNode (
           bothArches "-S ptrace -k ptrace"
