@@ -11,6 +11,96 @@ let
 
   allHosts = lib.foldl' (acc: system: acc // (config.den.hosts.${system} or { })) { } config.systems;
 
+  # Who did what to the API, for intrusion detection: writes, exec/attach/port-forward and every
+  # secret access, at Metadata level (no bodies). Left out: reads of anything else, kubelets'
+  # status writes, leases, events, auth reviews, and Flux's own appliers, which follow git anyway.
+  auditPolicy = {
+    apiVersion = "audit.k8s.io/v1";
+    kind = "Policy";
+    omitStages = [ "RequestReceived" ];
+    rules = [
+      {
+        level = "None";
+        resources = [
+          {
+            group = "coordination.k8s.io";
+            resources = [ "leases" ];
+          }
+          {
+            group = "";
+            resources = [ "events" ];
+          }
+          {
+            group = "events.k8s.io";
+            resources = [ "events" ];
+          }
+          {
+            group = "authentication.k8s.io";
+            resources = [ "tokenreviews" ];
+          }
+          {
+            group = "authorization.k8s.io";
+            resources = [
+              "subjectaccessreviews"
+              "selfsubjectaccessreviews"
+              "selfsubjectrulesreviews"
+            ];
+          }
+        ];
+      }
+      {
+        level = "None";
+        nonResourceURLs = [
+          "/healthz*"
+          "/livez*"
+          "/readyz*"
+          "/version"
+          "/openapi/*"
+          "/metrics"
+        ];
+      }
+      {
+        level = "None";
+        users = [
+          "system:serviceaccount:flux-system:kustomize-controller"
+          "system:serviceaccount:flux-system:helm-controller"
+        ];
+      }
+      # Kubelets reporting node and pod status. Policies match groups exactly: no `*` group.
+      {
+        level = "None";
+        userGroups = [ "system:nodes" ];
+        verbs = [
+          "update"
+          "patch"
+        ];
+      }
+      {
+        level = "Metadata";
+        resources = [
+          {
+            group = "";
+            resources = [
+              "secrets"
+              "pods/exec"
+              "pods/attach"
+              "pods/portforward"
+            ];
+          }
+        ];
+      }
+      {
+        level = "None";
+        verbs = [
+          "get"
+          "list"
+          "watch"
+        ];
+      }
+      { level = "Metadata"; }
+    ];
+  };
+
   # A cluster's servers: hosts that set k3s.clusterName and have a device address.
   serversOf =
     clusterName:
@@ -54,6 +144,7 @@ in
       {
         host,
         lib,
+        pkgs,
         ...
       }:
       let
@@ -115,6 +206,9 @@ in
           ++ [
             "--kube-scheduler-arg=bind-address=0.0.0.0"
             "--kube-controller-manager-arg=bind-address=0.0.0.0"
+            # To k3s's stdout, so the journal collector ships it (system/logs.nix parses it).
+            "--kube-apiserver-arg=audit-policy-file=${pkgs.writeText "audit-policy.json" (builtins.toJSON auditPolicy)}"
+            "--kube-apiserver-arg=audit-log-path=-"
           ]
           ++ lib.optional (nodeIp != null) "--node-ip=${nodeIp}"
           # A single server needs no leader election: its lease renewals dominate etcd's writes.
