@@ -1,0 +1,55 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  labels:
+    vmalert: logs
+  name: auth-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - interval: 5m
+      name: auth-alerts
+      rules:
+        - alert: SudoAuthFailures
+          annotations:
+            summary: '{{ $labels.host }}: {{ $value }} failed sudo attempts in 5m'
+          expr: service.name:sudo ("incorrect password" OR "NOT in sudoers" OR "authentication failure") | rename host.name as host | stats by (host) count() as failures | filter failures:>=3
+          labels:
+            severity: warning
+        - alert: SudoByUnknownUser
+          annotations:
+            summary: '{{ $labels.host }}: sudo by {{ $labels.invoker }}, who isn''t a fleet user'
+          expr: service.name:sudo "session opened for user" | extract "by <invoker>(uid=" | filter -invoker:in(cecton,kid) -invoker:"" | rename host.name as host | stats by (host, invoker) count() as sessions
+          labels:
+            severity: warning
+        - alert: SshAuthFailures
+          annotations:
+            summary: '{{ $labels.host }}: {{ $value }} failed SSH logins in 5m'
+          expr: service.name:~"^sshd" ("Failed password" OR "Failed publickey" OR "Invalid user" OR "maximum authentication attempts") | rename host.name as host | stats by (host) count() as failures
+          labels:
+            severity: warning
+        - alert: SshLoginFromUnexpectedSource
+          annotations:
+            summary: '{{ $labels.host }}: SSH login as {{ $labels.user }} from {{ $labels.source }}, outside the trusted LAN and VPN'
+          expr: service.name:~"^sshd" "Accepted" | extract "Accepted <method> for <user> from <source> port" | filter -(source:ipv4_range("10.0.100.0/24") OR source:ipv4_range("10.0.90.2/32") OR source:ipv4_range("10.99.0.20/32")) | rename host.name as host | stats by (host, user, source) count() as logins
+          labels:
+            severity: warning
+        - alert: KanidmAuthDenied
+          annotations:
+            summary: Kanidm denied {{ $value }} logins in 5m
+          expr: 'k8s.container.name:kanidm "Auth result: Denied" | stats count() as denied | filter denied:>=3'
+          labels:
+            severity: warning
+        - alert: RouterOSLoginFailures
+          annotations:
+            summary: '{{ $labels.host }}: {{ $value }} failed logins in 5m'
+          expr: service.name:routeros "login failure" | rename host.name as host | stats by (host) count() as failures
+          labels:
+            severity: warning
+        - alert: RouterOSLoginFromUnexpectedSource
+          annotations:
+            summary: '{{ $labels.host }}: {{ $labels.user }} logged in from {{ $labels.source }} via {{ $labels.via }}'
+          expr: service.name:routeros "logged in from" | extract "user <user> logged in from <source> via <via>" | filter -(source:ipv4_range("10.0.100.0/24") OR source:ipv4_range("10.0.90.2/32") OR source:ipv4_range("10.99.0.20/32")) -(via:in(api,rest-api) (source:ipv4_range("10.0.40.0/24"))) | rename host.name as host | stats by (host, user, source, via) count() as logins
+          labels:
+            severity: warning
+      type: vlogs
