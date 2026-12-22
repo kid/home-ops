@@ -64,10 +64,17 @@ in
               summary = "Anonymous API request to {{ $labels.requestURI }} succeeded";
             })
             (rule {
-              # Flux's appliers aren't audited; the RBAC controller keeps aggregated roles current.
+              # Flux's appliers aren't audited. Controllers that own RBAC, each held to its own
+              # objects: the RBAC controller (aggregated roles), k3s's supervisor at startup,
+              # flux-operator (Flux's `*-flux-system` roles) and kopiur (its mover bindings).
               alert = "KubeRBACModified";
               expr = [
-                ''objectRef.resource:in(roles,rolebindings,clusterroles,clusterrolebindings) verb:in(create,update,patch,delete) -user.username:"system:kube-controller-manager"''
+                (lib.concatStringsSep " " [
+                  "objectRef.resource:in(roles,rolebindings,clusterroles,clusterrolebindings) verb:in(create,update,patch,delete)"
+                  ''-user.username:in("system:kube-controller-manager","system:k3s-supervisor")''
+                  ''-(user.username:="system:serviceaccount:flux-system:flux-operator" objectRef.name:~"-flux-system$")''
+                  ''-(user.username:="system:serviceaccount:kopiur-system:kopiur" objectRef.resource:=rolebindings objectRef.name:="kopiur-mover")''
+                ])
                 renameUser
                 "stats by (user, verb, resource, namespace, name) count() as requests"
               ];

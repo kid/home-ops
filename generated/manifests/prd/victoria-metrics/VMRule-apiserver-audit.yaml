@@ -32,7 +32,7 @@ spec:
         - alert: KubeRBACModified
           annotations:
             summary: '{{ $labels.user }} {{ $labels.verb }} {{ $labels.resource }} {{ $labels.namespace }}/{{ $labels.name }} outside of Flux'
-          expr: service.name:kube-apiserver-audit | objectRef.resource:in(roles,rolebindings,clusterroles,clusterrolebindings) verb:in(create,update,patch,delete) -user.username:"system:kube-controller-manager" | rename user.username as user, objectRef.namespace as namespace, objectRef.resource as resource, objectRef.subresource as subresource, objectRef.name as name | stats by (user, verb, resource, namespace, name) count() as requests
+          expr: service.name:kube-apiserver-audit | objectRef.resource:in(roles,rolebindings,clusterroles,clusterrolebindings) verb:in(create,update,patch,delete) -user.username:in("system:kube-controller-manager","system:k3s-supervisor") -(user.username:="system:serviceaccount:flux-system:flux-operator" objectRef.name:~"-flux-system$") -(user.username:="system:serviceaccount:kopiur-system:kopiur" objectRef.resource:=rolebindings objectRef.name:="kopiur-mover") | rename user.username as user, objectRef.namespace as namespace, objectRef.resource as resource, objectRef.subresource as subresource, objectRef.name as name | stats by (user, verb, resource, namespace, name) count() as requests
           labels:
             severity: warning
       type: vlogs
