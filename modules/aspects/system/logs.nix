@@ -99,13 +99,13 @@ in
           ''set(log.attributes["host.name"], log.cache["_HOSTNAME"])''
           ''set(log.attributes["service.name"], log.cache["SYSLOG_IDENTIFIER"])''
           ''set(log.attributes["service.name"], log.cache["_COMM"]) where log.attributes["service.name"] == nil''
+          # Kernel audit records (SYSLOG_IDENTIFIER audit): the record's fields stay in the body.
+          ''set(log.attributes["audit.type"], log.cache["_AUDIT_TYPE_NAME"]) where log.cache["_TRANSPORT"] == "audit"''
+          ''set(log.attributes["audit.id"], log.cache["_AUDIT_ID"]) where log.cache["_TRANSPORT"] == "audit"''
           ''set(log.attributes["systemd.unit"], log.cache["_SYSTEMD_UNIT"])''
           ''set(log.attributes["process.pid"], Int(log.cache["_PID"])) where log.cache["_PID"] != nil''
           ''set(log.attributes["process.executable.name"], log.cache["_COMM"])''
           ''set(log.attributes["journald.transport"], log.cache["_TRANSPORT"])''
-          # Kernel audit records (SYSLOG_IDENTIFIER audit): the record's fields stay in the body.
-          ''set(log.attributes["audit.type"], log.cache["_AUDIT_TYPE_NAME"]) where log.cache["_TRANSPORT"] == "audit"''
-          ''set(log.attributes["audit.id"], log.cache["_AUDIT_ID"]) where log.cache["_TRANSPORT"] == "audit"''
         ]
         ++ lib.mapAttrsToList (
           priority: severity:
