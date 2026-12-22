@@ -62,6 +62,8 @@ in
         PLEX_PREFERENCE_11 = "ButlerEndHour=23";
         # TRaSH's suggestion; the default 40 MB is too small for this library.
         PLEX_PREFERENCE_12 = "DatabaseCacheSize=1024";
+        # Its transcoders OOM on this library and restart the pod in a loop every Butler window.
+        PLEX_PREFERENCE_13 = "LoudnessAnalysisBehavior=never";
       };
       uid = 100490;
       # Fixed: the library's database refers to these paths.
