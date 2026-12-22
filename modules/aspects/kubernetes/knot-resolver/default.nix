@@ -177,8 +177,8 @@ in
             };
 
           deployments.${name}.spec = {
-            # Two pods keep DNS up through a rollout, so Netwatch doesn't fail over.
-            replicas = 2;
+            # One pod keeps a single cache; the surge keeps DNS up through a rollout, so Netwatch doesn't fail over.
+            replicas = 1;
             strategy.rollingUpdate = {
               maxUnavailable = 0;
               maxSurge = 1;
@@ -190,6 +190,8 @@ in
                 annotations."checksum/config" = builtins.hashString "sha256" resolverConfig;
               };
               spec = {
+                # Critical pods get oom_score_adj -997 and are evicted last, so a node OOM kills them last too.
+                priorityClassName = "system-cluster-critical";
                 automountServiceAccountToken = false;
                 securityContext = {
                   runAsNonRoot = true;

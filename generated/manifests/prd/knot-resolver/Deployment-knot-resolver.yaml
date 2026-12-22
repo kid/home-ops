@@ -4,7 +4,7 @@ metadata:
   name: knot-resolver
   namespace: dns
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: knot-resolver
@@ -63,6 +63,7 @@ spec:
               name: tmp
             - mountPath: /var/cache/knot-resolver
               name: cache
+      priorityClassName: system-cluster-critical
       securityContext:
         fsGroup: 1000
         runAsGroup: 1000
