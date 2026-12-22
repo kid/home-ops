@@ -296,7 +296,15 @@ in
                     ];
                     toPorts = tcp [ 9428 ];
                   }
-                  (fqdnEgress [ "cdn-hub.crowdsec.net" "hub-data.crowdsec.net" ] [ 443 ])
+                  # cscli asks version.crowdsec.net which hub branch to install from.
+                  (fqdnEgress
+                    [
+                      "cdn-hub.crowdsec.net"
+                      "hub-data.crowdsec.net"
+                      "version.crowdsec.net"
+                    ]
+                    [ 443 ]
+                  )
                 ];
               };
             };
