@@ -19,7 +19,6 @@ in
           kind = "Gateway";
           name = "cloudflare-tunnel";
           namespace = "cloudflare-tunnel-system";
-          # Unpinned: binds to both listeners, the controller matches by scheme since v6.
         }
       ];
       hostnames = [ hostname ];
@@ -144,12 +143,6 @@ in
           gateways.cloudflare-tunnel.spec = {
             gatewayClassName = "cloudflare-tunnel";
             listeners = [
-              {
-                name = "http";
-                protocol = "HTTP";
-                port = 80;
-                allowedRoutes.namespaces.from = "All";
-              }
               {
                 name = "https";
                 protocol = "HTTPS";
