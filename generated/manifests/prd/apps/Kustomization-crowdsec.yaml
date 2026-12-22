@@ -6,6 +6,7 @@ metadata:
 spec:
   dependsOn:
     - name: external-secrets-config
+    - name: grafana-operator
   interval: 10m
   path: ./generated/manifests/prd/crowdsec
   prune: true

@@ -166,7 +166,10 @@ in
 
         applications.crowdsec = {
           inherit namespace;
-          flux.dependsOn = [ "external-secrets-config" ];
+          flux.dependsOn = [
+            "external-secrets-config"
+            "grafana-operator"
+          ];
 
           helm.releases.${release} = {
             chart = charts.crowdsec.crowdsec;
@@ -271,6 +274,22 @@ in
                   }
                 ];
               };
+            };
+
+            # `cscli metrics` as a dashboard: engine, LAPI, decisions and bouncers.
+            grafanaDashboards.crowdsec.spec = {
+              instanceSelector.matchLabels.dashboards = "grafana";
+              allowCrossNamespaceImport = true;
+              grafanaCom = {
+                id = 21419;
+                revision = 6;
+              };
+              datasources = [
+                {
+                  inputName = "DS_PROMETHEUS";
+                  datasourceName = "Prometheus";
+                }
+              ];
             };
 
             ciliumNetworkPolicies = with cluster.methods.netpol; {
