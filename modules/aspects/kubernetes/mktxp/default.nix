@@ -7,6 +7,11 @@ let
   port = 49090;
   apiPort = 8729;
   uid = 1000;
+  # Answered without scraping the devices.
+  probe = {
+    path = "/health";
+    port = "metrics";
+  };
   # renovate: datasource=docker depName=ghcr.io/akpw/mktxp
   tag = "2.2.0@sha256:b849bb3cd25dd29bc7a07f8fe03169af6ec33d8172d5741f07e9478a0fc5102e";
   image = "ghcr.io/akpw/mktxp:${tag}";
@@ -39,6 +44,7 @@ let
     routerboard = true;
     certificate = true;
     switch_port = true;
+    ethernet_stats = true;
     wireless = false;
     wireless_clients = false;
     public_ip = false;
@@ -217,6 +223,8 @@ in
                     "export"
                   ];
                   ports.metrics.containerPort = port;
+                  livenessProbe.httpGet = probe;
+                  readinessProbe.httpGet = probe;
                   resources = {
                     requests = {
                       cpu = "20m";
