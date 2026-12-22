@@ -12,6 +12,10 @@ let
   };
   # The nodes' system containerd (services.k3s.containerd), for the container and pod names on each alert.
   containerdSocket = "/run/containerd/containerd.sock";
+  # Released apart from the chart, which installs whatever `falco-rules:5` points to.
+  rulesRef = "ghcr.io/falcosecurity/rules/falco-rules";
+  # renovate: datasource=docker depName=ghcr.io/falcosecurity/rules/falco-rules
+  rulesVersion = "5.2.0";
 in
 {
   den.aspects.kubernetes.falco.k8s-manifests =
@@ -170,9 +174,14 @@ in
               cri.sockets = [ containerdSocket ];
             };
 
-            # The init container installs the rules and the container plugin at pod start;
-            # no sidecar swapping rules underneath a running Falco.
-            falcoctl.artifact.follow.enabled = false;
+            # The init container installs the pinned rules (and the chart's container plugin) at
+            # pod start; Renovate bumps them, never a sidecar under a running Falco.
+            falcoctl = {
+              config.artifact.install.refs = [ "${rulesRef}:${rulesVersion}" ];
+              artifact.follow.enabled = false;
+            };
+            # falcoctl's ConfigMap isn't in the chart's checksums: roll the pods on a bump.
+            podAnnotations."home-ops/falco-rules" = rulesVersion;
 
             falco = {
               json_output = true;

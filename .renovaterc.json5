@@ -197,6 +197,14 @@
       minimumReleaseAgeBehaviour: "timestamp-optional",
     },
     {
+      // Falco's stock rules (falco/default.nix), unattended within a major.
+      // A major can need a newer Falco, so it stays a reviewed PR.
+      matchDepNames: ["ghcr.io/falcosecurity/rules/falco-rules"],
+      matchUpdateTypes: ["minor", "patch"],
+      automerge: true,
+      minimumReleaseAge: null,
+    },
+    {
       // No release timestamp to age against: git-refs digests and ghcr.io OCI charts.
       matchDatasources: ["git-refs"],
       minimumReleaseAge: null,
