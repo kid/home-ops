@@ -50,6 +50,43 @@
       ...
     }:
     {
+      # Every app has a default-deny policy, so a denied flow is either a policy
+      # bug or something trying what it shouldn't. Read from the Hubble export
+      # below by the logs VMAlert (victoria-metrics/logs.nix).
+      applications.victoria-metrics.resources.vmRules.policy-denied-flows =
+        lib.mkIf (cluster.includesAspect den.aspects.kubernetes.victoria-metrics.logs)
+          {
+            metadata.labels.vmalert = "logs";
+            spec.groups = [
+              {
+                name = "policy-denied-flows";
+                type = "vlogs";
+                interval = "5m";
+                rules = [
+                  {
+                    alert = "PolicyDeniedFlows";
+                    expr = lib.concatStringsSep " | " [
+                      # Replies to a flow whose conntrack entry expired, and multicast discovery (SSDP, mDNS), are noise.
+                      ''k8s.namespace.name:kube-system k8s.container.name:cilium-agent flow.verdict:DROPPED -flow.is_reply:true -flow.IP.destination:ipv4_range("224.0.0.0/4")''
+                      ''extract_regexp "\"name\":\"(?P<src>[^\"]+)\"" from flow.source.workloads''
+                      ''extract_regexp "\"name\":\"(?P<dst>[^\"]+)\"" from flow.destination.workloads''
+                      ''format if (src:"") "<flow.source.pod_name>" as src''
+                      ''format if (src:"") "<flow.IP.source>" as src''
+                      ''format if (dst:"") "<flow.destination.pod_name>" as dst''
+                      ''format if (dst:"") "<flow.destination_names>" as dst''
+                      ''format if (dst:"") "<flow.IP.destination>" as dst''
+                      ''format "<flow.l4.TCP.destination_port><flow.l4.UDP.destination_port>" as port''
+                      "rename flow.source.namespace as src_namespace, flow.destination.namespace as dst_namespace, flow.traffic_direction as direction"
+                      "stats by (src_namespace, src, dst_namespace, dst, port, direction) count() as flows"
+                    ];
+                    labels.severity = "warning";
+                    annotations.summary = "{{ $labels.src_namespace }}/{{ $labels.src }} → {{ $labels.dst_namespace }}/{{ $labels.dst }}:{{ $labels.port }} denied by policy ({{ $labels.direction }}, {{ $value }} flows in 5m)";
+                  }
+                ];
+              }
+            ];
+          };
+
       applications.cilium = {
         namespace = "kube-system";
         flux.dependsOn = [ "cert-manager" ];
@@ -187,6 +224,40 @@
             };
 
             hubble = {
+              # Every policy-denied flow to the agent's log, where the PolicyDeniedFlows alert reads it.
+              export.static = {
+                enabled = true;
+                filePath = "stdout";
+                allowList = [
+                  (builtins.toJSON {
+                    verdict = [ "DROPPED" ];
+                    drop_reason_desc = [
+                      "POLICY_DENIED"
+                      "POLICY_DENY"
+                    ];
+                  })
+                ];
+                fieldMask = [
+                  "time"
+                  "verdict"
+                  "drop_reason_desc"
+                  "traffic_direction"
+                  "is_reply"
+                  "IP.source"
+                  "IP.destination"
+                  "l4"
+                  "source.identity"
+                  "source.namespace"
+                  "source.pod_name"
+                  "source.workloads"
+                  "destination.identity"
+                  "destination.namespace"
+                  "destination.pod_name"
+                  "destination.workloads"
+                  "destination_names"
+                ];
+              };
+
               relay = {
                 enabled = true;
                 logOptions.format = "json-ts";

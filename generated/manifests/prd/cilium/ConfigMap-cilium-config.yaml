@@ -97,6 +97,15 @@ data:
   http-retry-count: "3"
   http-stream-idle-timeout: "300"
   hubble-disable-tls: "false"
+  hubble-export-aggregation-interval: 0s
+  hubble-export-allowlist: '{"drop_reason_desc":["POLICY_DENIED","POLICY_DENY"],"verdict":["DROPPED"]}'
+  hubble-export-denylist: ""
+  hubble-export-fieldaggregate: ""
+  hubble-export-fieldmask: time verdict drop_reason_desc traffic_direction is_reply IP.source IP.destination l4 source.identity source.namespace source.pod_name source.workloads destination.identity destination.namespace destination.pod_name destination.workloads destination_names
+  hubble-export-file-compress: "false"
+  hubble-export-file-max-backups: "5"
+  hubble-export-file-max-size-mb: "10"
+  hubble-export-file-path: stdout
   hubble-listen-address: :4244
   hubble-metrics: dns:query;ignoreAAAA drop tcp flow icmp http policy:sourceContext=app|workload-name|pod|reserved-identity;destinationContext=app|workload-name|pod|dns|reserved-identity;labelsContext=source_namespace,destination_namespace
   hubble-metrics-server: :9965
