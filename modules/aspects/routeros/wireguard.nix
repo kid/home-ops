@@ -49,7 +49,7 @@
 
       resource.routeros_ip_cloud.wireguard = {
         ddns_enabled = "yes";
-        update_time = "false";
+        update_time = false;
       };
 
       output.wireguard_public_key.value = "\${routeros_interface_wireguard.wireguard.public_key}";

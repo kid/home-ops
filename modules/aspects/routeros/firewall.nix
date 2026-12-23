@@ -279,15 +279,30 @@ in
 
         resource.routeros_ip_firewall_filter = {
           firewall =
-            lib.genAttrs (
-              filterFields
-              ++ [
-                "chain"
-                "action"
-                "comment"
-                "disabled"
-              ]
-            ) (f: "\${each.value.${f}}")
+            lib.genAttrs
+              (
+                filterFields
+                ++ [
+                  "chain"
+                  "action"
+                  "comment"
+                  "disabled"
+                ]
+              )
+              (
+                f:
+                # Sets in the provider; the rules keep RouterOS's comma-separated form, which their keys hash.
+                if
+                  lib.elem f [
+                    "connection_state"
+                    "dst_port"
+                    "src_port"
+                  ]
+                then
+                  "\${each.value.${f} == null ? null : split(\",\", each.value.${f})}"
+                else
+                  "\${each.value.${f}}"
+              )
             // {
               for_each = "\${local.firewall_rules}";
               log = false;

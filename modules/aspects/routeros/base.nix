@@ -293,7 +293,7 @@ in
             inherit (s) cidr;
             ranges = s.dhcp_pool or [ "\${cidrhost(\"${s.cidr}\", 200)}-\${cidrhost(\"${s.cidr}\", 254)}" ];
             domain = s.domain or null;
-            gateway = s.gateway or null;
+            gateway = if s.gateway or null == null then null else lib.toList s.gateway;
             ntp_servers = s.ntp_servers or null;
             dns_servers = s.dns_servers or null;
             dns_none = (s.dns_servers or [ ]) == [ ];
@@ -317,7 +317,7 @@ in
 
           base_mktxp_clusters = lib.mapAttrs (_: c: {
             vault = c.secrets.onepasswordVault;
-            address = config.den.fleet.networks.${c.network}.cidr;
+            address = [ config.den.fleet.networks.${c.network}.cidr ];
           }) mktxpClusters;
         }
         // lib.optionalAttrs (jumboPorts != { }) {
@@ -369,7 +369,7 @@ in
             base_webfig = {
               name = "webfig-\${timestamp()}";
               common_name = "webfig";
-              subject_alt_name = lib.concatStringsSep "," inputs.certificate_alt_names;
+              subject_alt_name = inputs.certificate_alt_names;
               country = inputs.certificate_country or "BE";
               locality = inputs.certificate_locality or "BRU";
               organization = inputs.certificate_organization or "kidibox.net";
@@ -396,7 +396,7 @@ in
             disabled = "\${!contains(${enabledServices}, each.key) && !(var.bootstrap && each.key == \"www\")}";
             tls_version = "\${contains(${sslServices}, each.key) ? \"only-1.2\" : null}";
             certificate = "\${contains(${sslServices}, each.key) ? routeros_system_certificate.base_webfig.name : null}";
-            address = "0.0.0.0/0";
+            address = [ "0.0.0.0/0" ];
           };
           routeros_ip_ssh_server.base = {
             strong_crypto = true;
@@ -529,7 +529,10 @@ in
             address_pool = "\${routeros_ip_pool.base[each.key].name}";
             client_mac_limit = 1;
             conflict_detection = false;
-            dynamic_lease_identifiers = "client-mac,client-id";
+            dynamic_lease_identifiers = [
+              "client-mac"
+              "client-id"
+            ];
             lease_time = "1d";
           };
           routeros_ip_dhcp_server_lease.base = {

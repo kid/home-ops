@@ -80,7 +80,7 @@ in
             # only hit the node's policy (PolicyDeniedFlows).
             connect = false;
             listen = true;
-            address_families = "ip";
+            address_families = [ "ip" ];
             routing_table = "main";
             local = [ { role = "ebgp"; } ];
             remote = [

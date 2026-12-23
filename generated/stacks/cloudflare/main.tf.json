@@ -141,7 +141,7 @@
       },
       "routeros": {
         "source": "forthal/routeros",
-        "version": "2.4.0"
+        "version": "2.11.0"
       },
       "sops": {
         "source": "carlpett/sops",

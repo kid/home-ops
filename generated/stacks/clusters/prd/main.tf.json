@@ -711,7 +711,9 @@
     "routeros_routing_bgp_connection": [
       {
         "cilium_bgp_rb5009": {
-          "address_families": "ip",
+          "address_families": [
+            "ip"
+          ],
           "as": "64512",
           "connect": false,
           "for_each": {
@@ -820,7 +822,7 @@
       },
       "routeros": {
         "source": "forthal/routeros",
-        "version": "2.4.0"
+        "version": "2.11.0"
       },
       "sops": {
         "source": "carlpett/sops",

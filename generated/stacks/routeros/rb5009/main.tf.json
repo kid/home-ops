@@ -315,7 +315,9 @@
           "149.112.112.112"
         ],
         "domain": "iot.home.kidibox.net",
-        "gateway": "10.0.101.1",
+        "gateway": [
+          "10.0.101.1"
+        ],
         "ntp_servers": [
           "162.159.200.1",
           "162.159.200.123"
@@ -331,7 +333,9 @@
           "10.0.51.1"
         ],
         "domain": "iot-internet.home.kidibox.net",
-        "gateway": "10.0.51.1",
+        "gateway": [
+          "10.0.51.1"
+        ],
         "ntp_servers": [
           "162.159.200.1",
           "162.159.200.123"
@@ -347,7 +351,9 @@
           "10.0.50.1"
         ],
         "domain": "iot-local.home.kidibox.net",
-        "gateway": "10.0.50.1",
+        "gateway": [
+          "10.0.50.1"
+        ],
         "ntp_servers": [
           "10.0.50.1"
         ],
@@ -362,7 +368,9 @@
           "10.0.40.1"
         ],
         "domain": "k3s.home.kidibox.net",
-        "gateway": "10.0.40.1",
+        "gateway": [
+          "10.0.40.1"
+        ],
         "ntp_servers": [
           "10.0.40.1"
         ],
@@ -377,7 +385,9 @@
           "10.99.0.1"
         ],
         "domain": "mgmt.home.kidibox.net",
-        "gateway": "10.99.0.1",
+        "gateway": [
+          "10.99.0.1"
+        ],
         "ntp_servers": [
           "10.99.0.1"
         ],
@@ -392,7 +402,9 @@
           "10.0.100.1"
         ],
         "domain": "lan.home.kidibox.net",
-        "gateway": "10.0.100.1",
+        "gateway": [
+          "10.0.100.1"
+        ],
         "ntp_servers": [
           "10.0.100.1"
         ],
@@ -494,7 +506,9 @@
     },
     "base_mktxp_clusters": {
       "prd": {
-        "address": "10.0.40.0/24",
+        "address": [
+          "10.0.40.0/24"
+        ],
         "vault": "home-ops-prd"
       }
     },
@@ -2386,7 +2400,7 @@
       {
         "wireguard": {
           "ddns_enabled": "yes",
-          "update_time": "false"
+          "update_time": false
         }
       }
     ],
@@ -2416,7 +2430,10 @@
           "depends_on": [
             "routeros_ip_address.base"
           ],
-          "dynamic_lease_identifiers": "client-mac,client-id",
+          "dynamic_lease_identifiers": [
+            "client-mac",
+            "client-id"
+          ],
           "for_each": "${local.base_dhcp_servers}",
           "interface": "${each.key}",
           "lease_time": "1d",
@@ -2520,11 +2537,11 @@
           "action": "${each.value.action}",
           "chain": "${each.value.chain}",
           "comment": "${each.value.comment}",
-          "connection_state": "${each.value.connection_state}",
+          "connection_state": "${each.value.connection_state == null ? null : split(\",\", each.value.connection_state)}",
           "disabled": "${each.value.disabled}",
           "dst_address": "${each.value.dst_address}",
           "dst_address_list": "${each.value.dst_address_list}",
-          "dst_port": "${each.value.dst_port}",
+          "dst_port": "${each.value.dst_port == null ? null : split(\",\", each.value.dst_port)}",
           "for_each": "${local.firewall_rules}",
           "in_interface": "${each.value.in_interface}",
           "in_interface_list": "${each.value.in_interface_list}",
@@ -2538,7 +2555,7 @@
           "protocol": "${each.value.protocol}",
           "src_address": "${each.value.src_address}",
           "src_address_list": "${each.value.src_address_list}",
-          "src_port": "${each.value.src_port}"
+          "src_port": "${each.value.src_port == null ? null : split(\",\", each.value.src_port)}"
         }
       },
       {
@@ -2596,7 +2613,9 @@
     "routeros_ip_service": [
       {
         "base_services": {
-          "address": "0.0.0.0/0",
+          "address": [
+            "0.0.0.0/0"
+          ],
           "certificate": "${contains([\"api-ssl\",\"www-ssl\"], each.key) ? routeros_system_certificate.base_webfig.name : null}",
           "disabled": "${!contains([\"api-ssl\",\"www-ssl\",\"ssh\",\"winbox\"], each.key) && !(var.bootstrap && each.key == \"www\")}",
           "for_each": "${{ for svc in data.routeros_ip_services.base.services : svc.name => svc if svc.name != \"reverse-proxy\" }}",
@@ -2804,7 +2823,12 @@
               "ca": "${routeros_system_certificate.base_local_root_cert.name}"
             }
           ],
-          "subject_alt_name": "DNS:rb5009,DNS:rb5009.kidibox.net,IP:10.99.0.1,IP:192.168.88.1",
+          "subject_alt_name": [
+            "DNS:rb5009",
+            "DNS:rb5009.kidibox.net",
+            "IP:10.99.0.1",
+            "IP:192.168.88.1"
+          ],
           "trusted": true,
           "unit": "home"
         }
@@ -3074,7 +3098,7 @@
       },
       "routeros": {
         "source": "forthal/routeros",
-        "version": "2.4.0"
+        "version": "2.11.0"
       },
       "sops": {
         "source": "carlpett/sops",
