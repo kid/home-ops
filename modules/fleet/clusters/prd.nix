@@ -125,6 +125,7 @@ in
     cloudflared
     cloudflared.waf
     crowdsec
+    falco
     external-dns-cloudflare
     home-assistant
     home-assistant.mosquitto

@@ -47,6 +47,9 @@ subgraph ns_external_secrets["external-secrets"]
   k_external_secrets["external-secrets"]
   k_external_secrets_config["external-secrets-config"]
 end
+subgraph ns_falco["falco"]
+  k_falco["falco"]
+end
 subgraph ns_flux_system["flux-system"]
   k_flux_operator["flux-operator"]
   k_flux_operator_mcp["flux-operator-mcp"]
@@ -124,6 +127,7 @@ k_grafana_operator --> k_exportarr
 k_external_secrets_config --> k_external_dns
 k_external_secrets_config --> k_external_dns_cloudflare
 k_external_secrets --> k_external_secrets_config
+k_grafana_operator --> k_falco
 k_flux_web_client --> k_flux_web
 k_kaniop --> k_flux_web_client
 k_flux_operator --> k_flux_webhook
@@ -183,54 +187,55 @@ k_kopiur_config --> k_zigbee2mqtt
 k_mosquitto --> k_zigbee2mqtt
 style k_actions_runner_controller fill:#e16f24,stroke:#e16f24,color:#1f2328
 style k_actions_runners fill:#fa4549,stroke:#fa4549,color:#1f2328
-style k_animarr fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
+style k_animarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_apiserver fill:#a475f9,stroke:#a475f9,color:#1f2328
 style k_atuin fill:#bf8700,stroke:#bf8700,color:#1f2328
 style k_cert_manager fill:#2da44e,stroke:#2da44e,color:#1f2328
 style k_cert_manager_config fill:#2da44e,stroke:#2da44e,color:#1f2328
-style k_cilium fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
+style k_cilium fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
 style k_cloudflare_tunnel_gateway fill:#339D9B,stroke:#339D9B,color:#1f2328
-style k_coredns fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
+style k_coredns fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
 style k_crowdsec fill:#218bff,stroke:#218bff,color:#1f2328
 style k_envoy_gateway fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549
-style k_exportarr fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
+style k_exportarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_external_dns fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24
 style k_external_dns_cloudflare fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24
 style k_external_secrets fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700
 style k_external_secrets_config fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700
-style k_flux_operator fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e
-style k_flux_operator_mcp fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e
-style k_flux_web fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e
-style k_flux_web_client fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e
-style k_flux_webhook fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e
-style k_frigate fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
-style k_generic_device_plugin fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
-style k_grafana_operator fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
-style k_home_assistant fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
-style k_kanidm fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
-style k_kaniop fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
+style k_falco fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e
+style k_flux_operator fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
+style k_flux_operator_mcp fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
+style k_flux_web fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
+style k_flux_web_client fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
+style k_flux_webhook fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
+style k_frigate fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
+style k_generic_device_plugin fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
+style k_grafana_operator fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
+style k_home_assistant fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
+style k_kanidm fill:#eaeef2,stroke:#a475f9,stroke-width:2px,color:#a475f9
+style k_kaniop fill:#eaeef2,stroke:#a475f9,stroke-width:2px,color:#a475f9
 style k_knot_resolver fill:#e85aad,stroke:#e85aad,color:#1f2328
-style k_kopiur fill:#eaeef2,stroke:#a475f9,stroke-width:2px,color:#a475f9
-style k_kopiur_config fill:#eaeef2,stroke:#a475f9,stroke-width:2px,color:#a475f9
-style k_mktxp fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
-style k_mosquitto fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
-style k_opentelemetry_collector fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
-style k_opentelemetry_collector_syslog fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
-style k_plex fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
-style k_prometheus_operator_crds fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
-style k_prowlarr fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
-style k_radarr fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
-style k_recyclarr fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
-style k_renovate fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
-style k_sabnzbd fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
-style k_snapshot_controller fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e,stroke-dasharray:5 3
-style k_sonarr fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
+style k_kopiur fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
+style k_kopiur_config fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
+style k_mktxp fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
+style k_mosquitto fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
+style k_opentelemetry_collector fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
+style k_opentelemetry_collector_syslog fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
+style k_plex fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
+style k_prometheus_operator_crds fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
+style k_prowlarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
+style k_radarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
+style k_recyclarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
+style k_renovate fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e,stroke-dasharray:5 3
+style k_sabnzbd fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
+style k_snapshot_controller fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B,stroke-dasharray:5 3
+style k_sonarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_trust_manager fill:#2da44e,stroke:#2da44e,color:#1f2328
 style k_trust_manager_config fill:#2da44e,stroke:#2da44e,color:#1f2328
-style k_unpackerr fill:#eaeef2,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
-style k_victoria_metrics fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
-style k_zfs_localpv fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B,stroke-dasharray:5 3
-style k_zigbee2mqtt fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B
+style k_unpackerr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
+style k_victoria_metrics fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
+style k_zfs_localpv fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff,stroke-dasharray:5 3
+style k_zigbee2mqtt fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
 style ns_arc_runners fill:#d0d7de,stroke:#fa4549,stroke-width:2px,color:#fa4549
 style ns_arc_system fill:#d0d7de,stroke:#e16f24,stroke-width:2px,color:#e16f24
 style ns_atuin fill:#d0d7de,stroke:#bf8700,stroke-width:2px,color:#bf8700
@@ -242,14 +247,15 @@ style ns_dns fill:#d0d7de,stroke:#e85aad,stroke-width:2px,color:#e85aad
 style ns_envoy_gateway_system fill:#d0d7de,stroke:#fa4549,stroke-width:2px,color:#fa4549
 style ns_external_dns fill:#d0d7de,stroke:#e16f24,stroke-width:2px,color:#e16f24
 style ns_external_secrets fill:#d0d7de,stroke:#bf8700,stroke-width:2px,color:#bf8700
-style ns_flux_system fill:#d0d7de,stroke:#2da44e,stroke-width:2px,color:#2da44e
-style ns_home_assistant fill:#d0d7de,stroke:#339D9B,stroke-width:2px,color:#339D9B
-style ns_kanidm fill:#d0d7de,stroke:#218bff,stroke-width:2px,color:#218bff
-style ns_kopiur_system fill:#d0d7de,stroke:#a475f9,stroke-width:2px,color:#a475f9
-style ns_kube_system fill:#d0d7de,stroke:#e85aad,stroke-width:2px,color:#e85aad
-style ns_media fill:#d0d7de,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
-style ns_monitoring fill:#d0d7de,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
-style ns_renovate fill:#d0d7de,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
-style ns_snapshot_controller fill:#d0d7de,stroke:#2da44e,stroke-width:2px,color:#2da44e,stroke-dasharray:5 3
-style ns_zfs_localpv fill:#d0d7de,stroke:#339D9B,stroke-width:2px,color:#339D9B,stroke-dasharray:5 3
+style ns_falco fill:#d0d7de,stroke:#2da44e,stroke-width:2px,color:#2da44e
+style ns_flux_system fill:#d0d7de,stroke:#339D9B,stroke-width:2px,color:#339D9B
+style ns_home_assistant fill:#d0d7de,stroke:#218bff,stroke-width:2px,color:#218bff
+style ns_kanidm fill:#d0d7de,stroke:#a475f9,stroke-width:2px,color:#a475f9
+style ns_kopiur_system fill:#d0d7de,stroke:#e85aad,stroke-width:2px,color:#e85aad
+style ns_kube_system fill:#d0d7de,stroke:#fa4549,stroke-width:2px,color:#fa4549,stroke-dasharray:5 3
+style ns_media fill:#d0d7de,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
+style ns_monitoring fill:#d0d7de,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
+style ns_renovate fill:#d0d7de,stroke:#2da44e,stroke-width:2px,color:#2da44e,stroke-dasharray:5 3
+style ns_snapshot_controller fill:#d0d7de,stroke:#339D9B,stroke-width:2px,color:#339D9B,stroke-dasharray:5 3
+style ns_zfs_localpv fill:#d0d7de,stroke:#218bff,stroke-width:2px,color:#218bff,stroke-dasharray:5 3
 ```

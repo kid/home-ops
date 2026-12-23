@@ -123,6 +123,11 @@ let
       # supervisord logs its unauthenticated control socket as CRIT; it's the pod's own rundir.
       ''set(log.cache["lvl"], "info") where log.cache["kr_proc"] == "supervisor" and IsMatch(log.body, "^Server 'unix_http_server' running without any HTTP authentication checking")''
 
+      # Falco's alerts: the rendered alert in output, the level in priority (kept: alerts query it).
+      ''set(log.body, log.attributes["output"]) where resource.attributes["k8s.container.name"] == "falco" and IsString(log.attributes["output"])''
+      ''delete_key(log.attributes, "output") where resource.attributes["k8s.container.name"] == "falco" and IsString(log.attributes["output"])''
+      ''set(log.cache["lvl"], ToLowerCase(log.attributes["priority"])) where resource.attributes["k8s.container.name"] == "falco" and IsString(log.attributes["priority"])''
+
       # Level → cache["lvl"], lower case. klog JSON has none: derived from v/err.
       ''set(log.cache["lvl"], ToLowerCase(log.attributes["level"])) where log.cache["lvl"] == nil and IsString(log.attributes["level"])''
       ''delete_key(log.attributes, "level") where IsString(log.attributes["level"])''
