@@ -9,7 +9,7 @@
   allow_rebase_merge = false;
   merge_commit_title = "PR_TITLE";
   merge_commit_message = "PR_BODY";
-  # Unused with squash merges off, but pinned to what GitHub keeps.
+  # Unused with squash merges off, but pinned to what GitHub keeps for home-ops.
   squash_merge_commit_title = "PR_TITLE";
   squash_merge_commit_message = "PR_BODY";
   delete_branch_on_merge = true;
