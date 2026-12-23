@@ -59,8 +59,8 @@
           "merge_commit_message": "PR_BODY",
           "merge_commit_title": "PR_TITLE",
           "name": "home-ops-private",
-          "squash_merge_commit_message": "PR_BODY",
-          "squash_merge_commit_title": "PR_TITLE",
+          "squash_merge_commit_message": "COMMIT_MESSAGES",
+          "squash_merge_commit_title": "COMMIT_OR_PR_TITLE",
           "visibility": "private"
         }
       }
