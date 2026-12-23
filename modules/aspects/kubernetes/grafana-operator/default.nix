@@ -91,6 +91,8 @@ _: {
             # Needed so the OIDC callback Grafana computes matches Kanidm's registered redirect URL.
             server.root_url = "https://${cluster.methods.mkAppHostname "grafana"}";
             security.disable_gravatar = "true";
+            # Anonymous usage stats go to stats.grafana.org, which the network policy denies.
+            analytics.reporting_enabled = "false";
             "log.console".format = "json";
           };
 
