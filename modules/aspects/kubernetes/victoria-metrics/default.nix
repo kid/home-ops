@@ -174,39 +174,10 @@
           );
       };
 
-      # Fully percent-encoded: the iOS app re-encodes the chart's default into JSON Grafana rejects.
+      # The chart passes extraArgs through tpl: escape vmalert's own template.
       alertSource =
-        "explore?schemaVersion=1&orgId=1&panes="
-        + (
-          {
-            alert = {
-              datasource = "vm-metrics";
-              queries = [
-                {
-                  refId = "A";
-                  datasource = {
-                    type = "victoriametrics-metrics-datasource";
-                    uid = "vm-metrics";
-                  };
-                  expr = "__EXPR__";
-                }
-              ];
-              range = {
-                from = "__FROM__";
-                to = "now";
-              };
-            };
-          }
-          |> builtins.toJSON
-          |> lib.escapeURL
-          |>
-            builtins.replaceStrings
-              [ "%22__EXPR__%22" "__FROM__" ]
-              [
-                ''{{"{{"}} .Expr|jsonEscape|queryEscape {{"}}"}}''
-                ''{{"{{"}} .ActiveAt.UnixMilli {{"}}"}}''
-              ]
-        );
+        import ./_alert-link.nix "var-promql={{ .Expr|queryEscape }}"
+        |> builtins.replaceStrings [ "{{" "}}" ] [ ''{{"{{"}}'' ''{{"}}"}}'' ];
     in
     {
       nixidy.applicationImports = [
@@ -658,6 +629,371 @@
             };
           };
         };
+
+        # Every alert's link (_alert-link.nix): what's firing, its history, and the rule's
+        # query, as series (metrics rules) or the matching log lines (LogsQL rules, from logs.nix).
+        # A v2 dashboard (GrafanaManifest; GrafanaDashboard takes v1 only): rows can hide
+        # themselves, here the rule query's when the link set none.
+        yamls = [
+          (
+            let
+              datasource = {
+                type = "victoriametrics-metrics-datasource";
+                uid = "vm-metrics";
+              };
+              logsDatasource = {
+                type = "victoriametrics-logs-datasource";
+                uid = "vm-logs";
+              };
+              states = [
+                "firing"
+                "pending"
+              ];
+              # Watchdog always fires, by design. Empty unless `state` is selected.
+              alerts =
+                state:
+                ''max by (alertname) (ALERTS{alertname=~"$alertname", alertname!="Watchdog", alertstate="${state}", alertstate=~"$state"})'';
+              # Rules from every Prometheus-type datasource: the main VMAlert through vmsingle's
+              # proxy, the logs one (logs.nix) directly. Each links to its rule. Its state
+              # filter takes no variable, so `state` filters the history only.
+              alertList = panel {
+                id = 1;
+                title = "Alerts";
+                group = "alertlist";
+                options = {
+                  viewMode = "list";
+                  groupMode = "default";
+                  groupBy = [ ];
+                  maxItems = 50;
+                  sortOrder = 3;
+                  dashboardAlerts = false;
+                  alertName = "";
+                  alertInstanceLabelFilter = ''{alertname=~"''${alertname:regex}", alertname!="Watchdog"}'';
+                  datasource = "";
+                  folder = {
+                    uid = "";
+                    title = "";
+                  };
+                  showInstances = true;
+                  showInactiveAlerts = false;
+                  stateFilter = {
+                    firing = true;
+                    pending = true;
+                    error = true;
+                    recovering = false;
+                    noData = false;
+                    normal = false;
+                  };
+                };
+              };
+              # Set only by the link; the dropdown doesn't change them. Blank hides the panel's row.
+              ruleQueries = [
+                "promql"
+                "logsql"
+              ];
+
+              query = ds: spec: {
+                kind = "PanelQuery";
+                spec = {
+                  refId = "A";
+                  hidden = false;
+                  query = {
+                    kind = "DataQuery";
+                    group = ds.type;
+                    version = "v0";
+                    datasource.name = ds.uid;
+                    inherit spec;
+                  };
+                };
+              };
+              panel =
+                {
+                  id,
+                  title,
+                  group,
+                  description ? "",
+                  queries ? [ ],
+                  options ? { },
+                  defaults ? { },
+                }:
+                {
+                  kind = "Panel";
+                  spec = {
+                    inherit id title description;
+                    links = [ ];
+                    data = {
+                      kind = "QueryGroup";
+                      spec = {
+                        inherit queries;
+                        transformations = [ ];
+                        queryOptions = { };
+                      };
+                    };
+                    vizConfig = {
+                      kind = "VizConfig";
+                      inherit group;
+                      version = "";
+                      spec = {
+                        inherit options;
+                        fieldConfig = {
+                          inherit defaults;
+                          overrides = [ ];
+                        };
+                      };
+                    };
+                  };
+                };
+              # One full-width panel per row: only rows can hide themselves.
+              row =
+                {
+                  name,
+                  height,
+                  # A ConditionalRenderingVariable spec.
+                  shownBy ? null,
+                }:
+                {
+                  kind = "RowsLayoutRow";
+                  spec = {
+                    hideHeader = true;
+                    collapse = false;
+                    layout = {
+                      kind = "GridLayout";
+                      spec.items = [
+                        {
+                          kind = "GridLayoutItem";
+                          spec = {
+                            x = 0;
+                            y = 0;
+                            width = 24;
+                            inherit height;
+                            element = {
+                              kind = "ElementReference";
+                              inherit name;
+                            };
+                          };
+                        }
+                      ];
+                    };
+                  }
+                  // lib.optionalAttrs (shownBy != null) {
+                    conditionalRendering = {
+                      kind = "ConditionalRenderingGroup";
+                      spec = {
+                        visibility = "show";
+                        condition = "and";
+                        items = [
+                          {
+                            kind = "ConditionalRenderingVariable";
+                            spec = shownBy;
+                          }
+                        ];
+                      };
+                    };
+                  };
+                };
+              ruleQueryShown = variable: {
+                inherit variable;
+                operator = "notEquals";
+                value = "";
+              };
+            in
+            builtins.toJSON {
+              apiVersion = "grafana.integreatly.org/v1beta1";
+              kind = "GrafanaManifest";
+              metadata = {
+                name = "alert";
+                namespace = "monitoring";
+              };
+              spec = {
+                instanceSelector.matchLabels.dashboards = "grafana";
+                template = {
+                  apiVersion = "dashboard.grafana.app/v2beta1";
+                  kind = "Dashboard";
+                  metadata.name = "alert";
+                  spec = {
+                    title = "Alert";
+                    tags = [ "alerts" ];
+                    annotations = [ ];
+                    links = [ ];
+                    cursorSync = "Off";
+                    editable = true;
+                    liveNow = false;
+                    preload = false;
+                    timeSettings = {
+                      from = "now-24h";
+                      to = "now";
+                      autoRefresh = "";
+                      autoRefreshIntervals = [
+                        "1m"
+                        "5m"
+                        "15m"
+                      ];
+                      hideTimepicker = false;
+                      fiscalYearStartMonth = 0;
+                    };
+                    variables = [
+                      {
+                        kind = "QueryVariable";
+                        spec = {
+                          name = "alertname";
+                          label = "Alert";
+                          hide = "dontHide";
+                          refresh = "onTimeRangeChanged";
+                          skipUrlSync = false;
+                          query = {
+                            kind = "DataQuery";
+                            group = datasource.type;
+                            version = "v0";
+                            datasource.name = datasource.uid;
+                            spec.__legacyStringValue = ''label_values(ALERTS{alertname!="Watchdog"}, alertname)'';
+                          };
+                          regex = "";
+                          sort = "disabled";
+                          options = [ ];
+                          multi = true;
+                          includeAll = true;
+                          allowCustomValue = true;
+                          current = {
+                            text = "All";
+                            value = "$__all";
+                          };
+                        };
+                      }
+                      {
+                        kind = "CustomVariable";
+                        spec = {
+                          name = "state";
+                          label = "State";
+                          query = lib.concatStringsSep "," states;
+                          options = map (s: {
+                            text = s;
+                            value = s;
+                          }) states;
+                          multi = true;
+                          includeAll = true;
+                          allowCustomValue = false;
+                          current = {
+                            text = [ "All" ];
+                            value = [ "$__all" ];
+                          };
+                          hide = "dontHide";
+                          skipUrlSync = false;
+                        };
+                      }
+                    ]
+                    ++ map (name: {
+                      kind = "TextVariable";
+                      spec = {
+                        inherit name;
+                        query = "";
+                        current = {
+                          text = "";
+                          value = "";
+                        };
+                        hide = "hideVariable";
+                        skipUrlSync = false;
+                      };
+                    }) ruleQueries;
+                    elements = {
+                      firing = alertList;
+                      history = panel {
+                        id = 2;
+                        title = "History";
+                        group = "state-timeline";
+                        queries = [
+                          # 2 firing, 1 pending; firing wins when an alert's instances are both.
+                          (query datasource {
+                            expr = "${alerts "firing"} * 2 or ${alerts "pending"}";
+                            legendFormat = "{{alertname}}";
+                          })
+                        ];
+                        options = {
+                          mergeValues = true;
+                          showValue = "never";
+                        };
+                        defaults = {
+                          # Not "thresholds": with mergeValues, Grafana then merges by threshold
+                          # step and ignores the mappings (as in disk-power-mode).
+                          color = {
+                            mode = "fixed";
+                            fixedColor = "text";
+                          };
+                          mappings = [
+                            {
+                              type = "value";
+                              options = {
+                                "1" = {
+                                  text = "Pending";
+                                  color = "yellow";
+                                  index = 0;
+                                };
+                                "2" = {
+                                  text = "Firing";
+                                  color = "red";
+                                  index = 1;
+                                };
+                              };
+                            }
+                          ];
+                        };
+                      };
+                      rule-query = panel {
+                        id = 3;
+                        title = "Rule query";
+                        description = "The linked metrics alert's query.";
+                        group = "timeseries";
+                        queries = [ (query datasource { expr = "$promql"; }) ];
+                      };
+                      rule-logs = panel {
+                        id = 4;
+                        title = "Rule logs";
+                        description = "The log lines the linked logs alert counts.";
+                        group = "logs";
+                        queries = [
+                          (query logsDatasource {
+                            expr = "$logsql";
+                            queryType = "instant";
+                            editorMode = "code";
+                          })
+                        ];
+                        options = {
+                          showTime = true;
+                          wrapLogMessage = true;
+                          enableLogDetails = true;
+                          sortOrder = "Descending";
+                        };
+                      };
+                    };
+                    layout = {
+                      kind = "RowsLayout";
+                      spec.rows = [
+                        (row {
+                          name = "firing";
+                          height = 14;
+                        })
+                        (row {
+                          name = "history";
+                          # A row per alert that fired or pended in the range.
+                          height = 16;
+                        })
+                        (row {
+                          name = "rule-query";
+                          height = 8;
+                          shownBy = ruleQueryShown "promql";
+                        })
+                        (row {
+                          name = "rule-logs";
+                          height = 16;
+                          shownBy = ruleQueryShown "logsql";
+                        })
+                      ];
+                    };
+                  };
+                };
+              };
+            }
+          )
+        ];
 
         resources.grafanaDashboards.disk-power-mode.spec = {
           instanceSelector.matchLabels.dashboards = "grafana";
