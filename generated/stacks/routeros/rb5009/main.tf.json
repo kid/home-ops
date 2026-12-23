@@ -2212,14 +2212,6 @@
         "suppress_syso_del_warn": true,
         "username": "${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}"
       }
-    ],
-    "routeros-ebogdum": [
-      {
-        "host": "${var.bootstrap ? \"http://192.168.88.1\" : \"https://10.99.0.1\"}",
-        "insecure": true,
-        "password": "${data.onepassword_item.routeros.password}",
-        "username": "${var.bootstrap ? \"admin\" : data.onepassword_item.routeros.username}"
-      }
     ]
   },
   "resource": {
@@ -2967,7 +2959,6 @@
           "host": "facebook.com",
           "interval": "10s",
           "name": "dns-resolver",
-          "provider": "routeros-ebogdum",
           "record_type": "A",
           "startup_delay": "30s",
           "timeout": "2s",
@@ -3084,10 +3075,6 @@
       "routeros": {
         "source": "forthal/routeros",
         "version": "2.4.0"
-      },
-      "routeros-ebogdum": {
-        "source": "registry.terraform.io/ebogdum/routeros",
-        "version": "4.0.1"
       },
       "sops": {
         "source": "carlpett/sops",

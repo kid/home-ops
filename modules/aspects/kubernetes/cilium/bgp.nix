@@ -2,8 +2,6 @@
 # bgp.peers routers, whose side is this aspect's `tofu` content.
 { config, lib, ... }:
 let
-  providerName = "routeros-ebogdum";
-
   # RouterOS echoes durations back canonically ("1m30s", not "90s"); anything else is drift.
   formatRouterosDuration =
     totalSeconds:
@@ -37,7 +35,6 @@ in
       "lbipam.cilium.io/ips" = assignments.${name};
     };
 
-  # Untyped through ebogdum/routeros: RouterOS rejects terraform-routeros's BGP creates.
   den.aspects.kubernetes.cilium.bgp.tofu =
     {
       cluster,
@@ -48,7 +45,7 @@ in
       nodes = k3s-nodes |> lib.filter (n: n.address != null);
 
       idFor = peer: "cilium_bgp_${peer.name}";
-      providerFor = peer: "${providerName}.${peer.name}";
+      providerFor = peer: "routeros.${peer.name}";
 
       resourcesFor =
         peer:
@@ -60,14 +57,14 @@ in
           routeros_routing_bgp_instance.${id} = {
             inherit provider;
             name = "${cluster.name}-bgp";
-            as = peer.asn;
+            as = toString peer.asn;
             router_id = peer.ip;
             vrf = "main";
           };
           routeros_routing_bgp_template.${id} = {
             inherit provider;
             name = "${cluster.name}-peers";
-            as = peer.asn;
+            as = toString peer.asn;
             routing_table = "main";
             hold_time = formatRouterosDuration cluster.bgp.holdTimeSeconds;
             keepalive_time = formatRouterosDuration cluster.bgp.keepAliveTimeSeconds;
@@ -76,29 +73,28 @@ in
             inherit provider;
             for_each = nodes |> map (n: lib.nameValuePair n.hostname n.address) |> lib.listToAttrs;
             name = "${cluster.name}-\${each.key}";
-            as = peer.asn;
+            as = toString peer.asn;
             instance = "\${routeros_routing_bgp_instance.${id}.name}";
-            templates = "\${routeros_routing_bgp_template.${id}.name}";
+            templates = [ "\${routeros_routing_bgp_template.${id}.name}" ];
             # Passive: Cilium dials out and never listens on 179, so the router's own attempts
             # only hit the node's policy (PolicyDeniedFlows).
-            connect = "false";
-            listen = "true";
-            afi = "ip";
+            connect = false;
+            listen = true;
+            address_families = "ip";
             routing_table = "main";
-            local_role = "ebgp";
-            remote_address = "\${each.value}";
-            remote_as = cluster.bgp.localAsn;
+            local = [ { role = "ebgp"; } ];
+            remote = [
+              {
+                address = "\${each.value}";
+                as = toString cluster.bgp.localAsn;
+              }
+            ];
           };
         };
 
       loginFor = peer: config.den.aspects.${peer.name}.routerosInputs.base.inputs;
     in
     lib.optionalAttrs (cluster.bgp.peers != [ ]) {
-      terraform.required_providers.${providerName} = {
-        source = "registry.terraform.io/ebogdum/routeros";
-        version = (import ../../../den/batteries/tofu/_providers.nix).routeros-ebogdum.version;
-      };
-
       data.onepassword_item =
         cluster.bgp.peers
         |> map (
@@ -110,19 +106,19 @@ in
         )
         |> lib.listToAttrs;
 
-      untyped.provider.${providerName} =
+      provider.routeros =
         cluster.bgp.peers
         |> map (
           peer:
           lib.nameValuePair peer.name {
-            host = "https://${config.den.routerosDevices.${peer.name}.routerosEndpoint}";
+            hosturl = "https://${config.den.routerosDevices.${peer.name}.routerosEndpoint}";
             username = "\${data.onepassword_item.${idFor peer}.username}";
             password = "\${data.onepassword_item.${idFor peer}.password}";
             insecure = true;
           }
         )
         |> lib.listToAttrs;
-      untyped.resource = cluster.bgp.peers |> map resourcesFor |> lib.foldl' lib.recursiveUpdate { };
+      resource = cluster.bgp.peers |> map resourcesFor |> lib.foldl' lib.recursiveUpdate { };
     };
 
   # Clusters sharing a network emit the same rule; routeros/firewall.nix keeps one.

@@ -48,18 +48,6 @@ let
           type = lib.types.listOf attrs;
           default = [ ];
         };
-        untyped = {
-          provider = lib.mkOption {
-            type = lib.types.attrsOf (lib.types.attrsOf attrs);
-            default = { };
-            description = "Provider local name -> alias (`default` for none) -> its configuration, as tofunix's typed `provider`";
-          };
-          resource = lib.mkOption {
-            type = lib.types.attrsOf (lib.types.attrsOf attrs);
-            default = { };
-            description = "Resource type -> name -> arguments, `provider` included";
-          };
-        };
         warnings = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
@@ -69,25 +57,6 @@ let
         final = lib.filterAttrs (_: v: v != { } && v != [ ]) {
           inherit (config) module moved import;
         };
-        finalJson = lib.mkForce (
-          builtins.toJSON (
-            config.final
-            // lib.optionalAttrs (config.untyped.resource != { }) {
-              resource = lib.zipAttrsWith (_: lib.concatLists) [
-                (config.final.resource or { })
-                (lib.mapAttrs (_: lib.mapAttrsToList (name: body: { ${name} = body; })) config.untyped.resource)
-              ];
-            }
-            // lib.optionalAttrs (config.untyped.provider != { }) {
-              provider =
-                (config.final.provider or { })
-                // lib.mapAttrs (
-                  _:
-                  lib.mapAttrsToList (alias: body: body // lib.optionalAttrs (alias != "default") { inherit alias; })
-                ) config.untyped.provider;
-            }
-          )
-        );
         # Pretty-printed so a diagnostic quotes its own line rather than the whole file.
         finalPackage = lib.mkForce (
           pkgs.runCommandLocal "main.tf.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
@@ -111,7 +80,6 @@ let
               repo
               version
               ;
-            registry = pin.registry or null;
             src = pkgs.fetchurl {
               url = "https://github.com/${pin.owner}/terraform-provider-${pin.repo}/releases/download/v${pin.version}/terraform-provider-${pin.repo}_${pin.version}_${pkgs.go.GOOS}_${pkgs.go.GOARCH}.zip";
               sha256 = pin.sha256."${pkgs.go.GOOS}_${pkgs.go.GOARCH}";
@@ -134,13 +102,10 @@ let
             })
           else
             fetched;
-
-      typed = lib.filterAttrs (_: pin: !(pin.untyped or false)) pins;
     in
     {
       inherit tfx;
-      plugins = typed |> lib.mapAttrsToList (_: provider);
-      cliPlugins = pins |> lib.mapAttrsToList (_: provider);
+      plugins = pins |> lib.mapAttrsToList (_: provider);
       # Unlike nixpkgs' opentofu.withPlugins, keeps each provider under its own registry.
       tf-pkg.withPlugins =
         plugins:
@@ -273,7 +238,7 @@ in
   perSystem =
     { pkgs, system, ... }:
     let
-      inherit (tofunixFor pkgs) tfx cliPlugins tf-pkg;
+      inherit (tofunixFor pkgs) tfx plugins tf-pkg;
 
       stackApps = lib.mapAttrs (
         app: stack:
@@ -291,8 +256,7 @@ in
             tofu=${
               lib.getExe (
                 tfx.mkCli {
-                  inherit tf-pkg module;
-                  plugins = cliPlugins;
+                  inherit tf-pkg module plugins;
                 }
               )
             }

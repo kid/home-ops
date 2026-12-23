@@ -48,17 +48,4 @@
       darwin_arm64 = "4d1fa55a8fab557e0c0442671a25c809bd105af1e80ac034ec77db4161768d03";
     };
   };
-  # terraform-routeros's BGP creates fail (terraform-routeros/terraform-provider-routeros#959).
-  routeros-ebogdum = {
-    owner = "ebogdum";
-    repo = "routeros";
-    registry = "registry.terraform.io";
-    untyped = true;
-    # renovate: datasource=terraform-provider depName=ebogdum/routeros
-    version = "4.0.1";
-    sha256 = {
-      linux_amd64 = "7d9e4fc7dfdbe457bdb9ef884163748b923f52615a1b5d256268f26491368950";
-      darwin_arm64 = "f9759a0637324e967e45e56854f20e8bc71d24159c4697fe5102b32ba6acd5b1";
-    };
-  };
 }
