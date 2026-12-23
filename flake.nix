@@ -93,7 +93,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixidy = {
-      url = "github:arnarg/nixidy/f54e74f1e1426f8a28f2377cbe5bb4ba743156cf";
+      url = "github:arnarg/nixidy/819c8ec1ec2a5590f10d9c3e6908f5b01fbcbcea";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-anywhere.url = "github:nix-community/nixos-anywhere";
