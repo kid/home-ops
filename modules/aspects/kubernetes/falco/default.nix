@@ -51,7 +51,7 @@ in
                       "stats by (rule, priority, host, pod_namespace, pod, exe) count() as events"
                     ];
                     labels.severity = "warning";
-                    annotations.summary = "{{ $labels.host }}: {{ $labels.rule }} ({{ $labels.priority }}) in {{ $labels.pod_namespace }}/{{ $labels.pod }}, {{ $labels.exe }}, {{ $value }} events in 5m";
+                    annotations.summary = "{{ $labels.host }}: {{ $labels.rule }} ({{ $labels.priority }}) {{ if $labels.pod }}in {{ $labels.pod_namespace }}/{{ $labels.pod }}{{ else }}on the host{{ end }}, {{ $labels.exe }}, {{ $value }} events in 5m";
                   }
                 ];
               }
@@ -182,6 +182,21 @@ in
             };
             # falcoctl's ConfigMap isn't in the chart's checksums: roll the pods on a bump.
             podAnnotations."home-ops/falco-rules" = rulesVersion;
+
+            # The stock rules trust programs by FHS path, which NixOS doesn't have:
+            # - systemd-executor reads PAM files and /etc/shadow when systemd starts a user's
+            #   session; the stock `systemd_sensitive_file_readers` expects /usr/lib/systemd.
+            # - Every activation (switch, dry-activate) reads /etc/shadow to sync users.
+            customRules."nixos.yaml" = ''
+              - macro: user_known_read_sensitive_files_activities
+                condition: >
+                  (proc.pname=systemd and proc.exepath glob "/nix/store/*-systemd-*/lib/systemd/systemd-executor")
+                  or (proc.pname in (activate, dry-activate)
+                      and proc.exepath glob "/nix/store/*-perl-*/bin/perl"
+                      and proc.cmdline glob "perl -w /nix/store/*-update-users-groups.pl /nix/store/*-users-groups.json")
+                override:
+                  condition: replace
+            '';
 
             falco = {
               json_output = true;

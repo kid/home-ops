@@ -16,7 +16,7 @@ spec:
       annotations:
         checksum/certs: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
         checksum/config: 17d1040a564d11f5a5fbb3b8aab3dea4380db851edabfbfa135d3269866c0e8e
-        checksum/rules: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+        checksum/rules: eda30608a19a63c891d93030546dd861b6856710a16cf75aebf7400e531951a9
         container.apparmor.security.beta.kubernetes.io/falco: unconfined
         home-ops/falco-rules: 5.2.0
       labels:
@@ -115,6 +115,8 @@ spec:
             - mountPath: /etc/falco/falco.yaml
               name: falco-yaml
               subPath: falco.yaml
+            - mountPath: /etc/falco/rules.d
+              name: rules-volume
       initContainers:
         - args:
             - artifact
@@ -182,5 +184,8 @@ spec:
                 path: falco.yaml
             name: falco
           name: falco-yaml
+        - configMap:
+            name: falco-rules
+          name: rules-volume
   updateStrategy:
     type: RollingUpdate

@@ -14,7 +14,7 @@ spec:
         - alert: KubeExecByNonHuman
           annotations:
             summary: '{{ $labels.user }} ran {{ $labels.subresource }} on {{ $labels.namespace }}/{{ $labels.name }}'
-          expr: service.name:kube-apiserver-audit | objectRef.subresource:in(exec,attach,portforward) -user.username:oidc:* | rename user.username as user, objectRef.namespace as namespace, objectRef.resource as resource, objectRef.subresource as subresource, objectRef.name as name | stats by (user, namespace, name, subresource) count() as requests
+          expr: service.name:kube-apiserver-audit | objectRef.subresource:in(exec,attach,portforward) -user.username:oidc:* -(user.username:="system:serviceaccount:kanidm:kaniop" objectRef.namespace:=kanidm objectRef.subresource:=exec objectRef.name:~"^idm-default-[0-9]+$" requestURI:~"&container=kanidm&command=kanidmd&command=domain&command=upgrade-check$") | rename user.username as user, objectRef.namespace as namespace, objectRef.resource as resource, objectRef.subresource as subresource, objectRef.name as name | stats by (user, namespace, name, subresource) count() as requests
           labels:
             severity: warning
         - alert: KubeForbiddenRequests
