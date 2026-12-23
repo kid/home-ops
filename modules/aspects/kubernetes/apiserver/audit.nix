@@ -35,9 +35,13 @@ in
           rules = [
             (rule {
               # People (OIDC users) exec into pods while debugging; anything else doing it is not.
+              # Except kaniop's daily resync, which asks Kanidm whether its domain can be upgraded.
               alert = "KubeExecByNonHuman";
               expr = [
-                "objectRef.subresource:in(exec,attach,portforward) -user.username:oidc:*"
+                (lib.concatStringsSep " " [
+                  "objectRef.subresource:in(exec,attach,portforward) -user.username:oidc:*"
+                  ''-(user.username:="system:serviceaccount:kanidm:kaniop" objectRef.namespace:=kanidm objectRef.subresource:=exec objectRef.name:~"^idm-default-[0-9]+$" requestURI:~"&container=kanidm&command=kanidmd&command=domain&command=upgrade-check$")''
+                ])
                 renameUser
                 "stats by (user, namespace, name, subresource) count() as requests"
               ];
