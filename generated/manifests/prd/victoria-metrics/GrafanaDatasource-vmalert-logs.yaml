@@ -1,0 +1,15 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDatasource
+metadata:
+  name: vmalert-logs
+  namespace: monitoring
+spec:
+  datasource:
+    access: proxy
+    name: VictoriaLogs alerts
+    type: prometheus
+    url: http://vmalert-logs.monitoring.svc:8080
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  uid: vmalert-logs

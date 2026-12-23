@@ -9,6 +9,9 @@ spec:
   datasource:
     url: http://vlsingle-victoria-metrics.monitoring.svc:9428
   evaluationInterval: 1m
+  extraArgs:
+    external.alert.source: d/alert/alert?orgId=1&var-alertname={{ .Labels.alertname|queryEscape }}&var-logsql={{ .Expr|reReplaceAll `(?s)\s*\|\s*stats\s.*` ""|queryEscape }}&from={{ (.ActiveAt.Add -3600000000000).UnixMilli }}&to=now
+    external.url: https://grafana.kidibox.net
   logFormat: json
   notifiers:
     - url: http://vmalertmanager-victoria-metrics-0.vmalertmanager-victoria-metrics.monitoring.svc:9093
