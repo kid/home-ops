@@ -17,7 +17,7 @@ spec:
       cursorSync: "Off"
       editable: true
       elements:
-        firing:
+        alerts:
           kind: Panel
           spec:
             data:
@@ -54,6 +54,92 @@ spec:
                   stateFilter:
                     error: true
                     firing: true
+                    noData: false
+                    normal: false
+                    pending: true
+                    recovering: false
+                  viewMode: list
+              version: ""
+        alerts-firing:
+          kind: Panel
+          spec:
+            data:
+              kind: QueryGroup
+              spec:
+                queries: []
+                queryOptions: {}
+                transformations: []
+            description: ""
+            id: 5
+            links: []
+            title: Alerts
+            vizConfig:
+              group: alertlist
+              kind: VizConfig
+              spec:
+                fieldConfig:
+                  defaults: {}
+                  overrides: []
+                options:
+                  alertInstanceLabelFilter: '{alertname=~"${alertname:regex}", alertname!="Watchdog"}'
+                  alertName: ""
+                  dashboardAlerts: false
+                  datasource: ""
+                  folder:
+                    title: ""
+                    uid: ""
+                  groupBy: []
+                  groupMode: default
+                  maxItems: 50
+                  showInactiveAlerts: false
+                  showInstances: true
+                  sortOrder: 3
+                  stateFilter:
+                    error: true
+                    firing: true
+                    noData: false
+                    normal: false
+                    pending: false
+                    recovering: false
+                  viewMode: list
+              version: ""
+        alerts-pending:
+          kind: Panel
+          spec:
+            data:
+              kind: QueryGroup
+              spec:
+                queries: []
+                queryOptions: {}
+                transformations: []
+            description: ""
+            id: 6
+            links: []
+            title: Alerts
+            vizConfig:
+              group: alertlist
+              kind: VizConfig
+              spec:
+                fieldConfig:
+                  defaults: {}
+                  overrides: []
+                options:
+                  alertInstanceLabelFilter: '{alertname=~"${alertname:regex}", alertname!="Watchdog"}'
+                  alertName: ""
+                  dashboardAlerts: false
+                  datasource: ""
+                  folder:
+                    title: ""
+                    uid: ""
+                  groupBy: []
+                  groupMode: default
+                  maxItems: 50
+                  showInactiveAlerts: false
+                  showInstances: true
+                  sortOrder: 3
+                  stateFilter:
+                    error: false
+                    firing: false
                     noData: false
                     normal: false
                     pending: true
@@ -192,6 +278,22 @@ spec:
             - kind: RowsLayoutRow
               spec:
                 collapse: false
+                conditionalRendering:
+                  kind: ConditionalRenderingGroup
+                  spec:
+                    condition: and
+                    items:
+                      - kind: ConditionalRenderingVariable
+                        spec:
+                          operator: equals
+                          value: firing
+                          variable: state
+                      - kind: ConditionalRenderingVariable
+                        spec:
+                          operator: equals
+                          value: pending
+                          variable: state
+                    visibility: show
                 hideHeader: true
                 layout:
                   kind: GridLayout
@@ -201,7 +303,73 @@ spec:
                         spec:
                           element:
                             kind: ElementReference
-                            name: firing
+                            name: alerts
+                          height: 14
+                          width: 24
+                          x: 0
+                          "y": 0
+            - kind: RowsLayoutRow
+              spec:
+                collapse: false
+                conditionalRendering:
+                  kind: ConditionalRenderingGroup
+                  spec:
+                    condition: and
+                    items:
+                      - kind: ConditionalRenderingVariable
+                        spec:
+                          operator: equals
+                          value: firing
+                          variable: state
+                      - kind: ConditionalRenderingVariable
+                        spec:
+                          operator: notEquals
+                          value: pending
+                          variable: state
+                    visibility: show
+                hideHeader: true
+                layout:
+                  kind: GridLayout
+                  spec:
+                    items:
+                      - kind: GridLayoutItem
+                        spec:
+                          element:
+                            kind: ElementReference
+                            name: alerts-firing
+                          height: 14
+                          width: 24
+                          x: 0
+                          "y": 0
+            - kind: RowsLayoutRow
+              spec:
+                collapse: false
+                conditionalRendering:
+                  kind: ConditionalRenderingGroup
+                  spec:
+                    condition: and
+                    items:
+                      - kind: ConditionalRenderingVariable
+                        spec:
+                          operator: notEquals
+                          value: firing
+                          variable: state
+                      - kind: ConditionalRenderingVariable
+                        spec:
+                          operator: equals
+                          value: pending
+                          variable: state
+                    visibility: show
+                hideHeader: true
+                layout:
+                  kind: GridLayout
+                  spec:
+                    items:
+                      - kind: GridLayoutItem
+                        spec:
+                          element:
+                            kind: ElementReference
+                            name: alerts-pending
                           height: 14
                           width: 24
                           x: 0
@@ -325,11 +493,13 @@ spec:
             allowCustomValue: false
             current:
               text:
-                - All
+                - firing
+                - pending
               value:
-                - $__all
+                - firing
+                - pending
             hide: dontHide
-            includeAll: true
+            includeAll: false
             label: State
             multi: true
             name: state

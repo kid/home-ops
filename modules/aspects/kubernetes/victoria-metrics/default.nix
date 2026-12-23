@@ -654,38 +654,62 @@
                 state:
                 ''max by (alertname) (ALERTS{alertname=~"$alertname", alertname!="Watchdog", alertstate="${state}", alertstate=~"$state"})'';
               # Rules from every Prometheus-type datasource: the main VMAlert through vmsingle's
-              # proxy, the logs one (logs.nix) directly. Each links to its rule. Its state
-              # filter takes no variable, so `state` filters the history only.
-              alertList = panel {
-                id = 1;
-                title = "Alerts";
-                group = "alertlist";
-                options = {
-                  viewMode = "list";
-                  groupMode = "default";
-                  groupBy = [ ];
-                  maxItems = 50;
-                  sortOrder = 3;
-                  dashboardAlerts = false;
-                  alertName = "";
-                  alertInstanceLabelFilter = ''{alertname=~"''${alertname:regex}", alertname!="Watchdog"}'';
-                  datasource = "";
-                  folder = {
-                    uid = "";
-                    title = "";
-                  };
-                  showInstances = true;
-                  showInactiveAlerts = false;
-                  stateFilter = {
-                    firing = true;
-                    pending = true;
-                    error = true;
-                    recovering = false;
-                    noData = false;
-                    normal = false;
-                  };
+              # proxy, the logs one (logs.nix) directly. Each links to its rule. Its state filter
+              # takes no variable: one panel per combination of `state`, its row shown by it.
+              alertLists = {
+                alerts = {
+                  id = 1;
+                  shown = states;
+                };
+                alerts-firing = {
+                  id = 5;
+                  shown = [ "firing" ];
+                };
+                alerts-pending = {
+                  id = 6;
+                  shown = [ "pending" ];
                 };
               };
+              alertList =
+                { id, shown }:
+                panel {
+                  inherit id;
+                  title = "Alerts";
+                  group = "alertlist";
+                  options = {
+                    viewMode = "list";
+                    groupMode = "default";
+                    groupBy = [ ];
+                    maxItems = 50;
+                    sortOrder = 3;
+                    dashboardAlerts = false;
+                    alertName = "";
+                    alertInstanceLabelFilter = ''{alertname=~"''${alertname:regex}", alertname!="Watchdog"}'';
+                    datasource = "";
+                    folder = {
+                      uid = "";
+                      title = "";
+                    };
+                    showInstances = true;
+                    showInactiveAlerts = false;
+                    stateFilter = {
+                      firing = lib.elem "firing" shown;
+                      # Rules failing to evaluate.
+                      error = lib.elem "firing" shown;
+                      pending = lib.elem "pending" shown;
+                      recovering = false;
+                      noData = false;
+                      normal = false;
+                    };
+                  };
+                };
+              stateShown =
+                shown:
+                map (value: {
+                  variable = "state";
+                  operator = if lib.elem value shown then "equals" else "notEquals";
+                  inherit value;
+                }) states;
               # Set only by the link; the dropdown doesn't change them. Blank hides the panel's row.
               ruleQueries = [
                 "promql"
@@ -748,8 +772,8 @@
                 {
                   name,
                   height,
-                  # A ConditionalRenderingVariable spec.
-                  shownBy ? null,
+                  # ConditionalRenderingVariable specs, all true.
+                  shownWhen ? [ ],
                 }:
                 {
                   kind = "RowsLayoutRow";
@@ -775,27 +799,27 @@
                       ];
                     };
                   }
-                  // lib.optionalAttrs (shownBy != null) {
+                  // lib.optionalAttrs (shownWhen != [ ]) {
                     conditionalRendering = {
                       kind = "ConditionalRenderingGroup";
                       spec = {
                         visibility = "show";
                         condition = "and";
-                        items = [
-                          {
-                            kind = "ConditionalRenderingVariable";
-                            spec = shownBy;
-                          }
-                        ];
+                        items = map (spec: {
+                          kind = "ConditionalRenderingVariable";
+                          inherit spec;
+                        }) shownWhen;
                       };
                     };
                   };
                 };
-              ruleQueryShown = variable: {
-                inherit variable;
-                operator = "notEquals";
-                value = "";
-              };
+              ruleQueryShown = variable: [
+                {
+                  inherit variable;
+                  operator = "notEquals";
+                  value = "";
+                }
+              ];
             in
             builtins.toJSON {
               apiVersion = "grafana.integreatly.org/v1beta1";
@@ -869,12 +893,13 @@
                             text = s;
                             value = s;
                           }) states;
+                          # No "All": the alert list rows test each state.
                           multi = true;
-                          includeAll = true;
+                          includeAll = false;
                           allowCustomValue = false;
                           current = {
-                            text = [ "All" ];
-                            value = [ "$__all" ];
+                            text = states;
+                            value = states;
                           };
                           hide = "dontHide";
                           skipUrlSync = false;
@@ -894,8 +919,7 @@
                         skipUrlSync = false;
                       };
                     }) ruleQueries;
-                    elements = {
-                      firing = alertList;
+                    elements = lib.mapAttrs (_: alertList) alertLists // {
                       history = panel {
                         id = 2;
                         title = "History";
@@ -966,27 +990,32 @@
                     };
                     layout = {
                       kind = "RowsLayout";
-                      spec.rows = [
-                        (row {
-                          name = "firing";
-                          height = 14;
-                        })
-                        (row {
-                          name = "history";
-                          # A row per alert that fired or pended in the range.
-                          height = 16;
-                        })
-                        (row {
-                          name = "rule-query";
-                          height = 8;
-                          shownBy = ruleQueryShown "promql";
-                        })
-                        (row {
-                          name = "rule-logs";
-                          height = 16;
-                          shownBy = ruleQueryShown "logsql";
-                        })
-                      ];
+                      spec.rows =
+                        lib.mapAttrsToList (
+                          name: list:
+                          row {
+                            inherit name;
+                            height = 14;
+                            shownWhen = stateShown list.shown;
+                          }
+                        ) alertLists
+                        ++ [
+                          (row {
+                            name = "history";
+                            # A row per alert that fired or pended in the range.
+                            height = 16;
+                          })
+                          (row {
+                            name = "rule-query";
+                            height = 8;
+                            shownWhen = ruleQueryShown "promql";
+                          })
+                          (row {
+                            name = "rule-logs";
+                            height = 16;
+                            shownWhen = ruleQueryShown "logsql";
+                          })
+                        ];
                     };
                   };
                 };
