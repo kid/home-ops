@@ -158,8 +158,8 @@
         "version": "3.9.1"
       },
       "routeros": {
-        "source": "terraform-routeros/routeros",
-        "version": "1.99.1"
+        "source": "forthal/routeros",
+        "version": "2.4.0"
       },
       "sops": {
         "source": "carlpett/sops",

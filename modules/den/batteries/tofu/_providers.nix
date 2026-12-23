@@ -36,12 +36,17 @@
     version = "6.13.0";
     hash = "sha256-wKA8MUvOe68xZe+RCCG06HNcfnxOEDg3U2tT1stSLps=";
   };
+  # Fork of terraform-routeros/routeros. Only on registry.terraform.io, but addressed as
+  # registry.opentofu.org/forthal/routeros: tofunix's schema build only finds providers there.
   routeros = {
-    owner = "terraform-routeros";
+    owner = "forthal";
     repo = "routeros";
-    # renovate: datasource=terraform-provider depName=terraform-routeros/routeros
-    version = "1.99.1";
-    hash = "sha256-JH34oqdFSq1l7fdBlITOuILzCipFPrmae2Mk56aDG1Q=";
+    # renovate: datasource=terraform-provider depName=forthal/routeros
+    version = "2.4.0";
+    sha256 = {
+      linux_amd64 = "36f17ceddd42efd44263271e04ee1a26fe1d9b79e63d8e30b6696f13e4223b15";
+      darwin_arm64 = "4d1fa55a8fab557e0c0442671a25c809bd105af1e80ac034ec77db4161768d03";
+    };
   };
   # terraform-routeros's BGP creates fail (terraform-routeros/terraform-provider-routeros#959).
   routeros-ebogdum = {

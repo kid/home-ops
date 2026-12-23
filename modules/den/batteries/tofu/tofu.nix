@@ -110,8 +110,8 @@ let
               owner
               repo
               version
-              registry
               ;
+            registry = pin.registry or null;
             src = pkgs.fetchurl {
               url = "https://github.com/${pin.owner}/terraform-provider-${pin.repo}/releases/download/v${pin.version}/terraform-provider-${pin.repo}_${pin.version}_${pkgs.go.GOOS}_${pkgs.go.GOARCH}.zip";
               sha256 = pin.sha256."${pkgs.go.GOOS}_${pkgs.go.GOARCH}";
