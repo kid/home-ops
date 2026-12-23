@@ -212,13 +212,15 @@ in
         resources.ciliumNetworkPolicies = with cluster.methods.netpol; {
           falco = mkPolicy podLabels {
             ingress = [ (scrapeIngress [ webPort ]) ];
-            # falcoctl's index, and the rules and container plugin from ghcr.io.
+            # falcoctl's index, the rules and container plugin from ghcr.io, and Sigstore's
+            # trust root to verify their cosign signatures (the Rekor proof is in the signature).
             egress = [
               (fqdnEgress
                 [
                   "falcosecurity.github.io"
                   "ghcr.io"
                   "pkg-containers.githubusercontent.com"
+                  "tuf-repo-cdn.sigstore.dev"
                 ]
                 [ 443 ]
               )
