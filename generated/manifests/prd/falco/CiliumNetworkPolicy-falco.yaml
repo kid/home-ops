@@ -9,6 +9,7 @@ spec:
         - matchName: falcosecurity.github.io
         - matchName: ghcr.io
         - matchName: pkg-containers.githubusercontent.com
+        - matchName: tuf-repo-cdn.sigstore.dev
       toPorts:
         - ports:
             - port: "443"
