@@ -372,7 +372,7 @@
       {
         "base": {
           "address_pool": "${routeros_ip_pool.base[each.key].name}",
-          "client_mac_limit": 1,
+          "client_mac_limit": "1",
           "comment": "${each.key} DHCP Server",
           "conflict_detection": false,
           "depends_on": [
@@ -754,7 +754,7 @@
       },
       "routeros": {
         "source": "forthal/routeros",
-        "version": "2.11.0"
+        "version": "2.13.0"
       },
       "sops": {
         "source": "carlpett/sops",
