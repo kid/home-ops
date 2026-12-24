@@ -30,7 +30,7 @@
       url = "github:lnl7/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    den.url = "github:denful/den/32f3a2fa815292019e8f8bb4afe7f0484f77509d";
+    den.url = "github:denful/den/614dec5e4a8633adbc248d909e771a4c097b2380";
     den-diagram = {
       url = "github:denful/den-diagram";
       inputs.nixpkgs.follows = "nixpkgs";
