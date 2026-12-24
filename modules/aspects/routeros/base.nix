@@ -527,7 +527,7 @@ in
             name = "\${each.key}";
             interface = "\${each.key}";
             address_pool = "\${routeros_ip_pool.base[each.key].name}";
-            client_mac_limit = 1;
+            client_mac_limit = "1";
             conflict_detection = false;
             dynamic_lease_identifiers = [
               "client-mac"
