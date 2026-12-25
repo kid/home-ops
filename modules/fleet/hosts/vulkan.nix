@@ -4,6 +4,7 @@
   inputs,
   den,
   lib,
+  withSystem,
   ...
 }:
 let
@@ -11,7 +12,14 @@ let
   umbrielWorkspaces = map toString (lib.range 1 9) ++ [ "0" ];
 in
 {
-  flake-file.inputs.nixos-hardware.url = "github:nixos/nixos-hardware";
+  flake-file.inputs = {
+    nixos-hardware.url = "github:nixos/nixos-hardware";
+    # Vulkan layer adding frame generation to any game (`vkframegen %command%` in Steam).
+    vkframegen = {
+      url = "github:cecton/vkframegen";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
 
   den.hosts.x86_64-linux.vulkan = {
     system-access-groups = [ "admins" ];
@@ -53,7 +61,7 @@ in
     ];
 
     nixos =
-      { config, ... }:
+      { config, pkgs, ... }:
       {
         imports = [
           inputs.sops-nix.nixosModules.sops
@@ -80,6 +88,23 @@ in
           "--force-grab-cursor"
           "--hdr-enabled"
           "--mango"
+        ];
+
+        environment.systemPackages = [
+          (withSystem pkgs.stdenv.hostPlatform.system (
+            { inputs', ... }:
+            # The layer's panic messages embed paths into the Rust toolchain and the vendored crates,
+            # which would keep ~3 GiB of build inputs in the runtime closure (cecton/vkframegen#1).
+            inputs'.vkframegen.packages.default.overrideAttrs (old: {
+              nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.removeReferencesTo ];
+              postFixup = ''
+                so=$out/share/vulkan/explicit_layer.d/libvkframegen.so
+                grep -aoE "$NIX_STORE/[a-z0-9]{32}-vkframegen-vendor" "$so" | sort -u \
+                  | xargs -r -I{} remove-references-to -t {} "$so"
+                remove-references-to ${lib.concatMapStringsSep " " (p: "-t ${p}") old.nativeBuildInputs} "$so"
+              '';
+            })
+          ))
         ];
 
         services.smartd.enable = true;

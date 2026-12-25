@@ -140,6 +140,10 @@
     };
     ucodenix.url = "github:e-tho/ucodenix";
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
+    vkframegen = {
+      url = "github:cecton/vkframegen";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     xremap = {
       url = "github:xremap/nix-flake";
       inputs = {
