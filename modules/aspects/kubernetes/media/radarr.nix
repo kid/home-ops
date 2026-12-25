@@ -9,7 +9,7 @@ _: {
     cluster.methods.mkMediaApp {
       name = "radarr";
       # renovate: datasource=docker depName=ghcr.io/home-operations/radarr
-      tag = "7.1.1.11035@sha256:413f77b7d1620fab6cf6910f1872d86326d0f18bb6eef9c5c98cdbb497670a2c";
+      tag = "7.1.2.11103@sha256:ea10683a300bada07014f0aced845487aeef8b0956e179b9a183bcfcb7c9ef73";
       port = 7878;
       # 100330: sabnzbd, owner of the downloads.
       uid = 100352;
