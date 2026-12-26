@@ -96,7 +96,7 @@ spec:
                   name: alertmanager-homeassistant
         - image:
             pullPolicy: IfNotPresent
-            reference: ghcr.io/kid/home-ops/home-assistant-plugins:6afmghk7zz649zl0iha7110jihiynl8n
+            reference: ghcr.io/kid/home-ops/home-assistant-plugins:qqvsgg1yrz8cqri0hpddw269wjagig7g
           name: plugins
         - emptyDir: {}
           name: tmp
