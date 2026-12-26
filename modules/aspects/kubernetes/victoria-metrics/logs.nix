@@ -68,7 +68,9 @@ in
           name = "VictoriaLogs alerts";
           type = "prometheus";
           access = "proxy";
-          url = "http://vmalert-logs.monitoring.svc:8080";
+          # The chart's internal VMAuth routes this prefix (default.nix): Grafana's rule
+          # discovery fails on anything but 200 or 404 for buildinfo, and vmalert answers 400.
+          url = "http://vmauth-victoria-metrics-internal.monitoring.svc:8427/vmalert-logs";
         };
       };
 
