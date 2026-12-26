@@ -48,7 +48,7 @@ spec:
               value: /etc/cf-proxy/config-tls/tls.crt
             - name: PROXY_CONFIG_TLS_KEY_FILE
               value: /etc/cf-proxy/config-tls/tls.key
-          image: ghcr.io/lexfrei/cloudflare-tunnel-gateway-controller-proxy:6.1.0
+          image: ghcr.io/lexfrei/cloudflare-tunnel-gateway-controller-proxy:6.2.1
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
