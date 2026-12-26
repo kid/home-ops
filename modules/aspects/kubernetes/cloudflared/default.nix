@@ -52,12 +52,16 @@ in
         helm.releases.cloudflare-tunnel-gateway-controller = {
           chart = charts.lexfrei.cloudflare-tunnel-gateway-controller;
           values = {
+            # No-API mode: the proxy routes from the pushed routes; the API only fed the dashboard.
             gatewayClassConfig = {
               create = true;
               tunnelID = cluster.cloudflare.tunnelId;
-              cloudflareCredentialsSecretRef.name = "cloudflare-tunnel-api-token";
+              noAPIMode = true;
             };
+            # One shared Gateway: drops cluster-wide Secret access and Deployment/HPA/NetworkPolicy writes.
+            perGatewayDataPlanes.enabled = false;
             proxy.tunnelTokenSecretRef.name = "cloudflare-tunnel-connector-token";
+            proxy.tunnelTokenFromFile = true;
             resources = {
               requests = {
                 cpu = "10m";
@@ -95,7 +99,6 @@ in
                   {
                     egress = [
                       apiserverEgress
-                      (fqdnEgress [ "api.cloudflare.com" ] [ 443 ])
                       (toPods proxy [ 8081 ])
                     ];
                   };
@@ -111,20 +114,6 @@ in
                 ];
               };
             };
-
-          externalSecrets.cloudflare-tunnel-api-token.spec = {
-            secretStoreRef = {
-              name = "onepassword";
-              kind = "ClusterSecretStore";
-            };
-            target.name = "cloudflare-tunnel-api-token";
-            data = [
-              {
-                secretKey = "api-token";
-                remoteRef.key = "cloudflared-tunnel-credentials/credentials/api-token";
-              }
-            ];
-          };
 
           externalSecrets.cloudflare-tunnel-connector-token.spec = {
             secretStoreRef = {

@@ -11,12 +11,6 @@ spec:
         - ports:
             - port: "6443"
               protocol: TCP
-    - toFQDNs:
-        - matchName: api.cloudflare.com
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/name: cloudflare-tunnel-gateway-controller-proxy
