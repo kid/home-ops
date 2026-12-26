@@ -44,7 +44,9 @@ in
         isNode = host.hasAspect den.aspects.services.k3s.node-base;
         receiving =
           config.den.clusters
-          |> lib.filterAttrs (_: c: c.includesAspect den.aspects.kubernetes.victoria-metrics.hosts);
+          |> lib.filterAttrs (
+            _: c: c.includesAspect den.aspects.kubernetes.monitoring.victoria-metrics.hosts
+          );
         cluster =
           if isNode then
             config.den.clusters.${host.settings.services.k3s.clusterName}
@@ -146,7 +148,7 @@ in
           ) " and log.severity_number < SEVERITY_NUMBER_${upper}"
         ) severityTexts;
       in
-      lib.mkIf (cluster.includesAspect den.aspects.kubernetes.victoria-metrics.hosts) {
+      lib.mkIf (cluster.includesAspect den.aspects.kubernetes.monitoring.victoria-metrics.hosts) {
         security.audit = {
           enable = true;
           rules = auditRules;

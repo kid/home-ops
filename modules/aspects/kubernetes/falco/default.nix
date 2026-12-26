@@ -30,7 +30,7 @@ in
       podSecurity.namespaces.${namespace} = "privileged";
 
       applications.victoria-metrics.resources.vmRules.falco =
-        lib.mkIf (cluster.includesAspect den.aspects.kubernetes.victoria-metrics.logs)
+        lib.mkIf (cluster.includesAspect den.aspects.kubernetes.monitoring.victoria-metrics.logs)
           {
             metadata.labels.vmalert = "logs";
             spec.groups = [

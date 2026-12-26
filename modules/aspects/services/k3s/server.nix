@@ -154,7 +154,10 @@ in
         serviceCIDR = cluster.networks.services.cidr;
         nodeIp = (config.den.devices.${host.name} or { }).address or null;
         login =
-          if cluster.includesAspect den.aspects.kubernetes.apiserver then cluster.methods.kubeLogin else null;
+          if cluster.includesAspect den.aspects.kubernetes.default.apiserver then
+            cluster.methods.kubeLogin
+          else
+            null;
         etcd = cluster.k3s.datastore == "etcd";
         appsGatewayIp = cluster.networks.loadBalancer.assignments.apps-gateway or null;
 

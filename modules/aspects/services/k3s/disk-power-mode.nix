@@ -15,7 +15,7 @@ in
     let
       cluster = config.den.clusters.${host.settings.services.k3s.clusterName};
     in
-    lib.mkIf (cluster.includesAspect den.aspects.kubernetes.victoria-metrics) {
+    lib.mkIf (cluster.includesAspect den.aspects.kubernetes.monitoring.victoria-metrics) {
       # Every node, disks or not: a missing directory is a scrape error.
       systemd.tmpfiles.rules = [ "d ${dir} 0755 root root -" ];
 

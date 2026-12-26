@@ -5,7 +5,7 @@ this repo — `{ repo; chart; version; chartHash; }` — instead of relying on
 nixhelm's own chart index. `modules/flake/charts.nix` loads this directory
 tree and fetches each entry into a chart derivation, exposed as
 `chartsDerivations.<system>.<org>.<chart>` and consumed by
-`modules/aspects/kubernetes/*/default.nix` as `charts.<org>.<chart>`.
+the aspects under `modules/aspects/kubernetes/` as `charts.<org>.<chart>`.
 
 Add or update a pin with nixhelm's `helmupdater` CLI, available in the
 devshell:

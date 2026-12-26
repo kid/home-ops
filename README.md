@@ -111,7 +111,7 @@ flowchart LR
 |GitOps and automation|Flux Operator, Flux MCP, Actions Runner Controller, Renovate Operator|`flux-system`, `arc-system`, `arc-runners`, `renovate`|Reconciles the cluster from `main`; runs this repo's CI; opens dependency PRs|
 |Workloads|Home Assistant, Mosquitto, Zigbee2MQTT, Frigate; Plex, Sonarr, Radarr, Prowlarr, SABnzbd, Unpackerr, Recyclarr; Atuin|`home-assistant`, `media`, `atuin`|Home automation, media, shell history sync|
 
-Each app is a den aspect under `modules/aspects/kubernetes/<app>/`, enabled in `modules/fleet/clusters/prd.nix`. nixidy gives each one a namespace (with Pod Security labels), a Flux Kustomization with its `dependsOn`, and its own CiliumNetworkPolicies.
+Each app is a den aspect under `modules/aspects/kubernetes/<namespace>/`, one folder per Kubernetes namespace, enabled in `modules/fleet/clusters/prd.nix`. nixidy gives each one a namespace (with Pod Security labels), a Flux Kustomization with its `dependsOn`, and its own CiliumNetworkPolicies.
 
 ## GitOps flow
 
