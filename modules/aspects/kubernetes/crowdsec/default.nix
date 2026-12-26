@@ -158,7 +158,7 @@ in
         podSecurity.namespaces.${namespace} = "baseline";
 
         # The agent's VictoriaLogs reads.
-        applications.victoria-metrics.resources.ciliumNetworkPolicies.vlsingle-crowdsec =
+        applications.victoria-logs.resources.ciliumNetworkPolicies.vlsingle-crowdsec =
           cluster.methods.netpol.mkPolicy { "app.kubernetes.io/name" = "vlsingle"; }
             {
               ingress = [ (fromCrowdsec agentLabels [ 9428 ]) ];

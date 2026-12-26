@@ -89,44 +89,49 @@ in
 
   # cert-manager issues the certs: Helm's own cert generation isn't idempotent across renders.
   den.aspects.prd.includes = with den.aspects.kubernetes; [
-    envoy-gateway.gateway-api-crds
-    cilium
-    cilium.bgp
-    cilium.host-firewall
-    cilium.network-policy
-    envoy-gateway
+    envoy-gateway-system.envoy-gateway.gateway-api-crds
+    kube-system.cilium
+    kube-system.cilium.bgp
+    kube-system.cilium.host-firewall
+    kube-system.cilium.network-policy
+    envoy-gateway-system.envoy-gateway
     cert-manager
-    trust-manager
-    coredns
-    flux
-    flux.mcp
-    flux.webhook
-    apiserver
-    apiserver.audit
+    cert-manager.trust-manager
+    kube-system.coredns
+    flux-system.flux
+    flux-system.flux.mcp
+    flux-system.flux.webhook
+    default.apiserver
+    default.apiserver.audit
     snapshot-controller
-    generic-device-plugin
+    kube-system.generic-device-plugin
     zfs-localpv
     external-dns
     external-secrets
-    kopiur
+    kopiur-system.kopiur
     kanidm
-    prometheus-operator-crds
-    victoria-metrics
-    victoria-metrics.mcp
-    victoria-metrics.host-audit
-    victoria-metrics.hosts
-    victoria-metrics.logs
-    victoria-metrics.auth
-    opentelemetry-collector
-    opentelemetry-collector.syslog
-    mktxp
-    grafana-operator
-    grafana-operator.oidc
-    cloudflared
-    cloudflared.waf
+    monitoring.prometheus-operator-crds
+    monitoring.victoria-metrics-operator
+    monitoring.kube-state-metrics
+    monitoring.node-exporter
+    monitoring.victoria-metrics
+    monitoring.victoria-metrics.mcp
+    monitoring.victoria-logs
+    monitoring.victoria-logs.mcp
+    monitoring.victoria-logs.host-audit
+    monitoring.victoria-logs.hosts
+    monitoring.victoria-logs.alerting
+    monitoring.victoria-logs.auth
+    monitoring.opentelemetry-collector
+    monitoring.opentelemetry-collector.syslog
+    monitoring.mktxp
+    monitoring.grafana-operator
+    monitoring.grafana-operator.oidc
+    cloudflare-tunnel-system.cloudflared
+    cloudflare-tunnel-system.cloudflared.waf
     crowdsec
     falco
-    external-dns-cloudflare
+    external-dns.external-dns-cloudflare
     home-assistant
     home-assistant.mosquitto
     home-assistant.zigbee2mqtt
@@ -141,10 +146,10 @@ in
     media.unpackerr
     media.recyclarr
     media.exportarr
-    actions-runner-controller
+    arc-system.actions-runner-controller
     renovate
     atuin
-    knot-resolver
+    dns.knot-resolver
   ];
 
   den.aspects.prd.firewall = { cluster, ... }: [

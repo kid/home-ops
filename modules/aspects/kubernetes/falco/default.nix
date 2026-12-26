@@ -29,8 +29,8 @@ in
       # Host /proc, /etc, /dev and the containerd socket are hostPath mounts.
       podSecurity.namespaces.${namespace} = "privileged";
 
-      applications.victoria-metrics.resources.vmRules.falco =
-        lib.mkIf (cluster.includesAspect den.aspects.kubernetes.victoria-metrics.logs)
+      applications.victoria-logs.resources.vmRules.falco =
+        lib.mkIf (cluster.includesAspect den.aspects.kubernetes.monitoring.victoria-logs.alerting)
           {
             metadata.labels.vmalert = "logs";
             spec.groups = [

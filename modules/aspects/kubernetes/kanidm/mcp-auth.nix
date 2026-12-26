@@ -117,23 +117,32 @@ let
           )
         );
 
+        # One per server, so servers in different applications don't share it.
         # Kanidm sets `aud` to the client name.
-        securityPolicies.mcp.spec = {
-          targetRefs = lib.mapAttrsToList (_: server: {
-            group = "gateway.networking.k8s.io";
-            kind = "HTTPRoute";
-            name = server.route;
-            sectionName = mcpRule;
-          }) servers;
-          jwt.providers = [
-            {
-              name = "kanidm";
-              inherit issuer;
-              audiences = [ clientId ];
-              remoteJWKS.uri = "${issuer}/public_key.jwk";
-            }
-          ];
-        };
+        securityPolicies = perServer (
+          name:
+          { route, ... }:
+          {
+            ${name}.spec = {
+              targetRefs = [
+                {
+                  group = "gateway.networking.k8s.io";
+                  kind = "HTTPRoute";
+                  name = route;
+                  sectionName = mcpRule;
+                }
+              ];
+              jwt.providers = [
+                {
+                  name = "kanidm";
+                  inherit issuer;
+                  audiences = [ clientId ];
+                  remoteJWKS.uri = "${issuer}/public_key.jwk";
+                }
+              ];
+            };
+          }
+        );
       };
     };
 in

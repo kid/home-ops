@@ -5,8 +5,8 @@ metadata:
   namespace: flux-system
 spec:
   dependsOn:
-    - name: kopiur-config
     - name: kaniop
+    - name: kopiur-config
   interval: 10m
   path: ./generated/manifests/prd/grafana-operator
   prune: true

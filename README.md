@@ -107,11 +107,11 @@ flowchart LR
 |DNS and TLS|external-dns (RouterOS, Cloudflare), cert-manager, trust-manager|`external-dns`, `cert-manager`|Records in rb5009's DNS and in Cloudflare; Let's Encrypt wildcard certificate over Cloudflare DNS-01; the cluster CA published to every namespace|
 |Secrets and identity|External Secrets, Kanidm (kaniop)|`external-secrets`, `kanidm`|ClusterSecretStore `onepassword`; single sign-on for the apps' UIs through Envoy SecurityPolicies (`cluster.methods.mkOidcAuth`)|
 |Storage and backup|OpenEBS ZFS LocalPV, snapshot-controller, kopiur|`zfs-localpv`, `snapshot-controller`, `kopiur-system`|Default StorageClass `zfs` on `zroot/k8s`; per-app snapshots to R2 and to an on-site repository, restored into a rebuilt cluster|
-|Observability|VictoriaMetrics k8s stack, VictoriaLogs, OpenTelemetry Collector, Grafana Operator|`monitoring`|Metrics, logs, alerts and dashboards|
+|Observability|VictoriaMetrics operator, VictoriaLogs, OpenTelemetry Collector, Grafana Operator; kube-prometheus, VictoriaMetrics and dotdc rules and dashboards, pinned by release|`monitoring`|Metrics, logs, alerts and dashboards|
 |GitOps and automation|Flux Operator, Flux MCP, Actions Runner Controller, Renovate Operator|`flux-system`, `arc-system`, `arc-runners`, `renovate`|Reconciles the cluster from `main`; runs this repo's CI; opens dependency PRs|
 |Workloads|Home Assistant, Mosquitto, Zigbee2MQTT, Frigate; Plex, Sonarr, Radarr, Prowlarr, SABnzbd, Unpackerr, Recyclarr; Atuin|`home-assistant`, `media`, `atuin`|Home automation, media, shell history sync|
 
-Each app is a den aspect under `modules/aspects/kubernetes/<app>/`, enabled in `modules/fleet/clusters/prd.nix`. nixidy gives each one a namespace (with Pod Security labels), a Flux Kustomization with its `dependsOn`, and its own CiliumNetworkPolicies.
+Each app is a den aspect under `modules/aspects/kubernetes/<namespace>/`, one folder per Kubernetes namespace, enabled in `modules/fleet/clusters/prd.nix`. nixidy gives each one a namespace (with Pod Security labels), a Flux Kustomization with its `dependsOn`, and its own CiliumNetworkPolicies.
 
 ## GitOps flow
 

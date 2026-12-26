@@ -1,6 +1,7 @@
 # Refreshes a pin's hash after Renovate bumps its version: refresh-nix-hash <file> <dep-name> <new-value>
 {
   writeShellApplication,
+  gawk,
   gnused,
   jq,
   nix-update,
@@ -9,6 +10,7 @@
 writeShellApplication {
   name = "refresh-nix-hash";
   runtimeInputs = [
+    gawk
     gnused
     jq
     nix-update
@@ -49,7 +51,27 @@ writeShellApplication {
     owner=''${dep_name%%/*}
     repo=''${dep_name#*/}
 
-    expr="let pkgs = import ${path} { }; in pkgs.fetchFromGitHub { owner = \"$owner\"; repo = \"$repo\"; rev = \"$rev\"; hash = pkgs.lib.fakeHash; }"
+    # The fetchFromGitHub call holding the pin, its braces balanced from its opening line.
+    call=$(awk -v anchor="rev = \"$rev\";" '
+      !open && /fetchFromGitHub[[:space:]]*\{/ { open = 1; depth = 0; buf = ""; found = 0 }
+      open {
+        buf = buf $0 "\n"
+        depth += gsub(/\{/, "{") - gsub(/\}/, "}")
+        if (index($0, anchor)) found = 1
+        if (depth == 0) {
+          if (found) { printf "%s", buf; exit }
+          open = 0
+        }
+      }
+    ' "$file")
+
+    if grep -q 'sparseCheckout' <<< "$call"; then
+      # Its hash covers only the checked-out paths: fetch the call as written.
+      call=$(sed -E '1s/^.*fetchFromGitHub[[:space:]]*\{/pkgs.fetchFromGitHub {/; s/hash = "[^"]*";/hash = pkgs.lib.fakeHash;/; $s/\};[[:space:]]*$/}/' <<< "$call")
+      expr="let pkgs = import ${path} { }; in $call"
+    else
+      expr="let pkgs = import ${path} { }; in pkgs.fetchFromGitHub { owner = \"$owner\"; repo = \"$repo\"; rev = \"$rev\"; hash = pkgs.lib.fakeHash; }"
+    fi
 
     if output=$(nix-build --no-out-link -E "$expr" 2>&1); then
       echo "fetchFromGitHub succeeded with a fake hash for $dep_name@$rev — unexpected" >&2
