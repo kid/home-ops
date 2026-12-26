@@ -18,17 +18,17 @@ let
     "(avg_over_time(${metric}[10m]) - avg_over_time(${metric}[1d])) / stddev_over_time(${metric}[1d])";
 in
 {
-  den.aspects.kubernetes.monitoring.victoria-metrics.logs.k8s-manifests =
+  den.aspects.kubernetes.monitoring.victoria-logs.alerting.k8s-manifests =
     { cluster, ... }:
     {
-      applications.victoria-metrics.resources.vmAlerts.logs.spec = {
+      applications.victoria-logs.resources.vmAlerts.logs.spec = {
         logFormat = "json";
         configReloaderExtraArgs.loggerFormat = "json";
         # Like the main VMAlert's; the logs panel shows the rule's lines, without its stats.
         extraArgs = {
           "external.url" = "https://${cluster.methods.mkAppHostname "grafana"}";
           "external.alert.source" =
-            import ./_alert-link.nix ''var-logsql={{ .Expr|reReplaceAll `(?s)\s*\|\s*stats\s.*` ""|queryEscape }}'';
+            import ../_alert-link.nix ''var-logsql={{ .Expr|reReplaceAll `(?s)\s*\|\s*stats\s.*` ""|queryEscape }}'';
         };
         datasource.url = "http://vlsingle-victoria-metrics.monitoring.svc:9428";
         remoteWrite.url = "http://vmsingle-victoria-metrics.monitoring.svc:8428";
@@ -49,21 +49,7 @@ in
         };
       };
 
-      # Its rules and alerts for Grafana's alert list (the alert dashboard); vmalert serves no queries.
-      applications.victoria-metrics.resources.grafanaDatasources.vmalert-logs.spec = {
-        uid = "vmalert-logs";
-        instanceSelector.matchLabels.dashboards = "grafana";
-        datasource = {
-          name = "VictoriaLogs alerts";
-          type = "prometheus";
-          access = "proxy";
-          # The internal VMAuth routes this prefix (vmalert.nix): Grafana's rule
-          # discovery fails on anything but 200 or 404 for buildinfo, and vmalert answers 400.
-          url = "http://vmauth-victoria-metrics-internal.monitoring.svc:8427/vmalert-logs";
-        };
-      };
-
-      applications.victoria-metrics.resources.vmRules = {
+      applications.victoria-logs.resources.vmRules = {
         logs-recording = {
           metadata.labels.${ruleLabel} = ruleLabelValue;
           # vmalert appends `_time:<interval>`, delayed by -rule.evalDelay (30s) for ingestion.

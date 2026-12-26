@@ -1,19 +1,32 @@
-# VLSingle, the logs store, at logs.<domain>.
-{ den, lib, ... }:
+# VictoriaLogs: VLSingle, the logs store, at logs.<domain>, and the alerts on
+# it. CRs the operator (../victoria-metrics-operator.nix) reconciles.
+{ den, ... }:
 {
-  den.aspects.kubernetes.monitoring.victoria-metrics.k8s-manifests =
-    { cluster, ... }:
+  den.aspects.kubernetes.monitoring.victoria-logs.k8s-manifests =
+    {
+      cluster,
+      lib,
+      pkgs,
+      ...
+    }:
     let
-      backup = import ./_backup.nix {
+      backup = import ../_operator-backup.nix {
         inherit den lib cluster;
         claim = "vlsingle-victoria-metrics";
       };
     in
     {
-      applications.victoria-metrics = {
+      applications.victoria-logs = {
+        namespace = "monitoring";
+        flux.dependsOn = [ "victoria-metrics-operator" ];
+
         imports = [
           backup.module
-          (import ./_route.nix {
+          (import ../_upstream-rules.nix {
+            inherit lib;
+            sources = pkgs.callPackage ../_upstream-sources.nix { };
+          }).victoria-logs
+          (import ../_operator-route.nix {
             inherit cluster;
             name = "vlsingle";
             host = "logs";

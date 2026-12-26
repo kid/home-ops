@@ -1,6 +1,6 @@
 # Alerts on the API server's audit log (policy in services/k3s/server.nix, shipped by the
 # servers' journal collectors as service.name kube-apiserver-audit). LogsQL rules for the
-# logs VMAlert (victoria-metrics/logs.nix); the group interval is each rule's window.
+# logs VMAlert (monitoring/victoria-logs/alerting.nix); the group interval is each rule's window.
 { lib, ... }:
 let
   audit = "service.name:kube-apiserver-audit";
@@ -23,7 +23,7 @@ let
 in
 {
   den.aspects.kubernetes.default.apiserver.audit.k8s-manifests = _: {
-    applications.victoria-metrics.resources.vmRules.apiserver-audit = {
+    applications.victoria-logs.resources.vmRules.apiserver-audit = {
       metadata.labels.vmalert = "logs";
       spec.groups = [
         {

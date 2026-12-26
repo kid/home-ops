@@ -1,5 +1,5 @@
 # The upstream alerting rules, read at build time from the pins in
-# ../_upstream-sources.nix: a VMRule per rule file. Local changes are the
+# _upstream-sources.nix: a VMRule per rule file, by application. Local changes are the
 # overrides below, each checked against the upstream text it replaces.
 { lib, sources }:
 let
@@ -13,20 +13,24 @@ let
   vmRules = "${victoriaMetrics}/deployment/docker/rules";
   vlRules = "${victoriaLogs}/deployment/docker/rules";
 
-  # A PrometheusRule or VMRule (spec.groups), or a plain rule file (groups).
+  # By application: a PrometheusRule or VMRule (spec.groups), or a plain rule file (groups).
   ruleFiles = {
-    kube-prometheus-alertmanager = "${kubePrometheus}/manifests/alertmanager-prometheusRule.yaml";
-    kube-prometheus-kube-state-metrics = "${kubePrometheus}/manifests/kubeStateMetrics-prometheusRule.yaml";
-    kube-prometheus-general = "${kubePrometheus}/manifests/kubePrometheus-prometheusRule.yaml";
-    kube-prometheus-control-plane = "${kubePrometheus}/manifests/kubernetesControlPlane-prometheusRule.yaml";
-    kube-prometheus-node-exporter = "${kubePrometheus}/manifests/nodeExporter-prometheusRule.yaml";
-    victoriametrics-health = "${vmRules}/alerts-health.yml";
-    victoriametrics-single-node = "${vmRules}/alerts-single-node.yml";
-    victoriametrics-vmagent = "${vmRules}/alerts-vmagent.yml";
-    victoriametrics-vmalert = "${vmRules}/alerts-vmalert.yml";
-    victorialogs = "${vlRules}/alerts-vlogs.yml";
-    victorialogs-health = "${vlRules}/alerts-health.yml";
-    victoriametrics-operator = "${operator}/config/alerting/vmoperator-rules.yaml";
+    victoria-metrics = {
+      kube-prometheus-alertmanager = "${kubePrometheus}/manifests/alertmanager-prometheusRule.yaml";
+      kube-prometheus-kube-state-metrics = "${kubePrometheus}/manifests/kubeStateMetrics-prometheusRule.yaml";
+      kube-prometheus-general = "${kubePrometheus}/manifests/kubePrometheus-prometheusRule.yaml";
+      kube-prometheus-control-plane = "${kubePrometheus}/manifests/kubernetesControlPlane-prometheusRule.yaml";
+      kube-prometheus-node-exporter = "${kubePrometheus}/manifests/nodeExporter-prometheusRule.yaml";
+      victoriametrics-health = "${vmRules}/alerts-health.yml";
+      victoriametrics-single-node = "${vmRules}/alerts-single-node.yml";
+      victoriametrics-vmagent = "${vmRules}/alerts-vmagent.yml";
+      victoriametrics-vmalert = "${vmRules}/alerts-vmalert.yml";
+      victoriametrics-operator = "${operator}/config/alerting/vmoperator-rules.yaml";
+    };
+    victoria-logs = {
+      victorialogs = "${vlRules}/alerts-vlogs.yml";
+      victorialogs-health = "${vlRules}/alerts-health.yml";
+    };
   };
 
   # Empty by design here: no container sets a CPU limit, and count:up0 is empty
@@ -90,6 +94,7 @@ let
     |> lib.filter (g: !lib.elem g.name disabledGroups)
     |> map overrideGroup;
 in
-{
-  resources.vmRules = lib.mapAttrs (_: file: { spec.groups = groupsOf file; }) ruleFiles;
-}
+# Each application's VMRules, as a module of it.
+lib.mapAttrs (_: files: {
+  resources.vmRules = lib.mapAttrs (_: file: { spec.groups = groupsOf file; }) files;
+}) ruleFiles

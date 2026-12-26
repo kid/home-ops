@@ -95,6 +95,7 @@ subgraph ns_monitoring["monitoring"]
   k_opentelemetry_collector["opentelemetry-collector"]
   k_opentelemetry_collector_syslog["opentelemetry-collector-syslog"]
   k_prometheus_operator_crds["prometheus-operator-crds"]
+  k_victoria_logs["victoria-logs"]
   k_victoria_metrics["victoria-metrics"]
   k_victoria_metrics_operator["victoria-metrics-operator"]
 end
@@ -183,6 +184,9 @@ k_trust_manager --> k_trust_manager_config
 k_radarr --> k_unpackerr
 k_sonarr --> k_unpackerr
 k_animarr --> k_unpackerr
+k_kaniop --> k_victoria_logs
+k_kopiur_config --> k_victoria_logs
+k_victoria_metrics_operator --> k_victoria_logs
 k_kaniop --> k_victoria_metrics
 k_kopiur_config --> k_victoria_metrics
 k_external_secrets_config --> k_victoria_metrics
@@ -241,6 +245,7 @@ style k_sonarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke
 style k_trust_manager fill:#2da44e,stroke:#2da44e,color:#1f2328
 style k_trust_manager_config fill:#2da44e,stroke:#2da44e,color:#1f2328
 style k_unpackerr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
+style k_victoria_logs fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_victoria_metrics fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_victoria_metrics_operator fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_zfs_localpv fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff,stroke-dasharray:5 3

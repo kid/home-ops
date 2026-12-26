@@ -44,16 +44,14 @@ in
         isNode = host.hasAspect den.aspects.services.k3s.node-base;
         receiving =
           config.den.clusters
-          |> lib.filterAttrs (
-            _: c: c.includesAspect den.aspects.kubernetes.monitoring.victoria-metrics.hosts
-          );
+          |> lib.filterAttrs (_: c: c.includesAspect den.aspects.kubernetes.monitoring.victoria-logs.hosts);
         cluster =
           if isNode then
             config.den.clusters.${host.settings.services.k3s.clusterName}
           else if lib.length (lib.attrNames receiving) == 1 then
             lib.head (lib.attrValues receiving)
           else
-            throw "den.aspects.system.logs on ${host.name}: needs exactly one cluster including kubernetes.victoria-metrics-hosts";
+            throw "den.aspects.system.logs on ${host.name}: needs exactly one cluster including kubernetes.monitoring.victoria-logs.hosts";
         endpoint =
           if isNode then
             "http://${cluster.networks.services.assignments.vlsingle-hosts}:9428"
@@ -148,7 +146,7 @@ in
           ) " and log.severity_number < SEVERITY_NUMBER_${upper}"
         ) severityTexts;
       in
-      lib.mkIf (cluster.includesAspect den.aspects.kubernetes.monitoring.victoria-metrics.hosts) {
+      lib.mkIf (cluster.includesAspect den.aspects.kubernetes.monitoring.victoria-logs.hosts) {
         security.audit = {
           enable = true;
           rules = auditRules;

@@ -1,5 +1,5 @@
 # Alerts on the hosts' kernel audit records (rules in system/logs.nix, shipped from the
-# journal as service.name audit). LogsQL rules for the logs VMAlert (logs.nix); the group
+# journal as service.name audit). LogsQL rules for the logs VMAlert (alerting.nix); the group
 # interval is each rule's window. Each record's fields are in its message, extracted here.
 { lib, ... }:
 let
@@ -34,8 +34,8 @@ let
   by = "{{ $labels.comm }} ({{ $labels.exe }}, login uid {{ $labels.auid }})";
 in
 {
-  den.aspects.kubernetes.monitoring.victoria-metrics.host-audit.k8s-manifests = _: {
-    applications.victoria-metrics.resources.vmRules.host-audit = {
+  den.aspects.kubernetes.monitoring.victoria-logs.host-audit.k8s-manifests = _: {
+    applications.victoria-logs.resources.vmRules.host-audit = {
       metadata.labels.vmalert = "logs";
       spec.groups = [
         {

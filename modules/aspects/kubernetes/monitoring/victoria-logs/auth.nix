@@ -1,6 +1,6 @@
 # Login alerts from the logs: failed logins (sudo, SSH, Kanidm, RouterOS) and
 # successful ones from outside the networks admins log in from. LogsQL alerting
-# rules, for the logs VMAlert (logs.nix); each group's interval is its window.
+# rules, for the logs VMAlert (alerting.nix); each group's interval is its window.
 { config, lib, ... }:
 let
   inherit (config.den.fleet) networks;
@@ -48,8 +48,8 @@ let
     };
 in
 {
-  den.aspects.kubernetes.monitoring.victoria-metrics.auth.k8s-manifests = _: {
-    applications.victoria-metrics.resources.vmRules.auth-alerts = {
+  den.aspects.kubernetes.monitoring.victoria-logs.auth.k8s-manifests = _: {
+    applications.victoria-logs.resources.vmRules.auth-alerts = {
       metadata.labels.vmalert = "logs";
       spec.groups = [
         {

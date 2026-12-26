@@ -35,7 +35,6 @@ let
       workload-total
       ;
     node-exporter-full = builtins.readFile "${nodeExporterDashboards}/prometheus/node-exporter-full.json";
-    victorialogs = builtins.readFile "${victoriaLogs}/dashboards/victorialogs.json";
     victoriametrics-operator = builtins.readFile "${victoriaMetrics}/dashboards/operator.json";
     victoriametrics-single-node = builtins.readFile "${victoriaMetrics}/dashboards/victoriametrics.json";
     victoriametrics-vmagent = builtins.readFile "${victoriaMetrics}/dashboards/vmagent.json";
@@ -79,11 +78,17 @@ let
     }
     |> builtins.toJSON;
 in
-{
-  resources.grafanaDashboards = lib.mapAttrs (_: json: {
-    spec = {
-      instanceSelector.matchLabels.dashboards = "grafana";
-      json = withoutClusterVariable json;
-    };
-  }) dashboards;
-}
+# Each application's dashboards, as a module of grafana-operator.
+lib.mapAttrs
+  (_: dashboards: {
+    resources.grafanaDashboards = lib.mapAttrs (_: json: {
+      spec = {
+        instanceSelector.matchLabels.dashboards = "grafana";
+        json = withoutClusterVariable json;
+      };
+    }) dashboards;
+  })
+  {
+    victoria-metrics = dashboards;
+    victoria-logs.victorialogs = builtins.readFile "${victoriaLogs}/dashboards/victorialogs.json";
+  }

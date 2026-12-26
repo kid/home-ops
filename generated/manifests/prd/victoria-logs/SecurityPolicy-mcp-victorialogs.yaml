@@ -1,7 +1,7 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: mcp
+  name: mcp-victorialogs
   namespace: monitoring
 spec:
   jwt:
@@ -16,8 +16,4 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: vlsingle-victoria-metrics
-      sectionName: mcp
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      name: vmsingle-victoria-metrics
       sectionName: mcp

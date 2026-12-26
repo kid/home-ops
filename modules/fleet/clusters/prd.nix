@@ -116,10 +116,12 @@ in
     monitoring.node-exporter
     monitoring.victoria-metrics
     monitoring.victoria-metrics.mcp
-    monitoring.victoria-metrics.host-audit
-    monitoring.victoria-metrics.hosts
-    monitoring.victoria-metrics.logs
-    monitoring.victoria-metrics.auth
+    monitoring.victoria-logs
+    monitoring.victoria-logs.mcp
+    monitoring.victoria-logs.host-audit
+    monitoring.victoria-logs.hosts
+    monitoring.victoria-logs.alerting
+    monitoring.victoria-logs.auth
     monitoring.opentelemetry-collector
     monitoring.opentelemetry-collector.syslog
     monitoring.mktxp

@@ -1,4 +1,4 @@
-# VMAlert on the upstream rules (_rules.nix) and every app's VMRules, through
+# VMAlert on the upstream rules (../_upstream-rules.nix) and every app's VMRules, through
 # the internal VMAuth, at vmalert.<domain>.
 _: {
   den.aspects.kubernetes.monitoring.victoria-metrics.k8s-manifests =
@@ -9,20 +9,20 @@ _: {
       ...
     }:
     let
-      alertSource = import ./_alert-link.nix "var-promql={{ .Expr|queryEscape }}";
+      alertSource = import ../_alert-link.nix "var-promql={{ .Expr|queryEscape }}";
       sources = pkgs.callPackage ../_upstream-sources.nix { };
       vmsingleUrl = "http://vmsingle-victoria-metrics.monitoring.svc.cluster.local.:8428";
     in
     {
       applications.victoria-metrics = {
         imports = [
-          (import ./_route.nix {
+          (import ../_operator-route.nix {
             inherit cluster;
             name = "vmalert";
             host = "vmalert";
             port = 8080;
           })
-          (import ./_rules.nix { inherit lib sources; })
+          (import ../_upstream-rules.nix { inherit lib sources; }).victoria-metrics
         ];
 
         resources.ciliumNetworkPolicies = with cluster.methods.netpol; {
@@ -52,7 +52,7 @@ _: {
             }
           ];
           selectAllByDefault = true;
-          # LogsQL rules (logs.nix) run on their own VMAlert. A nil
+          # LogsQL rules (../victoria-logs/alerting.nix) run on their own VMAlert. A nil
           # namespace selector would limit discovery to `monitoring`.
           ruleSelector.matchExpressions = [
             {
@@ -71,7 +71,7 @@ _: {
         };
 
         # VMSingle's buildinfo (no features) under the logs VMAlert's prefix
-        # (logs.nix) reads as plain Prometheus to Grafana's rule UI, then the
+        # (../victoria-logs/alerting.nix) reads as plain Prometheus to Grafana's rule UI, then the
         # logs VMAlert, LogsQL queries and everything else.
         resources.vmAuths.victoria-metrics-internal.spec = {
           logFormat = "json";

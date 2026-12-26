@@ -4,7 +4,7 @@
   den.aspects.kubernetes.monitoring.victoria-metrics.k8s-manifests =
     { cluster, ... }:
     let
-      backup = import ./_backup.nix {
+      backup = import ../_operator-backup.nix {
         inherit den lib cluster;
         claim = "vmsingle-victoria-metrics";
       };
@@ -13,7 +13,7 @@
       applications.victoria-metrics = {
         imports = [
           backup.module
-          (import ./_route.nix {
+          (import ../_operator-route.nix {
             inherit cluster;
             name = "vmsingle";
             host = "metrics";

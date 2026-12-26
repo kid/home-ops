@@ -1,5 +1,5 @@
 # Upstream repositories the stack's alerting rules and Grafana dashboards come
-# from (victoria-metrics/_rules.nix, grafana-operator/_upstream-dashboards.nix),
+# from (_upstream-rules.nix, grafana-operator/_upstream-dashboards.nix),
 # pinned by release and checked out to only the files they read. VictoriaMetrics'
 # and VictoriaLogs' releases also set the operator's component versions.
 { fetchFromGitHub }:

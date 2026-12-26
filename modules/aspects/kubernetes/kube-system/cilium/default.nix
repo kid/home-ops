@@ -52,9 +52,9 @@
     {
       # Every app has a default-deny policy, so a denied flow is either a policy
       # bug or something trying what it shouldn't. Read from the Hubble export
-      # below by the logs VMAlert (victoria-metrics/logs.nix).
-      applications.victoria-metrics.resources.vmRules.policy-denied-flows =
-        lib.mkIf (cluster.includesAspect den.aspects.kubernetes.monitoring.victoria-metrics.logs)
+      # below by the logs VMAlert (monitoring/victoria-logs/alerting.nix).
+      applications.victoria-logs.resources.vmRules.policy-denied-flows =
+        lib.mkIf (cluster.includesAspect den.aspects.kubernetes.monitoring.victoria-logs.alerting)
           {
             metadata.labels.vmalert = "logs";
             spec.groups = [

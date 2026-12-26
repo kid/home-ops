@@ -11,10 +11,10 @@ let
     |> map (p: "${p.address}/32");
 in
 {
-  den.aspects.kubernetes.monitoring.victoria-metrics.hosts.k8s-manifests =
+  den.aspects.kubernetes.monitoring.victoria-logs.hosts.k8s-manifests =
     { cluster, ... }:
     {
-      applications.victoria-metrics.resources.vmAuths.hosts.spec = {
+      applications.victoria-logs.resources.vmAuths.hosts.spec = {
         logFormat = "json";
         configReloaderExtraArgs.loggerFormat = "json";
         port = toString vmauthPort;
@@ -46,7 +46,7 @@ in
         };
       };
 
-      applications.victoria-metrics.resources = {
+      applications.victoria-logs.resources = {
         services.vlsingle-hosts.spec = {
           clusterIP = cluster.networks.services.assignments.vlsingle-hosts;
           selector = {
