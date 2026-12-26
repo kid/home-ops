@@ -21,44 +21,33 @@ in
   den.aspects.kubernetes.monitoring.victoria-metrics.logs.k8s-manifests =
     { cluster, ... }:
     {
-      # Untyped, like the hosts' VMAuth: VMAlert isn't in the chart's CRD module.
-      applications.victoria-metrics.yamls = [
-        (builtins.toJSON {
-          apiVersion = "operator.victoriametrics.com/v1beta1";
-          kind = "VMAlert";
-          metadata = {
-            name = "logs";
-            namespace = "monitoring";
+      applications.victoria-metrics.resources.vmAlerts.logs.spec = {
+        logFormat = "json";
+        configReloaderExtraArgs.loggerFormat = "json";
+        # Like the main VMAlert's; the logs panel shows the rule's lines, without its stats.
+        extraArgs = {
+          "external.url" = "https://${cluster.methods.mkAppHostname "grafana"}";
+          "external.alert.source" =
+            import ./_alert-link.nix ''var-logsql={{ .Expr|reReplaceAll `(?s)\s*\|\s*stats\s.*` ""|queryEscape }}'';
+        };
+        datasource.url = "http://vlsingle-victoria-metrics.monitoring.svc:9428";
+        remoteWrite.url = "http://vmsingle-victoria-metrics.monitoring.svc:8428";
+        remoteRead.url = "http://vmsingle-victoria-metrics.monitoring.svc:8428";
+        notifiers = [
+          {
+            url = "http://vmalertmanager-victoria-metrics-0.vmalertmanager-victoria-metrics.monitoring.svc:9093";
+          }
+        ];
+        evaluationInterval = "1m";
+        ruleSelector.matchLabels.${ruleLabel} = ruleLabelValue;
+        resources = {
+          requests = {
+            cpu = "10m";
+            memory = "64Mi";
           };
-          spec = {
-            logFormat = "json";
-            configReloaderExtraArgs.loggerFormat = "json";
-            # Like the main VMAlert's; the logs panel shows the rule's lines, without its stats.
-            extraArgs = {
-              "external.url" = "https://${cluster.methods.mkAppHostname "grafana"}";
-              "external.alert.source" =
-                import ./_alert-link.nix ''var-logsql={{ .Expr|reReplaceAll `(?s)\s*\|\s*stats\s.*` ""|queryEscape }}'';
-            };
-            datasource.url = "http://vlsingle-victoria-metrics.monitoring.svc:9428";
-            remoteWrite.url = "http://vmsingle-victoria-metrics.monitoring.svc:8428";
-            remoteRead.url = "http://vmsingle-victoria-metrics.monitoring.svc:8428";
-            notifiers = [
-              {
-                url = "http://vmalertmanager-victoria-metrics-0.vmalertmanager-victoria-metrics.monitoring.svc:9093";
-              }
-            ];
-            evaluationInterval = "1m";
-            ruleSelector.matchLabels.${ruleLabel} = ruleLabelValue;
-            resources = {
-              requests = {
-                cpu = "10m";
-                memory = "64Mi";
-              };
-              limits.memory = "128Mi";
-            };
-          };
-        })
-      ];
+          limits.memory = "128Mi";
+        };
+      };
 
       # Its rules and alerts for Grafana's alert list (the alert dashboard); vmalert serves no queries.
       applications.victoria-metrics.resources.grafanaDatasources.vmalert-logs.spec = {
@@ -68,7 +57,7 @@ in
           name = "VictoriaLogs alerts";
           type = "prometheus";
           access = "proxy";
-          # The chart's internal VMAuth routes this prefix (default.nix): Grafana's rule
+          # The internal VMAuth routes this prefix (default.nix): Grafana's rule
           # discovery fails on anything but 200 or 404 for buildinfo, and vmalert answers 400.
           url = "http://vmauth-victoria-metrics-internal.monitoring.svc:8427/vmalert-logs";
         };

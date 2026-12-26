@@ -29,14 +29,10 @@ spec:
             - --webhook.enable=true
             - --leader-elect=false
           env:
-            - name: VM_ANOMALY_VERSION
-              value: v1.32.0
-            - name: VM_LOGS_VERSION
-              value: v1.56.0
             - name: VM_METRICS_VERSION
               value: v1.159.0
-            - name: VM_TRACES_VERSION
-              value: v0.13.0
+            - name: VM_LOGS_VERSION
+              value: v1.56.0
             - name: VM_VMALERTMANAGER_ALERTMANAGERVERSION
               value: v0.35.0
             - name: POD_NAME

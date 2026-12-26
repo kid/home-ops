@@ -203,11 +203,11 @@ in
           )
         );
 
-        helm.releases.victoria-metrics.values.alertmanager = {
-          spec.secrets = [ secret ];
+        resources.vmAlertmanagers.victoria-metrics.spec = {
+          secrets = [ secret ];
 
-          # Lists replace the chart's, so its blackhole receiver is restated.
-          config = {
+          # Everything else goes to the blackhole receiver.
+          configRawYaml = builtins.toJSON {
             route = {
               receiver = "blackhole";
               group_by = [

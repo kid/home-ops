@@ -37,8 +37,8 @@
       charts,
       generators,
       cluster,
-      config,
       lib,
+      pkgs,
       k3s-nodes ? [ ],
       ...
     }:
@@ -114,11 +114,6 @@
           sectionName = "https";
         }
       ];
-      mkRoute = hostname: {
-        enabled = true;
-        inherit parentRefs;
-        hostnames = [ hostname ];
-      };
 
       # OIDC covers only the `app` rule.
       ownRoutes = {
@@ -129,6 +124,10 @@
         vlsingle = {
           host = "logs";
           port = 9428;
+        };
+        vmalert = {
+          host = "vmalert";
+          port = 8080;
         };
       };
       appRule = "app";
@@ -174,17 +173,76 @@
           );
       };
 
-      # The chart passes extraArgs through tpl: escape vmalert's own template.
-      alertSource =
-        import ./_alert-link.nix "var-promql={{ .Expr|queryEscape }}"
-        |> builtins.replaceStrings [ "{{" "}}" ] [ ''{{"{{"}}'' ''{{"}}"}}'' ];
+      alertSource = import ./_alert-link.nix "var-promql={{ .Expr|queryEscape }}";
+
+      sources = pkgs.callPackage ./_sources.nix { };
+
+      # The operator's VMServiceScrape and Service names follow the release's.
+      release = "victoria-metrics";
+      vmsingleUrl = "http://vmsingle-victoria-metrics.monitoring.svc.cluster.local.:8428";
+
+      # The kubelet's endpoints, one VMNodeScrape each: their job label is the
+      # upstream rules' and dashboards' `kubelet`.
+      mkKubeletScrape = extra: {
+        spec = {
+          scheme = "https";
+          interval = "30s";
+          scrapeTimeout = "5s";
+          honorLabels = true;
+          honorTimestamps = false;
+          bearerTokenFile = "/var/run/secrets/kubernetes.io/serviceaccount/token";
+          tlsConfig = {
+            caFile = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt";
+            insecureSkipVerify = true;
+          };
+          selector = { };
+          relabelConfigs = [
+            {
+              action = "labelmap";
+              regex = "__meta_kubernetes_node_label_(.+)";
+            }
+            {
+              sourceLabels = [ "__metrics_path__" ];
+              targetLabel = "metrics_path";
+            }
+            {
+              targetLabel = "job";
+              replacement = "kubelet";
+            }
+          ];
+          metricRelabelConfigs = [
+            {
+              action = "labeldrop";
+              regex = "(uid)";
+            }
+            {
+              action = "labeldrop";
+              regex = "(id|name)";
+            }
+            {
+              action = "drop";
+              source_labels = [ "__name__" ];
+              regex = "(rest_client_request_duration_seconds_bucket|rest_client_request_duration_seconds_sum|rest_client_request_duration_seconds_count)";
+            }
+          ]
+          ++ extra.metricRelabelConfigs or [ ];
+        }
+        // removeAttrs extra [ "metricRelabelConfigs" ];
+      };
     in
     {
       nixidy.applicationImports = [
         (generators.fromChartCRDModule {
           name = "victoria-metrics";
-          chart = charts.victoriametrics.victoria-metrics-k8s-stack;
+          chart = charts.victoriametrics.victoria-metrics-operator;
           kindFilter = [
+            "VMSingle"
+            "VLSingle"
+            "VMAgent"
+            "VMAlert"
+            "VMAlertmanager"
+            "VMAuth"
+            "VMNodeScrape"
             "VMStaticScrape"
             "VMServiceScrape"
             "VMPodScrape"
@@ -226,12 +284,6 @@
             kube-state-metrics = mkPolicy (app "kube-state-metrics") {
               egress = [ apiserverEgress ];
             };
-            victoria-metrics-sync-job = mkPolicy (app "victoria-metrics-k8s-stack") {
-              egress = [
-                apiserverEgress
-                (fqdnEgress [ "raw.githubusercontent.com" ] [ 443 ])
-              ];
-            };
             vmagent = mkPolicy (app "vmagent") { egress = [ clusterEgress ]; };
             vmsingle = mkPolicy (app "vmsingle") {
               ingress = [
@@ -250,283 +302,316 @@
             vmauth = mkPolicy (app "vmauth") { egress = [ apiserverEgress ]; };
           };
 
-        helm.releases.victoria-metrics = {
-          chart = charts.victoriametrics.victoria-metrics-k8s-stack;
+        helm.releases.victoria-metrics-operator = {
+          name = release;
+          chart = charts.victoriametrics.victoria-metrics-operator;
           values = {
-            grafana.enabled = false;
-
-            fullnameOverride = "victoria-metrics";
-
-            victoria-metrics-operator = {
-              admissionWebhooks.certManager.enabled = true;
-              # Single replica: overrides the chart's --leader-elect; Recreate keeps an update from running two.
-              extraArgs.leader-elect = "false";
-              strategy = {
-                type = "Recreate";
-                rollingUpdate = null;
-              };
-              resources = {
-                requests = {
-                  cpu = "10m";
-                  memory = "128Mi";
-                };
-                limits.memory = "256Mi";
-              };
-              # A pre-delete Helm hook deleting every VM resource in the namespace.
-              crds.cleanup.enabled = false;
+            crds.plain = true;
+            # The default version of every component the operator runs: the
+            # rules' and dashboards' releases (_sources.nix).
+            env = [
+              {
+                name = "VM_METRICS_VERSION";
+                value = sources.victoriaMetrics.rev;
+              }
+              {
+                name = "VM_LOGS_VERSION";
+                value = sources.victoriaLogs.rev;
+              }
+              {
+                name = "VM_VMALERTMANAGER_ALERTMANAGERVERSION";
+                # renovate: datasource=docker depName=prom/alertmanager
+                value = "v0.35.0";
+              }
+            ];
+            serviceMonitor.enabled = true;
+            admissionWebhooks = {
+              policy = "Ignore";
+              certManager.enabled = true;
             };
+            # Single replica: overrides the chart's --leader-elect; Recreate keeps an update from running two.
+            extraArgs.leader-elect = "false";
+            strategy = {
+              type = "Recreate";
+              rollingUpdate = null;
+            };
+            resources = {
+              requests = {
+                cpu = "10m";
+                memory = "128Mi";
+              };
+              limits.memory = "256Mi";
+            };
+          };
+        };
 
-            syncJob.resources.requests = {
+        helm.releases.kube-state-metrics = {
+          name = release;
+          chart = charts.prometheus-community.kube-state-metrics;
+          values.resources = {
+            requests = {
               cpu = "10m";
               memory = "64Mi";
             };
+            limits.memory = "128Mi";
+          };
+        };
 
-            kubelet.vmScrapes.kubelet.spec.max_scrape_size = maxScrapeSize;
+        helm.releases.prometheus-node-exporter = {
+          name = release;
+          chart = charts.prometheus-community.prometheus-node-exporter;
+          values = {
+            # The scrape's job label, which the upstream rules and dashboards select on.
+            service.labels.jobLabel = "node-exporter";
+            resources = {
+              requests = {
+                cpu = "10m";
+                memory = "32Mi";
+              };
+              limits.memory = "64Mi";
+            };
+            extraArgs = [
+              "--collector.textfile.directory=/host/root/run/node-exporter"
+              "--log.format=json"
+            ];
+          };
+        };
 
-            # A list replaces the chart's, so its defaults are restated.
-            kubelet.vmScrapes.kubelet.spec.metricRelabelConfigs = [
-              {
-                action = "labeldrop";
-                regex = "(uid)";
-              }
-              {
-                action = "labeldrop";
-                regex = "(id|name)";
-              }
-              {
-                action = "drop";
-                source_labels = [ "__name__" ];
-                regex = "(rest_client_request_duration_seconds_bucket|rest_client_request_duration_seconds_sum|rest_client_request_duration_seconds_count)";
-              }
+        resources.vmSingles.victoria-metrics.spec = {
+          logFormat = "json";
+          retentionPeriod = "30d";
+          extraArgs."vmalert.proxyURL" = "http://vmalert-victoria-metrics.monitoring.svc.cluster.local.:8080";
+          # 15 days of data filled 5Gi and put the storage in read-only mode.
+          storage = {
+            storageClassName = cluster.storage.replicatedClass;
+            accessModes = [ "ReadWriteOncePod" ];
+            resources.requests.storage = "10Gi";
+          }
+          // restoredFrom "vmsingle-victoria-metrics";
+          resources = {
+            requests = {
+              cpu = "200m";
+              memory = "1536Mi";
+            };
+            limits.memory = "2Gi";
+          };
+        };
+
+        resources.vlSingles.victoria-metrics.spec = {
+          logFormat = "json";
+          retentionPeriod = "30d";
+          extraArgs."vmalert.proxyURL" = "http://vmalert-victoria-metrics.monitoring.svc.cluster.local.:8080";
+          storage = {
+            storageClassName = cluster.storage.replicatedClass;
+            accessModes = [ "ReadWriteOncePod" ];
+            resources.requests.storage = "5Gi";
+          }
+          // restoredFrom "vlsingle-victoria-metrics";
+          resources = {
+            requests = {
+              cpu = "10m";
+              memory = "512Mi";
+            };
+            limits.memory = "1Gi";
+          };
+        };
+
+        # No CPU limit: the operator's default throttled vmagent.
+        resources.vmAgents.victoria-metrics.spec = {
+          logFormat = "json";
+          # The CR's logFormat doesn't reach the config reloader.
+          configReloaderExtraArgs.loggerFormat = "json";
+          extraArgs."promscrape.streamParse" = "true";
+          scrapeInterval = "20s";
+          selectAllByDefault = true;
+          remoteWrite = [ { url = "${vmsingleUrl}/api/v1/write"; } ];
+          resources = {
+            requests = {
+              cpu = "100m";
+              memory = "384Mi";
+            };
+            limits.memory = "512Mi";
+          };
+        };
+
+        resources.vmAlerts.victoria-metrics.spec = {
+          logFormat = "json";
+          configReloaderExtraArgs.loggerFormat = "json";
+          extraArgs = {
+            "external.alert.source" = alertSource;
+            "external.url" = "https://${cluster.methods.mkAppHostname "grafana"}";
+            "http.pathPrefix" = "/";
+            "remoteWrite.disablePathAppend" = "true";
+          };
+          evaluationInterval = "20s";
+          # The internal VMAuth: metrics from VMSingle, LogsQL from VLSingle.
+          datasource.url = "http://vmauth-victoria-metrics-internal.monitoring.svc.cluster.local.:8427";
+          remoteRead.url = vmsingleUrl;
+          remoteWrite.url = "${vmsingleUrl}/api/v1/write";
+          notifiers = [
+            {
+              url = "http://vmalertmanager-victoria-metrics-0.vmalertmanager-victoria-metrics.monitoring.svc.cluster.local.:9093";
+            }
+          ];
+          selectAllByDefault = true;
+          # LogsQL rules (logs.nix) run on their own VMAlert. A nil
+          # namespace selector would limit discovery to `monitoring`.
+          ruleSelector.matchExpressions = [
+            {
+              key = "vmalert";
+              operator = "DoesNotExist";
+            }
+          ];
+          ruleNamespaceSelector = { };
+          resources = {
+            requests = {
+              cpu = "10m";
+              memory = "64Mi";
+            };
+            limits.memory = "128Mi";
+          };
+        };
+
+        # Its config is home-assistant/alertmanager.nix's, else the operator's blackhole default.
+        resources.vmAlertmanagers.victoria-metrics.spec = {
+          logFormat = "json";
+          configReloaderExtraArgs.loggerFormat = "json";
+          routePrefix = "/";
+          selectAllByDefault = true;
+          resources = {
+            requests = {
+              cpu = "10m";
+              memory = "64Mi";
+            };
+            limits.memory = "128Mi";
+          };
+        };
+
+        # VMSingle's buildinfo (no features) under the logs VMAlert's prefix
+        # (logs.nix) reads as plain Prometheus to Grafana's rule UI, then the
+        # logs VMAlert, LogsQL queries and everything else.
+        resources.vmAuths.victoria-metrics-internal.spec = {
+          logFormat = "json";
+          configReloaderExtraArgs.loggerFormat = "json";
+          unauthorizedUserAccessSpec.targetRefs = [
+            {
+              crd = {
+                kind = "VMSingle";
+                name = "victoria-metrics";
+                namespace = "monitoring";
+              };
+              paths = [ "/vmalert-logs/api/v1/status/buildinfo" ];
+              drop_src_path_prefix_parts = 1;
+            }
+            {
+              crd = {
+                kind = "VMAlert";
+                name = "logs";
+                namespace = "monitoring";
+              };
+              paths = [ "/vmalert-logs/.*" ];
+              drop_src_path_prefix_parts = 1;
+            }
+            {
+              crd = {
+                kind = "VLSingle";
+                name = "victoria-metrics";
+                namespace = "monitoring";
+              };
+              paths = [ "/select/logsql/.*" ];
+            }
+            {
+              crd = {
+                kind = "VMSingle";
+                name = "victoria-metrics";
+                namespace = "monitoring";
+              };
+              paths = [ "/.*" ];
+            }
+          ];
+          resources = {
+            requests = {
+              cpu = "10m";
+              memory = "32Mi";
+            };
+            limits.memory = "64Mi";
+          };
+        };
+
+        resources.vmNodeScrapes = {
+          "${release}-kubelet" = mkKubeletScrape {
+            max_scrape_size = maxScrapeSize;
+            metricRelabelConfigs = [
               {
                 action = "drop";
                 source_labels = [ "__name__" ];
                 regex = "(apiserver|etcd|scheduler|apiextensions|workqueue)_.*";
               }
             ];
+          };
+          "${release}-cadvisor" = mkKubeletScrape { path = "/metrics/cadvisor"; };
+          "${release}-probes" = mkKubeletScrape { path = "/metrics/probes"; };
+        };
 
-            kube-state-metrics.resources = {
-              requests = {
-                cpu = "10m";
-                memory = "64Mi";
-              };
-              limits.memory = "128Mi";
+        resources.vmServiceScrapes = {
+          "${release}-kube-api-server".spec = {
+            jobLabel = "component";
+            namespaceSelector.matchNames = [ "default" ];
+            selector.matchLabels = {
+              component = "apiserver";
+              provider = "kubernetes";
             };
-
-            prometheus-node-exporter = {
-              resources = {
-                requests = {
-                  cpu = "10m";
-                  memory = "32Mi";
+            endpoints = [
+              {
+                port = "https";
+                scheme = "https";
+                max_scrape_size = maxScrapeSize;
+                bearerTokenFile = "/var/run/secrets/kubernetes.io/serviceaccount/token";
+                tlsConfig = {
+                  caFile = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt";
+                  serverName = "kubernetes";
                 };
-                limits.memory = "64Mi";
-              };
-              extraArgs = [
-                "--collector.textfile.directory=/host/root/run/node-exporter"
-                "--log.format=json"
-              ];
+              }
+            ];
+          };
+          "${release}-kube-state-metrics".spec = {
+            jobLabel = "app.kubernetes.io/name";
+            selector.matchLabels = {
+              "app.kubernetes.io/instance" = release;
+              "app.kubernetes.io/name" = "kube-state-metrics";
             };
-
-            defaultDashboards = {
-              grafanaOperator.enabled = true;
-              dashboards = {
-                grafana-overview.enabled = true;
-                victorialogs-cluster.enabled = true;
-                victorialogs-single-node.enabled = true;
-              };
-            };
-
-            external.grafana.host = "https://${cluster.methods.mkAppHostname "grafana"}";
-
-            coreDns.enabled = false;
-
-            # vmScrape=null drops the chart's broken scrape config but keeps its alert rules.
-            kubeScheduler = {
-              enabled = true;
-              vmScrape = null;
-            };
-            kubeControllerManager = {
-              enabled = true;
-              vmScrape = null;
-            };
-            kubeEtcd = {
-              enabled = cluster.k3s.datastore == "etcd";
-              vmScrape = null;
-            };
-
-            # Rules that are empty by design here: no container sets a CPU limit,
-            # count:up0 is empty while every target is up, and the scheduler
-            # quantiles are NaN (dropped) unless a pod was scheduled in the last 5m.
-            defaultRules = {
-              groups = {
-                "k8s.rules.container_cpu_limits".enabled = false;
-                "kube-prometheus-general.rules".rules."count:up0".enabled = false;
-              };
-              rules.RecordingRulesNoData.spec.expr = ''sum(vmalert_recording_rules_last_evaluation_samples{group!="kube-scheduler.rules"}) without(id) < 1'';
-            };
-
-            vmsingle = {
-              spec = {
-                logFormat = "json";
-                retentionPeriod = "30d";
-                # 15 days of data filled 5Gi and put the storage in read-only mode.
-                storage = {
-                  storageClassName = cluster.storage.replicatedClass;
-                  accessModes = [ "ReadWriteOncePod" ];
-                  resources.requests.storage = "10Gi";
-                }
-                // restoredFrom "vmsingle-victoria-metrics";
-                resources = {
-                  requests = {
-                    cpu = "200m";
-                    memory = "1536Mi";
-                  };
-                  limits.memory = "2Gi";
-                };
-              };
-            };
-
-            vmalert = {
-              spec = {
-                logFormat = "json";
-                extraArgs."external.alert.source" = alertSource;
-                configReloaderExtraArgs.loggerFormat = "json";
-                # LogsQL rules (logs.nix) run on their own VMAlert. A nil
-                # namespace selector would limit discovery to `monitoring`.
-                ruleSelector.matchExpressions = [
+            endpoints = [
+              {
+                port = "http";
+                honorLabels = true;
+                metricRelabelConfigs = [
                   {
-                    key = "vmalert";
-                    operator = "DoesNotExist";
+                    action = "labeldrop";
+                    regex = "(uid|container_id|image_id)";
                   }
                 ];
-                ruleNamespaceSelector = { };
-                resources = {
-                  requests = {
-                    cpu = "10m";
-                    memory = "64Mi";
-                  };
-                  limits.memory = "128Mi";
-                };
-              };
-              route = mkRoute (cluster.methods.mkAppHostname "vmalert");
-            };
-
-            vlsingle = {
-              enabled = true;
-              spec = {
-                logFormat = "json";
-                retentionPeriod = "30d";
-                storage = {
-                  storageClassName = cluster.storage.replicatedClass;
-                  accessModes = [ "ReadWriteOncePod" ];
-                  resources.requests.storage = "5Gi";
-                }
-                // restoredFrom "vlsingle-victoria-metrics";
-                resources = {
-                  requests = {
-                    cpu = "10m";
-                    memory = "512Mi";
-                  };
-                  limits.memory = "1Gi";
-                };
-              };
-            };
-
-            # No CPU limit: the operator's default throttled vmagent.
-            vmagent.spec = {
-              logFormat = "json";
-              # The CR's logFormat doesn't reach the config reloader.
-              configReloaderExtraArgs.loggerFormat = "json";
-              resources = {
-                requests = {
-                  cpu = "100m";
-                  memory = "384Mi";
-                };
-                limits.memory = "512Mi";
-              };
-            };
-
-            internal.vmauth.spec = {
-              logFormat = "json";
-              configReloaderExtraArgs.loggerFormat = "json";
-              resources = {
-                requests = {
-                  cpu = "10m";
-                  memory = "32Mi";
-                };
-                limits.memory = "64Mi";
-              };
-            };
-
-            alertmanager.spec = {
-              logFormat = "json";
-              configReloaderExtraArgs.loggerFormat = "json";
-              resources = {
-                requests = {
-                  cpu = "10m";
-                  memory = "64Mi";
-                };
-                limits.memory = "128Mi";
-              };
-            };
+              }
+            ];
           };
-
-          # The chart's apiserver endpoints, plus max_scrape_size, and the
-          # logs VMAlert's Grafana datasource (logs.nix) ahead of the internal
-          # VMAuth's catch-all: VMSingle's buildinfo (no features) reads as
-          # plain Prometheus. Composes with the default transformer, which a
-          # release's own replaces.
-          transformer =
-            manifests:
-            config.nixidy.defaults.helm.transformer manifests
-            |> map (
-              m:
-              if m.kind == "VMServiceScrape" && m.metadata.name == "victoria-metrics-kube-api-server" then
-                lib.updateManyAttrsByPath [
+          "${release}-prometheus-node-exporter".spec = {
+            jobLabel = "jobLabel";
+            selector.matchLabels = {
+              "app.kubernetes.io/instance" = release;
+              "app.kubernetes.io/name" = "prometheus-node-exporter";
+            };
+            endpoints = [
+              {
+                port = "metrics";
+                metricRelabelConfigs = [
                   {
-                    path = [
-                      "spec"
-                      "endpoints"
-                    ];
-                    update = map (e: e // { max_scrape_size = maxScrapeSize; });
+                    action = "drop";
+                    source_labels = [ "mountpoint" ];
+                    regex = "/var/lib/kubelet/pods.+";
                   }
-                ] m
-              else if m.kind == "VMAuth" && m.metadata.name == "victoria-metrics-internal" then
-                lib.updateManyAttrsByPath [
-                  {
-                    path = [
-                      "spec"
-                      "unauthorizedUserAccessSpec"
-                      "targetRefs"
-                    ];
-                    update =
-                      refs:
-                      [
-                        {
-                          crd = {
-                            kind = "VMSingle";
-                            name = "victoria-metrics";
-                            namespace = "monitoring";
-                          };
-                          paths = [ "/vmalert-logs/api/v1/status/buildinfo" ];
-                          drop_src_path_prefix_parts = 1;
-                        }
-                        {
-                          crd = {
-                            kind = "VMAlert";
-                            name = "logs";
-                            namespace = "monitoring";
-                          };
-                          paths = [ "/vmalert-logs/.*" ];
-                          drop_src_path_prefix_parts = 1;
-                        }
-                      ]
-                      ++ refs;
-                  }
-                ] m
-              else
-                m
-            );
+                ];
+              }
+            ];
+          };
         };
 
         resources.vmStaticScrapes.k3s-control-plane.spec.targetEndpoints = [
@@ -546,16 +631,6 @@
           targets = map (address: "${address}:2381") k3sNodeAddresses;
           labels.job = "kube-etcd";
         };
-
-        # Hashing the ConfigMap into the sync Job makes Flux rerun it on change.
-        resources.jobs.victoria-metrics-sync-job.spec.template.metadata.annotations."checksum/config" =
-          let
-            configMap =
-              lib.findFirst (o: o.kind == "ConfigMap" && o.metadata.name == "victoria-metrics-sync-job-config")
-                (throw "victoria-metrics-sync-job-config not rendered")
-                config.applications.victoria-metrics.helm.releases.victoria-metrics.objects;
-          in
-          configMap.data |> builtins.toJSON |> builtins.hashString "sha256";
 
         resources.httpRoutes = lib.mapAttrs' (
           name:
@@ -590,16 +665,19 @@
           }
         ) ownRoutes;
 
-        imports = lib.mapAttrsToList (
-          name: host:
-          cluster.methods.mkOidcAuth {
-            inherit name;
-            httpRouteName = "${name}-victoria-metrics";
-            sectionName = if ownRoutes ? ${name} then appRule else null;
-            hostname = cluster.methods.mkAppHostname host;
-            group = "admins";
-          }
-        ) (lib.mapAttrs (_: route: route.host) ownRoutes // { vmalert = "vmalert"; });
+        imports =
+          lib.mapAttrsToList (
+            name:
+            { host, ... }:
+            cluster.methods.mkOidcAuth {
+              inherit name;
+              httpRouteName = "${name}-victoria-metrics";
+              sectionName = appRule;
+              hostname = cluster.methods.mkAppHostname host;
+              group = "admins";
+            }
+          ) ownRoutes
+          ++ [ (import ./_upstream.nix { inherit lib sources; }) ];
 
         # Fixed uids, so links into them survive a datasource's recreation.
         resources.grafanaDatasources.vm-metrics.spec = {

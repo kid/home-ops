@@ -14,48 +14,37 @@ in
   den.aspects.kubernetes.monitoring.victoria-metrics.hosts.k8s-manifests =
     { cluster, ... }:
     {
-      # Untyped: the VMAuth type would re-merge the chart's VMAuth and lose targetRefs entries.
-      applications.victoria-metrics.yamls = [
-        (builtins.toJSON {
-          apiVersion = "operator.victoriametrics.com/v1beta1";
-          kind = "VMAuth";
-          metadata = {
-            name = "hosts";
-            namespace = "monitoring";
-          };
+      applications.victoria-metrics.resources.vmAuths.hosts.spec = {
+        logFormat = "json";
+        configReloaderExtraArgs.loggerFormat = "json";
+        port = toString vmauthPort;
+        unauthorizedUserAccessSpec.targetRefs = [
+          {
+            crd = {
+              kind = "VLSingle";
+              name = "victoria-metrics";
+              namespace = "monitoring";
+            };
+            paths = [ otlpPath ];
+          }
+        ];
+        # Local keeps the hosts' addresses for the policy below.
+        serviceSpec = {
+          useAsDefault = true;
+          metadata.annotations = cluster.methods.lbIpamAnnotations "logs";
           spec = {
-            logFormat = "json";
-            configReloaderExtraArgs.loggerFormat = "json";
-            port = toString vmauthPort;
-            unauthorizedUserAccessSpec.targetRefs = [
-              {
-                crd = {
-                  kind = "VLSingle";
-                  name = "victoria-metrics";
-                  namespace = "monitoring";
-                };
-                paths = [ otlpPath ];
-              }
-            ];
-            # Local keeps the hosts' addresses for the policy below.
-            serviceSpec = {
-              useAsDefault = true;
-              metadata.annotations = cluster.methods.lbIpamAnnotations "logs";
-              spec = {
-                type = "LoadBalancer";
-                externalTrafficPolicy = "Local";
-              };
-            };
-            resources = {
-              requests = {
-                cpu = "10m";
-                memory = "32Mi";
-              };
-              limits.memory = "64Mi";
-            };
+            type = "LoadBalancer";
+            externalTrafficPolicy = "Local";
           };
-        })
-      ];
+        };
+        resources = {
+          requests = {
+            cpu = "10m";
+            memory = "32Mi";
+          };
+          limits.memory = "64Mi";
+        };
+      };
 
       applications.victoria-metrics.resources = {
         services.vlsingle-hosts.spec = {
