@@ -1,0 +1,29 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAuth
+metadata:
+  name: vmalert-logs
+  namespace: monitoring
+spec:
+  configReloaderExtraArgs:
+    loggerFormat: json
+  logFormat: json
+  resources:
+    limits:
+      memory: 64Mi
+    requests:
+      cpu: 10m
+      memory: 32Mi
+  unauthorizedUserAccessSpec:
+    targetRefs:
+      - crd:
+          kind: VMSingle
+          name: victoria-metrics
+          namespace: monitoring
+        paths:
+          - /api/v1/status/buildinfo
+      - crd:
+          kind: VMAlert
+          name: logs
+          namespace: monitoring
+        paths:
+          - /.*

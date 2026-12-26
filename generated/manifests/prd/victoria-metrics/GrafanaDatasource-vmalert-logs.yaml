@@ -8,7 +8,7 @@ spec:
     access: proxy
     name: VictoriaLogs alerts
     type: prometheus
-    url: http://vmalert-logs.monitoring.svc:8080
+    url: http://vmauth-vmalert-logs.monitoring.svc:8427
   instanceSelector:
     matchLabels:
       dashboards: grafana
