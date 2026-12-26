@@ -33,6 +33,10 @@ spec:
             - --proxy-auth-secret-key=auth-token
             - --proxy-auth-secret-generate=true
             - --proxy-token-secret=cloudflare-tunnel-system/cloudflare-tunnel-connector-token
+            - --proxy-deployment-name=cloudflare-tunnel-gateway-controller-proxy
+            - --proxy-token-from-file=true
+            - --per-gateway-data-planes=false
+            - --secret-namespaces=cloudflare-tunnel-system
             - --tunnel-protocol=auto
             - --controller-pod-selector=app.kubernetes.io/instance=cloudflare-tunnel-gateway-controller,app.kubernetes.io/name=cloudflare-tunnel-gateway-controller
             - --render-network-policy=true

@@ -24,11 +24,8 @@ spec:
       automountServiceAccountToken: false
       containers:
         - env:
-            - name: TUNNEL_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  key: tunnel-token
-                  name: cloudflare-tunnel-connector-token
+            - name: TUNNEL_TOKEN_FILE
+              value: /etc/cf-proxy/tunnel-token/tunnel-token
             - name: PROXY_CONFIG_ADDR
               value: :8081
             - name: PROXY_ADDR
@@ -98,6 +95,9 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 3
           volumeMounts:
+            - mountPath: /etc/cf-proxy/tunnel-token
+              name: tunnel-token
+              readOnly: true
             - mountPath: /etc/cf-proxy/config-tls
               name: config-tls
               readOnly: true
@@ -108,6 +108,12 @@ spec:
           type: RuntimeDefault
       terminationGracePeriodSeconds: 45
       volumes:
+        - name: tunnel-token
+          secret:
+            items:
+              - key: tunnel-token
+                path: tunnel-token
+            secretName: cloudflare-tunnel-connector-token
         - name: config-tls
           secret:
             secretName: cloudflare-tunnel-gateway-controller-proxy-config-tls

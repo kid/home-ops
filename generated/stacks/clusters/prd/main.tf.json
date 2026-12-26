@@ -2,11 +2,6 @@
   "data": {
     "cloudflare_account_api_token_permission_groups_list": [
       {
-        "account_all": {
-          "account_id": "fadfc390b1e5fb0ce019b9f7a8917d42"
-        }
-      },
-      {
         "dns_write": {
           "account_id": "fadfc390b1e5fb0ce019b9f7a8917d42",
           "name": "DNS%20Write"
@@ -281,23 +276,6 @@
         }
       },
       {
-        "cloudflared_tunnel_gateway": {
-          "account_id": "fadfc390b1e5fb0ce019b9f7a8917d42",
-          "name": "cloudflare-tunnel-gateway-prd",
-          "policies": [
-            {
-              "effect": "allow",
-              "permission_groups": [
-                {
-                  "id": "${[for pg in data.cloudflare_account_api_token_permission_groups_list.account_all.result : pg.id if pg.name == \"Cloudflare Tunnel Write\"][0]}"
-                }
-              ],
-              "resources": "{\"com.cloudflare.api.account.fadfc390b1e5fb0ce019b9f7a8917d42\":\"*\"}"
-            }
-          ]
-        }
-      },
-      {
         "external_dns_cloudflare": {
           "account_id": "fadfc390b1e5fb0ce019b9f7a8917d42",
           "name": "external-dns-cloudflare-prd",
@@ -479,11 +457,6 @@
           "section": [
             {
               "field": [
-                {
-                  "label": "api-token",
-                  "type": "CONCEALED",
-                  "value": "${cloudflare_account_token.cloudflared_tunnel_gateway.value}"
-                },
                 {
                   "label": "tunnel-token",
                   "type": "CONCEALED",
