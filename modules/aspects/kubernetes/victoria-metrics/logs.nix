@@ -58,46 +58,6 @@ in
             };
           };
         })
-        # Grafana's rule discovery fails on anything but 200 or 404 for
-        # buildinfo, and vmalert answers 400; VMSingle's (no features) reads as
-        # plain Prometheus.
-        (builtins.toJSON {
-          apiVersion = "operator.victoriametrics.com/v1beta1";
-          kind = "VMAuth";
-          metadata = {
-            name = "vmalert-logs";
-            namespace = "monitoring";
-          };
-          spec = {
-            logFormat = "json";
-            configReloaderExtraArgs.loggerFormat = "json";
-            unauthorizedUserAccessSpec.targetRefs = [
-              {
-                crd = {
-                  kind = "VMSingle";
-                  name = "victoria-metrics";
-                  namespace = "monitoring";
-                };
-                paths = [ "/api/v1/status/buildinfo" ];
-              }
-              {
-                crd = {
-                  kind = "VMAlert";
-                  name = "logs";
-                  namespace = "monitoring";
-                };
-                paths = [ "/.*" ];
-              }
-            ];
-            resources = {
-              requests = {
-                cpu = "10m";
-                memory = "32Mi";
-              };
-              limits.memory = "64Mi";
-            };
-          };
-        })
       ];
 
       # Its rules and alerts for Grafana's alert list (the alert dashboard); vmalert serves no queries.
@@ -108,7 +68,9 @@ in
           name = "VictoriaLogs alerts";
           type = "prometheus";
           access = "proxy";
-          url = "http://vmauth-vmalert-logs.monitoring.svc:8427";
+          # The chart's internal VMAuth routes this prefix (default.nix): Grafana's rule
+          # discovery fails on anything but 200 or 404 for buildinfo, and vmalert answers 400.
+          url = "http://vmauth-victoria-metrics-internal.monitoring.svc:8427/vmalert-logs";
         };
       };
 

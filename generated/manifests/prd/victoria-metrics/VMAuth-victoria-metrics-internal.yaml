@@ -21,6 +21,20 @@ spec:
   unauthorizedUserAccessSpec:
     targetRefs:
       - crd:
+          kind: VMSingle
+          name: victoria-metrics
+          namespace: monitoring
+        drop_src_path_prefix_parts: 1
+        paths:
+          - /vmalert-logs/api/v1/status/buildinfo
+      - crd:
+          kind: VMAlert
+          name: logs
+          namespace: monitoring
+        drop_src_path_prefix_parts: 1
+        paths:
+          - /vmalert-logs/.*
+      - crd:
           kind: VLSingle
           name: victoria-metrics
           namespace: monitoring

@@ -471,8 +471,11 @@
             };
           };
 
-          # The chart's apiserver endpoints, plus max_scrape_size. Composes
-          # with the default transformer, which a release's own replaces.
+          # The chart's apiserver endpoints, plus max_scrape_size, and the
+          # logs VMAlert's Grafana datasource (logs.nix) ahead of the internal
+          # VMAuth's catch-all: VMSingle's buildinfo (no features) reads as
+          # plain Prometheus. Composes with the default transformer, which a
+          # release's own replaces.
           transformer =
             manifests:
             config.nixidy.defaults.helm.transformer manifests
@@ -486,6 +489,39 @@
                       "endpoints"
                     ];
                     update = map (e: e // { max_scrape_size = maxScrapeSize; });
+                  }
+                ] m
+              else if m.kind == "VMAuth" && m.metadata.name == "victoria-metrics-internal" then
+                lib.updateManyAttrsByPath [
+                  {
+                    path = [
+                      "spec"
+                      "unauthorizedUserAccessSpec"
+                      "targetRefs"
+                    ];
+                    update =
+                      refs:
+                      [
+                        {
+                          crd = {
+                            kind = "VMSingle";
+                            name = "victoria-metrics";
+                            namespace = "monitoring";
+                          };
+                          paths = [ "/vmalert-logs/api/v1/status/buildinfo" ];
+                          drop_src_path_prefix_parts = 1;
+                        }
+                        {
+                          crd = {
+                            kind = "VMAlert";
+                            name = "logs";
+                            namespace = "monitoring";
+                          };
+                          paths = [ "/vmalert-logs/.*" ];
+                          drop_src_path_prefix_parts = 1;
+                        }
+                      ]
+                      ++ refs;
                   }
                 ] m
               else
