@@ -111,6 +111,9 @@ in
     kopiur-system.kopiur
     kanidm
     monitoring.prometheus-operator-crds
+    monitoring.victoria-metrics-operator
+    monitoring.kube-state-metrics
+    monitoring.node-exporter
     monitoring.victoria-metrics
     monitoring.victoria-metrics.mcp
     monitoring.victoria-metrics.host-audit

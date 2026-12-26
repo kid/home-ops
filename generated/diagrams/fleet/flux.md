@@ -89,11 +89,14 @@ subgraph ns_media["media"]
 end
 subgraph ns_monitoring["monitoring"]
   k_grafana_operator["grafana-operator"]
+  k_kube_state_metrics["kube-state-metrics"]
   k_mktxp["mktxp"]
+  k_node_exporter["node-exporter"]
   k_opentelemetry_collector["opentelemetry-collector"]
   k_opentelemetry_collector_syslog["opentelemetry-collector-syslog"]
   k_prometheus_operator_crds["prometheus-operator-crds"]
   k_victoria_metrics["victoria-metrics"]
+  k_victoria_metrics_operator["victoria-metrics-operator"]
 end
 subgraph ns_renovate["renovate"]
   k_renovate["renovate"]
@@ -136,8 +139,8 @@ k_kaniop --> k_frigate
 k_kopiur_config --> k_frigate
 k_mosquitto --> k_frigate
 k_external_secrets_config --> k_frigate
-k_kopiur_config --> k_grafana_operator
 k_kaniop --> k_grafana_operator
+k_kopiur_config --> k_grafana_operator
 k_kopiur_config --> k_home_assistant
 k_cilium --> k_home_assistant
 k_external_secrets_config --> k_home_assistant
@@ -149,11 +152,13 @@ k_victoria_metrics --> k_knot_resolver
 k_grafana_operator --> k_knot_resolver
 k_kopiur --> k_kopiur_config
 k_external_secrets_config --> k_kopiur_config
+k_victoria_metrics_operator --> k_kube_state_metrics
 k_external_secrets_config --> k_mktxp
 k_victoria_metrics --> k_mktxp
 k_grafana_operator --> k_mktxp
 k_cert_manager --> k_mosquitto
 k_external_secrets_config --> k_mosquitto
+k_victoria_metrics_operator --> k_node_exporter
 k_kopiur_config --> k_plex
 k_kaniop --> k_prowlarr
 k_kopiur_config --> k_prowlarr
@@ -179,9 +184,10 @@ k_radarr --> k_unpackerr
 k_sonarr --> k_unpackerr
 k_animarr --> k_unpackerr
 k_kaniop --> k_victoria_metrics
-k_cert_manager --> k_victoria_metrics
-k_external_secrets_config --> k_victoria_metrics
 k_kopiur_config --> k_victoria_metrics
+k_external_secrets_config --> k_victoria_metrics
+k_victoria_metrics_operator --> k_victoria_metrics
+k_cert_manager --> k_victoria_metrics_operator
 k_kaniop --> k_zigbee2mqtt
 k_kopiur_config --> k_zigbee2mqtt
 k_mosquitto --> k_zigbee2mqtt
@@ -217,8 +223,10 @@ style k_kaniop fill:#eaeef2,stroke:#a475f9,stroke-width:2px,color:#a475f9
 style k_knot_resolver fill:#e85aad,stroke:#e85aad,color:#1f2328
 style k_kopiur fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
 style k_kopiur_config fill:#eaeef2,stroke:#e85aad,stroke-width:2px,color:#e85aad
+style k_kube_state_metrics fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_mktxp fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_mosquitto fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
+style k_node_exporter fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_opentelemetry_collector fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_opentelemetry_collector_syslog fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_plex fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
@@ -234,6 +242,7 @@ style k_trust_manager fill:#2da44e,stroke:#2da44e,color:#1f2328
 style k_trust_manager_config fill:#2da44e,stroke:#2da44e,color:#1f2328
 style k_unpackerr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_victoria_metrics fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
+style k_victoria_metrics_operator fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_zfs_localpv fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff,stroke-dasharray:5 3
 style k_zigbee2mqtt fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
 style ns_arc_runners fill:#d0d7de,stroke:#fa4549,stroke-width:2px,color:#fa4549

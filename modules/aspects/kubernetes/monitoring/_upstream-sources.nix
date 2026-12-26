@@ -1,7 +1,7 @@
 # Upstream repositories the stack's alerting rules and Grafana dashboards come
-# from (_upstream.nix), pinned by release and checked out to only the files it
-# reads. VictoriaMetrics' and VictoriaLogs' releases also set the versions of the
-# components they ship.
+# from (victoria-metrics/_rules.nix, grafana-operator/_upstream-dashboards.nix),
+# pinned by release and checked out to only the files they read. VictoriaMetrics'
+# and VictoriaLogs' releases also set the operator's component versions.
 { fetchFromGitHub }:
 {
   kubePrometheus = fetchFromGitHub {

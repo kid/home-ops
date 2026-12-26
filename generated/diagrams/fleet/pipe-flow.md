@@ -24,6 +24,7 @@ subgraph s_cluster_prd__fleet_fleet["cluster: prd"]
   a_cluster_prd__fleet_fleet__kubernetes_kube_system_cilium_bgp["kubernetes/kube-system/cilium/bgp"]
   a_cluster_prd__fleet_fleet__kubernetes_external_dns["kubernetes/external-dns"]
   a_cluster_prd__fleet_fleet__kubernetes_kopiur_system_kopiur["kubernetes/kopiur-system/kopiur"]
+  a_cluster_prd__fleet_fleet__kubernetes_monitoring_node_exporter["kubernetes/monitoring/node-exporter"]
   a_cluster_prd__fleet_fleet__kubernetes_monitoring_victoria_metrics["kubernetes/monitoring/victoria-metrics"]
   a_cluster_prd__fleet_fleet__kubernetes_monitoring_opentelemetry_collector_syslog["kubernetes/monitoring/opentelemetry-collector/syslog"]
   a_cluster_prd__fleet_fleet__kubernetes_monitoring_mktxp["kubernetes/monitoring/mktxp"]
@@ -63,6 +64,7 @@ a_cluster_prd__fleet_fleet__kubernetes_kube_system_cilium --> p_firewall_ports
 a_cluster_prd__fleet_fleet__kubernetes_kube_system_cilium_bgp --> p_firewall
 a_cluster_prd__fleet_fleet__kubernetes_external_dns --> p_firewall
 a_cluster_prd__fleet_fleet__kubernetes_kopiur_system_kopiur --> p_app_datasets
+a_cluster_prd__fleet_fleet__kubernetes_monitoring_node_exporter --> p_firewall_ports
 a_cluster_prd__fleet_fleet__kubernetes_monitoring_victoria_metrics --> p_firewall_ports
 a_cluster_prd__fleet_fleet__kubernetes_monitoring_opentelemetry_collector_syslog --> p_firewall
 a_cluster_prd__fleet_fleet__kubernetes_monitoring_mktxp --> p_firewall
@@ -96,6 +98,7 @@ style a_cluster_prd__fleet_fleet__kubernetes_kube_system_cilium fill:#a475f9,str
 style a_cluster_prd__fleet_fleet__kubernetes_kube_system_cilium_bgp fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_cluster_prd__fleet_fleet__kubernetes_external_dns fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_cluster_prd__fleet_fleet__kubernetes_kopiur_system_kopiur fill:#a475f9,stroke:#a475f9,color:#1f2328
+style a_cluster_prd__fleet_fleet__kubernetes_monitoring_node_exporter fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_cluster_prd__fleet_fleet__kubernetes_monitoring_victoria_metrics fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_cluster_prd__fleet_fleet__kubernetes_monitoring_opentelemetry_collector_syslog fill:#a475f9,stroke:#a475f9,color:#1f2328
 style a_cluster_prd__fleet_fleet__kubernetes_monitoring_mktxp fill:#a475f9,stroke:#a475f9,color:#1f2328
