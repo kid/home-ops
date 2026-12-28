@@ -65,7 +65,7 @@ _: {
               {
                 name = "VM_VMALERTMANAGER_ALERTMANAGERVERSION";
                 # renovate: datasource=docker depName=prom/alertmanager
-                value = "v0.35.0";
+                value = "v0.35.1";
               }
             ];
             serviceMonitor.enabled = true;

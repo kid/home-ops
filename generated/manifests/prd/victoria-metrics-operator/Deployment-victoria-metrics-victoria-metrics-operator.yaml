@@ -34,7 +34,7 @@ spec:
             - name: VM_LOGS_VERSION
               value: v1.56.0
             - name: VM_VMALERTMANAGER_ALERTMANAGERVERSION
-              value: v0.35.0
+              value: v0.35.1
             - name: POD_NAME
               valueFrom:
                 fieldRef:
