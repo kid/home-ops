@@ -32,7 +32,7 @@ spec:
             - name: VM_METRICS_VERSION
               value: v1.159.0
             - name: VM_LOGS_VERSION
-              value: v1.56.0
+              value: v1.57.0
             - name: VM_VMALERTMANAGER_ALERTMANAGERVERSION
               value: v0.35.0
             - name: POD_NAME

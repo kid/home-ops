@@ -44,8 +44,8 @@
     owner = "VictoriaMetrics";
     repo = "VictoriaLogs";
     # renovate: datasource=github-releases depName=VictoriaMetrics/VictoriaLogs
-    rev = "v1.56.0";
-    hash = "sha256-nxLogWmMBzJ34TS9UguDHQz7ATbAeq/kMHkfOuxBhZM=";
+    rev = "v1.57.0";
+    hash = "sha256-bcMxMP4CDs+d5WBIB0BvvaciSD4zn2//5QWI3fWszOA=";
     nonConeMode = true;
     sparseCheckout = [
       "/deployment/docker/rules/alerts-vlogs.yml"
