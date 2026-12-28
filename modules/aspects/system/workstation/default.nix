@@ -174,7 +174,6 @@
 
       hardware = {
         enableRedistributableFirmware = true;
-        xone.enable = true;
         bluetooth.enable = true;
         printers = {
           ensureDefaultPrinter = "Brother_HL-2030_series";
