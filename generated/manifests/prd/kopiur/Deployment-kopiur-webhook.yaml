@@ -35,7 +35,7 @@ spec:
               value: /tls/tls.crt
             - name: KOPIUR_WEBHOOK_TLS_KEY
               value: /tls/tls.key
-          image: ghcr.io/home-operations/kopiur-webhook@sha256:ed8f9f46b22bfb6de53a89929d4583d64db2e2e8607be8837d2636ffe579192a
+          image: ghcr.io/home-operations/kopiur-webhook@sha256:4e2feeaa01f80ed9aaf0ca72e07745ba93b1b7e008829d335a7ca41b7c5eb2c9
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
