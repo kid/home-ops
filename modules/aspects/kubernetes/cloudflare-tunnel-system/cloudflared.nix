@@ -60,6 +60,9 @@ in
             };
             # One shared Gateway: drops cluster-wide Secret access and Deployment/HPA/NetworkPolicy writes.
             perGatewayDataPlanes.enabled = false;
+            # One replica and a maxSurge 0 rollout never overlap; a lease would only stall
+            # reconciles after each restart and exit the controller on API server blips.
+            leaderElection.enabled = false;
             proxy.tunnelTokenSecretRef.name = "cloudflare-tunnel-connector-token";
             proxy.tunnelTokenFromFile = true;
             resources = {
