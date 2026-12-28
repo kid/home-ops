@@ -42,10 +42,10 @@
     owner = "forthal";
     repo = "routeros";
     # renovate: datasource=terraform-provider depName=forthal/routeros
-    version = "2.20.0";
+    version = "2.22.0";
     sha256 = {
-      linux_amd64 = "8ae8840ca76833d3d7524b30b837754a2c89d4a93f39fdc43fb7d4bbed11894e";
-      darwin_arm64 = "2c10c78572b2c9c491b98557486f2ccaff89a5f976c5a23687732df6ca4e99e8";
+      linux_amd64 = "740e745b76a3efc54d3a7e5f286ddda277bf78a4951dd534df88bb812ac2bae0";
+      darwin_arm64 = "447586b210d3c00e70c01c524b9c9cb266a5a196c206da5b834144d3a41c20b9";
     };
   };
 }
