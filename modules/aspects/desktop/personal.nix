@@ -16,7 +16,6 @@
           pistol
           gnumake
           gopls
-          devenv
           kubectl
           kubelogin-oidc
           talosctl
@@ -29,7 +28,7 @@
           nfs-utils
           pulsemixer
           freecad
-          prusa-slicer
+          # prusa-slicer
           proton-pass
         ]
         ++ [ inputs.dagger.packages.${pkgs.stdenv.hostPlatform.system}.dagger ];

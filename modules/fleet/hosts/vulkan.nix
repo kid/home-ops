@@ -84,6 +84,27 @@ in
 
         services.smartd.enable = true;
 
+        hardware.xone.enable = true;
+
+        # xone 0.5.8 doesn't build on Linux 7.4; drop once nixpkgs ships >= 0.6.0 (NixOS/nixpkgs#606604).
+        nixpkgs.overlays = [
+          (final: prev: {
+            linuxPackages_latest = prev.linuxPackages_latest.extend (
+              _: kprev: {
+                xone = kprev.xone.overrideAttrs (old: {
+                  patches = (old.patches or [ ]) ++ [
+                    (final.fetchpatch {
+                      name = "xone-linux-7.4-snd_card_free_on_error.patch";
+                      url = "https://github.com/dlundqvist/xone/commit/4ec0b748f0fcc2a317fc3a3ef765fb70be50bd20.patch";
+                      hash = "sha256-7GOOeDZ1pHhiHT5ufAhUtjuQfnA9V9H1z3TSgYUeCIk=";
+                    })
+                  ];
+                });
+              }
+            );
+          })
+        ];
+
         boot = {
           kernelParams = lib.mkAfter (
             [ "boot.shell_on_fail" ]
