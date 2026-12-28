@@ -39,7 +39,7 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
             - name: KOPIUR_MOVER_IMAGE
-              value: ghcr.io/home-operations/kopiur-mover@sha256:58f40e23fe4318a303ac5bab10fb46b65471d8f804ad0f3e012b469b1f0cdee5
+              value: ghcr.io/home-operations/kopiur-mover@sha256:53bb6364f6c78064f667a761a909e46aa4775bda34f7f72125e040f2ccf32e07
             - name: KOPIUR_MOVER_PULL_POLICY
               value: IfNotPresent
             - name: KOPIUR_MOVER_SERVICE_ACCOUNT
@@ -70,7 +70,7 @@ spec:
               value: kopiur-validating
             - name: KOPIUR_WEBHOOK_MUTATING_CONFIG
               value: kopiur-mutating
-          image: ghcr.io/home-operations/kopiur-controller@sha256:7f891380ac69e8f856679895a89516c3cc7b29650e98eaab15e07e612db4cb2a
+          image: ghcr.io/home-operations/kopiur-controller@sha256:a24df6097d3c81d17449c22c6aea5add9ceedd7db724607f722670a9c05c060b
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
