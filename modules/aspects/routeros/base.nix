@@ -173,7 +173,7 @@ in
 
         # mktxp's read-only API user per cluster; pod traffic is masqueraded to its node.
         mktxpClusters = lib.filterAttrs (
-          _: c: c.includesAspect den.aspects.kubernetes.mktxp
+          _: c: c.includesAspect den.aspects.kubernetes.monitoring.mktxp
         ) config.den.clusters;
       in
       {

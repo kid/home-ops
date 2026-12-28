@@ -1,22 +1,13 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMAlertmanager
 metadata:
-  labels:
-    app.kubernetes.io/component: alertmanager
-    app.kubernetes.io/instance: victoria-metrics
-    app.kubernetes.io/name: victoria-metrics-k8s-stack
   name: victoria-metrics
   namespace: monitoring
 spec:
+  configRawYaml: '{"inhibit_rules":[{"equal":["alertname","namespace"],"source_matchers":["severity=\"critical\""],"target_matchers":["severity=\"warning\""]}],"receivers":[{"name":"blackhole"},{"name":"homeassistant","webhook_configs":[{"send_resolved":true,"url_file":"/etc/vm/secrets/alertmanager-homeassistant/alerts"}]},{"name":"ha-watchdog","webhook_configs":[{"send_resolved":false,"url_file":"/etc/vm/secrets/alertmanager-homeassistant/watchdog"}]}],"route":{"group_by":["alertname","namespace"],"receiver":"blackhole","routes":[{"group_interval":"1m","group_wait":"0s","matchers":["alertname=\"Watchdog\""],"receiver":"ha-watchdog","repeat_interval":"5m"},{"matchers":["severity=~\"critical|warning\""],"receiver":"homeassistant"}]}}'
   configReloaderExtraArgs:
     loggerFormat: json
-  configSecret: vmalertmanager-victoria-metrics
-  externalURL: ""
-  image:
-    tag: v0.35.0
   logFormat: json
-  port: "9093"
-  replicaCount: 1
   resources:
     limits:
       memory: 128Mi
@@ -27,6 +18,3 @@ spec:
   secrets:
     - alertmanager-homeassistant
   selectAllByDefault: true
-  templates:
-    - key: monzo.tmpl
-      name: vmalertmanager-victoria-metrics-monzo-tpl

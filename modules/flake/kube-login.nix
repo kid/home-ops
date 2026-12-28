@@ -7,7 +7,7 @@
 }:
 let
   clusters = lib.filterAttrs (
-    _: cluster: cluster.includesAspect den.aspects.kubernetes.apiserver
+    _: cluster: cluster.includesAspect den.aspects.kubernetes.default.apiserver
   ) config.den.clusters;
 
   allHosts = lib.foldl' (acc: system: acc // (config.den.hosts.${system} or { })) { } config.systems;

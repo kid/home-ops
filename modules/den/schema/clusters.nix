@@ -157,7 +157,7 @@
             cloudflare = {
               accountId = lib.mkOption {
                 type = lib.types.str;
-                description = "Cloudflare account ID holding this cluster's R2 bucket (modules/aspects/kubernetes/kopiur)";
+                description = "Cloudflare account ID holding this cluster's R2 bucket (modules/aspects/kubernetes/kopiur-system)";
               };
               zoneId = lib.mkOption {
                 type = lib.types.str;
@@ -165,7 +165,7 @@
               };
               tunnelId = lib.mkOption {
                 type = lib.types.str;
-                description = "Cloudflare Tunnel ID for this cluster's public ingress (modules/aspects/kubernetes/cloudflared) — hand-copied once from the tofu stack's `cloudflared_tunnel_id` output after its bootstrap apply. Not sensitive on its own: it ends up published in public DNS CNAMEs anyway.";
+                description = "Cloudflare Tunnel ID for this cluster's public ingress (modules/aspects/kubernetes/cloudflare-tunnel-system) — hand-copied once from the tofu stack's `cloudflared_tunnel_id` output after its bootstrap apply. Not sensitive on its own: it ends up published in public DNS CNAMEs anyway.";
               };
             };
 
@@ -184,12 +184,12 @@
               backups = lib.mkOption {
                 type = lib.types.bool;
                 default = true;
-                description = "Whether this cluster backs up to and maintains kopiur's r2 repository (modules/aspects/kubernetes/kopiur), and its `local` one with kopiur.local: SnapshotSchedules, repository creation and maintenance. Off for a cluster that shares another one's repository, or to stop every new snapshot for a while (a restore being verified): its r2 ClusterRepository, and its local one, are ReadOnly and it only restores, since two clusters must never write to or maintain the same repository.";
+                description = "Whether this cluster backs up to and maintains kopiur's r2 repository (modules/aspects/kubernetes/kopiur-system), and its `local` one with kopiur.local: SnapshotSchedules, repository creation and maintenance. Off for a cluster that shares another one's repository, or to stop every new snapshot for a while (a restore being verified): its r2 ClusterRepository, and its local one, are ReadOnly and it only restores, since two clusters must never write to or maintain the same repository.";
               };
               local = lib.mkOption {
                 type = lib.types.bool;
                 default = false;
-                description = "Whether this cluster writes full backups to its own on-site `local` kopiur repository (modules/aspects/kubernetes/kopiur), a k3s-prd-0 NFS export to its own nodes only: a daily root `<name>-full` SnapshotPolicy per backed-up claim, ignore rules and all, plus VMSingle's and VLSingle's claims, scheduled only with kopiur.backups. Required for restoreFrom = \"local\".";
+                description = "Whether this cluster writes full backups to its own on-site `local` kopiur repository (modules/aspects/kubernetes/kopiur-system), a k3s-prd-0 NFS export to its own nodes only: a daily root `<name>-full` SnapshotPolicy per backed-up claim, ignore rules and all, plus VMSingle's and VLSingle's claims, scheduled only with kopiur.backups. Required for restoreFrom = \"local\".";
               };
               restoreFrom = lib.mkOption {
                 type = lib.types.enum [
@@ -219,7 +219,7 @@
                 in
                 ref: lib.elem (key ref) (map key (config.aspect.includes or [ ]));
               defaultText = "aspect: whether den.aspects.<name>.includes lists it";
-              description = "Whether this cluster's own aspect includes the given aspect (e.g. den.aspects.kubernetes.apiserver) directly";
+              description = "Whether this cluster's own aspect includes the given aspect (e.g. den.aspects.kubernetes.default.apiserver) directly";
             };
 
             methods = lib.mkOption {

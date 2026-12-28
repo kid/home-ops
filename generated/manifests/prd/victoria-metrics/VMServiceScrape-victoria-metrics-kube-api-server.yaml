@@ -1,9 +1,6 @@
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
-  labels:
-    app.kubernetes.io/instance: victoria-metrics
-    app.kubernetes.io/name: victoria-metrics-k8s-stack
   name: victoria-metrics-kube-api-server
   namespace: monitoring
 spec:
