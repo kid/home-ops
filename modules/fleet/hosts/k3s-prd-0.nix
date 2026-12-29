@@ -44,7 +44,25 @@ in
         port = 2049;
         protocol = "TCP";
         description = "NFS";
-        fromCIDR = [ k3sCidr ];
+        fromCIDR = [
+          k3sCidr
+          trustedCidr
+        ];
+        cluster = host.settings.services.k3s.clusterName;
+      }
+      # rpcbind and mountd: only `showmount -e`, NFSv4 mounts need just 2049.
+      {
+        port = 111;
+        protocol = "TCP";
+        description = "rpcbind";
+        fromCIDR = [ trustedCidr ];
+        cluster = host.settings.services.k3s.clusterName;
+      }
+      {
+        port = 20048;
+        protocol = "TCP";
+        description = "NFS mountd";
+        fromCIDR = [ trustedCidr ];
         cluster = host.settings.services.k3s.clusterName;
       }
       {
@@ -280,9 +298,18 @@ in
         ];
       };
 
+      # tank read-only to the Trusted VLAN; crossmnt follows its child datasets.
       services.nfs.server = {
         enable = true;
-        exports = exported |> map exportOf |> builtins.concatStringsSep "";
+        mountdPort = 20048;
+        exports =
+          map exportOf exported
+          ++ map (path: "${path} ${trustedCidr}(ro,crossmnt,no_subtree_check)\n") [
+            "/tank/library"
+            "/tank/downloads"
+            "/tank/backups"
+          ]
+          |> builtins.concatStringsSep "";
       };
 
       # On the NVMe pool, not tank, whose disks spin down.

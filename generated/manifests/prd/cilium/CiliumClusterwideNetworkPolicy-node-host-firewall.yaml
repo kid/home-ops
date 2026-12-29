@@ -37,7 +37,18 @@ spec:
         - 10.0.100.0/24
       toPorts:
         - ports:
+            - port: "111"
+              protocol: TCP
+            - port: "20048"
+              protocol: TCP
             - port: "631"
+              protocol: TCP
+    - fromCIDR:
+        - 10.0.40.0/24
+        - 10.0.100.0/24
+      toPorts:
+        - ports:
+            - port: "2049"
               protocol: TCP
     - fromCIDR:
         - 10.0.100.0/24
@@ -45,12 +56,6 @@ spec:
       toPorts:
         - ports:
             - port: "5000"
-              protocol: TCP
-    - fromCIDR:
-        - 10.0.40.0/24
-      toPorts:
-        - ports:
-            - port: "2049"
               protocol: TCP
     - fromEntities:
         - cluster
