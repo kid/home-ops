@@ -33,7 +33,7 @@ spec:
               value: "9707"
             - name: URL
               value: http://localhost:9696
-          image: ghcr.io/kid/home-ops/exportarr:7w425blpcc4gwgnjpky9b4a9i4c5fj19
+          image: ghcr.io/kid/home-ops/exportarr:2jn06j53kpf9p8v831yic468xm7vkx55
           livenessProbe:
             httpGet:
               path: /healthz
