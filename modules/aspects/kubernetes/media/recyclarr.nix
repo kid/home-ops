@@ -23,6 +23,7 @@ let
   };
   # Set by hand on English titles also wanted dubbed in French: releases without French audio are rejected,
   # so English-only files get replaced. Scoring VFQ higher causes download loops.
+  # Bad dual groups tag non-French dual audio as MULTi (TvR's German DL), which the indexers parse as French.
   frenchDub =
     profileId:
     {
@@ -30,10 +31,14 @@ let
       vf2,
       vfq,
       notFrench,
+      badDualGroups,
     }:
     [
       {
-        trash_ids = [ notFrench ];
+        trash_ids = [
+          notFrench
+          badDualGroups
+        ];
         assign_scores_to = [
           {
             trash_id = profileId;
@@ -98,6 +103,7 @@ let
         vf2 = "29b5f7b1a5f20f64228786c3ab1bdc7d";
         vfq = "b6ace47331a1d3b77942fc18156f6df6";
         notFrench = "533f782474f0819643c2ec0c1eeeb0ac";
+        badDualGroups = "b6832f586342ef70d9c128d40c07b872";
       };
       custom_format_groups.add = [
         # [HDR Formats] DV Boost
@@ -187,6 +193,7 @@ let
             vf2 = "34789ec3caa819f087e23bbf9999daf7";
             vfq = "7a7f4e4f58bd1058440236d033a90b67";
             notFrench = "322fca6f8f3694acc1401ddb530fd33d";
+            badDualGroups = "32b367365729d530ca1c124a0b180c64";
           }
           ++ [
             {
