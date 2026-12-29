@@ -16,3 +16,5 @@ spec:
     - backendRefs:
         - name: animarr
           port: 8989
+      timeouts:
+        request: 120s
