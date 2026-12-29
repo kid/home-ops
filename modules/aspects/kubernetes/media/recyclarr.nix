@@ -21,15 +21,26 @@ let
     trash_id = trashId;
     reset_unmatched_scores.enabled = true;
   };
-  # Set by hand on English titles also wanted dubbed in French; scoring VFQ higher causes download loops.
-  preferVff =
+  # Set by hand on English titles also wanted dubbed in French: releases without French audio are rejected,
+  # so English-only files get replaced. Scoring VFQ higher causes download loops.
+  frenchDub =
     profileId:
     {
       vff,
       vf2,
       vfq,
+      notFrench,
     }:
     [
+      {
+        trash_ids = [ notFrench ];
+        assign_scores_to = [
+          {
+            trash_id = profileId;
+            score = -10000;
+          }
+        ];
+      }
       {
         trash_ids = [
           vff
@@ -82,10 +93,11 @@ let
         (profile "d1d310673359205736b4b84acd5ea8c8")
         (profile radarrFrench)
       ];
-      custom_formats = preferVff radarrFrench {
+      custom_formats = frenchDub radarrFrench {
         vff = "404c08fd0bd67f39b4d8e5709319094e";
         vf2 = "29b5f7b1a5f20f64228786c3ab1bdc7d";
         vfq = "b6ace47331a1d3b77942fc18156f6df6";
+        notFrench = "533f782474f0819643c2ec0c1eeeb0ac";
       };
       custom_format_groups.add = [
         # [HDR Formats] DV Boost
@@ -170,10 +182,11 @@ let
           )
         ];
         custom_formats =
-          preferVff sonarrFrench {
+          frenchDub sonarrFrench {
             vff = "2c29a39a4fdfd6d258799bc4c09731b9";
             vf2 = "34789ec3caa819f087e23bbf9999daf7";
             vfq = "7a7f4e4f58bd1058440236d033a90b67";
+            notFrench = "322fca6f8f3694acc1401ddb530fd33d";
           }
           ++ [
             {
