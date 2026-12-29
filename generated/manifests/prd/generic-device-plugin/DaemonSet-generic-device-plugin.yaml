@@ -16,6 +16,7 @@ spec:
         app.kubernetes.io/instance: generic-device-plugin
         app.kubernetes.io/name: generic-device-plugin
     spec:
+      automountServiceAccountToken: false
       containers:
         - args:
             - --device
@@ -40,7 +41,13 @@ spec:
               cpu: 50m
               memory: 10Mi
           securityContext:
-            privileged: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            seccompProfile:
+              type: RuntimeDefault
           volumeMounts:
             - mountPath: /var/lib/kubelet/device-plugins
               name: device-plugin
