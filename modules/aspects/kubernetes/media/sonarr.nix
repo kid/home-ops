@@ -27,5 +27,7 @@ _: {
       };
       storage = "2Gi";
       memoryRequest = "512Mi";
+      # An interactive search waits on every indexer, then ranks 1000+ releases: well past Envoy's 15s default.
+      requestTimeout = "120s";
     };
 }
