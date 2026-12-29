@@ -48,6 +48,12 @@ spec:
         - ports:
             - port: "8123"
               protocol: TCP
+    - fromCIDR:
+        - 10.0.100.0/24
+      toPorts:
+        - ports:
+            - port: "18555"
+              protocol: TCP
     - fromEntities:
         - world
       icmps:

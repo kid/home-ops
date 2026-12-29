@@ -117,6 +117,11 @@ in
               mkPolicy labels {
                 ingress = [
                   (gatewayIngress port)
+                  # The bundled go2rtc's WebRTC TCP candidate is the pod IP; else LAN clients fall back to HLS.
+                  {
+                    fromCIDR = [ config.den.fleet.networks.Trusted.cidr ];
+                    toPorts = tcp [ 18555 ];
+                  }
                   # rb5009's reply for offline devices; dropped, connections hang.
                   {
                     fromEntities = [ "world" ];
