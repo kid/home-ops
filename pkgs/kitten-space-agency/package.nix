@@ -11,7 +11,7 @@
 let
   pname = "kitten-space-agency";
   # renovate: datasource=custom.kitten-space-agency depName=kitten-space-agency versioning=loose
-  version = "2026.12.7.6067";
+  version = "2026.12.16.6121";
   build = lib.last (lib.splitString "." version);
 
   meta = {
@@ -31,7 +31,7 @@ let
 
     src = fetchurl {
       url = "https://files.ksa-archive.net/builds/${build}/ksa_linux_v${version}.tar.gz";
-      hash = "sha256-x9UlqPwb4VCpw2P8ZmnyKRQ186wv0SySq+SfERV+VFU=";
+      hash = "sha256-xFOl0p4t4E+JqP9Ly0+213VyO0LInHvji2P+LDQinnY=";
     };
 
     dontUnpack = true;
