@@ -11,7 +11,7 @@ _: {
       servarr = false;
       apiKeyEnv = "SABNZBD__API_KEY";
       # renovate: datasource=docker depName=ghcr.io/home-operations/sabnzbd
-      tag = "5.2.0@sha256:ad31f86a7bcbdb6503ccef8e1df94b02271106de9d857de4ce9f303f3a46b810";
+      tag = "5.2.1@sha256:54aabb92a5d9c403bbe63ec1f6932826bf327331014a0fda86dd7acd7513b628";
       port = 8080;
       env = {
         SABNZBD__HOST_WHITELIST_ENTRIES = "sabnzbd.kidibox.net, sabnzbd.media.svc.cluster.local";
