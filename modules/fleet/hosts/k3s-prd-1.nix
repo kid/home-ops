@@ -5,6 +5,8 @@
   den.hosts.x86_64-linux.k3s-prd-1 = {
     system-access-groups = [ "admins" ];
     settings.system.disk.zfs.device = "/dev/disk/by-id/nvme-Force_MP510_21368248000129171009";
+    # The MP510 drops off the bus in L1 substates since BIOS L1.79C.
+    settings.system.power-saving.aspmPolicy = "powersave";
   };
 
   den.aspects.k3s-prd-1.nixos = {
