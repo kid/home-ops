@@ -68,10 +68,40 @@
               general = {
                 softrealtime = "auto";
                 renice = 10;
+                # amd-pstate-epp keeps EPP at `performance` after the governor goes back to
+                # `powersave`, so boost through power-profiles-daemon instead of the governor.
+                desiredgov = "powersave";
               };
               custom = {
-                start = "${pkgs.libnotify}/bin/notify-send -a 'Gamemode' 'Optimizations activated'";
-                end = "${pkgs.libnotify}/bin/notify-send -a 'Gamemode' 'Optimizations deactivated'";
+                start = lib.getExe (
+                  pkgs.writeShellApplication {
+                    name = "gamemode-start";
+                    runtimeInputs = [
+                      pkgs.libnotify
+                      pkgs.power-profiles-daemon
+                    ];
+                    text = ''
+                      powerprofilesctl get > "$XDG_RUNTIME_DIR/gamemode-power-profile"
+                      powerprofilesctl set performance
+                      notify-send -a Gamemode 'Optimizations activated'
+                    '';
+                  }
+                );
+                end = lib.getExe (
+                  pkgs.writeShellApplication {
+                    name = "gamemode-end";
+                    runtimeInputs = [
+                      pkgs.coreutils
+                      pkgs.libnotify
+                      pkgs.power-profiles-daemon
+                    ];
+                    text = ''
+                      powerprofilesctl set "$(cat "$XDG_RUNTIME_DIR/gamemode-power-profile" 2>/dev/null || echo balanced)"
+                      rm -f "$XDG_RUNTIME_DIR/gamemode-power-profile"
+                      notify-send -a Gamemode 'Optimizations deactivated'
+                    '';
+                  }
+                );
               };
             };
           };
