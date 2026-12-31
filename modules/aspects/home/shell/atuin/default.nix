@@ -18,24 +18,52 @@ _: {
         || config.programs.omp.enable or false;
       atuin = config.programs.atuin.package;
       hookCommand = agent: "${lib.getExe atuin} hook ${agent}";
-      bashHook = agent: [
-        {
-          matcher = "^Bash$";
-          hooks = [
-            {
-              type = "command";
-              command = hookCommand agent;
-            }
-          ];
-        }
+      # A null matcher runs on every event: prompts and stops have none.
+      hook = agent: matcher: [
+        (
+          {
+            hooks = [
+              {
+                type = "command";
+                command = hookCommand agent;
+              }
+            ];
+          }
+          // lib.optionalAttrs (matcher != null) { inherit matcher; }
+        )
       ];
-      # Codex runs a hooks.json hook only once trusted by its hash in config.toml.
+      # Thread messaging registers a turn at each prompt, delivers at its tool
+      # hooks and Stop, and closes at SessionStart; the matchers are `atuin setup`'s.
+      claudeHooks = {
+        SessionStart = ".*";
+        UserPromptSubmit = null;
+        PreToolUse = "^(Bash|Edit|Write|MultiEdit|NotebookEdit)$";
+        PostToolUse = "^(Bash|Edit|Write|MultiEdit|NotebookEdit)$";
+        PostToolUseFailure = "^Bash$";
+        Stop = null;
+      };
+      codexHooks = {
+        SessionStart = ".*";
+        UserPromptSubmit = null;
+        PreToolUse = ".*";
+        PostToolUse = ".*";
+        Stop = null;
+      };
+      # Codex runs a hooks.json hook only once trusted by its hash in config.toml,
+      # keyed on the event's snake_case name.
       codexTrust =
-        event:
-        lib.nameValuePair "${config.home.homeDirectory}/.codex/hooks.json:${event}:0:0" {
+        event: matcher:
+        let
+          name =
+            event
+            |> lib.stringToCharacters
+            |> lib.concatMapStrings (c: if lib.toLower c != c then "_${lib.toLower c}" else c)
+            |> lib.removePrefix "_";
+        in
+        lib.nameValuePair "${config.home.homeDirectory}/.codex/hooks.json:${name}:0:0" {
           trusted_hash =
-            builtins.toJSON {
-              event_name = event;
+            {
+              event_name = name;
               hooks = [
                 {
                   async = false;
@@ -44,8 +72,9 @@ _: {
                   type = "command";
                 }
               ];
-              matcher = "^Bash$";
             }
+            // lib.optionalAttrs (matcher != null) { inherit matcher; }
+            |> builtins.toJSON
             |> builtins.hashString "sha256"
             |> (hash: "sha256:${hash}");
         };
@@ -60,6 +89,7 @@ _: {
       {
         programs.atuin = {
           enable = true;
+          package = pkgs.callPackage ../../../../../pkgs/atuin/package.nix { };
           # Up arrow stays zsh's own history; Atuin is on Ctrl-R only.
           flags = [ "--disable-up-arrow" ];
           settings.auto_sync = lib.mkDefault false;
@@ -74,6 +104,8 @@ _: {
               capture = true;
               # Enter resumes in the thread's own agent; Ctrl-X still opens the chooser.
               resume_chooser = false;
+              # Live Claude Code and Codex turns can message each other over atuin mcp.
+              messaging = true;
             };
           };
         };
@@ -95,18 +127,11 @@ _: {
           };
         };
 
-        programs.claude-code.settings.hooks = lib.genAttrs [
-          "PreToolUse"
-          "PostToolUse"
-          "PostToolUseFailure"
-        ] (_: bashHook "claude-code");
+        programs.claude-code.settings.hooks = lib.mapAttrs (_: hook "claude-code") claudeHooks;
 
         programs.codex = {
-          hooks = lib.genAttrs [ "PreToolUse" "PostToolUse" ] (_: bashHook "codex");
-          settings.hooks.state = lib.listToAttrs [
-            (codexTrust "pre_tool_use")
-            (codexTrust "post_tool_use")
-          ];
+          hooks = lib.mapAttrs (_: hook "codex") codexHooks;
+          settings.hooks.state = codexHooks |> lib.mapAttrsToList codexTrust |> lib.listToAttrs;
         };
         home.file.".omp/agent/extensions/atuin.ts".source = ompExtension;
       })
