@@ -120,7 +120,8 @@ in
 
     homeManager = {
       programs.umbriel.settings = {
-        output."DP-3" = {
+        # Keyed by monitor identity so the settings follow it between DP and HDMI.
+        output."Philips Consumer Electronics Company PHL 42M2N8900 UHB2321005469" = {
           mode = "3840x2160@138";
           hdr = "on";
           bit_depth = 10;
