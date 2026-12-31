@@ -263,7 +263,7 @@
                   kanidmRef.name = ref.name;
                   kanidmName = "idm_all_accounts";
                   accountPolicy = {
-                    authSessionExpiry = 7 * 24 * 3600;
+                    authSessionExpiry = 30 * 24 * 3600;
                     # Must be set: kaniop purges unset fields and Kanidm restores them, hot-looping.
                     privilegeExpiry = 600;
                   };
