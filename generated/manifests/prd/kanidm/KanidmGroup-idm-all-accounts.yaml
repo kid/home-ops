@@ -5,7 +5,7 @@ metadata:
   namespace: kanidm
 spec:
   accountPolicy:
-    authSessionExpiry: 604800
+    authSessionExpiry: 2592000
     privilegeExpiry: 600
   kanidmName: idm_all_accounts
   kanidmRef:
