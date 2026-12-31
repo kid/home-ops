@@ -649,6 +649,12 @@
         "disabled": false,
         "type": "A"
       },
+      "k3s-prd-1.k3s.home.kidibox.net": {
+        "address": "10.0.40.50",
+        "comment": null,
+        "disabled": false,
+        "type": "A"
+      },
       "sma-inverter.iot-local.home.kidibox.net": {
         "address": "10.0.50.41",
         "comment": null,

@@ -17,6 +17,8 @@ graph LR
   fleet_fleet_host_fw13_user_kid(["user: kid"])
   fleet_fleet_host_k3s_prd_0["host: k3s-prd-0"]
   fleet_fleet_host_k3s_prd_0_user_kid(["user: kid"])
+  fleet_fleet_host_k3s_prd_1["host: k3s-prd-1"]
+  fleet_fleet_host_k3s_prd_1_user_kid(["user: kid"])
   fleet_fleet_host_vulkan["host: vulkan"]
   fleet_fleet_host_vulkan_user_kid(["user: kid"])
   fleet_fleet_network_Guest["network: Guest"]
@@ -38,6 +40,8 @@ graph LR
   fleet_fleet_host_fw13 --> fleet_fleet_host_fw13_user_kid
   fleet_fleet --> fleet_fleet_host_k3s_prd_0
   fleet_fleet_host_k3s_prd_0 --> fleet_fleet_host_k3s_prd_0_user_kid
+  fleet_fleet --> fleet_fleet_host_k3s_prd_1
+  fleet_fleet_host_k3s_prd_1 --> fleet_fleet_host_k3s_prd_1_user_kid
   fleet_fleet --> fleet_fleet_host_vulkan
   fleet_fleet_host_vulkan --> fleet_fleet_host_vulkan_user_kid
   fleet_fleet --> fleet_fleet_network_Guest
@@ -59,6 +63,8 @@ graph LR
   style fleet_fleet_host_fw13_user_kid fill:#e16f24,stroke:#e16f24,color:#1f2328
   style fleet_fleet_host_k3s_prd_0 fill:#2da44e,stroke:#2da44e,color:#1f2328
   style fleet_fleet_host_k3s_prd_0_user_kid fill:#e16f24,stroke:#e16f24,color:#1f2328
+  style fleet_fleet_host_k3s_prd_1 fill:#2da44e,stroke:#2da44e,color:#1f2328
+  style fleet_fleet_host_k3s_prd_1_user_kid fill:#e16f24,stroke:#e16f24,color:#1f2328
   style fleet_fleet_host_vulkan fill:#2da44e,stroke:#2da44e,color:#1f2328
   style fleet_fleet_host_vulkan_user_kid fill:#e16f24,stroke:#e16f24,color:#1f2328
   style fleet_fleet_network_Guest fill:#bf8700,stroke:#bf8700,color:#1f2328
