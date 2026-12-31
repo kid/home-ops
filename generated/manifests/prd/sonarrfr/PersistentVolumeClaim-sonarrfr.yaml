@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sonarrfr
+  namespace: media
+spec:
+  accessModes:
+    - ReadWriteOncePod
+  dataSourceRef:
+    apiGroup: kopiur.home-operations.com
+    kind: Restore
+    name: sonarrfr
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: zfs

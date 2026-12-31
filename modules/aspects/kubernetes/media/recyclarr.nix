@@ -1,5 +1,5 @@
 # Recyclarr: syncs the TRaSH Guides' profiles, custom formats and quality
-# sizes into Radarr, Sonarr and animarr every night.
+# sizes into Radarr, Sonarr, sonarrfr and animarr every night.
 { lib, ... }:
 let
   name = "recyclarr";
@@ -21,8 +21,8 @@ let
     trash_id = trashId;
     reset_unmatched_scores.enabled = true;
   };
-  # Set by hand on English titles also wanted dubbed in French: releases without French audio are rejected,
-  # so English-only files get replaced. Scoring VFQ higher causes download loops.
+  # Releases without French audio are rejected, so English-only files get replaced (Radarr: set by hand on
+  # English titles also wanted dubbed in French; sonarrfr: every series). Scoring VFQ higher causes download loops.
   # Bad dual groups tag non-French dual audio as MULTi (TvR's German DL), which the indexers parse as French.
   frenchDub =
     profileId:
@@ -69,7 +69,8 @@ let
       }
     ];
   radarrFrench = "1fef28c8c919f31cd86283b1baf527d4"; # [French MULTi.VO] UHD Remux (2160p)
-  sonarrFrench = "6fa7364373e8f06206871d9c20a4fb3e"; # [French MULTi.VO] UHD Bluray + WEB (2160p)
+  # Unlike MULTi.VO, accepts French-only releases; MULTi still wins through Language: Original + French.
+  sonarrFrench = "68c8b82ad2b7ea1941fce71eb56421c3"; # [French MULTi.VF] UHD Bluray + WEB (2160p)
   animeRemux = "20e0fc959f1f1704bed501f23bdae76f"; # [Anime] Remux-1080p
   sonarrNaming = {
     series = "plex-tvdb";
@@ -81,6 +82,20 @@ let
       anime = "default";
     };
   };
+  sonarrFormatGroups = [
+    # [Audio] Audio Formats
+    { trash_id = "e9a1944a254e6f8a9da63083f7ae15cb"; }
+    # [HDR Formats] DV Boost
+    { trash_id = "e0b2774083df4265f25c9e5bc6c80940"; }
+    # [HDR Formats] HDR10+ Boost
+    { trash_id = "7d366c213e5c23a052b157356fac1921"; }
+    {
+      # [Optional] Miscellaneous
+      trash_id = "f4a0410a1df109a66d6e47dcadcce014";
+      # DV (Disk)
+      select = [ "ef4963043b0987f8485bc9106f16db38" ];
+    }
+  ];
 
   recyclarrConfig = {
     radarr.radarr = instance "radarr" 7878 // {
@@ -157,6 +172,13 @@ let
               ];
             }
           )
+        ];
+        custom_format_groups.add = sonarrFormatGroups;
+      };
+      sonarrfr = instance "sonarrfr" 8989 // {
+        quality_definition.type = "series";
+        media_naming = sonarrNaming;
+        quality_profiles = [
           # The guide has no French remux profile for Sonarr.
           (
             profile sonarrFrench
@@ -206,20 +228,7 @@ let
               assign_scores_to = [ { trash_id = sonarrFrench; } ];
             }
           ];
-        custom_format_groups.add = [
-          # [Audio] Audio Formats
-          { trash_id = "e9a1944a254e6f8a9da63083f7ae15cb"; }
-          # [HDR Formats] DV Boost
-          { trash_id = "e0b2774083df4265f25c9e5bc6c80940"; }
-          # [HDR Formats] HDR10+ Boost
-          { trash_id = "7d366c213e5c23a052b157356fac1921"; }
-          {
-            # [Optional] Miscellaneous
-            trash_id = "f4a0410a1df109a66d6e47dcadcce014";
-            # DV (Disk)
-            select = [ "ef4963043b0987f8485bc9106f16db38" ];
-          }
-        ];
+        custom_format_groups.add = sonarrFormatGroups;
       };
       animarr = instance "animarr" 8989 // {
         quality_definition.type = "anime";

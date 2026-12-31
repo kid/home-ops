@@ -6,6 +6,7 @@ let
   commands = {
     sonarr = "sonarr";
     animarr = "sonarr";
+    sonarrfr = "sonarr";
     radarr = "radarr";
     prowlarr = "prowlarr";
     sabnzbd = "sabnzbd";

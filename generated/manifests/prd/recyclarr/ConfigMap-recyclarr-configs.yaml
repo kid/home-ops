@@ -128,30 +128,6 @@ data:
           - select:
             - ef4963043b0987f8485bc9106f16db38
             trash_id: f4a0410a1df109a66d6e47dcadcce014
-        custom_formats:
-        - assign_scores_to:
-          - score: -10000
-            trash_id: 6fa7364373e8f06206871d9c20a4fb3e
-          trash_ids:
-          - 322fca6f8f3694acc1401ddb530fd33d
-          - 32b367365729d530ca1c124a0b180c64
-        - assign_scores_to:
-          - score: 101
-            trash_id: 6fa7364373e8f06206871d9c20a4fb3e
-          trash_ids:
-          - 2c29a39a4fdfd6d258799bc4c09731b9
-          - 34789ec3caa819f087e23bbf9999daf7
-        - assign_scores_to:
-          - score: -101
-            trash_id: 6fa7364373e8f06206871d9c20a4fb3e
-          trash_ids:
-          - 7a7f4e4f58bd1058440236d033a90b67
-        - assign_scores_to:
-          - trash_id: 6fa7364373e8f06206871d9c20a4fb3e
-          trash_ids:
-          - b8e91cc8fb2bd96468fab74730c30d18
-          - 9965a052eb87b0d10313b1cea89eb451
-          - 8a1d0c3d7497e741736761a1da866a2e
         delete_old_custom_formats: true
         media_management:
           propers_and_repacks: do_not_prefer
@@ -184,6 +160,55 @@ data:
           upgrade:
             allowed: true
             until_quality: Bluray-2160p Remux
+      sonarrfr:
+        api_key: !env_var SONARRFR_API_KEY
+        base_url: http://sonarrfr.media.svc.cluster.local:8989
+        custom_format_groups:
+          add:
+          - trash_id: e9a1944a254e6f8a9da63083f7ae15cb
+          - trash_id: e0b2774083df4265f25c9e5bc6c80940
+          - trash_id: 7d366c213e5c23a052b157356fac1921
+          - select:
+            - ef4963043b0987f8485bc9106f16db38
+            trash_id: f4a0410a1df109a66d6e47dcadcce014
+        custom_formats:
+        - assign_scores_to:
+          - score: -10000
+            trash_id: 68c8b82ad2b7ea1941fce71eb56421c3
+          trash_ids:
+          - 322fca6f8f3694acc1401ddb530fd33d
+          - 32b367365729d530ca1c124a0b180c64
+        - assign_scores_to:
+          - score: 101
+            trash_id: 68c8b82ad2b7ea1941fce71eb56421c3
+          trash_ids:
+          - 2c29a39a4fdfd6d258799bc4c09731b9
+          - 34789ec3caa819f087e23bbf9999daf7
+        - assign_scores_to:
+          - score: -101
+            trash_id: 68c8b82ad2b7ea1941fce71eb56421c3
+          trash_ids:
+          - 7a7f4e4f58bd1058440236d033a90b67
+        - assign_scores_to:
+          - trash_id: 68c8b82ad2b7ea1941fce71eb56421c3
+          trash_ids:
+          - b8e91cc8fb2bd96468fab74730c30d18
+          - 9965a052eb87b0d10313b1cea89eb451
+          - 8a1d0c3d7497e741736761a1da866a2e
+        delete_old_custom_formats: true
+        media_management:
+          propers_and_repacks: do_not_prefer
+        media_naming:
+          episodes:
+            anime: default
+            daily: default
+            rename: true
+            standard: default
+          season: default
+          series: plex-tvdb
+        quality_definition:
+          type: series
+        quality_profiles:
         - qualities:
           - name: Bluray-2160p Remux
           - name: Bluray|WEB 2160p
@@ -198,7 +223,7 @@ data:
             - WEBDL-1080p
           reset_unmatched_scores:
             enabled: true
-          trash_id: 6fa7364373e8f06206871d9c20a4fb3e
+          trash_id: 68c8b82ad2b7ea1941fce71eb56421c3
           upgrade:
             allowed: true
             until_quality: Bluray-2160p Remux

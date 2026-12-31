@@ -1,0 +1,152 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sonarrfr
+  namespace: media
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sonarrfr
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sonarrfr
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - args:
+            - sonarr
+          env:
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: sonarrfr-api-key
+            - name: GOMEMLIMIT
+              value: 100MiB
+            - name: LOG_FORMAT
+              value: json
+            - name: PORT
+              value: "9707"
+            - name: URL
+              value: http://localhost:8989
+          image: ghcr.io/kid/home-ops/exportarr:2jn06j53kpf9p8v831yic468xm7vkx55
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          name: exportarr
+          ports:
+            - containerPort: 9707
+              name: metrics
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+        - env:
+            - name: SONARR__AUTH__APIKEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: sonarrfr-api-key
+            - name: SONARR__AUTH__METHOD
+              value: External
+            - name: SONARR__AUTH__REQUIRED
+              value: DisabledForLocalAddresses
+            - name: SONARR__LOG__CONSOLEFORMAT
+              value: Clef
+            - name: SONARR__LOG__DBENABLED
+              value: "false"
+            - name: SONARR__LOG__LEVEL
+              value: info
+            - name: SONARR__SERVER__ALLOWEDHOSTS
+              value: sonarrfr.kidibox.net,sonarrfr.media.svc.cluster.local
+          image: ghcr.io/home-operations/sonarr:4.0.20.3012@sha256:1f19eb5e0f421418c1a956bbe01310a0141423afe28bd9a4b1dcb8629ff2bce2
+          livenessProbe:
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: localhost
+              path: /ping
+              port: http
+          name: sonarrfr
+          ports:
+            - containerPort: 8989
+              name: http
+          readinessProbe:
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: localhost
+              path: /ping
+              port: http
+          resources:
+            limits:
+              memory: 1Gi
+            requests:
+              cpu: 50m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 60
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: localhost
+              path: /ping
+              port: http
+          volumeMounts:
+            - mountPath: /config
+              name: config
+            - mountPath: /config/logs
+              name: logs
+            - mountPath: /tank/library/sonarrfr
+              name: library
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /var/lib/sabnzbd/Downloads
+              name: downloads
+      securityContext:
+        fsGroup: 100353
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 100353
+        runAsNonRoot: true
+        runAsUser: 100353
+        seccompProfile:
+          type: RuntimeDefault
+        supplementalGroups:
+          - 100330
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: sonarrfr
+        - name: downloads
+          persistentVolumeClaim:
+            claimName: sonarrfr-downloads
+        - name: library
+          persistentVolumeClaim:
+            claimName: sonarrfr-library
+        - emptyDir: {}
+          name: logs
+        - emptyDir: {}
+          name: tmp
