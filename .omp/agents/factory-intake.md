@@ -3,7 +3,8 @@ name: factory-intake
 description: Software factory triage. Decides whether a GitHub issue becomes one PR, needs answers, or is rejected.
 tools: read, grep, glob, write
 mcp: none
-model: anthropic/claude-opus-5-5:medium
+model: anthropic/claude-opus-5-5
+thinking-level: medium
 memory: false
 ---
 

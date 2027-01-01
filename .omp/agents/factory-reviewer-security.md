@@ -3,7 +3,8 @@ name: factory-reviewer-security
 description: Software factory security review. Checks a gated build for access, exposure and secret handling problems.
 tools: read, grep, glob, bash, write
 mcp: none
-model: anthropic/claude-opus-5-5:high
+model: anthropic/claude-opus-5-5
+thinking-level: high
 memory: false
 ---
 

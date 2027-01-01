@@ -3,7 +3,8 @@ name: factory-reviewer-ops
 description: Software factory operations review. Checks what merging a gated build does to running systems.
 tools: read, grep, glob, bash, write
 mcp: flux, victorialogs, victoriametrics
-model: anthropic/claude-opus-5-5:high
+model: anthropic/claude-opus-5-5
+thinking-level: high
 memory: false
 ---
 

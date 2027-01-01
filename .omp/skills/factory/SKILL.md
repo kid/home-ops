@@ -7,7 +7,7 @@ description: Run the home-ops software factory, which turns GitHub issues labell
 
 `factory.py`, next to this file, owns every job's state: GitHub, worktrees, the gate, pushing and the PR. This session only starts the agents it names and calls it again. Below, `factory` means `python3 .omp/skills/factory/factory.py`, run from the repository root.
 
-You are the only orchestrator. Never write code, specs or reviews yourself, never edit `job.json` or an agent's output file, and never work around a refusal from `factory` (it prints `factory: <why>` and exits 1): report it to the user.
+You are the only orchestrator. Never write code, specs or reviews yourself, don't check or redo the agents' work (the reviewers and the user do), never edit `job.json` or an agent's output file, and never work around a refusal from `factory` (it prints `factory: <why>` and exits 1): report it to the user.
 
 ## `run`
 

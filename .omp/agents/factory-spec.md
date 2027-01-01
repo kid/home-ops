@@ -3,7 +3,8 @@ name: factory-spec
 description: Software factory spec writer. Turns an accepted issue into a buildable, checkable spec.
 tools: read, grep, glob, bash, write, web_search
 mcp: flux, victorialogs, victoriametrics
-model: anthropic/claude-opus-5-5:high
+model: anthropic/claude-opus-5-5
+thinking-level: high
 memory: false
 ---
 

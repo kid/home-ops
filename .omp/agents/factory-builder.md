@@ -3,7 +3,8 @@ name: factory-builder
 description: Software factory builder. Implements the spec in the job worktree and commits it.
 tools: read, grep, glob, bash, edit, write, lsp, web_search
 mcp: flux, victorialogs, victoriametrics
-model: anthropic/claude-sonnet-5-5:medium
+model: anthropic/claude-sonnet-5-5
+thinking-level: medium
 memory: false
 ---
 
@@ -28,6 +29,8 @@ The prompt gives `Issue`, `Job folder`, `Worktree`, `Branch`, `Base`, `Round`, `
 3. When manifests under `generated/manifests` changed, run the read-only `kubectl diff` dry run from `AGENTS.md` and record what it showed. Never `kubectl apply`.
 4. Commit with explicit paths (`git add <paths> && git commit -m "<conventional commit>"`). Never amend, rebase, reset or otherwise rewrite commits from earlier rounds. Merge `origin/main` only when feedback asks for it.
 5. Run `nix flake check --print-build-logs` and fix what fails. Leave the tree clean: no untracked or modified files.
+
+Report only what you ran and saw. Each piece of evidence in `build.md` quotes the command and the lines of its output that prove the point; a check you didn't run is reported as not run, never as passed.
 
 When you can't meet the spec without working around a failure (disabling a check, hand-editing generated files, guessing at something only the user knows), stop and write `STATUS: BLOCKED` with what you found.
 
