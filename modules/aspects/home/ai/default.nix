@@ -27,7 +27,16 @@
         factory = pkgs.writeShellApplication {
           name = "omp-factory";
           runtimeInputs = [ pkgs.python3 ];
-          text = ''exec python3 ${./factory}/factory.py "$@"'';
+          text = ''exec python3 ${
+            lib.fileset.toSource {
+              root = ./factory;
+              fileset = lib.fileset.unions [
+                ./factory/factory.py
+                ./factory/agent-settings.yml
+                ./factory/agents
+              ];
+            }
+          }/factory.py "$@"'';
         };
       in
       {
