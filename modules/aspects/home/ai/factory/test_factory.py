@@ -33,6 +33,8 @@ class FactoryTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp)
         (tmp / "bin").mkdir()
         (tmp / "bin" / "gh").symlink_to(HERE / "fake_gh.py")
+        (tmp / "bin" / "rex").symlink_to(HERE / "fake_rex.py")
+        self.rex_file = tmp / "rex.json"
         (tmp / "gitconfig").write_text(
             "[user]\n\tname = Test\n\temail = test@example.com\n"
             "[commit]\n\tgpgsign = false\n[tag]\n\tgpgsign = false\n"
@@ -44,10 +46,13 @@ class FactoryTest(unittest.TestCase):
             "GIT_CONFIG_NOSYSTEM": "1",
             "FAKE_GH_STATE": str(self.state_file),
             "XDG_STATE_HOME": str(tmp / "state"),
+            "FAKE_REX_STATE": str(self.rex_file),
             "PATH": f"{tmp / 'bin'}{os.pathsep}{os.environ['PATH']}",
         }
         patcher = mock.patch.dict(os.environ, env)
         patcher.start()
+        for name in ("REX_BLOCK", "FAKE_REX_INVALID", "FAKE_REX_SURFACES"):
+            os.environ.pop(name, None)
         self.addCleanup(patcher.stop)
 
         git("init", "--bare", "-b", "main", str(tmp / "origin.git"), cwd=tmp)
@@ -68,6 +73,8 @@ class FactoryTest(unittest.TestCase):
         self.set_state({"user": "op", "labels": {}, "issues": {}, "prs": {}})
         self.add_issue(1, "Alert on disk usage before a volume fills up")
         factory._operator = None
+        self.addCleanup(setattr, factory, "POLL", factory.POLL)
+        factory.POLL = 0
 
     # -- helpers -------------------------------------------------------------
 
@@ -320,6 +327,92 @@ class FactoryTest(unittest.TestCase):
         self.assertEqual((result["action"], result["stage"]), ("wait", "stuck"))
         self.assertIn("the branch changed after the gate", result["message"])
         self.assertNotIn("factory/", self.remote_branches())
+
+
+    # -- run: agents in Rex --------------------------------------------------
+
+    def rex(self):
+        return json.loads(self.rex_file.read_text())
+
+    def in_rex(self):
+        """Run from a block of an existing Rex session."""
+        self.rex_file.write_text(json.dumps({
+            "sessions": {"session:me": "work"},
+            "blocks": {"block:me": {"session": "session:me", "label": "omp", "alive": True, "sent": []}},
+        }))
+        os.environ["REX_BLOCK"] = "block:me"
+
+    def launches(self):
+        return {b["label"]: b for k, b in self.rex()["blocks"].items() if k != "block:me"}
+
+    def test_run_drives_job_beside_caller(self):
+        self.in_rex()
+        self.ok("run", "1")
+        self.assertEqual(json.loads((self.jobdir / "job.json").read_text())["stage"], "pr")
+        blocks = self.launches()
+        self.assertEqual(list(blocks), ["Factory1Intake", "Factory1Spec", "Factory1Builder1", "Factory1ReviewCode1"])
+        for label, b in blocks.items():
+            self.assertEqual((b["session"], b["beside"], b["split"]), ("session:me", "block:me", "right"), label)
+            self.assertEqual(b["sent"], ["/exit"], label)
+            self.assertEqual(b["cmd"][b["cmd"].index("--session-dir") + 1], str(self.jobdir / "sessions" / label))
+        intake = blocks["Factory1Intake"]
+        self.assertEqual(intake["cwd"], str(self.repo.resolve()))
+        self.assertIn("--no-tools", intake["cmd"])
+        self.assertEqual(intake["cmd"][intake["cmd"].index("--model") + 1], "anthropic/claude-opus-5-5")
+        self.assertEqual(intake["cmd"][intake["cmd"].index("--thinking") + 1], "medium")
+        self.assertEqual(blocks["Factory1Builder1"]["cwd"], str(self.tree))
+        self.assertIn("--only-mcp", blocks["Factory1Builder1"]["cmd"])
+
+    def test_run_stacks_parallel_agents_below_each_other(self):
+        self.in_rex()
+        os.environ["FAKE_REX_SURFACES"] = "security"
+        self.ok("run", "1")
+        blocks = self.launches()
+        code, security = blocks["Factory1ReviewCode1"], blocks["Factory1ReviewSecurity1"]
+        self.assertEqual((code["beside"], code["split"]), ("block:me", "right"))
+        code_id = next(k for k, b in self.rex()["blocks"].items() if b["label"] == "Factory1ReviewCode1")
+        self.assertEqual((security["beside"], security["split"]), (code_id, "below"))
+
+    def test_run_tells_idle_agent_its_refusal(self):
+        self.in_rex()
+        os.environ["FAKE_REX_INVALID"] = "spec.md"
+        self.ok("run", "1")
+        blocks = self.launches()
+        self.assertNotIn("Factory1SpecTry2", blocks)
+        refusal, last = blocks["Factory1Spec"]["sent"]
+        self.assertIn(f"The factory refused {self.jobdir / 'spec.md'}: the first line must be", refusal)
+        self.assertEqual(last, "/exit")
+        job = json.loads((self.jobdir / "job.json").read_text())
+        self.assertEqual((job["stage"], job["attempts"]["spec.md"]), ("pr", 2))
+
+    def test_run_follows_agents_already_running(self):
+        self.in_rex()
+        self.ok("start", "1")
+        self.next()  # asks for intake
+        sessions = self.jobdir / "sessions" / "Factory1Intake"
+        sessions.mkdir(parents=True)
+        (sessions / "s.jsonl").write_text(
+            json.dumps({"type": "message", "message": {"role": "assistant", "stopReason": "stop"}}) + "\n"
+        )
+        self.intake()
+        state = self.rex()
+        state["blocks"]["block:old"] = {"session": "session:me", "label": "old", "alive": True, "sent": []}
+        self.rex_file.write_text(json.dumps(state))
+        job = json.loads((self.jobdir / "job.json").read_text())
+        job["running"] = [{"name": "Factory1Intake", "file": "intake.md", "block": "block:old",
+                           "sessions": str(sessions), "exiting": False, "nudged_at": 0}]
+        (self.jobdir / "job.json").write_text(json.dumps(job))
+        self.ok("run", "1")
+        self.assertEqual(self.rex()["blocks"]["block:old"]["sent"], ["/exit"])
+        self.assertNotIn("Factory1Intake", self.launches())
+        self.assertIn("Factory1Spec", self.launches())
+
+    def test_run_outside_rex_uses_named_session(self):
+        self.ok("run", "1")
+        state = self.rex()
+        self.assertEqual(state["sessions"], {"session:0": "factory-repo"})
+        for b in state["blocks"].values():
+            self.assertEqual((b["session"], b["split"]), ("session:0", None))
 
 
 if __name__ == "__main__":

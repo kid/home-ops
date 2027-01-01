@@ -2,10 +2,12 @@
 """State machine of the software factory.
 
 Every deterministic step of a job lives here: GitHub calls, worktrees, the
-gate, pushing and the PR. `next <issue>` advances a job as far as it can
-without an agent, then prints which agents to run and their prompts. The
-orchestrating session only spawns those agents and calls `next` again, so
-the agents' results are files in the job folder, never chat.
+gate, pushing and the PR. `run` drives jobs: it advances each one as far as
+it can without an agent, starts the agents it needs as interactive omp
+sessions in Rex blocks beside the caller, closes each block once its output
+file is valid, and advances again. The agents' results are files in the job
+folder, never chat. `next <issue>` does one advance and prints the agents to
+run, for driving the factory some other way.
 
 Job state lives outside the repository, in
 $XDG_STATE_HOME/omp-factory/<checkout>-<hash>/, one folder per main checkout.
@@ -21,6 +23,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -33,6 +36,10 @@ LENSES = ("security", "ops")
 FOOTER = "<sub>Written by AI agents in the software factory.</sub>"
 RUNNING = ("intake", "spec", "build", "gate", "review", "publish")
 LOG_TAIL = 80
+POLL = 5  # seconds between looks at running agents
+QUEUE_EVERY = 300  # seconds between looks for newly labelled issues
+AGENTS_DIR = Path(__file__).resolve().parent / "agents"
+AGENT_SETTINGS = Path(__file__).resolve().parent / "agent-settings.yml"
 ISSUE_FIELDS = "number,title,url,state,author,body,comments,labels"
 
 HERE: Path  # current checkout
@@ -266,6 +273,8 @@ def settle(job):
 
 
 def drop(job, text):
+    for agent in job.d["running"]:
+        probe(["rex", "block", "close", agent["block"]])
     comment(job.n, text)
     remove_label(job.n)
     if job.d["pr"]:
@@ -354,6 +363,13 @@ def validate(job, rel, check):
     return check(job, *parse(path))
 
 
+def checker(rel):
+    name = Path(rel).name
+    return {"intake.md": check_intake, "spec.md": check_spec, "build.md": check_build}.get(
+        name, check_review
+    )
+
+
 def reason_line(job):
     r = job.round
     if (job.rdir() / "feedback.md").exists():
@@ -390,7 +406,9 @@ def ask(job, items, with_round=False, extra=()):
         if k:
             lines.append(f"Your previous attempt was refused: {why}. Fix that.")
         suffix = f"Try{k + 1}" if k else ""
-        agents.append({"agent": agent, "name": name + suffix, "prompt": "\n".join(lines)})
+        agents.append({
+            "agent": agent, "name": name + suffix, "file": rel, "prompt": "\n".join(lines),
+        })
     job.save()
     result = out(job, "spawn", agents=agents)
     if with_round:
@@ -626,7 +644,7 @@ def cmd_init():
     print(f"label {LABEL} ready")
 
 
-def cmd_queue():
+def queue_rows():
     for job in all_jobs():
         if job.stage == "pr":
             with job_lock(job.n):
@@ -662,7 +680,11 @@ def cmd_queue():
         free -= action == "start"
         rows.append((action, n, "-", labelled[n]))
     order = ("resume", "start", "hold", "wait")
-    for row in sorted(rows, key=lambda r: (order.index(r[0]), r[1])):
+    return sorted(rows, key=lambda r: (order.index(r[0]), r[1]))
+
+
+def cmd_queue():
+    for row in queue_rows():
         print("\t".join(map(str, row)))
 
 
@@ -696,6 +718,7 @@ def cmd_start(n):
             "attempts": {},
             "gated_commit": None,
             "answered": False,
+            "running": [],
             "pr": None,
             "pr_url": None,
             "reason": None,
@@ -707,15 +730,231 @@ def cmd_start(n):
     print(f"started job {n} on {data['branch']}")
 
 
+def advance(job):
+    while True:
+        result = STEPS[job.stage](job)
+        if result:
+            return result
+
+
 def cmd_next(n):
     Job(n)
     with job_lock(n):
         job = Job(n)
-        while True:
-            result = STEPS[job.stage](job)
-            if result:
-                break
+        if job.d["running"]:
+            raise Refused(f"job {n} has agents running in Rex: run `run {n}` to finish them")
+        result = advance(job)
     print(json.dumps(result))
+
+
+# -- run: agents in Rex blocks -----------------------------------------------
+
+_print_lock = threading.Lock()
+
+
+def log(n, text):
+    with _print_lock:
+        print(f"#{n} {text}", flush=True)
+
+
+def agent_command(agent, prompt, sessions):
+    """The omp command line for one role, from its agents/<role>.md.
+
+    Without REX_BLOCK, omp's Rex extension gives the agent no Rex context, so
+    it doesn't rename the caller's Rex session after its own task. Without
+    REX_SESSION either, nothing in its environment points `rex` at a session."""
+    _, front, body = (AGENTS_DIR / f"{agent}.md").read_text().split("---\n", 2)
+    meta = dict(
+        (k.strip(), v.strip()) for k, _, v in (line.partition(":") for line in front.splitlines())
+    )
+    cmd = [
+        "env", "-u", "REX_BLOCK", "-u", "REX_SESSION",
+        "omp", "--session-dir", str(sessions), "--no-title", "--config", str(AGENT_SETTINGS),
+        "--model", meta["model"], "--thinking", meta["thinking-level"],
+        "--tools", ",".join(t.strip() for t in meta["tools"].split(",")),
+        "--append-system-prompt", body.strip(),
+    ]
+    if meta["mcp"] == "none":
+        cmd.append("--no-tools")
+    else:
+        cmd += ["--only-mcp", ",".join(m.strip() for m in meta["mcp"].split(","))]
+    return cmd + [prompt]
+
+
+def session_state(sessions):
+    """(stopReason of the last message if it is the assistant's, message count)."""
+    files = sorted(sessions.glob("*.jsonl"))
+    if not files:
+        return None, 0
+    messages = []
+    for line in files[-1].read_text().splitlines():
+        try:
+            record = json.loads(line)
+        except ValueError:
+            return None, 0  # a line still being written
+        if record.get("type") == "message":
+            messages.append(record["message"])
+    if not messages or messages[-1].get("role") != "assistant":
+        return None, len(messages)
+    return messages[-1].get("stopReason"), len(messages)
+
+
+class Rex:
+    """Inside Rex, agents open beside the caller's block, stacked in one
+    column. Elsewhere, each opens in its own window of a `factory-<repo>`
+    session."""
+
+    def __init__(self, repo):
+        self.lock = threading.Lock()
+        self.column = []
+        self.anchor = os.environ.get("REX_BLOCK")
+        self.repo = repo
+        self.session = None
+
+    def find_session(self):
+        if self.anchor:
+            return json.loads(sh(["rex", "block", "inspect", "--json", self.anchor]))["session_id"]
+        label = f"factory-{self.repo}"
+        sessions = json.loads(sh(["rex", "session", "ls", "--json"]))["sessions"]
+        found = [s["session_id"] for s in sessions if s["label"] == label]
+        if found:
+            return found[0]
+        return json.loads(sh(["rex", "new", label, "--json"]))["session_id"]
+
+    def status(self, block):
+        """None while the block's program runs, else its exit code (-1: gone)."""
+        p = probe(["rex", "wait", "--json", "--for", "200ms", block])
+        if p.stdout.strip():
+            return json.loads(p.stdout)["exit_code"]
+        return None if "timed out" in p.stderr else -1
+
+    def launch(self, cmd, cwd, label):
+        with self.lock:
+            self.session = self.session or self.find_session()
+            self.column = [b for b in self.column if self.status(b) is None]
+            args = ["rex", "run", "-s", self.session, "--json", "--focus=false",
+                    "--label", label, "--cwd", str(cwd)]
+            if self.anchor:
+                beside = self.column[-1] if self.column else self.anchor
+                args += ["-b", beside, "--split", "below" if self.column else "right"]
+            block = json.loads(sh(args + ["--", *cmd]))["block_ids"][0]
+            if self.anchor:
+                self.column.append(block)
+            return block
+
+    def send(self, block, text):
+        sh(["rex", "send", "-b", block, "--submit", text])
+
+
+def launch(job, rex, spec):
+    sessions = job.dir / "sessions" / spec["name"]
+    sessions.mkdir(parents=True, exist_ok=True)
+    cwd = HERE if spec["agent"] == "factory-intake" else job.tree
+    block = rex.launch(agent_command(spec["agent"], spec["prompt"], sessions), cwd, spec["name"])
+    log(job.n, f"{job.stage}: {spec['name']} started in Rex")
+    return {"name": spec["name"], "file": spec["file"], "block": block,
+            "sessions": str(sessions), "exiting": False, "nudged_at": 0}
+
+
+def supervise(job, rex):
+    """Until every running agent's block has closed: close a block once its
+    output is valid and the agent is idle; tell an idle agent why its output
+    is refused, which counts as an attempt."""
+    while job.d["running"]:
+        time.sleep(POLL)
+        for agent in list(job.d["running"]):
+            code = rex.status(agent["block"])
+            if code is not None:
+                log(job.n, f"{agent['name']} closed (exit {code})")
+                job.d["running"].remove(agent)
+                job.save()
+                continue
+            stop, count = session_state(Path(agent["sessions"]))
+            if stop is None or stop == "toolUse" or agent["exiting"]:
+                continue
+            rel = agent["file"]
+            why = validate(job, rel, checker(rel))
+            if why is None or job.d["attempts"].get(rel, 0) >= MAX_ATTEMPTS:
+                rex.send(agent["block"], "/exit")
+                agent["exiting"] = True
+                job.save()
+            elif stop in ("stop", "error") and count > agent["nudged_at"]:
+                job.d["attempts"][rel] = job.d["attempts"].get(rel, 0) + 1
+                rex.send(
+                    agent["block"],
+                    f"The factory refused {job.dir / rel}: {why}. Fix that, then finish.",
+                )
+                agent["nudged_at"] = count + 1
+                job.save()
+                log(job.n, f"{agent['name']}: output refused: {why}")
+
+
+def drive(n, rex):
+    try:
+        with job_lock(n):
+            job = Job(n)
+            while True:
+                if job.d["running"]:
+                    log(n, f"{job.stage}: following the agents already running")
+                else:
+                    result = advance(job)
+                    if result["action"] != "spawn":
+                        log(n, f"{result['stage']}: {result['message']}")
+                        return
+                    job.d["running"] = [launch(job, rex, spec) for spec in result["agents"]]
+                    job.save()
+                supervise(job, rex)
+    except Refused as e:
+        log(n, f"factory: {e}")
+
+
+def summary():
+    print()
+    cmd_status()
+    for j in all_jobs():
+        if j.stage == "pr":
+            print(f"PR to review: {j.d['pr_url']} (#{j.n})")
+        elif j.stage == "needs-info":
+            print(f"Question waiting for an answer: {j.d['url']}")
+        elif j.stage == "stuck":
+            print(f"Stuck: #{j.n}: {j.d['reason']}")
+
+
+def cmd_run(n=None):
+    rex = Rex(HERE.name)
+    threads, seen, last_queue = {}, set(), None
+    try:
+        while True:
+            for k, t in list(threads.items()):
+                if not t.is_alive():
+                    del threads[k]
+                    last_queue = None
+            if last_queue is None or time.monotonic() - last_queue > QUEUE_EVERY:
+                last_queue = time.monotonic()
+                if n is not None:
+                    exists = (S / "jobs" / str(n) / "job.json").exists()
+                    rows = [("resume" if exists else "start", n)]
+                else:
+                    rows = [r[:2] for r in queue_rows() if r[0] in ("start", "resume")]
+                for action, k in rows:
+                    if k in seen:
+                        continue
+                    seen.add(k)
+                    if action == "start":
+                        try:
+                            cmd_start(k)
+                        except Refused as e:
+                            log(k, f"factory: {e}")
+                            continue
+                    threads[k] = threading.Thread(target=drive, args=(k, rex), daemon=True)
+                    threads[k].start()
+            if not threads:
+                break
+            time.sleep(POLL)
+    except KeyboardInterrupt:
+        print("\nStopped. Agents keep running in Rex; `run` again follows them.")
+        return
+    summary()
 
 
 def read_stdin(what):
@@ -792,7 +1031,8 @@ USAGE = """usage: factory.py <command>
   init                create the `factory` label
   queue               list what to start, resume, hold or wait on (TSV)
   start <n>           create the job for issue n
-  next <n>            advance job n; prints JSON
+  run [<n>]           drive every labelled issue (or issue n), agents in Rex
+  next <n>            advance job n once; prints the agents to run as JSON
   answer <n>          answer job n's questions from stdin, kept off GitHub
   feedback <n>        new round from the feedback on stdin (pr or stuck)
   reject <n>          drop job n with the reason on stdin
@@ -802,11 +1042,11 @@ USAGE = """usage: factory.py <command>
 def main(argv):
     global HERE, S
     try:
-        commands = ("init", "queue", "start", "next", "answer", "feedback", "reject", "status")
+        commands = ("init", "queue", "start", "run", "next", "answer", "feedback", "reject", "status")
         if not argv or argv[0] not in commands:
             raise Refused(USAGE)
         cmd, args = argv[0], argv[1:]
-        if len(args) not in {"init": (0,), "queue": (0,), "status": (0, 1)}.get(cmd, (1,)):
+        if len(args) not in {"init": (0,), "queue": (0,), "status": (0, 1), "run": (0, 1)}.get(cmd, (1,)):
             raise Refused(USAGE)
         if args and not args[0].isdigit():
             raise Refused(f"not an issue number: {args[0]}")
@@ -824,6 +1064,8 @@ def main(argv):
             cmd_queue()
         elif cmd == "status":
             cmd_status(n)
+        elif cmd == "run":
+            cmd_run(n)
         else:
             {"start": cmd_start, "next": cmd_next, "answer": cmd_answer,
              "feedback": cmd_feedback, "reject": cmd_reject}[cmd](n)

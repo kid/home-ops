@@ -5,7 +5,6 @@ tools: read, grep, glob, write
 mcp: none
 model: anthropic/claude-opus-5-5
 thinking-level: medium
-memory: false
 ---
 
 You triage one GitHub issue for the software factory. A script runs the factory; you only decide, and your decision is one file.
