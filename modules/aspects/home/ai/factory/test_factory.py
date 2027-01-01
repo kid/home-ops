@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Tests for factory.py, against a temporary git origin and fake_gh.py.
 
-Run: python3 .omp/skills/factory/test_factory.py
+Run: python3 modules/aspects/home/ai/factory/test_factory.py
 """
 
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -20,9 +21,6 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE))
 import factory  # noqa: E402
-
-PASS = [sys.executable, "-c", "pass"]
-FAIL = [sys.executable, "-c", "import sys; print('boom'); sys.exit(1)"]
 
 
 def git(*args, cwd):
@@ -45,6 +43,7 @@ class FactoryTest(unittest.TestCase):
             "GIT_CONFIG_GLOBAL": str(tmp / "gitconfig"),
             "GIT_CONFIG_NOSYSTEM": "1",
             "FAKE_GH_STATE": str(self.state_file),
+            "XDG_STATE_HOME": str(tmp / "state"),
             "PATH": f"{tmp / 'bin'}{os.pathsep}{os.environ['PATH']}",
         }
         patcher = mock.patch.dict(os.environ, env)
@@ -62,14 +61,13 @@ class FactoryTest(unittest.TestCase):
         cwd = os.getcwd()
         os.chdir(self.repo)
         self.addCleanup(os.chdir, cwd)
-        self.S = self.repo / ".worktrees" / "factory"
+        key = hashlib.sha1(str(self.repo.resolve()).encode()).hexdigest()[:8]
+        self.S = tmp / "state" / "omp-factory" / f"repo-{key}"
         self.jobdir = self.S / "jobs" / "1"
         self.tree = self.S / "trees" / "1"
         self.set_state({"user": "op", "labels": {}, "issues": {}, "prs": {}})
         self.add_issue(1, "Alert on disk usage before a volume fills up")
         factory._operator = None
-        self.addCleanup(setattr, factory, "CHECK", factory.CHECK)
-        factory.CHECK = PASS
 
     # -- helpers -------------------------------------------------------------
 
@@ -117,11 +115,11 @@ class FactoryTest(unittest.TestCase):
         path = self.S / "jobs" / str(n) / rel
         path.write_text(text)
 
-    def intake(self, decision="ACCEPT", surfaces="none", rescoped="no", n=1):
+    def intake(self, decision="ACCEPT", surfaces="none", rescoped="no", check="true", n=1):
         section = {"ACCEPT": "Scope", "NEEDS-INFO": "Questions", "REJECT": "Why"}[decision]
         self.write(
             "intake.md",
-            f"DECISION: {decision}\nSURFACES: {surfaces}\nRESCOPED: {rescoped}\n\n"
+            f"DECISION: {decision}\nSURFACES: {surfaces}\nRESCOPED: {rescoped}\nCHECK: {check}\n\n"
             f"## {section}\n\nThe {section.lower()} text.\n",
             n,
         )
@@ -147,10 +145,10 @@ class FactoryTest(unittest.TestCase):
     def remote_branches(self):
         return git("ls-remote", "--heads", "origin", cwd=self.repo)
 
-    def to_review(self, surfaces="none", rescoped="no"):
+    def to_review(self, surfaces="none", rescoped="no", check="true"):
         self.ok("start", "1")
         self.assertEqual(self.agents(self.next()), ["factory-intake"])
-        self.intake(surfaces=surfaces, rescoped=rescoped)
+        self.intake(surfaces=surfaces, rescoped=rescoped, check=check)
         self.assertEqual(self.agents(self.next()), ["factory-spec"])
         self.spec()
         self.assertEqual(self.agents(self.next()), ["factory-builder"])
@@ -178,6 +176,8 @@ class FactoryTest(unittest.TestCase):
         self.assertEqual(pr["title"], "feat(monitoring): alert on full volumes")
         self.assertTrue(pr["body"].startswith("Closes #1\n"))
         self.assertIn("- security: PASS", pr["body"])
+        self.assertIn("- gate (`true`): PASS", pr["body"])
+        self.assertEqual(self.state()["prs"]["100"]["base"], "main")
         self.merge_pr()
         result = self.next()
         self.assertEqual((result["action"], result["stage"]), ("done", "merged"))
@@ -186,8 +186,7 @@ class FactoryTest(unittest.TestCase):
         self.assertEqual(len(list((self.S / "archive").iterdir())), 1)
 
     def test_gate_failure_starts_next_round(self):
-        factory.CHECK = FAIL
-        result = self.to_review()
+        result = self.to_review(check="echo boom; exit 1")
         self.assertEqual(self.agents(result), ["factory-builder"])
         self.assertEqual(result["round"], 2)
         self.assertIn("round-1/checks.md", result["agents"][0]["prompt"])

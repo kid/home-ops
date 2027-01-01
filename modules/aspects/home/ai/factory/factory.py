@@ -6,11 +6,15 @@ gate, pushing and the PR. `next <issue>` advances a job as far as it can
 without an agent, then prints which agents to run and their prompts. The
 orchestrating session only spawns those agents and calls `next` again, so
 the agents' results are files in the job folder, never chat.
+
+Job state lives outside the repository, in
+$XDG_STATE_HOME/omp-factory/<checkout>-<hash>/, one folder per main checkout.
 """
 
 import contextlib
 import datetime as dt
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -20,12 +24,10 @@ import sys
 import time
 from pathlib import Path
 
-CHECK = ["nix", "flake", "check", "--print-build-logs"]
 CONCURRENCY = 2
 MAX_ROUNDS = 3
 MAX_ATTEMPTS = 3
 LABEL = "factory"
-BASE = "main"
 MARKER = "<!-- factory -->"
 LENSES = ("security", "ops")
 FOOTER = "<sub>Written by AI agents in the software factory.</sub>"
@@ -294,6 +296,8 @@ def check_intake(job, text, h, s):
         return f"SURFACES must be none or a comma list from: {', '.join(LENSES)}"
     if h.get("RESCOPED", "").lower() not in ("yes", "no"):
         return "RESCOPED must be yes or no"
+    if decision == "ACCEPT" and not h.get("CHECK"):
+        return "ACCEPT needs CHECK: the command that validates a change in this repository"
     section = {"ACCEPT": "Scope", "NEEDS-INFO": "Questions", "REJECT": "Why"}[decision]
     if not s.get(section):
         return f"{decision} needs a non-empty ## {section}"
@@ -324,8 +328,9 @@ def check_build(job, text, h, s):
     dirty = job.dirty()
     if dirty:
         return f"the worktree has uncommitted changes: {' '.join(dirty.split())[:300]}"
-    if job.git("rev-list", "--count", f"origin/{BASE}..HEAD").strip() == "0":
-        return f"the branch has no commit over origin/{BASE}"
+    base = job.d["base"]
+    if job.git("rev-list", "--count", f"origin/{base}..HEAD").strip() == "0":
+        return f"the branch has no commit over origin/{base}"
     return None
 
 
@@ -373,9 +378,9 @@ def ask(job, items, with_round=False, extra=()):
             lines.append(f"Repository: {HERE}")
         else:
             lines += [f"Worktree: {job.tree}", f"Branch: {job.d['branch']}"]
-        lines.append(f"Base: origin/{BASE}")
+        lines.append(f"Base: origin/{job.d['base']}")
         if with_round:
-            lines.append(f"Round: {job.round}")
+            lines += [f"Round: {job.round}", f"Check: {job.d['check']}"]
         lines.append(f"Write exactly this file: {job.dir / rel}")
         lines += [x for x in extra if x]
         if k:
@@ -421,16 +426,18 @@ def step_intake(job):
         return out(job, "done", "rejected", message=s["Why"])
     surfaces = h["SURFACES"].lower()
     lenses = [] if surfaces == "none" else [x.strip() for x in surfaces.split(",")]
-    sh(["git", "fetch", "origin", BASE], cwd=HERE)
+    base = job.d["base"]
+    sh(["git", "fetch", "origin", base], cwd=HERE)
     if not job.tree.exists():
         job.tree.parent.mkdir(parents=True, exist_ok=True)
         sh(
             ["git", "worktree", "add", "--no-track", "-B", job.d["branch"],
-             str(job.tree), f"origin/{BASE}"],
+             str(job.tree), f"origin/{base}"],
             cwd=HERE,
         )
     job.move(
         "spec",
+        check=h["CHECK"],
         rescoped=h["RESCOPED"].lower() == "yes",
         lenses=["code", *dict.fromkeys(lenses)],
     )
@@ -482,15 +489,13 @@ def step_build(job):
 def step_gate(job):
     rd = job.rdir()
     log = rd / "checks.log"
+    check = job.d["check"]
     start = time.monotonic()
     with open(log, "w") as f:
-        try:
-            code = subprocess.run(
-                CHECK, cwd=job.tree, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT
-            ).returncode
-        except OSError as e:
-            f.write(f"cannot run {CHECK[0]}: {e}\n")
-            code = 127
+        code = subprocess.run(
+            ["sh", "-c", check], cwd=job.tree, stdin=subprocess.DEVNULL,
+            stdout=f, stderr=subprocess.STDOUT,
+        ).returncode
     took = time.monotonic() - start
     dirty = job.dirty()
     commit = job.head()
@@ -499,7 +504,7 @@ def step_gate(job):
         f"GATE: {'PASS' if passed else 'FAIL'}",
         f"COMMIT: {commit}",
         "",
-        f"Command: {' '.join(CHECK)}",
+        f"Command: {check}",
         f"Exit code: {code}",
         f"Duration: {took:.0f}s",
     ]
@@ -545,7 +550,7 @@ def pr_body(job):
     human = build.get("For the human", "")
     if human and human != "None.":
         parts += ["", "## For you to check", "", human]
-    parts += ["", "## Reviews", ""]
+    parts += ["", "## Reviews", "", f"- gate (`{job.d['check']}`): PASS"]
     notes = []
     for lens in job.d["lenses"]:
         parts.append(f"- {lens}: PASS")
@@ -572,7 +577,7 @@ def step_publish(job):
         sh(["gh", "pr", "edit", str(number), "--title", title, "--body-file", str(body)], cwd=job.tree)
     else:
         url = sh(
-            ["gh", "pr", "create", "--base", BASE, "--head", branch,
+            ["gh", "pr", "create", "--base", job.d["base"], "--head", branch,
              "--title", title, "--body-file", str(body)],
             cwd=job.tree,
         ).strip().splitlines()[-1]
@@ -679,6 +684,9 @@ def cmd_start(n):
             "stage": "intake",
             "round": 0,
             "round_limit": MAX_ROUNDS,
+            "base": sh(["gh", "repo", "view", "--json", "defaultBranchRef",
+                        "--jq", ".defaultBranchRef.name"]).strip(),
+            "check": None,
             "lenses": [],
             "rescoped": False,
             "attempts": {},
@@ -784,7 +792,10 @@ def main(argv):
         n = int(args[0]) if args else None
         common = sh(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"])
         HERE = Path(sh(["git", "rev-parse", "--show-toplevel"]).strip())
-        S = Path(common.strip()).parent / ".worktrees" / "factory"
+        main_checkout = Path(common.strip()).parent
+        key = hashlib.sha1(str(main_checkout).encode()).hexdigest()[:8]
+        state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
+        S = state / "omp-factory" / f"{main_checkout.name}-{key}"
         S.mkdir(parents=True, exist_ok=True)
         if cmd == "init":
             cmd_init()

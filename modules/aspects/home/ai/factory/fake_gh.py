@@ -60,6 +60,8 @@ def handle(state, argv):
     cmd, pos, flag, _ = argv[:2], *opts(argv[2:])
     if cmd == ["api", "user"]:
         return state["user"]
+    if cmd == ["repo", "view"]:
+        return "main"
     if cmd == ["label", "create"]:
         state["labels"][pos[0]] = {"color": flag["--color"], "description": flag["--description"]}
         return ""

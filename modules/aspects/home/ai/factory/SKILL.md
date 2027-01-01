@@ -1,11 +1,11 @@
 ---
 name: factory
-description: Run the home-ops software factory, which turns GitHub issues labelled `factory` into reviewed PRs through agents. Use when the user asks to run the factory (`run`, `run <issue>`), asks about a factory job, or gives feedback on one.
+description: Run the software factory, which turns a GitHub repository's issues labelled `factory` into reviewed PRs through agents. Use when the user asks to run the factory (`run`, `run <issue>`), asks about a factory job, or gives feedback on one.
 ---
 
 # Software factory
 
-`factory.py`, next to this file, owns every job's state: GitHub, worktrees, the gate, pushing and the PR. This session only starts the agents it names and calls it again. Below, `factory` means `python3 .omp/skills/factory/factory.py`, run from the repository root.
+The `omp-factory` command owns every job's state: GitHub, worktrees, the gate, pushing and the PR. This session only starts the agents it names and calls it again. Below, `factory` means `omp-factory`, run from the root of a checkout of the repository. The first time in a repository, run `factory init` to create the label.
 
 You are the only orchestrator. Never write code, specs or reviews yourself, don't check or redo the agents' work (the reviewers and the user do), never edit `job.json` or an agent's output file, and never work around a refusal from `factory` (it prints `factory: <why>` and exits 1): report it to the user.
 
@@ -13,7 +13,7 @@ You are the only orchestrator. Never write code, specs or reviews yourself, don'
 
 1. `factory queue` prints TSV rows `action issue stage note`.
 2. For each `start` row: `factory start <n>`, then `factory next <n>`. For each `resume` row: `factory next <n>`. Ignore `hold` and `wait` rows until the end.
-3. Run every `factory next` with a 3600 s timeout: the gate runs `nix flake check` and can build for a long time.
+3. Run every `factory next` with a 3600 s timeout: the gate runs the repository's full check and can take a long time.
 
 ## `run <n>`
 
@@ -37,4 +37,4 @@ When nothing is running any more, print `factory status`, then list the PRs wait
 - Drop a job: pipe the reason to `factory reject <n>`.
 - A new feature request: `gh issue create --label factory --title <title> --body <the user's words>`, then `run` that issue.
 
-Never merge a PR and never deploy (`colmena`, `just tofu … apply`, `just switch|boot|test`, `kubectl apply`). The user reviews and merges every PR.
+Never merge a PR and never deploy or apply anything to real infrastructure. The user reviews and merges every PR.
