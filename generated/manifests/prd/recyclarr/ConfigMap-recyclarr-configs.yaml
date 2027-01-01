@@ -165,7 +165,6 @@ data:
         base_url: http://sonarr-fr.media.svc.cluster.local:8989
         custom_format_groups:
           add:
-          - trash_id: e9a1944a254e6f8a9da63083f7ae15cb
           - trash_id: e0b2774083df4265f25c9e5bc6c80940
           - trash_id: 7d366c213e5c23a052b157356fac1921
           - select:
