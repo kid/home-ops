@@ -5,7 +5,8 @@
   nodejs_26,
 }:
 let
-  # renovate: datasource=github-tags depName=boundsj/rex-pack
+  # Bumped by hand: a new version also needs npmDepsHash, which the Renovate
+  # hash refresh for pkgs/*/package.nix doesn't update.
   rev = "v1.3.0";
 in
 buildNpmPackage {

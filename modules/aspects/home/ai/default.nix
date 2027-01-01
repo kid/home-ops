@@ -16,7 +16,12 @@
     };
 
     homeManager =
-      { lib, pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
         llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
         lsp = {
@@ -55,9 +60,13 @@
         # hooks (Atuin would record every worker as a thread, Rex would have it
         # rename your session) and without the home-assistant MCP server.
         # Sign in once: `CLAUDE_CONFIG_DIR=~/.config/claude-factory claude`.
+        # Each worker writes its output to the job folder, outside its own folder.
         xdg.configFile."claude-factory/settings.json".text = builtins.toJSON {
           disabledMcpjsonServers = [ "home-assistant" ];
-          permissions.deny = [ "mcp__home-assistant" ];
+          permissions = {
+            additionalDirectories = [ "${config.xdg.stateHome}/omp-factory" ];
+            deny = [ "mcp__home-assistant" ];
+          };
         };
 
         # omp uses pi's session format.
