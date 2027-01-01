@@ -387,8 +387,21 @@ in
         // (
           if cluster.kopiur.backups then
             {
-              # Kopia leaves two epochs uncompacted: at 24h, hourly backups trip IndexBlobHealth.
-              parameters.epoch.minDuration = "6h";
+              # Kopia leaves two epochs uncompacted and only advances one during maintenance:
+              # hourly backups trip IndexBlobHealth unless runs are frequent and minDuration
+              # is well below their interval.
+              parameters.epoch.minDuration = "2h";
+              maintenance.schedule = {
+                # Clear of the full run.
+                quick = {
+                  cron = "0 2-23/3 * * *";
+                  jitter = "30m";
+                };
+                full = {
+                  cron = "0 3 * * *";
+                  jitter = "1h";
+                };
+              };
             }
           else
             { mode = "ReadOnly"; }
