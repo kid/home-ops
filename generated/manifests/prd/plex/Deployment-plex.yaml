@@ -92,6 +92,7 @@ spec:
             - mountPath: /config/logs
               name: logs
             - mountPath: /tank/library
+              mountPropagation: HostToContainer
               name: library
               readOnly: true
             - mountPath: /tmp
