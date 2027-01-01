@@ -73,7 +73,7 @@ in
                 comment = "uplink to rb5009";
                 tagged = allVlanIds;
               };
-              "sfp-sfpplus3" = {
+              "sfp-sfpplus2" = {
                 comment = "k3s-prd-1";
                 untagged = networks.K3s.vlanId;
                 peer.node = "k3s-prd-1";

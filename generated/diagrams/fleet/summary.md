@@ -2,9 +2,9 @@
 
 ## Topology
 
-- **3** hosts, **1** users
+- **4** hosts, **1** users
 - Scope chain: flake → flake-system; flake → fleet → cluster; flake → fleet → host → user; flake → fleet → network; flake → fleet → routerosDevice; flake → fleet → tofuStack
-- Trace entries: 396
+- Trace entries: 458
 
 ## Aspects by Host
 
@@ -12,6 +12,7 @@
 | ------ | -------------- | --------- |
 | fw13 | 3 | fw13, host/resolve(xremap), hostname/os |
 | k3s-prd-0 | 1 | k3s-prd-0 |
+| k3s-prd-1 | 1 | k3s-prd-1 |
 | vulkan | 3 | host/resolve(xremap), hostname/os, vulkan |
 
 ## Pipes
@@ -19,7 +20,7 @@
 | Pipe | Scope Boundary | Producers | Collectors |
 | ------ | ---------------- | ----------- | ------------ |
 | os | fleet: fleet | fw13, vulkan |  |
-| persist | fleet: fleet | fw13, k3s-prd-0, vulkan |  |
+| persist | fleet: fleet | fw13, k3s-prd-0, k3s-prd-1, vulkan |  |
 | datasets | fleet: fleet | k3s-prd-0 |  |
 | firewall-ports | fleet: fleet | k3s-prd-0 |  |
 | k3s-nodes | fleet: fleet | k3s-prd-0 |  |

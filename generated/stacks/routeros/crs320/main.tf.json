@@ -53,7 +53,7 @@
     }
   ],
   "locals": {
-    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\",\"ether10\",\"ether11\",\"ether14\",\"ether16\",\"ether2\",\"sfp-sfpplus1\",\"sfp-sfpplus3\",\"sfp-sfpplus4\"], ifce.default_name)]}",
+    "base_bridge_macs": "${[for _, ifce in data.routeros_interfaces.base.interfaces : ifce.mac_address if contains([\"ether1\",\"ether10\",\"ether11\",\"ether14\",\"ether16\",\"ether2\",\"sfp-sfpplus1\",\"sfp-sfpplus2\",\"sfp-sfpplus4\"], ifce.default_name)]}",
     "base_bridge_ports": {
       "ether1": {
         "comment": "vulkan",
@@ -90,7 +90,7 @@
         "frame_types": "admit-only-vlan-tagged",
         "pvid": null
       },
-      "sfp-sfpplus3": {
+      "sfp-sfpplus2": {
         "comment": "k3s-prd-1",
         "frame_types": "admit-only-untagged-and-priority-tagged",
         "pvid": 40
@@ -124,7 +124,7 @@
           "sfp-sfpplus4"
         ],
         "untagged": [
-          "sfp-sfpplus3"
+          "sfp-sfpplus2"
         ]
       },
       "50": {
@@ -222,11 +222,11 @@
         "mtu": null,
         "name": "sfp-sfpplus1"
       },
-      "sfp-sfpplus3": {
+      "sfp-sfpplus2": {
         "comment": "k3s-prd-1",
         "l2mtu": null,
         "mtu": null,
-        "name": "sfp-sfpplus3"
+        "name": "sfp-sfpplus2"
       },
       "sfp-sfpplus4": {
         "comment": "spare",

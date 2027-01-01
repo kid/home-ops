@@ -174,7 +174,7 @@ style wifi fill:#eaeef2,stroke:#424a53,color:#424a53
 c_crs320 ---|"ether1 · Trusted · Management tagged"| c_vulkan
 c_crs320 ---|"ether10 · IotLocal"| c_doorbell
 c_crs320 ---|"ether14 · Management"| c_k3s_prd_1_ipmi
-c_crs320 ---|"sfp-sfpplus3 · K3s"| c_k3s_prd_1
+c_crs320 ---|"sfp-sfpplus2 · K3s"| c_k3s_prd_1
 c_rb5009 ---|"ether1 · K3s"| c_k3s_prd_0
 c_rb5009 ---|"ether2 ↔ ether2 · Management"| c_crs320
 c_rb5009 ---|"ether3 ↔ ether1 · all tagged"| c_capxr1
@@ -268,7 +268,7 @@ linkStyle 24 stroke:#bf8700,stroke-width:2px
 | `ether16` | k3s-prd-0-kvm | Management (99) | — | — |
 | `ether17` | oob | — | — | MANAGEMENT |
 | `sfp-sfpplus1` | uplink to rb5009 | — | K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
-| `sfp-sfpplus3` | k3s-prd-1 | K3s (40) | — | — |
+| `sfp-sfpplus2` | k3s-prd-1 | K3s (40) | — | — |
 | `sfp-sfpplus4` | spare | — | K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
 
 ### rb5009
