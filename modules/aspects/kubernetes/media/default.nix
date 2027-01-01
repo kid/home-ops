@@ -55,7 +55,7 @@ let
       port,
       uid,
       supplementalGroups ? [ ],
-      # <volume> = { path; mountPath; readOnly ? false; }, each the claim <name>-<volume>.
+      # <volume> = { path; mountPath; readOnly ? false; mountPropagation ? <unset>; }, each the claim <name>-<volume>.
       hostPaths ? { },
       storage ? "1Gi",
       egressPorts ? [
@@ -216,7 +216,11 @@ let
                     // lib.mapAttrs' (
                       volume: v:
                       lib.nameValuePair v.mountPath (
-                        { name = volume; } // lib.optionalAttrs (v.readOnly or false) { readOnly = true; }
+                        {
+                          name = volume;
+                        }
+                        // lib.optionalAttrs (v.readOnly or false) { readOnly = true; }
+                        // lib.optionalAttrs (v ? mountPropagation) { inherit (v) mountPropagation; }
                       )
                     ) hostPaths;
                   }

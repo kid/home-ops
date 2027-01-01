@@ -71,6 +71,8 @@ in
         path = "/tank/library";
         mountPath = "/tank/library";
         readOnly = true;
+        # tank/library's child datasets are mounts: without it, one created after the pod started shows up empty.
+        mountPropagation = "HostToContainer";
       };
       storage = "40Gi";
       cpuRequest = "1";
