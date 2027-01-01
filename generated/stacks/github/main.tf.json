@@ -65,6 +65,15 @@
         }
       }
     ],
+    "github_repository_collaborator": [
+      {
+        "rex": {
+          "permission": "push",
+          "repository": "${github_repository.home_ops.name}",
+          "username": "kid-rex"
+        }
+      }
+    ],
     "github_repository_pages": [
       {
         "home_ops": {
@@ -80,6 +89,11 @@
             {
               "actor_id": 5,
               "actor_type": "RepositoryRole",
+              "bypass_mode": "always"
+            },
+            {
+              "actor_id": 5000368,
+              "actor_type": "Integration",
               "bypass_mode": "always"
             }
           ],
@@ -117,7 +131,8 @@
                 }
               ],
               "strict_required_status_checks_policy": false
-            }
+            },
+            "update": true
           },
           "target": "branch"
         }

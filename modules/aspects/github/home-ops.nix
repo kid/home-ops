@@ -8,6 +8,11 @@ let
   githubActionsAppId = 15368;
   # The built-in repository admin role.
   adminRoleId = 5;
+  # The Renovate GitHub App, which automerges into the default branch.
+  renovateAppId = 5000368;
+  # The machine user of the Rex server on the cluster: it pushes branches and
+  # opens PRs, but is no bypass actor, so it can't update the default branch.
+  rexMachineUser = "kid-rex";
 in
 {
   den.aspects.github.home-ops.tofu = {
@@ -32,6 +37,12 @@ in
       allow_auto_merge = true;
     };
 
+    resource.github_repository_collaborator.rex = {
+      repository = "\${github_repository.home_ops.name}";
+      username = rexMachineUser;
+      permission = "push";
+    };
+
     resource.github_repository_pages.home_ops = {
       repository = "\${github_repository.home_ops.name}";
       build_type = "workflow";
@@ -52,9 +63,15 @@ in
           actor_type = "RepositoryRole";
           bypass_mode = "always";
         }
+        {
+          actor_id = renovateAppId;
+          actor_type = "Integration";
+          bypass_mode = "always";
+        }
       ];
       rules = {
         deletion = true;
+        update = true;
         non_fast_forward = true;
         required_signatures = true;
         pull_request = {
