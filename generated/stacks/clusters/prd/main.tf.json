@@ -716,7 +716,8 @@
           "as": "64512",
           "connect": false,
           "for_each": {
-            "k3s-prd-0": "10.0.40.40"
+            "k3s-prd-0": "10.0.40.40",
+            "k3s-prd-1": "10.0.40.50"
           },
           "instance": "${routeros_routing_bgp_instance.cilium_bgp_rb5009.name}",
           "listen": true,

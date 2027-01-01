@@ -32,8 +32,11 @@ let
   ];
 in
 {
-  # Its egress IP on the cluster's only node: k3s-prd-0 (.40) leaves through .41.
-  den.clusters.prd.egressGateways.${name}.k3s-prd-0 = config.den.fleet.networks.K3s.methods.host 41;
+  # One egress IP per node, next to the node's own: k3s-prd-0 (.40) leaves through .41, k3s-prd-1 (.50) through .51.
+  den.clusters.prd.egressGateways.${name} = {
+    k3s-prd-0 = config.den.fleet.networks.K3s.methods.host 41;
+    k3s-prd-1 = config.den.fleet.networks.K3s.methods.host 51;
+  };
 
   den.aspects.kubernetes.home-assistant.firewall =
     { cluster, ... }:

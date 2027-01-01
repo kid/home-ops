@@ -30,6 +30,15 @@ spec:
         release: zfs-localpv
         role: openebs-zfs
     spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - k3s-prd-0
       containers:
         - args:
             - --v=5

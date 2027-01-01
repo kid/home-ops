@@ -82,7 +82,7 @@ in
                 tagged = allVlanIds;
                 peer = {
                   node = "crs320";
-                  interface = "sfp-sfpplus1";
+                  interface = "sfp-sfpplus4";
                 };
               };
               ether1 = {

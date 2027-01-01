@@ -1,8 +1,28 @@
 # OpenEBS LocalPV-ZFS: node-local volumes as ZFS datasets, with snapshots.
 # Its `zfs` wrapper chroots into the host's zfs.bin, as NixOS has no /sbin/zfs.
-_:
+{
+  config,
+  den,
+  lib,
+  ...
+}:
 let
   poolname = "zroot/k8s";
+
+  allHosts = lib.foldl' (acc: system: acc // (config.den.hosts.${system} or { })) { } config.systems;
+
+  # Only nodes with the node aspect have the pool dataset and the wrapper.
+  onZfsNodes = cluster: {
+    key = "kubernetes.io/hostname";
+    values =
+      allHosts
+      |> lib.filterAttrs (
+        _: host:
+        host.settings.services.k3s.clusterName == cluster.name
+        && host.hasAspect den.aspects.services.k3s.zfs-localpv
+      )
+      |> builtins.attrNames;
+  };
 in
 {
   den.aspects.kubernetes.zfs-localpv.k8s-manifests =
@@ -48,10 +68,14 @@ in
           };
         };
 
+        resources.daemonSets.zfs-localpv-node.spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms =
+          [ { matchExpressions = [ (onZfsNodes cluster // { operator = "In"; }) ]; } ];
+
         resources.storageClasses.zfs = {
           metadata.annotations."storageclass.kubernetes.io/is-default-class" = "true";
           provisioner = "zfs.csi.openebs.io";
           volumeBindingMode = "WaitForFirstConsumer";
+          allowedTopologies = [ { matchLabelExpressions = [ (onZfsNodes cluster) ]; } ];
           allowVolumeExpansion = true;
           reclaimPolicy = "Delete";
           parameters = {

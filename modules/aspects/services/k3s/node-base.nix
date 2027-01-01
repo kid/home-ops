@@ -7,6 +7,13 @@
     den.aspects.services.k3s.disk-power-mode
   ];
 
+  # An agent losing /etc/rancher/node/password is refused when it rejoins.
+  den.aspects.services.k3s.node-base.persist.directories = [
+    "/etc/rancher"
+    "/var/lib/kubelet"
+    "/var/lib/rancher"
+  ];
+
   den.aspects.services.k3s.node-base.nixos =
     { pkgs, ... }:
     let

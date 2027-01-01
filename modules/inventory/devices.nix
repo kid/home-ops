@@ -42,6 +42,7 @@
         {
           network = "K3s";
           hostNum = 50;
+          # X550 LAN2, through an S+RJ10 module in crs320 sfp-sfpplus2.
           mac = "d0:50:99:fe:51:b5";
         }
       ];

@@ -13,5 +13,13 @@ spec:
   hostPath:
     path: /tank/library/series-fr
     type: Directory
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - k3s-prd-0
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""

@@ -17,13 +17,25 @@
       '';
     };
 
+    settings.aspmPolicy = lib.mkOption {
+      type = lib.types.enum [
+        "powersave"
+        "powersupersave"
+      ];
+      default = "powersupersave";
+      description = ''
+        Kernel PCIe ASPM policy. `powersave` leaves out the L1 substates
+        `powersupersave` adds, for devices that hang in them.
+      '';
+    };
+
     nixos =
       { host, ... }:
       {
         boot.kernelParams = [
           "amd_pstate=active"
           # The default policy keeps the BIOS's ASPM setup, which blocks enabling it through sysfs.
-          "pcie_aspm.policy=powersupersave"
+          "pcie_aspm.policy=${host.settings.system.power-saving.aspmPolicy}"
         ];
         powerManagement.cpuFreqGovernor = "powersave";
 
