@@ -21,7 +21,7 @@ The prompt gives `Issue`, `Job folder`, `Worktree`, `Branch`, `Base`, `Round` an
 
 ## Review
 
-1. Verify every acceptance criterion in the spec yourself: run its command (a `grep`, a `nix eval`, a file check) rather than trusting `build.md`. Skip only `nix flake check` and other long builds; `checks.md` holds the gate's result for them. A claim in `build.md` that its evidence doesn't back is a finding.
+1. Verify every acceptance criterion in the spec yourself: run its command (a `grep`, a `nix eval`, a file check) rather than trusting `build.md`. Never run what CI runs anyway: `nix flake check`, any `nix build .#checks.*` (treefmt, manifests, diagrams, docs, tofu, sops-config, nixos-<host>), `nix fmt`. `checks.md` holds the gate's result for those. A claim in `build.md` that its evidence doesn't back is a finding.
 2. Correctness: does the change do what the spec says, in every case it names?
 3. Simplicity and reuse: code the spec didn't ask for, duplicated helpers or data the repository already has (`AGENTS.md` lists the shared sources).
 4. `<Worktree>/AGENTS.md` conventions: module shape, pipe operator, naming, comments, conventional commit messages.
