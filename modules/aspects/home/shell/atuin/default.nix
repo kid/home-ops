@@ -42,8 +42,9 @@ _: {
         PostToolUseFailure = "^Bash$";
         Stop = null;
       };
+      # No SessionStart: home.rex holds Codex's session_start:0:0 trust slot on
+      # the Mac, and a prompt replaces a session's turn anyway.
       codexHooks = {
-        SessionStart = ".*";
         UserPromptSubmit = null;
         PreToolUse = ".*";
         PostToolUse = ".*";
