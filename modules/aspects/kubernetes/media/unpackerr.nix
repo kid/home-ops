@@ -18,6 +18,10 @@ let
       instance = "animarr";
       port = 8989;
     };
+    SONARR_2 = {
+      instance = "sonarr-fr";
+      port = 8989;
+    };
     RADARR_0 = {
       instance = "radarr";
       port = 7878;

@@ -25,3 +25,4 @@ spec:
           - radarr
           - sabnzbd
           - sonarr
+          - sonarr-fr

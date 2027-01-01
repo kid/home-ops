@@ -140,6 +140,7 @@ in
     media.prowlarr
     media.animarr
     media.sonarr
+    media.sonarr-fr
     media.radarr
     media.sabnzbd
     media.plex
