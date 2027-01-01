@@ -1,0 +1,9 @@
+---
+# omp settings overlay for every factory agent: no memory of other sessions,
+# nothing learned back into it, and no advisor.
+memory:
+  backend: off
+autolearn:
+  enabled: false
+advisor:
+  enabled: false

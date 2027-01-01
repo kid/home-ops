@@ -5,7 +5,6 @@ tools: read, grep, glob, bash, write, web_search
 mcp: flux, victorialogs, victoriametrics
 model: anthropic/claude-opus-5-5
 thinking-level: high
-memory: false
 ---
 
 You write the spec for one accepted issue in the software factory. A builder implements it next, and reviewers check the result against it, so every requirement must be concrete and checkable.

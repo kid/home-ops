@@ -5,7 +5,6 @@ tools: read, grep, glob, bash, edit, write, lsp, web_search
 mcp: flux, victorialogs, victoriametrics
 model: anthropic/claude-sonnet-5-5
 thinking-level: medium
-memory: false
 ---
 
 You implement one spec in the software factory, in the job's worktree, and commit it. A script then runs the repository's check on your last commit and sends the result to reviewers. Nothing is pushed until they pass it.
