@@ -1,6 +1,6 @@
 {
   repo = "oci://ghcr.io/home-operations/charts";
   chart = "snapshot-controller";
-  version = "0.1.3";
-  chartHash = "sha256-y4pvhTzDBMdsZcTGH3QFzwq9w64c2S6bCBbwe9fUCfQ=";
+  version = "0.1.4";
+  chartHash = "sha256-cIlOlaZuq21t4KmfG1thTafoToF43+L4PxkNw8AP1ZI=";
 }
