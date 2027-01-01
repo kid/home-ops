@@ -1,4 +1,9 @@
 allowVolumeExpansion: true
+allowedTopologies:
+  - matchLabelExpressions:
+      - key: kubernetes.io/hostname
+        values:
+          - k3s-prd-0
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:

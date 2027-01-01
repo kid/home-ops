@@ -4,7 +4,7 @@
 
 - **4** hosts, **1** users
 - Scope chain: flake → flake-system; flake → fleet → cluster; flake → fleet → host → user; flake → fleet → network; flake → fleet → routerosDevice; flake → fleet → tofuStack
-- Trace entries: 458
+- Trace entries: 469
 
 ## Aspects by Host
 
@@ -21,9 +21,9 @@
 | ------ | ---------------- | ----------- | ------------ |
 | os | fleet: fleet | fw13, vulkan |  |
 | persist | fleet: fleet | fw13, k3s-prd-0, k3s-prd-1, vulkan |  |
-| datasets | fleet: fleet | k3s-prd-0 |  |
+| datasets | fleet: fleet | k3s-prd-0, k3s-prd-1 |  |
 | firewall-ports | fleet: fleet | k3s-prd-0 |  |
-| k3s-nodes | fleet: fleet | k3s-prd-0 |  |
+| k3s-nodes | fleet: fleet | k3s-prd-0, k3s-prd-1 |  |
 
 ## Policies
 

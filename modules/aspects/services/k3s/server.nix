@@ -134,12 +134,6 @@ in
         cluster = host.settings.services.k3s.clusterName;
       };
 
-    persist.directories = [
-      "/etc/rancher"
-      "/var/lib/kubelet"
-      "/var/lib/rancher"
-    ];
-
     nixos =
       {
         host,

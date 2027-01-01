@@ -25,6 +25,18 @@ let
           inherit path;
           type = "Directory";
         };
+        # The paths are on tank, which only k3s-prd-0 has.
+        nodeAffinity.required.nodeSelectorTerms = [
+          {
+            matchExpressions = [
+              {
+                key = "kubernetes.io/hostname";
+                operator = "In";
+                values = [ "k3s-prd-0" ];
+              }
+            ];
+          }
+        ];
       };
       persistentVolumeClaims.${name}.spec = {
         inherit accessModes volumeName;
