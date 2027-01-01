@@ -1,5 +1,6 @@
 # Coding agents (claude-code, codex, omp) with shared context, LSPs and the numtide cache,
-# plus the omp software factory (./factory): a skill, its six agents and the omp-factory command.
+# plus the software factory (./factory): a skill for omp and Claude Code and the omp-factory
+# command, which starts its agents as Claude Code workers through rex-pack.
 { inputs, ... }:
 {
   flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
@@ -23,10 +24,19 @@
           go = lib.getExe pkgs.gopls;
           nix = lib.getExe pkgs.nixd;
         };
+        rexPack = pkgs.callPackage ../../../../pkgs/rex-pack/package.nix { };
+        rexPackSkill = "${rexPack}/lib/node_modules/rex-pack/skills/rex-pack";
+        factorySource = lib.fileset.toSource {
+          root = ./factory;
+          fileset = lib.fileset.unions [
+            ./factory/factory.py
+            ./factory/agents
+          ];
+        };
         factory = pkgs.writeShellApplication {
           name = "omp-factory";
           runtimeInputs = [ pkgs.python3 ];
-          text = ''exec python3 ${./factory/factory.py} "$@"'';
+          text = ''exec python3 ${factorySource}/factory.py "$@"'';
         };
       in
       {
@@ -35,8 +45,20 @@
         home.packages = [
           llmAgents.ccusage
           factory
+          rexPack
         ]
         ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ llmAgents.claude-desktop ];
+
+        home.file.".agents/skills/rex-pack".source = rexPackSkill;
+
+        # The factory's Claude Code workers get their own config: without your
+        # hooks (Atuin would record every worker as a thread, Rex would have it
+        # rename your session) and without the home-assistant MCP server.
+        # Sign in once: `CLAUDE_CONFIG_DIR=~/.config/claude-factory claude`.
+        xdg.configFile."claude-factory/settings.json".text = builtins.toJSON {
+          disabledMcpjsonServers = [ "home-assistant" ];
+          permissions.deny = [ "mcp__home-assistant" ];
+        };
 
         # omp uses pi's session format.
         home.file.".claude/ccusage.json".text = builtins.toJSON {
@@ -67,6 +89,11 @@
             tmux.enable = true;
 
             claude-code = {
+              skills = {
+                factory = ./factory/SKILL.md;
+                rex-pack = rexPackSkill;
+              };
+
               settings = {
                 editorMode = "vim";
                 theme = "dark-ansi";
@@ -163,11 +190,6 @@
               };
 
               skills.factory = ./factory/SKILL.md;
-              agents =
-                builtins.readDir ./factory/agents
-                |> lib.attrNames
-                |> map (file: lib.nameValuePair (lib.removeSuffix ".md" file) (./factory/agents + "/${file}"))
-                |> lib.listToAttrs;
 
               lspServers = {
                 typescript-language-server.command = lsp.typescript;

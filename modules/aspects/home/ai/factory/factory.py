@@ -3,9 +3,11 @@
 
 Every deterministic step of a job lives here: GitHub calls, worktrees, the
 gate, pushing and the PR. `next <issue>` advances a job as far as it can
-without an agent, then prints which agents to run and their prompts. The
-orchestrating session only spawns those agents and calls `next` again, so
-the agents' results are files in the job folder, never chat.
+without an agent, then prints which agents to run, each as the exact
+`rex-pack launch` command that starts it as a Claude Code worker. The
+orchestrating session only runs those commands, waits for the workers and
+calls `next` again, so the agents' results are files in the job folder,
+never chat.
 
 Job state lives outside the repository, in
 $XDG_STATE_HOME/omp-factory/<checkout>-<hash>/, one folder per main checkout.
@@ -18,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -33,6 +36,9 @@ LENSES = ("security", "ops")
 FOOTER = "<sub>Written by AI agents in the software factory.</sub>"
 RUNNING = ("intake", "spec", "build", "gate", "review", "publish")
 LOG_TAIL = 80
+AGENTS_DIR = Path(__file__).resolve().parent / "agents"
+# Claude Code config of the workers: no Atuin or Rex hooks, no home-assistant.
+WORKER_CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "claude-factory"
 ISSUE_FIELDS = "number,title,url,state,author,body,comments,labels"
 
 HERE: Path  # current checkout
@@ -389,13 +395,32 @@ def ask(job, items, with_round=False, extra=()):
         lines += [x for x in extra if x]
         if k:
             lines.append(f"Your previous attempt was refused: {why}. Fix that.")
-        suffix = f"Try{k + 1}" if k else ""
-        agents.append({"agent": agent, "name": name + suffix, "prompt": "\n".join(lines)})
+        name += f"Try{k + 1}" if k else ""
+        cwd = HERE if job.stage == "intake" else job.tree
+        agents.append({"agent": agent, "name": name, "command": launch_command(job, agent, name, cwd, lines)})
     job.save()
     result = out(job, "spawn", agents=agents)
     if with_round:
         result["round"] = job.round
     return result
+
+
+def launch_command(job, agent, name, cwd, lines):
+    """Write the worker's task (its role, then the job prompt) and return the
+    shell command that starts it with the role's model and effort."""
+    _, front, body = (AGENTS_DIR / f"{agent}.md").read_text().split("---\n", 2)
+    meta = dict(
+        (k.strip(), v.strip()) for k, _, v in (line.partition(":") for line in front.splitlines())
+    )
+    task = job.dir / "tasks" / f"{name}.md"
+    task.parent.mkdir(exist_ok=True)
+    task.write_text(f"{body.strip()}\n\n## Your job\n\n" + "\n".join(lines) + "\n")
+    argv = [
+        "rex-pack", "launch", "-w", "claude",
+        "-m", meta["model"].removeprefix("anthropic/"), "-e", meta["thinking-level"],
+        "-d", str(cwd), "--trust", "-l", name, "-f", str(task),
+    ]
+    return f"CLAUDE_CONFIG_DIR={shlex.quote(str(WORKER_CONFIG))} {shlex.join(argv)}"
 
 
 def next_round(job, why):

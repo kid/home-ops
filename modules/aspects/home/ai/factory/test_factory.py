@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -111,6 +112,11 @@ class FactoryTest(unittest.TestCase):
         self.assertEqual(result["action"], "spawn", result)
         return [a["agent"] for a in result["agents"]]
 
+    def task(self, result, i=0):
+        """The task file the i-th agent's launch command points at."""
+        argv = shlex.split(result["agents"][i]["command"])
+        return Path(argv[argv.index("-f") + 1]).read_text()
+
     def write(self, rel, text, n=1):
         path = self.S / "jobs" / str(n) / rel
         path.write_text(text)
@@ -185,11 +191,25 @@ class FactoryTest(unittest.TestCase):
         self.assertFalse(self.tree.exists())
         self.assertEqual(len(list((self.S / "archive").iterdir())), 1)
 
+    def test_launch_command_runs_role_as_claude_worker(self):
+        result = self.to_review(surfaces="security")
+        env, *argv = shlex.split(result["agents"][1]["command"])
+        self.assertEqual(env, f"CLAUDE_CONFIG_DIR={factory.WORKER_CONFIG}")
+        self.assertEqual(argv[:4], ["rex-pack", "launch", "-w", "claude"])
+        self.assertEqual(argv[argv.index("-m") + 1], "claude-opus-5-5")
+        self.assertEqual(argv[argv.index("-e") + 1], "high")
+        self.assertEqual(argv[argv.index("-d") + 1], str(self.tree))
+        self.assertEqual(argv[argv.index("-l") + 1], "Factory1ReviewSecurity1")
+        self.assertIn("--trust", argv)
+        task = self.task(result, 1)
+        self.assertTrue(task.startswith("You review the security"), task[:80])
+        self.assertIn(f"Write exactly this file: {self.jobdir / 'round-1' / 'review-security.md'}", task)
+
     def test_gate_failure_starts_next_round(self):
         result = self.to_review(check="echo boom; exit 1")
         self.assertEqual(self.agents(result), ["factory-builder"])
         self.assertEqual(result["round"], 2)
-        self.assertIn("round-1/checks.md", result["agents"][0]["prompt"])
+        self.assertIn("round-1/checks.md", self.task(result))
         self.assertIn("GATE: FAIL", (self.jobdir / "round-1" / "checks.md").read_text())
 
     def test_changes_every_round_gets_stuck_then_feedback(self):
@@ -200,7 +220,7 @@ class FactoryTest(unittest.TestCase):
             result = self.next()
             if r < 3:
                 self.assertEqual(self.agents(result), ["factory-builder"])
-                self.assertIn(f"round-{r}/review-*.md", result["agents"][0]["prompt"])
+                self.assertIn(f"round-{r}/review-*.md", self.task(result))
                 self.build(r + 1)
                 result = self.next()
         self.assertEqual((result["action"], result["stage"]), ("wait", "stuck"))
@@ -210,7 +230,7 @@ class FactoryTest(unittest.TestCase):
         result = self.next()
         self.assertEqual(self.agents(result), ["factory-builder"])
         self.assertEqual(result["round"], 4)
-        self.assertIn("round-4/feedback.md", result["agents"][0]["prompt"])
+        self.assertIn("round-4/feedback.md", self.task(result))
 
     def test_rescoped_pr_is_part_of_and_label_removed(self):
         result = self.to_review(rescoped="yes")
@@ -239,7 +259,7 @@ class FactoryTest(unittest.TestCase):
         self.add_comment(1, "alice", "Use 80%.")
         result = self.next()
         self.assertEqual(self.agents(result), ["factory-intake"])
-        self.assertNotIn("refused", result["agents"][0]["prompt"])
+        self.assertNotIn("refused", self.task(result))
         self.assertTrue((self.jobdir / "intake-1.md").exists())
         issue = (self.jobdir / "issue.md").read_text()
         self.assertIn("> Use 80%.", issue)
@@ -283,7 +303,7 @@ class FactoryTest(unittest.TestCase):
         for attempt in (2, 3):
             result = self.next()
             self.assertEqual(self.agents(result), ["factory-builder"])
-            prompt = result["agents"][0]["prompt"]
+            prompt = self.task(result)
             self.assertIn("Your previous attempt was refused: the worktree has uncommitted changes", prompt)
             self.assertTrue(result["agents"][0]["name"].endswith(f"Try{attempt}"))
         result = self.next()
