@@ -1,5 +1,5 @@
 # Kid's personal Rex server. Rex admits every TCP caller anonymously with full
-# access (a shell as `rex`, with kid's GitHub token in its environment), and it
+# access (a shell as `rex`, with the machine user's GitHub token in its environment), and it
 # has no OIDC, so the CiliumNetworkPolicy limiting ingress to the Trusted VLAN
 # is its only gate.
 { config, ... }:

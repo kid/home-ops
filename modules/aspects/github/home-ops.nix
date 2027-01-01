@@ -1,5 +1,5 @@
 # kid/home-ops on GitHub: repository settings, Pages and the default branch's
-# ruleset. The token comes from `gh auth token`.
+# rulesets. The token comes from `gh auth token`.
 _:
 let
   owner = "kid";
@@ -63,15 +63,9 @@ in
           actor_type = "RepositoryRole";
           bypass_mode = "always";
         }
-        {
-          actor_id = renovateAppId;
-          actor_type = "Integration";
-          bypass_mode = "always";
-        }
       ];
       rules = {
         deletion = true;
-        update = true;
         non_fast_forward = true;
         required_signatures = true;
         pull_request = {
@@ -92,6 +86,64 @@ in
             }
           ];
         };
+      };
+    };
+
+    # Only admins and Renovate update the default branch. Renovate bypasses
+    # through a pull request only, so its merges still need signed commits and
+    # a green `checks` (the default ruleset), and it can't push to main.
+    resource.github_repository_ruleset.home_ops_default_updates = {
+      name = "default-updates";
+      repository = "\${github_repository.home_ops.name}";
+      target = "branch";
+      enforcement = "active";
+      conditions.ref_name = {
+        include = [ "~DEFAULT_BRANCH" ];
+        exclude = [ ];
+      };
+      bypass_actors = [
+        {
+          actor_id = adminRoleId;
+          actor_type = "RepositoryRole";
+          bypass_mode = "always";
+        }
+        {
+          actor_id = renovateAppId;
+          actor_type = "Integration";
+          bypass_mode = "pull_request";
+        }
+      ];
+      rules.update = true;
+    };
+
+    # Only Renovate writes its own branches, so no other pusher (the Rex
+    # machine user) can forge a Renovate commit into an automerge PR.
+    resource.github_repository_ruleset.home_ops_renovate_branches = {
+      name = "renovate-branches";
+      repository = "\${github_repository.home_ops.name}";
+      target = "branch";
+      enforcement = "active";
+      conditions.ref_name = {
+        include = [ "refs/heads/renovate/**" ];
+        exclude = [ ];
+      };
+      bypass_actors = [
+        {
+          actor_id = adminRoleId;
+          actor_type = "RepositoryRole";
+          bypass_mode = "always";
+        }
+        {
+          actor_id = renovateAppId;
+          actor_type = "Integration";
+          bypass_mode = "always";
+        }
+      ];
+      rules = {
+        creation = true;
+        update = true;
+        deletion = true;
+        non_fast_forward = true;
       };
     };
   };
