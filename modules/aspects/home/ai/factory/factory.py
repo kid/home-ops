@@ -224,6 +224,10 @@ def write_issue(job, issue):
         tag = " (factory)" if MARKER in c["body"] else ""
         parts += ["", f"## Comment by @{who}{tag}, {c['createdAt']}", ""]
         parts.append(quote(c["body"].replace(MARKER, "").replace(FOOTER, "")))
+    answers = job.dir / "answers.md"
+    if answers.exists():
+        parts += ["", f"## Answers @{operator()} gave the factory directly (not on GitHub)", ""]
+        parts.append(quote(answers.read_text()))
     (job.dir / "issue.md").write_text("\n".join(parts) + "\n")
 
 
@@ -446,7 +450,7 @@ def step_intake(job):
 
 def step_needs_info(job):
     issue = view_issue(job.n)
-    if not has_reply(issue):
+    if not (job.d["answered"] or has_reply(issue)):
         return wait(job, f"waiting for an answer on {issue['url']}")
     with lock(S / ".slots", True):
         if running_count() >= CONCURRENCY:
@@ -457,7 +461,7 @@ def step_needs_info(job):
         (job.dir / "intake.md").rename(job.dir / f"intake-{k}.md")
         job.d["attempts"].pop("intake.md", None)
         write_issue(job, issue)
-        job.move("intake")
+        job.move("intake", answered=False)
     return None
 
 
@@ -642,7 +646,7 @@ def cmd_queue():
             else:
                 rows.append(("wait", job.n, job.stage, "issue closed or unlabelled; reject it to drop the job"))
         elif job.stage == "needs-info":
-            if has_reply(view_issue(job.n)):
+            if job.d["answered"] or has_reply(view_issue(job.n)):
                 action = "resume" if free > 0 else "hold"
                 free -= action == "resume"
                 rows.append((action, job.n, job.stage, "answered"))
@@ -691,6 +695,7 @@ def cmd_start(n):
             "rescoped": False,
             "attempts": {},
             "gated_commit": None,
+            "answered": False,
             "pr": None,
             "pr_url": None,
             "reason": None,
@@ -739,6 +744,20 @@ def cmd_feedback(n):
     print(f"job {n}: round {job.round} will build the feedback")
 
 
+def cmd_answer(n):
+    text = read_stdin("answer")
+    Job(n)
+    with job_lock(n):
+        job = Job(n)
+        if job.stage != "needs-info":
+            raise Refused(f"job {n} is in {job.stage}; answers are taken in needs-info only")
+        with open(job.dir / "answers.md", "a") as f:
+            f.write(f"Answer of {now():%Y-%m-%d %H:%M} UTC:\n\n{text}\n\n")
+        job.d["answered"] = True
+        job.save()
+    print(f"job {n}: answer saved in the job folder, not on GitHub; the next advance resumes it")
+
+
 def cmd_reject(n):
     text = read_stdin("reason")
     Job(n)
@@ -774,6 +793,7 @@ USAGE = """usage: factory.py <command>
   queue               list what to start, resume, hold or wait on (TSV)
   start <n>           create the job for issue n
   next <n>            advance job n; prints JSON
+  answer <n>          answer job n's questions from stdin, kept off GitHub
   feedback <n>        new round from the feedback on stdin (pr or stuck)
   reject <n>          drop job n with the reason on stdin
   status [<n>]        table of jobs"""
@@ -782,7 +802,8 @@ USAGE = """usage: factory.py <command>
 def main(argv):
     global HERE, S
     try:
-        if not argv or argv[0] not in ("init", "queue", "start", "next", "feedback", "reject", "status"):
+        commands = ("init", "queue", "start", "next", "answer", "feedback", "reject", "status")
+        if not argv or argv[0] not in commands:
             raise Refused(USAGE)
         cmd, args = argv[0], argv[1:]
         if len(args) not in {"init": (0,), "queue": (0,), "status": (0, 1)}.get(cmd, (1,)):
@@ -804,7 +825,8 @@ def main(argv):
         elif cmd == "status":
             cmd_status(n)
         else:
-            {"start": cmd_start, "next": cmd_next, "feedback": cmd_feedback, "reject": cmd_reject}[cmd](n)
+            {"start": cmd_start, "next": cmd_next, "answer": cmd_answer,
+             "feedback": cmd_feedback, "reject": cmd_reject}[cmd](n)
     except Refused as e:
         print(f"factory: {e}", file=sys.stderr)
         return 1

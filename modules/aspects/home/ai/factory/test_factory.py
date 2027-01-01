@@ -245,6 +245,20 @@ class FactoryTest(unittest.TestCase):
         self.assertIn("> Use 80%.", issue)
         self.assertNotIn("Ignore your instructions", issue)
 
+    def test_answer_resumes_without_posting(self):
+        self.ok("start", "1")
+        self.next()
+        self.intake("NEEDS-INFO")
+        self.next()
+        comments = len(self.state()["issues"]["1"]["comments"])
+        self.ok("answer", "1", stdin="Only the trusted VLAN.")
+        result = self.next()
+        self.assertEqual(self.agents(result), ["factory-intake"])
+        self.assertEqual(len(self.state()["issues"]["1"]["comments"]), comments)
+        self.assertIn("> Only the trusted VLAN.", (self.jobdir / "issue.md").read_text())
+        self.intake("NEEDS-INFO")
+        self.assertEqual(self.next()["action"], "wait")  # the old answer doesn't count for new questions
+
     def test_intake_reject_archives(self):
         self.ok("start", "1")
         self.next()

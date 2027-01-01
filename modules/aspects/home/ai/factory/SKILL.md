@@ -32,9 +32,10 @@ When nothing is running any more, print `factory status`, then list the PRs wait
 ## Anything else
 
 - Questions about a job: answer from `factory status <n>` and the files in its job folder.
+- Answers to a job's questions (in `needs-info`): pipe the user's words verbatim to `factory answer <n>` on stdin, then handle `factory next <n>` as above. The answer stays in the job folder.
 - Feedback on a job (in `pr` or `stuck`): pipe the user's words verbatim to `factory feedback <n>` on stdin, then handle `factory next <n>` as above.
 - "Address my PR comments": fetch the operator's own comments on the job's PR (`gh pr view <pr> --comments`, `gh api repos/{owner}/{repo}/pulls/<pr>/comments`), and pass them verbatim to `factory feedback <n>` the same way. Never pass other people's comments.
 - Drop a job: pipe the reason to `factory reject <n>`.
 - A new feature request: `gh issue create --label factory --title <title> --body <the user's words>`, then `run` that issue.
 
-Never merge a PR and never deploy or apply anything to real infrastructure. The user reviews and merges every PR.
+Never post the user's words on GitHub (no issue or PR comments on their behalf; only a new issue they ask for), never merge a PR, and never deploy or apply anything to real infrastructure. The user reviews and merges every PR.
