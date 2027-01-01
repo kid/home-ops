@@ -115,7 +115,7 @@
       url = "path:./private";
       flake = false;
     };
-    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    rex.url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
     rexia.url = "github:hackrdotsh/rexia";
     sops-nix = {
       url = "github:Mic92/sops-nix";

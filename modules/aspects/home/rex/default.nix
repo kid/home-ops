@@ -6,7 +6,7 @@
 {
   # Track both without following nixpkgs, otherwise the binary caches miss.
   flake-file.inputs = {
-    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    rex.url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
     rexia.url = "github:hackrdotsh/rexia";
   };
 
