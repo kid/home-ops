@@ -20,8 +20,20 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: home-ops
     steps:
+      # The machine user kid-rex (the Rex pod's GitHub identity) can push
+      # branches. Fail, not skip (a skipped job passes the required check)
+      # before any branch code runs with this job's token or the node's daemon.
+      # After reviewing the diff, kid re-runs the job.
+      - name: Refuse unreviewed machine-user branches
+        if: github.triggering_actor == 'kid-rex'
+        run: |
+          echo "::error::Re-run after review."
+          exit 1
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # The daemon only uses these if listed in its trusted-substituters.
       - name: Configure substituters

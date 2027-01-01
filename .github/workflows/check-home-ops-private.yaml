@@ -18,7 +18,7 @@ permissions:
 jobs:
   check-home-ops-private:
     name: home-ops-private (aarch64-darwin)
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.triggering_actor != 'kid-rex')
     # Evaluation only: nothing of it can go to the public cache.
     runs-on: ubuntu-latest
     env:
