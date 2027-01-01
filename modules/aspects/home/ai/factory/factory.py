@@ -761,13 +761,14 @@ def agent_command(agent, prompt, sessions):
     """The omp command line for one role, from its agents/<role>.md.
 
     Without REX_BLOCK, omp's Rex extension gives the agent no Rex context, so
-    it doesn't rename the caller's Rex session after its own task."""
+    it doesn't rename the caller's Rex session after its own task. Without
+    REX_SESSION either, nothing in its environment points `rex` at a session."""
     _, front, body = (AGENTS_DIR / f"{agent}.md").read_text().split("---\n", 2)
     meta = dict(
         (k.strip(), v.strip()) for k, _, v in (line.partition(":") for line in front.splitlines())
     )
     cmd = [
-        "env", "-u", "REX_BLOCK",
+        "env", "-u", "REX_BLOCK", "-u", "REX_SESSION",
         "omp", "--session-dir", str(sessions), "--no-title", "--config", str(AGENT_SETTINGS),
         "--model", meta["model"], "--thinking", meta["thinking-level"],
         "--tools", ",".join(t.strip() for t in meta["tools"].split(",")),
