@@ -83,8 +83,6 @@ let
     };
   };
   sonarrFormatGroups = [
-    # [Audio] Audio Formats
-    { trash_id = "e9a1944a254e6f8a9da63083f7ae15cb"; }
     # [HDR Formats] DV Boost
     { trash_id = "e0b2774083df4265f25c9e5bc6c80940"; }
     # [HDR Formats] HDR10+ Boost
@@ -173,7 +171,11 @@ let
             }
           )
         ];
-        custom_format_groups.add = sonarrFormatGroups;
+        custom_format_groups.add = [
+          # [Audio] Audio Formats: the guide lists no French profile for it.
+          { trash_id = "e9a1944a254e6f8a9da63083f7ae15cb"; }
+        ]
+        ++ sonarrFormatGroups;
       };
       sonarr-fr = instance "sonarr-fr" 8989 // {
         quality_definition.type = "series";
