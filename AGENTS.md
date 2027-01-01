@@ -64,7 +64,7 @@ flowchart LR
 | `secrets/` | SOPS files: `hosts/<host>/ssh_host_ed25519_key.*`, `hosts/<host>/age-key.*` (the host's post-quantum age identity, which sops-nix decrypts with), `clusters/prd/*.sops`. Every recipient is `age1pq1…`: users list theirs in `den.users.registry.<user>.ageRecipients`, one per machine (`age-keygen -pq -o ~/.config/sops/age/keys.txt`) |
 | `tests/integration/` | NixOS VM tests (`k3s.nix`, `impermanence.nix`) |
 | `esphome/` | ESPHome configs, built and flashed by hand. Get secrets with `op inject -i secrets.tpl.yaml -o secrets.yaml` |
-| `modules/aspects/home/ai/factory/` | The omp software factory, installed for the user by `home.ai` (`programs.omp.skills`/`agents`, and the `omp-factory` command), so it runs in any GitHub repository with `/skill:factory run [<issue>]`. It builds open issues labelled `factory` into PRs, using the repository's `AGENTS.md` and its check command, with job state in `~/.local/state/omp-factory/`. Test it with `python3 modules/aspects/home/ai/factory/test_factory.py` |
+| `modules/aspects/home/ai/factory/` | The software factory, installed for the user by `home.ai` (the `factory` skill for omp and Claude Code, the `omp-factory` command, and rex-pack from `pkgs/rex-pack/`), so it runs in any GitHub repository from a Rex pane with `/skill:factory run [<issue>]`. It builds open issues labelled `factory` into PRs, starting its agents (`agents/*.md`) as Claude Code workers through rex-pack with their own config (`~/.config/claude-factory`, signed in once), using the repository's `AGENTS.md` and its check command, with job state in `~/.local/state/omp-factory/`. Test it with `python3 modules/aspects/home/ai/factory/test_factory.py` |
 
 ## Development Commands
 

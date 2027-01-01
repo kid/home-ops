@@ -117,14 +117,6 @@ in
       '';
     };
 
-    agents = mkOption {
-      type = linesOrPath;
-      default = { };
-      description = ''
-        Task agents written to {file}`~/.omp/agent/agents/<name>.md`.
-      '';
-    };
-
     context = mkOption {
       type = lib.types.either lib.types.lines lib.types.path;
       default = "";
@@ -155,10 +147,6 @@ in
       (lib.mapAttrs' (
         name: value: lib.nameValuePair "${configDir}/skills/${name}/SKILL.md" (fileOf value)
       ) cfg.skills)
-
-      (lib.mapAttrs' (
-        name: value: lib.nameValuePair "${configDir}/agents/${name}.md" (fileOf value)
-      ) cfg.agents)
 
       (
         if lib.hm.strings.isPathLike cfg.context then
