@@ -1,10 +1,5 @@
 # Nix on personal machines: caches, srvos desktop on NixOS, Determinate Nix settings on the Mac.
-{
-  inputs,
-  lib,
-  den,
-  ...
-}:
+{ inputs, ... }:
 let
   settings = {
     experimental-features = [ "pipe-operators" ];
@@ -51,13 +46,6 @@ in
 
     nix.settings = settings // {
       allowed-users = [ "@wheel" ];
-      # Ahead of cache.nixos.org (40).
-      extra-substituters = [ "http://k3s-prd-0.${den.networks.K3s.domain}:5000?priority=30" ];
-      extra-trusted-public-keys = [
-        (lib.trim (builtins.readFile ../../../../secrets/hosts/k3s-prd-0/harmonia-sign-key.pub))
-      ];
-      # Unreachable away from home: fail fast.
-      connect-timeout = 5;
     };
   };
 }

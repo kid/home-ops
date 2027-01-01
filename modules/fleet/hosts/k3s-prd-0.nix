@@ -77,9 +77,12 @@ in
         protocol = "TCP";
         description = "Nix binary cache";
         fromCIDR = [
+          k3sCidr
           trustedCidr
           "${fw13WireguardAddress}/32"
         ];
+        # The other k3s nodes: CIDR rules don't match remote-node.
+        from = [ "remote-node" ];
         cluster = host.settings.services.k3s.clusterName;
       }
     ];
