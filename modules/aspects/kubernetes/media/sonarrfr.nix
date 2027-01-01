@@ -19,8 +19,8 @@ _: {
       # Fixed: its database and sabnzbd's reports refer to these paths.
       hostPaths = {
         library = {
-          path = "/tank/library/sonarrfr";
-          mountPath = "/tank/library/sonarrfr";
+          path = "/tank/library/series-fr";
+          mountPath = "/tank/library/series-fr";
         };
         downloads = {
           path = "/tank/downloads/sabnzbd";
