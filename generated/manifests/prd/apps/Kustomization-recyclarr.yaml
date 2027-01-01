@@ -8,6 +8,7 @@ spec:
     - name: kaniop
     - name: animarr
     - name: radarr
+    - name: radarr-fr
     - name: sonarr
     - name: sonarr-fr
   interval: 10m

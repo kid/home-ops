@@ -8,6 +8,7 @@ let
     animarr = "sonarr";
     sonarr-fr = "sonarr";
     radarr = "radarr";
+    radarr-fr = "radarr";
     prowlarr = "prowlarr";
     sabnzbd = "sabnzbd";
   };

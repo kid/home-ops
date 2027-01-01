@@ -35,6 +35,19 @@ spec:
               value: usenet,UsenetDownloadProtocol
             - name: UN_RADARR_0_URL
               value: http://radarr.media.svc.cluster.local:7878
+            - name: UN_RADARR_1_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: radarr-fr-api-key
+            - name: UN_RADARR_1_NAME
+              value: radarr-fr
+            - name: UN_RADARR_1_PATHS_0
+              value: /var/lib/sabnzbd/Downloads
+            - name: UN_RADARR_1_PROTOCOLS
+              value: usenet,UsenetDownloadProtocol
+            - name: UN_RADARR_1_URL
+              value: http://radarr-fr.media.svc.cluster.local:7878
             - name: UN_SONARR_0_API_KEY
               valueFrom:
                 secretKeyRef:

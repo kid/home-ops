@@ -82,6 +82,7 @@ subgraph ns_media["media"]
   k_plex["plex"]
   k_prowlarr["prowlarr"]
   k_radarr["radarr"]
+  k_radarr_fr["radarr-fr"]
   k_recyclarr["recyclarr"]
   k_sabnzbd["sabnzbd"]
   k_sonarr["sonarr"]
@@ -168,9 +169,13 @@ k_external_secrets_config --> k_prowlarr
 k_kaniop --> k_radarr
 k_kopiur_config --> k_radarr
 k_external_secrets_config --> k_radarr
+k_kaniop --> k_radarr_fr
+k_kopiur_config --> k_radarr_fr
+k_external_secrets_config --> k_radarr_fr
 k_kaniop --> k_recyclarr
 k_animarr --> k_recyclarr
 k_radarr --> k_recyclarr
+k_radarr_fr --> k_recyclarr
 k_sonarr --> k_recyclarr
 k_sonarr_fr --> k_recyclarr
 k_kaniop --> k_renovate
@@ -187,6 +192,7 @@ k_external_secrets_config --> k_sonarr_fr
 k_cert_manager --> k_trust_manager
 k_trust_manager --> k_trust_manager_config
 k_radarr --> k_unpackerr
+k_radarr_fr --> k_unpackerr
 k_sonarr --> k_unpackerr
 k_animarr --> k_unpackerr
 k_sonarr_fr --> k_unpackerr
@@ -243,6 +249,7 @@ style k_plex fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-d
 style k_prometheus_operator_crds fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_prowlarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_radarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
+style k_radarr_fr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_recyclarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_renovate fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e,stroke-dasharray:5 3
 style k_sabnzbd fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3

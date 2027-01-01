@@ -26,6 +26,10 @@ let
       instance = "radarr";
       port = 7878;
     };
+    RADARR_1 = {
+      instance = "radarr-fr";
+      port = 7878;
+    };
   };
 in
 {
