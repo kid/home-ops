@@ -43,6 +43,7 @@ _: {
             helmfile
             kubevirt
             nodejs
+            python3
             kubelogin-oidc
             nh
 

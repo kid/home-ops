@@ -19,6 +19,9 @@ let
 
   configDir = ".omp/agent";
 
+  fileOf = value: if lib.hm.strings.isPathLike value then { source = value; } else { text = value; };
+  linesOrPath = lib.types.attrsOf (lib.types.either lib.types.lines lib.types.path);
+
   # omp rewrites config.yml at runtime, so nix-managed settings go into a
   # read-only overlay instead (overlays take precedence over config.yml).
   settingsFile = yamlFormat.generate "omp-config.yml" cfg.settings;
@@ -106,6 +109,22 @@ in
       '';
     };
 
+    skills = mkOption {
+      type = linesOrPath;
+      default = { };
+      description = ''
+        Skills written to {file}`~/.omp/agent/skills/<name>/SKILL.md`.
+      '';
+    };
+
+    agents = mkOption {
+      type = linesOrPath;
+      default = { };
+      description = ''
+        Task agents written to {file}`~/.omp/agent/agents/<name>.md`.
+      '';
+    };
+
     context = mkOption {
       type = lib.types.either lib.types.lines lib.types.path;
       default = "";
@@ -132,6 +151,14 @@ in
       (mkIf (cfg.enableMcpIntegration && config.programs.mcp.enable && mcpServers != { }) {
         "${configDir}/mcp.json".source = jsonFormat.generate "omp-mcp.json" { inherit mcpServers; };
       })
+
+      (lib.mapAttrs' (
+        name: value: lib.nameValuePair "${configDir}/skills/${name}/SKILL.md" (fileOf value)
+      ) cfg.skills)
+
+      (lib.mapAttrs' (
+        name: value: lib.nameValuePair "${configDir}/agents/${name}.md" (fileOf value)
+      ) cfg.agents)
 
       (
         if lib.hm.strings.isPathLike cfg.context then

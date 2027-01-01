@@ -64,6 +64,7 @@ flowchart LR
 | `secrets/` | SOPS files: `hosts/<host>/ssh_host_ed25519_key.*`, `hosts/<host>/age-key.*` (the host's post-quantum age identity, which sops-nix decrypts with), `clusters/prd/*.sops`. Every recipient is `age1pq1…`: users list theirs in `den.users.registry.<user>.ageRecipients`, one per machine (`age-keygen -pq -o ~/.config/sops/age/keys.txt`) |
 | `tests/integration/` | NixOS VM tests (`k3s.nix`, `impermanence.nix`) |
 | `esphome/` | ESPHome configs, built and flashed by hand. Get secrets with `op inject -i secrets.tpl.yaml -o secrets.yaml` |
+| `modules/aspects/home/ai/factory/` | The omp software factory, installed for the user by `home.ai` (`programs.omp.skills`/`agents`, and the `omp-factory` command), so it runs in any GitHub repository with `/skill:factory run [<issue>]`. It builds open issues labelled `factory` into PRs, using the repository's `AGENTS.md` and its check command, with job state in `~/.local/state/omp-factory/`. Test it with `python3 modules/aspects/home/ai/factory/test_factory.py` |
 
 ## Development Commands
 

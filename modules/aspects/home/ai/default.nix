@@ -1,4 +1,5 @@
-# Coding agents (claude-code, codex, omp) with shared context, LSPs and the numtide cache.
+# Coding agents (claude-code, codex, omp) with shared context, LSPs and the numtide cache,
+# plus the omp software factory (./factory): a skill, its six agents and the omp-factory command.
 { inputs, ... }:
 {
   flake-file.inputs.llm-agents.url = "github:numtide/llm-agents.nix";
@@ -22,12 +23,18 @@
           go = lib.getExe pkgs.gopls;
           nix = lib.getExe pkgs.nixd;
         };
+        factory = pkgs.writeShellApplication {
+          name = "omp-factory";
+          runtimeInputs = [ pkgs.python3 ];
+          text = ''exec python3 ${./factory/factory.py} "$@"'';
+        };
       in
       {
         imports = [ ./_omp.nix ];
 
         home.packages = [
           llmAgents.ccusage
+          factory
         ]
         ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [ llmAgents.claude-desktop ];
 
@@ -154,6 +161,13 @@
                   vimModeDisplay = "icon";
                 };
               };
+
+              skills.factory = ./factory/SKILL.md;
+              agents =
+                builtins.readDir ./factory/agents
+                |> lib.attrNames
+                |> map (file: lib.nameValuePair (lib.removeSuffix ".md" file) (./factory/agents + "/${file}"))
+                |> lib.listToAttrs;
 
               lspServers = {
                 typescript-language-server.command = lsp.typescript;
