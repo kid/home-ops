@@ -142,6 +142,7 @@ in
     media.sonarr
     media.sonarr-fr
     media.radarr
+    media.radarr-fr
     media.sabnzbd
     media.plex
     media.unpackerr

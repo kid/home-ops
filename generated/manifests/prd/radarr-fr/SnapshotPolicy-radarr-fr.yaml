@@ -1,0 +1,40 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: radarr-fr
+  namespace: media
+spec:
+  credentialProjection:
+    enabled: true
+  files:
+    ignoreRules:
+      - /lost+found
+      - /MediaCover
+      - /Definitions
+      - /Backups
+      - /Sentry
+      - /UpdateLogs
+      - /logs
+      - /logs.db*
+  identity:
+    hostname: radarr-fr
+    username: radarr-fr
+  mover:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 192Mi
+    securityContext:
+      runAsGroup: 100354
+      runAsUser: 100354
+  repository:
+    kind: ClusterRepository
+    name: r2
+  retention:
+    keepDaily: 14
+    keepWeekly: 4
+  sources:
+    - pvc:
+        name: radarr-fr
+  staging:
+    storageClassName: zfs

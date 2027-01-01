@@ -1,0 +1,12 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: radarr-fr
+  namespace: media
+spec:
+  policyRef:
+    name: radarr-fr
+  schedule:
+    cron: H * * * *
+    jitter: 5m
+    runOnCreate: false

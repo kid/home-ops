@@ -6,6 +6,7 @@ metadata:
 spec:
   dependsOn:
     - name: radarr
+    - name: radarr-fr
     - name: sonarr
     - name: animarr
     - name: sonarr-fr

@@ -16,24 +16,6 @@ data:
             trash_id: 9337080378236ce4c0b183e35790d2a7
           - select_all: true
             trash_id: f4f1474b963b24cf983455743aa9906c
-        custom_formats:
-        - assign_scores_to:
-          - score: -10000
-            trash_id: 1fef28c8c919f31cd86283b1baf527d4
-          trash_ids:
-          - 533f782474f0819643c2ec0c1eeeb0ac
-          - b6832f586342ef70d9c128d40c07b872
-        - assign_scores_to:
-          - score: 101
-            trash_id: 1fef28c8c919f31cd86283b1baf527d4
-          trash_ids:
-          - 404c08fd0bd67f39b4d8e5709319094e
-          - 29b5f7b1a5f20f64228786c3ab1bdc7d
-        - assign_scores_to:
-          - score: -101
-            trash_id: 1fef28c8c919f31cd86283b1baf527d4
-          trash_ids:
-          - b6ace47331a1d3b77942fc18156f6df6
         delete_old_custom_formats: true
         media_management:
           propers_and_repacks: do_not_prefer
@@ -48,9 +30,66 @@ data:
         - reset_unmatched_scores:
             enabled: true
           trash_id: d1d310673359205736b4b84acd5ea8c8
-        - reset_unmatched_scores:
+      radarr-fr:
+        api_key: !env_var RADARR_FR_API_KEY
+        base_url: http://radarr-fr.media.svc.cluster.local:7878
+        custom_format_groups:
+          add:
+          - trash_id: 1616617ab3a14397a2b2321bcbda44d1
+          - trash_id: b29413a7487478fe98228ce79e5689e4
+          - select:
+            - f700d29429c023a5734505e77daeaea7
+            trash_id: 9337080378236ce4c0b183e35790d2a7
+          - select_all: true
+            trash_id: f4f1474b963b24cf983455743aa9906c
+        custom_formats:
+        - assign_scores_to:
+          - score: -10000
+            trash_id: 595bb95c6b6970468880069dce23e1d2
+          trash_ids:
+          - 533f782474f0819643c2ec0c1eeeb0ac
+          - b6832f586342ef70d9c128d40c07b872
+        - assign_scores_to:
+          - score: 101
+            trash_id: 595bb95c6b6970468880069dce23e1d2
+          trash_ids:
+          - 404c08fd0bd67f39b4d8e5709319094e
+          - 29b5f7b1a5f20f64228786c3ab1bdc7d
+        - assign_scores_to:
+          - score: -101
+            trash_id: 595bb95c6b6970468880069dce23e1d2
+          trash_ids:
+          - b6ace47331a1d3b77942fc18156f6df6
+        delete_old_custom_formats: true
+        media_management:
+          propers_and_repacks: do_not_prefer
+        media_naming:
+          folder: plex-tmdb
+          movie:
+            rename: true
+            standard: plex-tmdb
+        quality_definition:
+          type: movie
+        quality_profiles:
+        - qualities:
+          - name: Remux-2160p
+          - name: Bluray|WEB 2160p
+            qualities:
+            - Bluray-2160p
+            - WEBRip-2160p
+            - WEBDL-2160p
+          - name: Remux-1080p
+          - name: Bluray|WEB 1080p
+            qualities:
+            - Bluray-1080p
+            - WEBRip-1080p
+            - WEBDL-1080p
+          reset_unmatched_scores:
             enabled: true
-          trash_id: 1fef28c8c919f31cd86283b1baf527d4
+          trash_id: 595bb95c6b6970468880069dce23e1d2
+          upgrade:
+            allowed: true
+            until_quality: Remux-2160p
     sonarr:
       animarr:
         api_key: !env_var ANIMARR_API_KEY

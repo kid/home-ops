@@ -1,5 +1,5 @@
 # Recyclarr: syncs the TRaSH Guides' profiles, custom formats and quality
-# sizes into Radarr, Sonarr, sonarr-fr and animarr every night.
+# sizes into Radarr, radarr-fr, Sonarr, sonarr-fr and animarr every night.
 { lib, ... }:
 let
   name = "recyclarr";
@@ -21,8 +21,7 @@ let
     trash_id = trashId;
     reset_unmatched_scores.enabled = true;
   };
-  # Releases without French audio are rejected, so English-only files get replaced (Radarr: set by hand on
-  # English titles also wanted dubbed in French; sonarr-fr: every series). Scoring VFQ higher causes download loops.
+  # Releases without French audio are rejected, so English-only files get replaced. Scoring VFQ higher causes download loops.
   # Bad dual groups tag non-French dual audio as MULTi (TvR's German DL), which the indexers parse as French.
   frenchDub =
     profileId:
@@ -68,10 +67,41 @@ let
         ];
       }
     ];
-  radarrFrench = "1fef28c8c919f31cd86283b1baf527d4"; # [French MULTi.VO] UHD Remux (2160p)
-  # Unlike MULTi.VO, accepts French-only releases; MULTi still wins through Language: Original + French.
+  # MULTi.VF, unlike MULTi.VO, accepts French-only releases; MULTi still wins through Language: Original + French.
+  radarrFrench = "595bb95c6b6970468880069dce23e1d2"; # [French MULTi.VF] UHD Remux (2160p)
   sonarrFrench = "68c8b82ad2b7ea1941fce71eb56421c3"; # [French MULTi.VF] UHD Bluray + WEB (2160p)
   animeRemux = "20e0fc959f1f1704bed501f23bdae76f"; # [Anime] Remux-1080p
+  radarrInstance =
+    name:
+    instance name 7878
+    // {
+      quality_definition.type = "movie";
+      # Not every movie has an IMDb id.
+      media_naming = {
+        folder = "plex-tmdb";
+        movie = {
+          rename = true;
+          standard = "plex-tmdb";
+        };
+      };
+      custom_format_groups.add = [
+        # [HDR Formats] DV Boost
+        { trash_id = "1616617ab3a14397a2b2321bcbda44d1"; }
+        # [HDR Formats] HDR10+ Boost
+        { trash_id = "b29413a7487478fe98228ce79e5689e4"; }
+        {
+          # [Optional] Miscellaneous
+          trash_id = "9337080378236ce4c0b183e35790d2a7";
+          # DV (Disk)
+          select = [ "f700d29429c023a5734505e77daeaea7" ];
+        }
+        {
+          # [Optional] Movie Versions
+          trash_id = "f4f1474b963b24cf983455743aa9906c";
+          select_all = true;
+        }
+      ];
+    };
   sonarrNaming = {
     series = "plex-tvdb";
     season = "default";
@@ -96,45 +126,52 @@ let
   ];
 
   recyclarrConfig = {
-    radarr.radarr = instance "radarr" 7878 // {
-      quality_definition.type = "movie";
-      # Not every movie has an IMDb id.
-      media_naming = {
-        folder = "plex-tmdb";
-        movie = {
-          rename = true;
-          standard = "plex-tmdb";
+    radarr = {
+      radarr = radarrInstance "radarr" // {
+        # Remux 2160p (Combined)
+        quality_profiles = [ (profile "d1d310673359205736b4b84acd5ea8c8") ];
+      };
+      radarr-fr = radarrInstance "radarr-fr" // {
+        quality_profiles = [
+          # French releases are often 1080p only: the guide's 2160p tiers, then 1080p.
+          (
+            profile radarrFrench
+            // {
+              upgrade = {
+                allowed = true;
+                until_quality = "Remux-2160p";
+              };
+              qualities = [
+                { name = "Remux-2160p"; }
+                {
+                  name = "Bluray|WEB 2160p";
+                  qualities = [
+                    "Bluray-2160p"
+                    "WEBRip-2160p"
+                    "WEBDL-2160p"
+                  ];
+                }
+                { name = "Remux-1080p"; }
+                {
+                  name = "Bluray|WEB 1080p";
+                  qualities = [
+                    "Bluray-1080p"
+                    "WEBRip-1080p"
+                    "WEBDL-1080p"
+                  ];
+                }
+              ];
+            }
+          )
+        ];
+        custom_formats = frenchDub radarrFrench {
+          vff = "404c08fd0bd67f39b4d8e5709319094e";
+          vf2 = "29b5f7b1a5f20f64228786c3ab1bdc7d";
+          vfq = "b6ace47331a1d3b77942fc18156f6df6";
+          notFrench = "533f782474f0819643c2ec0c1eeeb0ac";
+          badDualGroups = "b6832f586342ef70d9c128d40c07b872";
         };
       };
-      quality_profiles = [
-        # Remux 2160p (Combined)
-        (profile "d1d310673359205736b4b84acd5ea8c8")
-        (profile radarrFrench)
-      ];
-      custom_formats = frenchDub radarrFrench {
-        vff = "404c08fd0bd67f39b4d8e5709319094e";
-        vf2 = "29b5f7b1a5f20f64228786c3ab1bdc7d";
-        vfq = "b6ace47331a1d3b77942fc18156f6df6";
-        notFrench = "533f782474f0819643c2ec0c1eeeb0ac";
-        badDualGroups = "b6832f586342ef70d9c128d40c07b872";
-      };
-      custom_format_groups.add = [
-        # [HDR Formats] DV Boost
-        { trash_id = "1616617ab3a14397a2b2321bcbda44d1"; }
-        # [HDR Formats] HDR10+ Boost
-        { trash_id = "b29413a7487478fe98228ce79e5689e4"; }
-        {
-          # [Optional] Miscellaneous
-          trash_id = "9337080378236ce4c0b183e35790d2a7";
-          # DV (Disk)
-          select = [ "f700d29429c023a5734505e77daeaea7" ];
-        }
-        {
-          # [Optional] Movie Versions
-          trash_id = "f4f1474b963b24cf983455743aa9906c";
-          select_all = true;
-        }
-      ];
     };
     sonarr = {
       sonarr = instance "sonarr" 8989 // {

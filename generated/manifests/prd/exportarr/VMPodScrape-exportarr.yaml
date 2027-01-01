@@ -23,6 +23,7 @@ spec:
           - animarr
           - prowlarr
           - radarr
+          - radarr-fr
           - sabnzbd
           - sonarr
           - sonarr-fr

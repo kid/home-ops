@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: media-radarr-fr-library
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 1Gi
+  claimRef:
+    name: radarr-fr-library
+    namespace: media
+  hostPath:
+    path: /tank/library/movies-fr
+    type: Directory
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""

@@ -17,7 +17,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 86b544380164b7307ba278b98112d65d9e61cb0dc22baa9131edd84aa74917fa
+        checksum/config: 4e9e92c978653174480bf6f013718bb41992287e9514788f072162e44f9e6b71
         checksum/secret: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
       labels:
         app.kubernetes.io/instance: recyclarr
@@ -44,6 +44,11 @@ spec:
                 secretKeyRef:
                   key: api-key
                   name: radarr-api-key
+            - name: RADARR_FR_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: radarr-fr-api-key
             - name: SONARR_API_KEY
               valueFrom:
                 secretKeyRef:

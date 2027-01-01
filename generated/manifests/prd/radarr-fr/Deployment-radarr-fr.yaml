@@ -1,0 +1,152 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: radarr-fr
+  namespace: media
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: radarr-fr
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: radarr-fr
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - args:
+            - radarr
+          env:
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: radarr-fr-api-key
+            - name: GOMEMLIMIT
+              value: 100MiB
+            - name: LOG_FORMAT
+              value: json
+            - name: PORT
+              value: "9707"
+            - name: URL
+              value: http://localhost:7878
+          image: ghcr.io/kid/home-ops/exportarr:2jn06j53kpf9p8v831yic468xm7vkx55
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          name: exportarr
+          ports:
+            - containerPort: 9707
+              name: metrics
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+        - env:
+            - name: RADARR__AUTH__APIKEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: radarr-fr-api-key
+            - name: RADARR__AUTH__METHOD
+              value: External
+            - name: RADARR__AUTH__REQUIRED
+              value: DisabledForLocalAddresses
+            - name: RADARR__LOG__CONSOLEFORMAT
+              value: Clef
+            - name: RADARR__LOG__DBENABLED
+              value: "false"
+            - name: RADARR__LOG__LEVEL
+              value: info
+            - name: RADARR__SERVER__ALLOWEDHOSTS
+              value: radarr-fr.kidibox.net,radarr-fr.media.svc.cluster.local
+          image: ghcr.io/home-operations/radarr:7.2.0.11156@sha256:fdb20f9fc00c36a098ba237c1d21e296e1234c8754ce07d828be164d19040b45
+          livenessProbe:
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: localhost
+              path: /ping
+              port: http
+          name: radarr-fr
+          ports:
+            - containerPort: 7878
+              name: http
+          readinessProbe:
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: localhost
+              path: /ping
+              port: http
+          resources:
+            limits:
+              memory: 1Gi
+            requests:
+              cpu: 50m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 60
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: localhost
+              path: /ping
+              port: http
+          volumeMounts:
+            - mountPath: /config
+              name: config
+            - mountPath: /config/logs
+              name: logs
+            - mountPath: /tank/library/movies-fr
+              name: library
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /var/lib/sabnzbd/Downloads
+              name: downloads
+      securityContext:
+        fsGroup: 100354
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 100354
+        runAsNonRoot: true
+        runAsUser: 100354
+        seccompProfile:
+          type: RuntimeDefault
+        supplementalGroups:
+          - 100330
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: radarr-fr
+        - name: downloads
+          persistentVolumeClaim:
+            claimName: radarr-fr-downloads
+        - name: library
+          persistentVolumeClaim:
+            claimName: radarr-fr-library
+        - emptyDir: {}
+          name: logs
+        - emptyDir: {}
+          name: tmp
