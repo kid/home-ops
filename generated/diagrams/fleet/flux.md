@@ -85,7 +85,7 @@ subgraph ns_media["media"]
   k_recyclarr["recyclarr"]
   k_sabnzbd["sabnzbd"]
   k_sonarr["sonarr"]
-  k_sonarrfr["sonarrfr"]
+  k_sonarr_fr["sonarr-fr"]
   k_unpackerr["unpackerr"]
 end
 subgraph ns_monitoring["monitoring"]
@@ -172,7 +172,7 @@ k_kaniop --> k_recyclarr
 k_animarr --> k_recyclarr
 k_radarr --> k_recyclarr
 k_sonarr --> k_recyclarr
-k_sonarrfr --> k_recyclarr
+k_sonarr_fr --> k_recyclarr
 k_kaniop --> k_renovate
 k_external_secrets_config --> k_renovate
 k_kaniop --> k_sabnzbd
@@ -181,15 +181,15 @@ k_external_secrets_config --> k_sabnzbd
 k_kaniop --> k_sonarr
 k_kopiur_config --> k_sonarr
 k_external_secrets_config --> k_sonarr
-k_kaniop --> k_sonarrfr
-k_kopiur_config --> k_sonarrfr
-k_external_secrets_config --> k_sonarrfr
+k_kaniop --> k_sonarr_fr
+k_kopiur_config --> k_sonarr_fr
+k_external_secrets_config --> k_sonarr_fr
 k_cert_manager --> k_trust_manager
 k_trust_manager --> k_trust_manager_config
 k_radarr --> k_unpackerr
 k_sonarr --> k_unpackerr
 k_animarr --> k_unpackerr
-k_sonarrfr --> k_unpackerr
+k_sonarr_fr --> k_unpackerr
 k_kaniop --> k_victoria_logs
 k_kopiur_config --> k_victoria_logs
 k_victoria_metrics_operator --> k_victoria_logs
@@ -248,7 +248,7 @@ style k_renovate fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e,stro
 style k_sabnzbd fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_snapshot_controller fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B,stroke-dasharray:5 3
 style k_sonarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
-style k_sonarrfr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
+style k_sonarr_fr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_trust_manager fill:#2da44e,stroke:#2da44e,color:#1f2328
 style k_trust_manager_config fill:#2da44e,stroke:#2da44e,color:#1f2328
 style k_unpackerr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3

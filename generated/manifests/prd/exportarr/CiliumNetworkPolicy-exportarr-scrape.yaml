@@ -14,7 +14,7 @@ spec:
           - radarr
           - sabnzbd
           - sonarr
-          - sonarrfr
+          - sonarr-fr
   ingress:
     - fromEndpoints:
         - matchLabels:

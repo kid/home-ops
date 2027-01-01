@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: sonarrfr
+  name: sonarr-fr
   namespace: media
 spec:
   ports:
@@ -9,4 +9,4 @@ spec:
       port: 8989
       targetPort: http
   selector:
-    app.kubernetes.io/name: sonarrfr
+    app.kubernetes.io/name: sonarr-fr

@@ -1,7 +1,7 @@
 apiVersion: kopiur.home-operations.com/v1alpha1
 kind: SnapshotPolicy
 metadata:
-  name: sonarrfr
+  name: sonarr-fr-full
   namespace: media
 spec:
   credentialProjection:
@@ -9,32 +9,29 @@ spec:
   files:
     ignoreRules:
       - /lost+found
-      - /MediaCover
-      - /Definitions
-      - /Backups
-      - /Sentry
-      - /UpdateLogs
-      - /logs
-      - /logs.db*
   identity:
-    hostname: sonarrfr
-    username: sonarrfr
+    hostname: sonarr-fr-full
+    username: sonarr-fr-full
   mover:
+    privilegedMode: true
     resources:
+      limits:
+        memory: 1Gi
       requests:
         cpu: 50m
-        memory: 192Mi
+        memory: 512Mi
     securityContext:
-      runAsGroup: 100353
-      runAsUser: 100353
+      runAsGroup: 0
+      runAsNonRoot: false
+      runAsUser: 0
   repository:
     kind: ClusterRepository
-    name: r2
+    name: local
   retention:
-    keepDaily: 14
+    keepDaily: 7
     keepWeekly: 4
   sources:
     - pvc:
-        name: sonarrfr
+        name: sonarr-fr
   staging:
     storageClassName: zfs

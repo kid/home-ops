@@ -19,7 +19,7 @@ let
       port = 8989;
     };
     SONARR_2 = {
-      instance = "sonarrfr";
+      instance = "sonarr-fr";
       port = 8989;
     };
     RADARR_0 = {

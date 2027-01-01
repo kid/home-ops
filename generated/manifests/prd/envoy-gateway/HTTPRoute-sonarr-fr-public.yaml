@@ -3,11 +3,11 @@ kind: HTTPRoute
 metadata:
   labels:
     home-ops.dev/public-dns: "true"
-  name: sonarrfr-public
+  name: sonarr-fr-public
   namespace: envoy-gateway-system
 spec:
   hostnames:
-    - sonarrfr.kidibox.net
+    - sonarr-fr.kidibox.net
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway

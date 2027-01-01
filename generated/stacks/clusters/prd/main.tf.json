@@ -227,7 +227,7 @@
         "special": false,
         "upper": false
       },
-      "sonarrfr-api-key": {
+      "sonarr-fr-api-key": {
         "field": "api-key",
         "length": 32,
         "lower": null,

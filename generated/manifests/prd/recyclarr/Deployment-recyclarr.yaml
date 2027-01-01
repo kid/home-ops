@@ -17,7 +17,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 57f95aa5819840bf8a446f9b12f3d91e2aa10ad662eb66c144b944d3672589ad
+        checksum/config: db4222bb06bac914ddc4424d4e677511549191b55422e692dff587e41f27aedb
         checksum/secret: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
       labels:
         app.kubernetes.io/instance: recyclarr
@@ -49,11 +49,11 @@ spec:
                 secretKeyRef:
                   key: api-key
                   name: sonarr-api-key
-            - name: SONARRFR_API_KEY
+            - name: SONARR_FR_API_KEY
               valueFrom:
                 secretKeyRef:
                   key: api-key
-                  name: sonarrfr-api-key
+                  name: sonarr-fr-api-key
           image: ghcr.io/recyclarr/recyclarr:9.2.0@sha256:943f593c32a28ef808a29e376adee475ec3fd17bfa85289285e3c5c18a4a1d9b
           imagePullPolicy: IfNotPresent
           livenessProbe:

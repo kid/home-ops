@@ -1,7 +1,7 @@
 apiVersion: kopiur.home-operations.com/v1alpha1
 kind: Restore
 metadata:
-  name: sonarrfr
+  name: sonarr-fr
   namespace: media
 spec:
   credentialProjection:
@@ -19,8 +19,8 @@ spec:
     name: local
   source:
     identity:
-      hostname: sonarrfr-full
-      sourcePath: /pvc/sonarrfr
-      username: sonarrfr-full
+      hostname: sonarr-fr-full
+      sourcePath: /pvc/sonarr-fr
+      username: sonarr-fr-full
   target:
     populator: {}

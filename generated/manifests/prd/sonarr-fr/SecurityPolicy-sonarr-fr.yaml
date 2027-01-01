@@ -1,13 +1,13 @@
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: SecurityPolicy
 metadata:
-  name: sonarrfr
+  name: sonarr-fr
   namespace: media
 spec:
   oidc:
-    clientID: sonarrfr
+    clientID: sonarr-fr
     clientSecret:
-      name: sonarrfr-kanidm-oauth2-credentials
+      name: sonarr-fr-kanidm-oauth2-credentials
     denyRedirect:
       headers:
         - name: Sec-Fetch-Mode
@@ -16,9 +16,9 @@ spec:
     logoutPath: /oauth2/logout
     provider:
       authorizationEndpoint: https://idm.kidibox.net/ui/oauth2
-      issuer: https://idm.kidibox.net/oauth2/openid/sonarrfr
+      issuer: https://idm.kidibox.net/oauth2/openid/sonarr-fr
       tokenEndpoint: https://idm.kidibox.net/oauth2/token
-    redirectURL: https://sonarrfr.kidibox.net/oauth2/callback
+    redirectURL: https://sonarr-fr.kidibox.net/oauth2/callback
     scopes:
       - openid
       - profile
@@ -26,4 +26,4 @@ spec:
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
-      name: sonarrfr
+      name: sonarr-fr

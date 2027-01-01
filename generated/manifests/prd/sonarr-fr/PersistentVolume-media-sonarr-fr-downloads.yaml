@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: media-sonarrfr-downloads
+  name: media-sonarr-fr-downloads
 spec:
   accessModes:
     - ReadWriteOnce
   capacity:
     storage: 1Gi
   claimRef:
-    name: sonarrfr-downloads
+    name: sonarr-fr-downloads
     namespace: media
   hostPath:
     path: /tank/downloads/sabnzbd

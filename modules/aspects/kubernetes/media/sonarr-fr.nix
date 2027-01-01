@@ -1,14 +1,14 @@
-# sonarrfr, the Sonarr instance for French audio (MULTi or VF only), in its own
+# sonarr-fr, the Sonarr instance for French audio (MULTi or VF only), in its own
 # library so Plex shows each episode with both versions; Sonarr keeps the originals.
 _: {
-  den.aspects.kubernetes.media.sonarrfr.generated-secrets = { cluster, ... }: [
-    (cluster.methods.mkMediaApiKey "sonarrfr")
+  den.aspects.kubernetes.media.sonarr-fr.generated-secrets = { cluster, ... }: [
+    (cluster.methods.mkMediaApiKey "sonarr-fr")
   ];
 
-  den.aspects.kubernetes.media.sonarrfr.k8s-manifests =
+  den.aspects.kubernetes.media.sonarr-fr.k8s-manifests =
     { cluster, ... }:
     cluster.methods.mkMediaApp {
-      name = "sonarrfr";
+      name = "sonarr-fr";
       app = "sonarr";
       # renovate: datasource=docker depName=ghcr.io/home-operations/sonarr
       tag = "4.0.20.3012@sha256:1f19eb5e0f421418c1a956bbe01310a0141423afe28bd9a4b1dcb8629ff2bce2";

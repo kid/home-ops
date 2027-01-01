@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: sonarrfr-library
+  name: sonarr-fr-library
   namespace: media
 spec:
   accessModes:
@@ -10,4 +10,4 @@ spec:
     requests:
       storage: 1Gi
   storageClassName: ""
-  volumeName: media-sonarrfr-library
+  volumeName: media-sonarr-fr-library

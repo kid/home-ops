@@ -1,11 +1,11 @@
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: sonarrfr
+  name: sonarr-fr
   namespace: media
 spec:
   hostnames:
-    - sonarrfr.kidibox.net
+    - sonarr-fr.kidibox.net
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
@@ -14,7 +14,7 @@ spec:
       sectionName: https
   rules:
     - backendRefs:
-        - name: sonarrfr
+        - name: sonarr-fr
           port: 8989
       timeouts:
         request: 120s

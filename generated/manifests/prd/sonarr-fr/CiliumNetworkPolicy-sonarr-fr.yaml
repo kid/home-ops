@@ -1,7 +1,7 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: sonarrfr
+  name: sonarr-fr
   namespace: media
 spec:
   egress:
@@ -17,7 +17,7 @@ spec:
         - {}
   endpointSelector:
     matchLabels:
-      app.kubernetes.io/name: sonarrfr
+      app.kubernetes.io/name: sonarr-fr
   ingress:
     - fromEndpoints:
         - matchLabels:

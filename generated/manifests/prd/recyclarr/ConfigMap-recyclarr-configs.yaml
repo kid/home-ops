@@ -160,9 +160,9 @@ data:
           upgrade:
             allowed: true
             until_quality: Bluray-2160p Remux
-      sonarrfr:
-        api_key: !env_var SONARRFR_API_KEY
-        base_url: http://sonarrfr.media.svc.cluster.local:8989
+      sonarr-fr:
+        api_key: !env_var SONARR_FR_API_KEY
+        base_url: http://sonarr-fr.media.svc.cluster.local:8989
         custom_format_groups:
           add:
           - trash_id: e9a1944a254e6f8a9da63083f7ae15cb

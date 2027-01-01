@@ -1,5 +1,5 @@
 # Recyclarr: syncs the TRaSH Guides' profiles, custom formats and quality
-# sizes into Radarr, Sonarr, sonarrfr and animarr every night.
+# sizes into Radarr, Sonarr, sonarr-fr and animarr every night.
 { lib, ... }:
 let
   name = "recyclarr";
@@ -7,7 +7,7 @@ let
   # renovate: datasource=docker depName=ghcr.io/recyclarr/recyclarr
   tag = "9.2.0@sha256:943f593c32a28ef808a29e376adee475ec3fd17bfa85289285e3c5c18a4a1d9b";
 
-  apiKeyEnv = instance: "${lib.toUpper instance}_API_KEY";
+  apiKeyEnv = instance: "${instance |> lib.replaceStrings [ "-" ] [ "_" ] |> lib.toUpper}_API_KEY";
   instance = instance: port: {
     base_url = "http://${instance}.media.svc.cluster.local:${toString port}";
     # Swapped for the !env_var tag below: the YAML generator can't write tags.
@@ -22,7 +22,7 @@ let
     reset_unmatched_scores.enabled = true;
   };
   # Releases without French audio are rejected, so English-only files get replaced (Radarr: set by hand on
-  # English titles also wanted dubbed in French; sonarrfr: every series). Scoring VFQ higher causes download loops.
+  # English titles also wanted dubbed in French; sonarr-fr: every series). Scoring VFQ higher causes download loops.
   # Bad dual groups tag non-French dual audio as MULTi (TvR's German DL), which the indexers parse as French.
   frenchDub =
     profileId:
@@ -175,7 +175,7 @@ let
         ];
         custom_format_groups.add = sonarrFormatGroups;
       };
-      sonarrfr = instance "sonarrfr" 8989 // {
+      sonarr-fr = instance "sonarr-fr" 8989 // {
         quality_definition.type = "series";
         media_naming = sonarrNaming;
         quality_profiles = [
