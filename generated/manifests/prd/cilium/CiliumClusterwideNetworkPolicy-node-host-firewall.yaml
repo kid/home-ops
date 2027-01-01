@@ -28,6 +28,14 @@ spec:
             - port: "4244"
               protocol: TCP
     - fromEntities:
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "2049"
+              protocol: TCP
+            - port: "5000"
+              protocol: TCP
+    - fromEntities:
         - world
       toPorts:
         - ports:
@@ -51,6 +59,7 @@ spec:
             - port: "2049"
               protocol: TCP
     - fromCIDR:
+        - 10.0.40.0/24
         - 10.0.100.0/24
         - 10.0.90.2/32
       toPorts:

@@ -48,6 +48,8 @@ in
           k3sCidr
           trustedCidr
         ];
+        # The other k3s nodes' kubelets mount the exports: CIDR rules don't match remote-node.
+        from = [ "remote-node" ];
         cluster = host.settings.services.k3s.clusterName;
       }
       # rpcbind and mountd: only `showmount -e`, NFSv4 mounts need just 2049.
@@ -77,9 +79,12 @@ in
         protocol = "TCP";
         description = "Nix binary cache";
         fromCIDR = [
+          k3sCidr
           trustedCidr
           "${fw13WireguardAddress}/32"
         ];
+        # The other k3s nodes: CIDR rules don't match remote-node.
+        from = [ "remote-node" ];
         cluster = host.settings.services.k3s.clusterName;
       }
     ];
