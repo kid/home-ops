@@ -182,7 +182,7 @@ c_rb5009 ---|"ether4 ↔ ether1 · all tagged"| c_capxr0
 c_rb5009 ---|"ether5 · IotLocal"| c_uzg_01
 c_rb5009 ---|"ether6 · IotLocal"| c_sma_inverter
 c_rb5009 ---|"ether8 · WAN"| c_internet
-c_rb5009 ---|"sfp-sfpplus1 ↔ sfp-sfpplus1 · all tagged"| c_crs320
+c_rb5009 ---|"sfp-sfpplus1 ↔ sfp-sfpplus4 · all tagged"| c_crs320
 c_capxr0 -.- wifi
 c_capxr1 -.- wifi
 wifi -.-|IotLocal| c_LGwebOSTV
@@ -267,9 +267,9 @@ linkStyle 24 stroke:#bf8700,stroke-width:2px
 | `ether14` | k3s-prd-1-ipmi | Management (99) | — | — |
 | `ether16` | k3s-prd-0-kvm | Management (99) | — | — |
 | `ether17` | oob | — | — | MANAGEMENT |
-| `sfp-sfpplus1` | uplink to rb5009 | — | K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
+| `sfp-sfpplus1` | spare | — | K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
 | `sfp-sfpplus2` | k3s-prd-1 | K3s (40) | — | — |
-| `sfp-sfpplus4` | spare | — | K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
+| `sfp-sfpplus4` | uplink to rb5009 | — | K3s (40), IotLocal (50), IotInternet (51), Management (99), Trusted (100), Guest (101) | — |
 
 ### rb5009
 

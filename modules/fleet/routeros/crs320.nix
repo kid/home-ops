@@ -70,7 +70,7 @@ in
             # `peer` feeds the cabling diagram only; the uplink and ether2 are declared on rb5009.
             ethernet_interfaces = {
               "sfp-sfpplus1" = {
-                comment = "uplink to rb5009";
+                comment = "spare";
                 tagged = allVlanIds;
               };
               "sfp-sfpplus2" = {
@@ -79,7 +79,7 @@ in
                 peer.node = "k3s-prd-1";
               };
               "sfp-sfpplus4" = {
-                comment = "spare";
+                comment = "uplink to rb5009";
                 tagged = allVlanIds;
               };
               ether1 = {
