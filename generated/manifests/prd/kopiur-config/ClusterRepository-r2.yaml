@@ -23,6 +23,14 @@ spec:
       key: KOPIA_PASSWORD
       name: kopiur-r2
       namespace: kopiur-system
+  maintenance:
+    schedule:
+      full:
+        cron: 0 3 * * *
+        jitter: 1h
+      quick:
+        cron: 0 2-23/3 * * *
+        jitter: 30m
   parameters:
     epoch:
-      minDuration: 6h
+      minDuration: 2h
