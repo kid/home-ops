@@ -256,12 +256,14 @@ in
             tracepoint:block:block_rq_issue
             / (args.dev >> 20) == 8 && (args.rwbs[0] == 82 || args.rwbs[0] == 87) /
             {
-              $idle = (nsecs - (uint64)@lastio) / 1000000000;
-              if ($idle > 300) {
-                printf("first disk %s after %ds; tank callers in the last 30 s:\n", args.rwbs, $idle);
+              // Read before nsecs: another CPU may update it in between, and now - last would wrap.
+              $last = @lastio;
+              $now = nsecs;
+              if ($now > $last + 300000000000) {
+                printf("first disk %s after %ds; tank callers in the last 30 s:\n", args.rwbs, ($now - $last) / 1000000000);
                 print(@recent);
               }
-              @lastio = nsecs;
+              @lastio = $now;
             }'
         '';
       };
