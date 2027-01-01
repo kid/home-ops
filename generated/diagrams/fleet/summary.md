@@ -4,7 +4,7 @@
 
 - **4** hosts, **1** users
 - Scope chain: flake → flake-system; flake → fleet → cluster; flake → fleet → host → user; flake → fleet → network; flake → fleet → routerosDevice; flake → fleet → tofuStack
-- Trace entries: 469
+- Trace entries: 471
 
 ## Aspects by Host
 

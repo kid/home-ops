@@ -1,11 +1,33 @@
 # Rex terminal multiplexer, with what `rex skill setup` would install into the
-# coding agents: it can't write home-manager's read-only files.
-_: {
+# coding agents: it can't write home-manager's read-only files. On macOS it
+# installs the Homebrew cask; on Linux it installs Rex, its personal server
+# (a systemd user service) and Rexia.
+{ inputs, ... }:
+{
+  # Track both without following nixpkgs, otherwise the binary caches miss.
+  flake-file.inputs = {
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    rexia.url = "github:hackrdotsh/rexia";
+  };
+
   den.aspects.home.rex = {
     darwin.homebrew.casks = [ "rex-app" ];
 
+    # Rexia has no Darwin package, so only NixOS hosts trust its cache.
+    nixos.nix.settings = {
+      extra-substituters = [ "https://hackr.snowstead.com/rexia" ];
+      extra-trusted-public-keys = [
+        "snowstead-1-189-01a29cc9-9b94-7159-a6fb-5da51f637d88:jnFq/VmcVbV+rigVh/kJF512EIuFDtGVLwM9pPwzLUI="
+      ];
+    };
+
     homeManager =
-      { config, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
         # Byte for byte what `rex skill setup` writes, so `rex skill status` recognizes it.
         hook = agent: {
@@ -18,6 +40,15 @@ _: {
         };
       in
       {
+        imports = [ inputs.rex.homeManagerModules.default ];
+
+        services.rex.enable = lib.mkIf pkgs.stdenv.hostPlatform.isLinux true;
+        programs.rex.enable = lib.mkIf pkgs.stdenv.hostPlatform.isLinux true;
+
+        home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+          inputs.rexia.packages.${pkgs.stdenv.hostPlatform.system}.default
+        ];
+
         home.file = {
           ".agents/skills/rex".source = ./skill;
           ".omp/agent/extensions/rex.ts".source = ./omp-extension.ts;
