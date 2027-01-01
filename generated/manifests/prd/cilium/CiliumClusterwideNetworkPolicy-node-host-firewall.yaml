@@ -31,6 +31,8 @@ spec:
         - remote-node
       toPorts:
         - ports:
+            - port: "2049"
+              protocol: TCP
             - port: "5000"
               protocol: TCP
     - fromEntities:
