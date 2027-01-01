@@ -1,8 +1,14 @@
 # Cilium CNI with kube-proxy replacement and native routing.
 { den, ... }:
 {
-  # cilium-agent health (9879) and Hubble gRPC (4244) bind on the host itself.
+  # cilium-agent health (9879), cilium-health (4240) and Hubble gRPC (4244) bind on the host itself.
   den.aspects.kubernetes.kube-system.cilium.firewall-ports = _: [
+    {
+      port = 4240;
+      protocol = "TCP";
+      description = "cilium-health probes between nodes";
+      from = [ "remote-node" ];
+    }
     {
       port = 9879;
       protocol = "TCP";
