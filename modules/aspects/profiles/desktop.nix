@@ -16,6 +16,7 @@
     home.apps.neovim
     home.apps.wezterm
     home.ai
+    home.rex
     games.kitten-space-agency
     dev.arduino
   ];
