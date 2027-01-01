@@ -6,8 +6,8 @@ let
   port = 8888;
   # The image's `atuin` user.
   uid = 1000;
-  # renovate: datasource=docker depName=ghcr.io/atuinsh/atuin
-  tag = "18.29.0@sha256:b489e06ee1b0273856e93ee82ff27060b62ee85f986f28b5f46f1bf237b29e93";
+  # Shared with the clients' package, so one Renovate PR bumps both.
+  inherit (import ../../../../pkgs/atuin/pin.nix) tag;
   probe = {
     path = "/healthz";
     port = "http";
