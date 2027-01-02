@@ -1367,6 +1367,9 @@ spec:
                             `sourcePathOverride`, or a cross-namespace `target.pvcRef` whose derived
                             `/pvc/<namespace>/<name>` names a namespace the repository never saw.
 
+                            Write the path as the policy names it (`/pvc/<name>`), also when a kopia
+                            server records it inside a longer one (`snapshotIdentity: Login`).
+
                             Mirrors `IdentitySource::source_path`: it selects which kopia source to
                             READ, it does not change where the data is written.
                           maxLength: 4096
@@ -1395,7 +1398,11 @@ spec:
                           nullable: true
                           type: string
                         sourcePath:
-                          description: The kopia source path to match; absent matches any path for the identity.
+                          description: |-
+                            The kopia source path to match; absent matches any path for the identity.
+                            Required, with the full recorded path, when the repository is behind a kopia
+                            server with `snapshotIdentity: Login`: there every policy has the same
+                            `username@hostname`.
                           nullable: true
                           type: string
                         username:
@@ -1675,14 +1682,14 @@ spec:
                             nullable: true
                             properties:
                               hostname:
-                                description: The final `hostname` kopia records, fixed at admission.
+                                description: The `hostname` part of `username@hostname:path`.
                                 type: string
                               sourcePath:
-                                description: The resolved snapshot source path, when applicable (`username@hostname:path`).
+                                description: The source path, when applicable (`username@hostname:path`).
                                 nullable: true
                                 type: string
                               username:
-                                description: The final `username` kopia records, fixed at admission.
+                                description: The `username` part of `username@hostname:path`.
                                 type: string
                             required:
                               - hostname
@@ -1978,14 +1985,14 @@ spec:
                       nullable: true
                       properties:
                         hostname:
-                          description: The final `hostname` kopia records, fixed at admission.
+                          description: The `hostname` part of `username@hostname:path`.
                           type: string
                         sourcePath:
-                          description: The resolved snapshot source path, when applicable (`username@hostname:path`).
+                          description: The source path, when applicable (`username@hostname:path`).
                           nullable: true
                           type: string
                         username:
-                          description: The final `username` kopia records, fixed at admission.
+                          description: The `username` part of `username@hostname:path`.
                           type: string
                       required:
                         - hostname
@@ -2117,15 +2124,23 @@ spec:
                       type: object
                   type: object
                 timing:
-                  description: Start/end timestamps for the restore run.
+                  description: |-
+                    Start/end timestamps of a direct restore's last run. Absent for a
+                    `target.populator` restore, which runs once per claim, and for a restore
+                    that finished under an operator that did not record it.
                   nullable: true
                   properties:
                     endTime:
-                      description: When the restore reached a terminal phase (RFC3339).
+                      description: When that same pod completed or failed the restore (RFC3339).
                       nullable: true
                       type: string
                     startTime:
-                      description: When the mover began restoring (RFC3339).
+                      description: |-
+                        When the mover began work on the restore, connecting to the repository
+                        included (RFC3339). Written by the mover pod when it ends, completed or
+                        failed. When the Job retried its pod, these are the times of the last pod
+                        that could report: one that was killed (out of memory, evicted) writes
+                        nothing, and the times of the pod before it stay.
                       nullable: true
                       type: string
                   type: object
