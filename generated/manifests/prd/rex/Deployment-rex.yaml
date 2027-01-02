@@ -22,7 +22,7 @@ spec:
                 secretKeyRef:
                   key: token
                   name: rex-github
-          image: ghcr.io/kid/home-ops/rex:61cmhpsynsyxfmkpiix77ip8ssxr7zbc
+          image: ghcr.io/kid/home-ops/rex:q4l5lc6l23ymvcq83yb38cnx9c12w4ji
           livenessProbe:
             tcpSocket:
               port: rex

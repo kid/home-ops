@@ -79,8 +79,8 @@ dockerTools.streamLayeredImage {
     '')
     (writeTextDir "etc/gitconfig" ''
       [user]
-        name = kid-rex
-        email = kid-rex@users.noreply.github.com
+        name = kid-agent
+        email = kid-agent@users.noreply.github.com
       [credential "https://github.com"]
         helper = !gh auth git-credential
       [init]

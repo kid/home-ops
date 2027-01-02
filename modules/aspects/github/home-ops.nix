@@ -12,7 +12,7 @@ let
   renovateAppId = 5000368;
   # The machine user of the Rex server on the cluster: it pushes branches and
   # opens PRs, but is no bypass actor, so it can't update the default branch.
-  rexMachineUser = "kid-rex";
+  rexMachineUser = "kid-agent";
 in
 {
   den.aspects.github.home-ops.tofu = {
