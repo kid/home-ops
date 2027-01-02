@@ -151,6 +151,7 @@ in
     arc-system.actions-runner-controller
     renovate
     atuin
+    agent-canvas
     dns.knot-resolver
   ];
 

@@ -1,0 +1,37 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: agent-canvas
+  namespace: agent-canvas
+spec:
+  authorization:
+    defaultAction: Deny
+    rules:
+      - action: Allow
+        name: trusted-vlan
+        principal:
+          clientCIDRs:
+            - 10.0.100.0/24
+  oidc:
+    clientID: agent-canvas
+    clientSecret:
+      name: agent-canvas-kanidm-oauth2-credentials
+    denyRedirect:
+      headers:
+        - name: Sec-Fetch-Mode
+          type: RegularExpression
+          value: cors|no-cors|same-origin|websocket
+    logoutPath: /oauth2/logout
+    provider:
+      authorizationEndpoint: https://idm.kidibox.net/ui/oauth2
+      issuer: https://idm.kidibox.net/oauth2/openid/agent-canvas
+      tokenEndpoint: https://idm.kidibox.net/oauth2/token
+    redirectURL: https://agent-canvas.kidibox.net/oauth2/callback
+    scopes:
+      - openid
+      - profile
+      - email
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agent-canvas

@@ -23,3 +23,11 @@ spec:
         - ports:
             - port: "9090"
               protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: agent-canvas
+            k8s:io.kubernetes.pod.namespace: agent-canvas
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP

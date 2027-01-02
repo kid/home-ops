@@ -1,0 +1,30 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotPolicy
+metadata:
+  name: agent-canvas
+  namespace: agent-canvas
+spec:
+  credentialProjection:
+    enabled: true
+  identity:
+    hostname: agent-canvas
+    username: agent-canvas
+  mover:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 192Mi
+    securityContext:
+      runAsGroup: 10001
+      runAsUser: 10001
+  repository:
+    kind: ClusterRepository
+    name: r2
+  retention:
+    keepDaily: 14
+    keepWeekly: 4
+  sources:
+    - pvc:
+        name: agent-canvas
+  staging:
+    storageClassName: zfs
