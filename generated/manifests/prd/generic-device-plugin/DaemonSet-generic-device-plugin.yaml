@@ -48,11 +48,13 @@ spec:
             readOnlyRootFilesystem: true
             seccompProfile:
               type: RuntimeDefault
+          terminationMessagePath: /tmp/termination-log
           volumeMounts:
             - mountPath: /var/lib/kubelet/device-plugins
               name: device-plugin
             - mountPath: /dev
               name: dev
+              readOnly: true
       priorityClassName: system-node-critical
       serviceAccountName: generic-device-plugin
       tolerations:
@@ -63,9 +65,11 @@ spec:
       volumes:
         - hostPath:
             path: /var/lib/kubelet/device-plugins
+            type: Directory
           name: device-plugin
         - hostPath:
             path: /dev
+            type: Directory
           name: dev
   updateStrategy:
     type: RollingUpdate
