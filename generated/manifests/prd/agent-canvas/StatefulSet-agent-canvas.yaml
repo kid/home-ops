@@ -1,0 +1,111 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  labels:
+    app.kubernetes.io/instance: agent-canvas
+    app.kubernetes.io/name: agent-canvas
+  name: agent-canvas
+  namespace: agent-canvas
+spec:
+  podManagementPolicy: OrderedReady
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: agent-canvas
+      app.kubernetes.io/name: agent-canvas
+  serviceName: agent-canvas-headless
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: agent-canvas
+        app.kubernetes.io/name: agent-canvas
+    spec:
+      automountServiceAccountToken: true
+      containers:
+        - env:
+            - name: PORT
+              value: "8000"
+            - name: AGENT_SERVER_PORT
+              value: "18000"
+            - name: AUTOMATION_PORT
+              value: "18001"
+            - name: CLAUDE_CONFIG_DIR
+              value: /home/openhands/.claude
+          image: ghcr.io/openhands/agent-canvas:1.60.1@sha256:c11e9c29b6cd1a0340866a0f561f1d591edd4948da895e1d7871fc38ef901e82
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 5
+            httpGet:
+              path: /alive
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: agent-canvas
+          ports:
+            - containerPort: 8000
+              name: http
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /alive
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            limits:
+              memory: 4Gi
+            requests:
+              cpu: 500m
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          startupProbe:
+            failureThreshold: 60
+            httpGet:
+              path: /alive
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: /home/openhands/.claude
+              name: agent-canvas
+              subPath: claude
+            - mountPath: /home/openhands/.codex
+              name: agent-canvas
+              subPath: codex
+            - mountPath: /home/openhands/.gemini
+              name: agent-canvas
+              subPath: gemini
+            - mountPath: /home/openhands/.local/share/opencode
+              name: agent-canvas
+              subPath: opencode
+            - mountPath: /home/openhands/.openhands
+              name: agent-canvas
+              subPath: openhands
+            - mountPath: /home/openhands/.pi
+              name: agent-canvas
+              subPath: pi
+            - mountPath: /home/openhands/workspace
+              name: agent-canvas
+              subPath: workspace
+      securityContext:
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: agent-canvas
+      volumes:
+        - name: agent-canvas
+          persistentVolumeClaim:
+            claimName: agent-canvas
+  updateStrategy:
+    type: RollingUpdate

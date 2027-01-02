@@ -1,0 +1,12 @@
+apiVersion: kopiur.home-operations.com/v1alpha1
+kind: SnapshotSchedule
+metadata:
+  name: agent-canvas-full
+  namespace: agent-canvas
+spec:
+  policyRef:
+    name: agent-canvas-full
+  schedule:
+    cron: H 1 * * *
+    jitter: 30m
+    runOnCreate: false
