@@ -104,6 +104,9 @@ end
 subgraph ns_renovate["renovate"]
   k_renovate["renovate"]
 end
+subgraph ns_rex["rex"]
+  k_rex["rex"]
+end
 subgraph ns_snapshot_controller["snapshot-controller"]
   k_snapshot_controller["snapshot-controller"]
 end
@@ -180,6 +183,7 @@ k_sonarr --> k_recyclarr
 k_sonarr_fr --> k_recyclarr
 k_kaniop --> k_renovate
 k_external_secrets_config --> k_renovate
+k_external_secrets_config --> k_rex
 k_kaniop --> k_sabnzbd
 k_kopiur_config --> k_sabnzbd
 k_external_secrets_config --> k_sabnzbd
@@ -252,8 +256,9 @@ style k_radarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke
 style k_radarr_fr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_recyclarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_renovate fill:#eaeef2,stroke:#2da44e,stroke-width:2px,color:#2da44e,stroke-dasharray:5 3
+style k_rex fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B,stroke-dasharray:5 3
 style k_sabnzbd fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
-style k_snapshot_controller fill:#eaeef2,stroke:#339D9B,stroke-width:2px,color:#339D9B,stroke-dasharray:5 3
+style k_snapshot_controller fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff,stroke-dasharray:5 3
 style k_sonarr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_sonarr_fr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style k_trust_manager fill:#2da44e,stroke:#2da44e,color:#1f2328
@@ -262,7 +267,7 @@ style k_unpackerr fill:#eaeef2,stroke:#e16f24,stroke-width:2px,color:#e16f24,str
 style k_victoria_logs fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_victoria_metrics fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style k_victoria_metrics_operator fill:#eaeef2,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
-style k_zfs_localpv fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff,stroke-dasharray:5 3
+style k_zfs_localpv fill:#eaeef2,stroke:#a475f9,stroke-width:2px,color:#a475f9,stroke-dasharray:5 3
 style k_zigbee2mqtt fill:#eaeef2,stroke:#218bff,stroke-width:2px,color:#218bff
 style ns_arc_runners fill:#d0d7de,stroke:#fa4549,stroke-width:2px,color:#fa4549
 style ns_arc_system fill:#d0d7de,stroke:#e16f24,stroke-width:2px,color:#e16f24
@@ -284,6 +289,7 @@ style ns_kube_system fill:#d0d7de,stroke:#fa4549,stroke-width:2px,color:#fa4549,
 style ns_media fill:#d0d7de,stroke:#e16f24,stroke-width:2px,color:#e16f24,stroke-dasharray:5 3
 style ns_monitoring fill:#d0d7de,stroke:#bf8700,stroke-width:2px,color:#bf8700,stroke-dasharray:5 3
 style ns_renovate fill:#d0d7de,stroke:#2da44e,stroke-width:2px,color:#2da44e,stroke-dasharray:5 3
-style ns_snapshot_controller fill:#d0d7de,stroke:#339D9B,stroke-width:2px,color:#339D9B,stroke-dasharray:5 3
-style ns_zfs_localpv fill:#d0d7de,stroke:#218bff,stroke-width:2px,color:#218bff,stroke-dasharray:5 3
+style ns_rex fill:#d0d7de,stroke:#339D9B,stroke-width:2px,color:#339D9B,stroke-dasharray:5 3
+style ns_snapshot_controller fill:#d0d7de,stroke:#218bff,stroke-width:2px,color:#218bff,stroke-dasharray:5 3
+style ns_zfs_localpv fill:#d0d7de,stroke:#a475f9,stroke-width:2px,color:#a475f9,stroke-dasharray:5 3
 ```

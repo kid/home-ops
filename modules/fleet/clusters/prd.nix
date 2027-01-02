@@ -56,6 +56,7 @@ in
           syslog = "10.0.42.3";
           logs = "10.0.42.4";
           knot-resolver = "10.0.42.5";
+          rex = "10.0.42.6";
         };
       };
     };
@@ -137,6 +138,7 @@ in
     home-assistant.zigbee2mqtt
     home-assistant.frigate
     home-assistant.alertmanager
+    rex
     media.prowlarr
     media.animarr
     media.sonarr

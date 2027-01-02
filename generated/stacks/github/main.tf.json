@@ -65,6 +65,15 @@
         }
       }
     ],
+    "github_repository_collaborator": [
+      {
+        "rex": {
+          "permission": "push",
+          "repository": "${github_repository.home_ops.name}",
+          "username": "kid-agent"
+        }
+      }
+    ],
     "github_repository_pages": [
       {
         "home_ops": {
@@ -118,6 +127,71 @@
               ],
               "strict_required_status_checks_policy": false
             }
+          },
+          "target": "branch"
+        }
+      },
+      {
+        "home_ops_default_updates": {
+          "bypass_actors": [
+            {
+              "actor_id": 5,
+              "actor_type": "RepositoryRole",
+              "bypass_mode": "always"
+            },
+            {
+              "actor_id": 5000368,
+              "actor_type": "Integration",
+              "bypass_mode": "pull_request"
+            }
+          ],
+          "conditions": {
+            "ref_name": {
+              "exclude": [],
+              "include": [
+                "~DEFAULT_BRANCH"
+              ]
+            }
+          },
+          "enforcement": "active",
+          "name": "default-updates",
+          "repository": "${github_repository.home_ops.name}",
+          "rules": {
+            "update": true
+          },
+          "target": "branch"
+        }
+      },
+      {
+        "home_ops_renovate_branches": {
+          "bypass_actors": [
+            {
+              "actor_id": 5,
+              "actor_type": "RepositoryRole",
+              "bypass_mode": "always"
+            },
+            {
+              "actor_id": 5000368,
+              "actor_type": "Integration",
+              "bypass_mode": "always"
+            }
+          ],
+          "conditions": {
+            "ref_name": {
+              "exclude": [],
+              "include": [
+                "refs/heads/renovate/**"
+              ]
+            }
+          },
+          "enforcement": "active",
+          "name": "renovate-branches",
+          "repository": "${github_repository.home_ops.name}",
+          "rules": {
+            "creation": true,
+            "deletion": true,
+            "non_fast_forward": true,
+            "update": true
           },
           "target": "branch"
         }
